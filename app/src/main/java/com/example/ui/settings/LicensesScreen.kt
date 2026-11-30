@@ -4,24 +4,17 @@ import androidx.compose.foundation.layout.WindowInsets
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import androidx.compose.material3.TopAppBar
 import com.example.util.OssLibrary
 import com.example.util.loadOssLicenses
 
@@ -61,40 +54,14 @@ fun LicensesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { openUrl("https://github.com/ESTRIN217/secure-notes/blob/master/LICENSE") }
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.licenses_app_license),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.license_mit_estrin),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                // Licencia de la app: fila de acción con la forma de tarjeta única.
+                SettingsActionRow(
+                    title = stringResource(R.string.licenses_app_license),
+                    subtitle = stringResource(R.string.license_mit_estrin),
+                    trailingIcon = Icons.Default.ChevronRight,
+                    shape = groupedCardShape(0, 1),
+                    onClick = { openUrl("https://github.com/ESTRIN217/secure-notes/blob/master/LICENSE") }
+                )
             }
 
             item {
@@ -102,52 +69,21 @@ fun LicensesScreen(
             }
 
             item {
-                SettingsCardGroup {
+                // Cada biblioteca es una fila: mismas tarjetas agrupadas, sin divisores.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     ossLibraries.forEachIndexed { index, lib ->
-                        OssLibraryItem(lib = lib, onClick = { openUrl(lib.url) })
-                        if (index < ossLibraries.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
-                            )
-                        }
+                        val subtitle =
+                            if (lib.version.isNotBlank()) "${lib.license} · ${lib.version}" else lib.license
+                        SettingsActionRow(
+                            title = lib.name,
+                            subtitle = subtitle,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            shape = groupedCardShape(index, ossLibraries.size),
+                            onClick = { openUrl(lib.url) }
+                        )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun OssLibraryItem(
-    lib: OssLibrary,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = lib.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            val subtitle = if (lib.version.isNotBlank()) "${lib.license} · ${lib.version}" else lib.license
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

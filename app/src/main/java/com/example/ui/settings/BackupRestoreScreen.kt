@@ -3,7 +3,6 @@ package com.example.ui.settings
 import androidx.compose.foundation.layout.WindowInsets
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.*
@@ -13,14 +12,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,10 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.AppConstants
 import com.example.R
-import androidx.compose.material3.TopAppBar
-import com.example.data.model.SyncStage
 import com.example.ui.viewmodel.BackupViewModel
 
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -77,7 +71,7 @@ fun BackupRestoreScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(top = 8.dp, bottom = 24.dp)
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp)
             ) {
                 // Cloud Section (solo flavor full)
                 if (com.example.BuildConfig.HAS_GOOGLE_DRIVE) {
@@ -88,7 +82,7 @@ fun BackupRestoreScreen(
 
                 // Encryption & Auto-Backup Section
                 item {
-                    SettingsSectionTitle(title = stringResource(R.string.backup_encrypt_title))
+                    SettingsSectionHeader(title = stringResource(R.string.backup_encrypt_title))
                 }
                 item {
                     EncryptionSection(
@@ -104,7 +98,7 @@ fun BackupRestoreScreen(
 
                 // Local Section
                 item {
-                    SettingsSectionTitle(title = stringResource(R.string.backup_local_section))
+                    SettingsSectionHeader(title = stringResource(R.string.backup_local_section))
                 }
                 item {
                     LocalSection(
@@ -255,6 +249,12 @@ fun BackupRestoreScreen(
 // Encryption & Auto-Backup Section
 // ---------------------------------------------------------------------------
 
+/** Número de tarjetas del grupo: cifrado, copia automática (full) e intervalo (si activa). */
+private fun encryptionCardCount(autoBackupEnabled: Boolean): Int {
+    val hasDrive = com.example.BuildConfig.HAS_GOOGLE_DRIVE
+    return 1 + (if (hasDrive) 1 else 0) + (if (hasDrive && autoBackupEnabled) 1 else 0)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EncryptionSection(
@@ -268,25 +268,31 @@ fun EncryptionSection(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
+    val hasDrive = com.example.BuildConfig.HAS_GOOGLE_DRIVE
+    val cardCount = encryptionCardCount(autoBackupEnabled)
 
-    SettingsCardGroup(modifier = modifier) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            if (isPasswordSet) {
-                SettingsSwitchTile(
-                    title = stringResource(R.string.backup_encrypt_title),
-                    subtitle = stringResource(R.string.backup_encrypt_desc),
-                    icon = Icons.Outlined.Lock,
-                    checked = encryptBackups,
-                    onCheckedChange = onEncryptBackupsChange
-                )
-            } else {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SettingsIconContainer(icon = Icons.Outlined.Lock)
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        if (isPasswordSet) {
+            SettingsSwitchRow(
+                title = stringResource(R.string.backup_encrypt_title),
+                subtitle = stringResource(R.string.backup_encrypt_desc),
+                icon = Icons.Outlined.Lock,
+                checked = encryptBackups,
+                onCheckedChange = onEncryptBackupsChange,
+                shape = groupedCardShape(0, cardCount)
+            )
+        } else {
+            SettingsGroupedCard(index = 0, count = cardCount) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = null,
+                        tint = colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
                         text = stringResource(R.string.desc_e2e_encryption_disabled),
@@ -295,21 +301,22 @@ fun EncryptionSection(
                     )
                 }
             }
+        }
 
-            if (com.example.BuildConfig.HAS_GOOGLE_DRIVE) {
-                SettingsSwitchTile(
-                    title = stringResource(R.string.backup_auto_title),
-                    subtitle = stringResource(R.string.backup_auto_desc),
-                    icon = Icons.Outlined.Schedule,
-                    checked = autoBackupEnabled,
-                    onCheckedChange = onAutoBackupEnabledChange
-                )
+        if (hasDrive) {
+            SettingsSwitchRow(
+                title = stringResource(R.string.backup_auto_title),
+                subtitle = stringResource(R.string.backup_auto_desc),
+                icon = Icons.Outlined.Schedule,
+                checked = autoBackupEnabled,
+                onCheckedChange = onAutoBackupEnabledChange,
+                shape = groupedCardShape(1, cardCount)
+            )
 
-                if (autoBackupEnabled) {
+            if (autoBackupEnabled) {
+                SettingsGroupedCard(index = 2, count = cardCount) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -377,64 +384,75 @@ fun LocalSection(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    SettingsCardGroup(modifier = modifier) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SettingsIconContainer(icon = Icons.Outlined.PhoneAndroid)
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+    SettingsGroupedCard(index = 0, count = 1, modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Outlined.PhoneAndroid,
+                contentDescription = null,
+                tint = colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.backup_local_section),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = colorScheme.secondaryContainer
+                    ) {
                         Text(
-                            text = stringResource(R.string.backup_local_section),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        SettingsBadge(
                             text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
-                                   else stringResource(R.string.backup_e2ee_disabled_badge)
+                                   else stringResource(R.string.backup_e2ee_disabled_badge),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
             }
+        }
 
-            Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
+        Text(
+            text = stringResource(R.string.backup_export_desc),
+            fontSize = 12.sp,
+            color = colorScheme.onSurfaceVariant
+        )
+        if (backupSize > 0L) {
             Text(
-                text = stringResource(R.string.backup_export_desc),
+                text = stringResource(R.string.backup_size_label, formatSize(LocalContext.current, backupSize)),
                 fontSize = 12.sp,
                 color = colorScheme.onSurfaceVariant
             )
-            if (backupSize > 0L) {
-                Text(
-                    text = stringResource(R.string.backup_size_label, formatSize(LocalContext.current, backupSize)),
-                    fontSize = 12.sp,
-                    color = colorScheme.onSurfaceVariant
-                )
-            }
+        }
 
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(
+                onClick = onCreateBackup,
+                modifier = Modifier.weight(1f)
             ) {
-                OutlinedButton(
-                    onClick = onCreateBackup,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.backup_export), fontSize = 13.sp)
-                }
-                OutlinedButton(
-                    onClick = onRestoreBackup,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.backup_import), fontSize = 13.sp)
-                }
+                Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.backup_export), fontSize = 13.sp)
+            }
+            OutlinedButton(
+                onClick = onRestoreBackup,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.backup_import), fontSize = 13.sp)
             }
         }
     }
@@ -497,23 +515,21 @@ private fun formatBackupDiff(context: Context, cloudTime: Long, localTime: Long)
 fun SkeletonCard() {
     val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
 
-    SettingsCardGroup {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(28.dp).background(placeholderColor, CircleShape))
-                Spacer(modifier = Modifier.width(12.dp))
-                Box(modifier = Modifier.size(140.dp, 20.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
-            }
-            Spacer(modifier = Modifier.height(18.dp))
-            Box(modifier = Modifier.fillMaxWidth().height(14.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(modifier = Modifier.size(200.dp, 12.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
-            Spacer(modifier = Modifier.height(24.dp))
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Box(modifier = Modifier.weight(1f).height(40.dp).background(placeholderColor, RoundedCornerShape(20.dp)))
-                Spacer(modifier = Modifier.width(12.dp))
-                Box(modifier = Modifier.weight(1f).height(40.dp).background(placeholderColor, RoundedCornerShape(20.dp)))
-            }
+    SettingsGroupedCard(index = 0, count = 1) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(28.dp).background(placeholderColor, CircleShape))
+            Spacer(modifier = Modifier.width(12.dp))
+            Box(modifier = Modifier.size(140.dp, 20.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
+        }
+        Spacer(modifier = Modifier.height(18.dp))
+        Box(modifier = Modifier.fillMaxWidth().height(14.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(modifier = Modifier.size(200.dp, 12.dp).background(placeholderColor, RoundedCornerShape(4.dp)))
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Box(modifier = Modifier.weight(1f).height(40.dp).background(placeholderColor, RoundedCornerShape(20.dp)))
+            Spacer(modifier = Modifier.width(12.dp))
+            Box(modifier = Modifier.weight(1f).height(40.dp).background(placeholderColor, RoundedCornerShape(20.dp)))
         }
     }
 }

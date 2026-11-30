@@ -23,8 +23,10 @@
 
 ## 2. DRY (No te repitas)
 
-* Los patrones de UI repetidos se centralizan en widgets compartidos
-  (`SettingsSectionTitle`, `SettingsCardGroup`, `SettingsSwitchTile`, `SettingsListTile`).
+* Los patrones de UI repetidos se centralizan en `ui/settings/SettingsComponents.kt`:
+  `SettingsSectionHeader`, `SettingsSwitchRow`, `SettingsActionRow`, `SettingsGroupedCard` y
+  `SettingsBadge`, con `groupedCardShape(index, count)` como única regla de tarjetas agrupadas
+  (spec 048).
 * El sistema de etiquetas ricas tiene una única fuente de verdad: `RichTextParser`
   (etiquetas `<b>`, `<color=…>`, `<url=…>`, etc.) más `HtmlTagParser` y los conversores
   (`RichTextConverter`, `MarkdownConverter`, `NoteContentBlockConverter`).

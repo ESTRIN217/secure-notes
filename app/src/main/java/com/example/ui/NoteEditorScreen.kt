@@ -78,8 +78,6 @@ import com.example.ui.editor.prepareNoteBlockMove
 import com.example.ui.editor.removeTransformForTag
 import com.example.ui.editor.styleApplies
 import com.example.util.RichTextConverter
-import com.example.ui.settings.SettingsCardGroup
-import com.example.ui.settings.SettingsSwitchTile
 import com.example.util.getNoteBackgroundColor
 import com.example.util.exportMultipleToHtml
 import com.example.util.exportMultipleToTxt

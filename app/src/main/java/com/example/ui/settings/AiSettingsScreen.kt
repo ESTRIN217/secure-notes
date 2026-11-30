@@ -1,6 +1,5 @@
 package com.example.ui.settings
 
-import androidx.compose.foundation.layout.WindowInsets
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -8,20 +7,17 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -37,9 +33,7 @@ import com.example.ui.viewmodel.ConnectionState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AiSettingsScreen(
-    aiViewModel: AiViewModel
-) {
+fun AiSettingsScreen(aiViewModel: AiViewModel) {
     val aiEnabled by aiViewModel.aiEnabled.collectAsStateWithLifecycle()
     val aiBackend by aiViewModel.backend.collectAsStateWithLifecycle()
     val aiEndpointUrl by aiViewModel.endpointUrl.collectAsStateWithLifecycle()
@@ -68,33 +62,29 @@ fun AiSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                SettingsSectionTitle(title = stringResource(R.string.ai_section))
-                SettingsCardGroup {
-                    SettingsSwitchTile(
+                SettingsSectionHeader(title = stringResource(R.string.ai_section))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsSwitchRow(
                         title = stringResource(R.string.ai_enabled),
                         subtitle = stringResource(R.string.ai_enabled_desc),
                         icon = Icons.Default.Psychology,
                         checked = aiEnabled,
-                        onCheckedChange = { aiViewModel.setAiEnabled(it) }
+                        onCheckedChange = { aiViewModel.setAiEnabled(it) },
+                        shape = groupedCardShape(0, 1)
                     )
                 }
             }
 
             if (aiEnabled) {
                 item {
-                    SettingsCardGroup {
-                        val backendLabel = when (aiBackend) {
-                            AiBackend.OLLAMA -> stringResource(R.string.ai_ollama)
-                            AiBackend.ON_DEVICE -> stringResource(R.string.ai_ondevice)
-                        }
-                        SettingsListTile(
-                            leadingIcon = Icons.Default.Settings,
-                            title = stringResource(R.string.ai_backend),
-                            subtitle = backendLabel,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            onClick = { showAiBackendSheet = true }
-                        )
-                    }
+                    SettingsActionRow(
+                        title = stringResource(R.string.ai_backend),
+                        subtitle = backendLabel(aiBackend),
+                        icon = Icons.Default.Settings,
+                        trailingIcon = Icons.Default.ChevronRight,
+                        onClick = { showAiBackendSheet = true },
+                        shape = groupedCardShape(0, 1)
+                    )
                 }
 
                 if (aiBackend == AiBackend.OLLAMA) {
@@ -118,101 +108,17 @@ fun AiSettingsScreen(
                     )
                 }
 
+                item { SamplingParamsSection(aiViewModel) }
                 item {
-                    SettingsSectionTitle(title = stringResource(R.string.ai_sampling_params))
-                    SettingsCardGroup {
-                        Column(modifier = Modifier.padding(20.dp)) {
-                            val temp by aiViewModel.temperature.collectAsStateWithLifecycle()
-                            val tk by aiViewModel.topK.collectAsStateWithLifecycle()
-                            val tp by aiViewModel.topP.collectAsStateWithLifecycle()
-                            val rp by aiViewModel.repetitionPenalty.collectAsStateWithLifecycle()
-                            val mt by aiViewModel.maxTokens.collectAsStateWithLifecycle()
-
-                            ParamSlider(
-                                label = stringResource(R.string.ai_temperature),
-                                desc = stringResource(R.string.ai_temperature_desc),
-                                value = temp, range = 0f..2f, steps = 20,
-                                onValueChange = { aiViewModel.setTemperature(it) }
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            ParamSlider(
-                                label = stringResource(R.string.ai_top_k),
-                                desc = stringResource(R.string.ai_top_k_desc),
-                                value = tk.toFloat(), range = 0f..100f, steps = 20,
-                                onValueChange = { aiViewModel.setTopK(it.toInt()) }
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            ParamSlider(
-                                label = stringResource(R.string.ai_top_p),
-                                desc = stringResource(R.string.ai_top_p_desc),
-                                value = tp, range = 0f..1f, steps = 20,
-                                onValueChange = { aiViewModel.setTopP(it) }
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            ParamSlider(
-                                label = stringResource(R.string.ai_repetition_penalty),
-                                desc = stringResource(R.string.ai_repetition_penalty_desc),
-                                value = rp, range = 1f..2f, steps = 20,
-                                onValueChange = { aiViewModel.setRepetitionPenalty(it) }
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            ParamSlider(
-                                label = stringResource(R.string.ai_max_tokens),
-                                desc = stringResource(R.string.ai_max_tokens_desc),
-                                value = mt.toFloat(), range = 64f..4096f, steps = 63,
-                                onValueChange = { aiViewModel.setMaxTokens(it.toInt()) }
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    SettingsSectionTitle(title = stringResource(R.string.ai_system_prompt))
-                    SettingsCardGroup {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ai_system_prompt_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            OutlinedTextField(
-                                value = editingSystemPrompt,
-                                onValueChange = { editingSystemPrompt = it },
-                                label = { Text(stringResource(R.string.ai_system_prompt)) },
-                                placeholder = { Text(stringResource(R.string.ai_system_prompt_hint)) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 120.dp),
-                                minLines = 4,
-                                maxLines = 8
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        editingSystemPrompt = ""
-                                        aiViewModel.setSystemPrompt("")
-                                    }
-                                ) {
-                                    Text(stringResource(R.string.ai_system_prompt_clear))
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Button(
-                                    onClick = { aiViewModel.setSystemPrompt(editingSystemPrompt) }
-                                ) {
-                                    Text(stringResource(R.string.btn_save))
-                                }
-                            }
-                        }
-                    }
+                    SystemPromptSection(
+                        editingSystemPrompt = editingSystemPrompt,
+                        onEditingSystemPromptChange = { editingSystemPrompt = it },
+                        onClear = {
+                            editingSystemPrompt = ""
+                            aiViewModel.setSystemPrompt("")
+                        },
+                        onSave = { aiViewModel.setSystemPrompt(editingSystemPrompt) }
+                    )
                 }
             }
         }
@@ -230,6 +136,103 @@ fun AiSettingsScreen(
     }
 }
 
+/** Etiqueta del backend seleccionado, con los textos ya localizados. */
+@Composable
+private fun backendLabel(backend: AiBackend): String = when (backend) {
+    AiBackend.OLLAMA -> stringResource(R.string.ai_ollama)
+    AiBackend.ON_DEVICE -> stringResource(R.string.ai_ondevice)
+}
+
+/** Parámetros de muestreo: contenido especial dentro de una tarjeta agrupada (RF-393). */
+@Composable
+private fun SamplingParamsSection(aiViewModel: AiViewModel) {
+    SettingsSectionHeader(title = stringResource(R.string.ai_sampling_params))
+    SettingsGroupedCard(index = 0, count = 1) {
+        val temp by aiViewModel.temperature.collectAsStateWithLifecycle()
+        val tk by aiViewModel.topK.collectAsStateWithLifecycle()
+        val tp by aiViewModel.topP.collectAsStateWithLifecycle()
+        val rp by aiViewModel.repetitionPenalty.collectAsStateWithLifecycle()
+        val mt by aiViewModel.maxTokens.collectAsStateWithLifecycle()
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ParamSlider(
+                label = stringResource(R.string.ai_temperature),
+                desc = stringResource(R.string.ai_temperature_desc),
+                value = temp, range = 0f..2f, steps = 20,
+                onValueChange = { aiViewModel.setTemperature(it) }
+            )
+            ParamSlider(
+                label = stringResource(R.string.ai_top_k),
+                desc = stringResource(R.string.ai_top_k_desc),
+                value = tk.toFloat(), range = 0f..100f, steps = 20,
+                onValueChange = { aiViewModel.setTopK(it.toInt()) }
+            )
+            ParamSlider(
+                label = stringResource(R.string.ai_top_p),
+                desc = stringResource(R.string.ai_top_p_desc),
+                value = tp, range = 0f..1f, steps = 20,
+                onValueChange = { aiViewModel.setTopP(it) }
+            )
+            ParamSlider(
+                label = stringResource(R.string.ai_repetition_penalty),
+                desc = stringResource(R.string.ai_repetition_penalty_desc),
+                value = rp, range = 1f..2f, steps = 20,
+                onValueChange = { aiViewModel.setRepetitionPenalty(it) }
+            )
+            ParamSlider(
+                label = stringResource(R.string.ai_max_tokens),
+                desc = stringResource(R.string.ai_max_tokens_desc),
+                value = mt.toFloat(), range = 64f..4096f, steps = 63,
+                onValueChange = { aiViewModel.setMaxTokens(it.toInt()) }
+            )
+        }
+    }
+}
+
+/** Prompt del sistema: campo de texto y botones, sin cambiar la lógica de guardado. */
+@Composable
+private fun SystemPromptSection(
+    editingSystemPrompt: String,
+    onEditingSystemPromptChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onSave: () -> Unit
+) {
+    SettingsSectionHeader(title = stringResource(R.string.ai_system_prompt))
+    SettingsGroupedCard(index = 0, count = 1) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.ai_system_prompt_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedTextField(
+                value = editingSystemPrompt,
+                onValueChange = onEditingSystemPromptChange,
+                label = { Text(stringResource(R.string.ai_system_prompt)) },
+                placeholder = { Text(stringResource(R.string.ai_system_prompt_hint)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 120.dp),
+                minLines = 4,
+                maxLines = 8
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(onClick = onClear) {
+                    Text(stringResource(R.string.ai_system_prompt_clear))
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Button(onClick = onSave) {
+                    Text(stringResource(R.string.btn_save))
+                }
+            }
+        }
+    }
+}
+
+/** Configuración Ollama: campos, prueba de conexión e instrucciones en una tarjeta agrupada. */
 private fun LazyListScope.ollamaConfigSection(
     editingUrl: String,
     onEditingUrlChange: (String) -> Unit,
@@ -239,198 +242,164 @@ private fun LazyListScope.ollamaConfigSection(
     connState: ConnectionState
 ) {
     item {
-        SettingsCardGroup {
-            OutlinedTextField(
-                value = editingUrl,
-                onValueChange = onEditingUrlChange,
-                label = { Text(stringResource(R.string.ai_endpoint_url)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-            )
-            Button(
-                onClick = { aiViewModel.setEndpointUrl(editingUrl) },
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            ) {
-                Text(stringResource(R.string.btn_save))
-            }
-
-            if (editingUrl.startsWith("https://", ignoreCase = true)) {
-                Text(
-                    text = stringResource(R.string.ai_https_self_signed_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
-                )
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            OutlinedTextField(
-                value = editingModel,
-                onValueChange = onEditingModelChange,
-                label = { Text(stringResource(R.string.ai_model_name)) },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp)
-            )
-            Button(
-                onClick = { aiViewModel.setModelName(editingModel) },
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
-            ) {
-                Text(stringResource(R.string.btn_save))
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Button(
-                    onClick = { aiViewModel.testConnection() },
-                    enabled = connState !is ConnectionState.Testing
-                ) {
-                    if (connState is ConnectionState.Testing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.NetworkCheck,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    Text(stringResource(R.string.ai_test_connection))
+        SettingsGroupedCard(index = 0, count = 1) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OllamaEndpointField(editingUrl, onEditingUrlChange) {
+                    aiViewModel.setEndpointUrl(editingUrl)
                 }
-            }
-
-            when (val state = connState) {
-                is ConnectionState.Connected -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.ai_connection_ok, state.models.take(3).joinToString(", ")),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
+                OllamaModelField(editingModel, onEditingModelChange) {
+                    aiViewModel.setModelName(editingModel)
                 }
-                is ConnectionState.Failed -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Error,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.ai_connection_fail, state.error),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ConnectionTestButton(connState) { aiViewModel.testConnection() }
+                    ConnectionStatus(connState)
                 }
-                else -> {}
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.ai_ollama_instructions_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.ai_ollama_instructions_step1),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.ai_ollama_instructions_step2),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.ai_ollama_instructions_step3),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                OllamaInstructions()
             }
         }
     }
 }
 
+@Composable
+private fun OllamaEndpointField(
+    editingUrl: String,
+    onEditingUrlChange: (String) -> Unit,
+    onSave: () -> Unit
+) {
+    OutlinedTextField(
+        value = editingUrl,
+        onValueChange = onEditingUrlChange,
+        label = { Text(stringResource(R.string.ai_endpoint_url)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+    Button(onClick = onSave) {
+        Text(stringResource(R.string.btn_save))
+    }
+    if (editingUrl.startsWith("https://", ignoreCase = true)) {
+        Text(
+            text = stringResource(R.string.ai_https_self_signed_warning),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
+}
+
+@Composable
+private fun OllamaModelField(
+    editingModel: String,
+    onEditingModelChange: (String) -> Unit,
+    onSave: () -> Unit
+) {
+    OutlinedTextField(
+        value = editingModel,
+        onValueChange = onEditingModelChange,
+        label = { Text(stringResource(R.string.ai_model_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+    Button(onClick = onSave) {
+        Text(stringResource(R.string.btn_save))
+    }
+}
+
+@Composable
+private fun ConnectionTestButton(connState: ConnectionState, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = connState !is ConnectionState.Testing) {
+        if (connState is ConnectionState.Testing) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Default.NetworkCheck,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.ai_test_connection))
+    }
+}
+
+@Composable
+private fun ConnectionStatus(connState: ConnectionState) {
+    when (connState) {
+        is ConnectionState.Connected -> StatusHint(
+            icon = Icons.Default.CheckCircle,
+            text = stringResource(
+                R.string.ai_connection_ok,
+                connState.models.take(3).joinToString(", ")
+            ),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        is ConnectionState.Failed -> StatusHint(
+            icon = Icons.Default.Error,
+            text = stringResource(R.string.ai_connection_fail, connState.error),
+            tint = MaterialTheme.colorScheme.error
+        )
+        else -> Unit
+    }
+}
+
+@Composable
+private fun OllamaInstructions() {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.ai_ollama_instructions_title),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = stringResource(R.string.ai_ollama_instructions_step1),
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            text = stringResource(R.string.ai_ollama_instructions_step2),
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            text = stringResource(R.string.ai_ollama_instructions_step3),
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+/** Datos del dispositivo: contenido especial en una sola tarjeta agrupada. */
 private fun LazyListScope.onDeviceDeviceInfoSection(deviceInfo: DeviceInfo) {
     item {
-        SettingsSectionTitle(title = stringResource(R.string.ai_ondevice_device_info))
-        SettingsCardGroup {
-            Column(modifier = Modifier.padding(20.dp)) {
+        SettingsSectionHeader(title = stringResource(R.string.ai_ondevice_device_info))
+        SettingsGroupedCard(index = 0, count = 1) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DeviceInfoRow(
                     icon = Icons.Default.Memory,
                     label = stringResource(R.string.ai_ondevice_ram),
-                    value = stringResource(R.string.ai_device_ram, deviceInfo.availableRamMb, deviceInfo.totalRamMb)
+                    value = stringResource(
+                        R.string.ai_device_ram,
+                        deviceInfo.availableRamMb,
+                        deviceInfo.totalRamMb
+                    )
                 )
-                Spacer(modifier = Modifier.height(8.dp))
                 DeviceInfoRow(
                     icon = Icons.Default.PhoneAndroid,
                     label = stringResource(R.string.ai_ondevice_architecture),
                     value = deviceInfo.supportedAbis.joinToString(", ")
                 )
-                Spacer(modifier = Modifier.height(8.dp))
                 DeviceInfoRow(
                     icon = Icons.Default.Speed,
                     label = stringResource(R.string.ai_ondevice_class),
                     value = deviceInfo.deviceClass.name
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.ai_ondevice_engine_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.ai_ondevice_source_note),
                     style = MaterialTheme.typography.bodySmall,
@@ -442,11 +411,7 @@ private fun LazyListScope.onDeviceDeviceInfoSection(deviceInfo: DeviceInfo) {
 }
 
 @Composable
-private fun DeviceInfoRow(
-    icon: ImageVector,
-    label: String,
-    value: String
-) {
+private fun DeviceInfoRow(icon: ImageVector, label: String, value: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,
@@ -461,14 +426,12 @@ private fun DeviceInfoRow(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Text(text = value, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
 
+/** Panel del modelo y lista de opciones: una pila agrupada sin divisores entre filas. */
 private fun LazyListScope.onDeviceModelsSection(
     aiViewModel: AiViewModel,
     models: List<OnDeviceModel>,
@@ -483,10 +446,12 @@ private fun LazyListScope.onDeviceModelsSection(
         // Estado descargado reactivo: evita `File.exists()` por modelo y por recomposición.
         val downloadedIds by aiViewModel.downloadedModelIds.collectAsStateWithLifecycle()
 
-        SettingsSectionTitle(title = stringResource(R.string.ai_ondevice_models))
-        SettingsCardGroup {
-            Column(modifier = Modifier.padding(8.dp)) {
-                selected?.let { model ->
+        SettingsSectionHeader(title = stringResource(R.string.ai_ondevice_models))
+        val panelCount = if (selected != null) 1 else 0
+        val totalCount = panelCount + models.size
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            selected?.let { model ->
+                SettingsGroupedCard(index = 0, count = totalCount) {
                     SelectedModelPanel(
                         model = model,
                         modelState = modelState,
@@ -499,20 +464,18 @@ private fun LazyListScope.onDeviceModelsSection(
                         onLoadModel = { aiViewModel.loadSelectedModel() },
                         onUnloadModel = { aiViewModel.unloadModel() }
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 12.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
                 }
-                ModelOptionsList(
-                    models = models,
-                    bestModelId = bestModelId,
-                    selectedModelId = selected?.id,
-                    availableRamMb = deviceInfo.availableRamMb,
-                    onSelect = { aiViewModel.selectOnDeviceModel(it) },
-                    isDownloaded = { it.id in downloadedIds }
-                )
             }
+            ModelOptionsList(
+                models = models,
+                bestModelId = bestModelId,
+                selectedModelId = selected?.id,
+                availableRamMb = deviceInfo.availableRamMb,
+                firstIndex = panelCount,
+                count = totalCount,
+                onSelect = { aiViewModel.selectOnDeviceModel(it) },
+                isDownloaded = { it.id in downloadedIds }
+            )
         }
     }
 }
@@ -531,37 +494,27 @@ private fun SelectedModelPanel(
     onLoadModel: () -> Unit,
     onUnloadModel: () -> Unit
 ) {
-    ElevatedCard(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        ),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ModelHeader(model)
-            ModelSourceRow(model)
-            Text(
-                text = stringResource(R.string.ai_ondevice_lazy_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            DownloadStatusBlock(downloadState)
-            ModelActionButtons(
-                modelState = modelState,
-                downloadState = downloadState,
-                isDownloaded = isDownloaded,
-                onDownload = onDownload,
-                onCancelDownload = onCancelDownload,
-                onDeleteModel = onDeleteModel,
-                onLoadModel = onLoadModel,
-                onUnloadModel = onUnloadModel
-            )
-            ModelStateStatus(model = model, modelState = modelState, loadedInfo = loadedInfo)
-        }
+    // La tarjeta agrupada la pone quien llama; aquí solo va el contenido del panel.
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ModelHeader(model)
+        ModelSourceRow(model)
+        Text(
+            text = stringResource(R.string.ai_ondevice_lazy_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        DownloadStatusBlock(downloadState)
+        ModelActionButtons(
+            modelState = modelState,
+            downloadState = downloadState,
+            isDownloaded = isDownloaded,
+            onDownload = onDownload,
+            onCancelDownload = onCancelDownload,
+            onDeleteModel = onDeleteModel,
+            onLoadModel = onLoadModel,
+            onUnloadModel = onUnloadModel
+        )
+        ModelStateStatus(model = model, modelState = modelState, loadedInfo = loadedInfo)
     }
 }
 
@@ -653,7 +606,6 @@ private fun ModelSourceRow(model: OnDeviceModel) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DownloadStatusBlock(downloadState: DownloadState) {
     when (downloadState) {
@@ -850,12 +802,15 @@ private fun ModelStateStatus(model: OnDeviceModel, modelState: ModelState, loade
     )
 }
 
+/** Opciones de modelo: cada fila es su propia Surface con la esquina agrupada que le toca. */
 @Composable
 private fun ModelOptionsList(
     models: List<OnDeviceModel>,
     bestModelId: String?,
     selectedModelId: String?,
     availableRamMb: Long,
+    firstIndex: Int,
+    count: Int,
     onSelect: (OnDeviceModel) -> Unit,
     isDownloaded: (OnDeviceModel) -> Boolean
 ) {
@@ -868,27 +823,26 @@ private fun ModelOptionsList(
         )
         return
     }
-    models.forEach { model ->
-        ModelOptionRow(
-            model = model,
-            isSelected = selectedModelId == model.id,
-            isRecommended = bestModelId == model.id,
-            isDownloaded = isDownloaded(model),
-            isRamRisk = model.minRamMb > availableRamMb,
-            onSelect = { onSelect(model) }
-        )
-        if (model != models.last()) {
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 20.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        models.forEachIndexed { offset, model ->
+            ModelOptionRow(
+                model = model,
+                shape = groupedCardShape(firstIndex + offset, count),
+                isSelected = selectedModelId == model.id,
+                isRecommended = bestModelId == model.id,
+                isDownloaded = isDownloaded(model),
+                isRamRisk = model.minRamMb > availableRamMb,
+                onSelect = { onSelect(model) }
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModelOptionRow(
     model: OnDeviceModel,
+    shape: RoundedCornerShape,
     isSelected: Boolean,
     isRecommended: Boolean,
     isDownloaded: Boolean,
@@ -896,50 +850,55 @@ private fun ModelOptionRow(
     onSelect: () -> Unit
 ) {
     val highlight = isSelected || isRecommended
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onSelect)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        onClick = onSelect,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        RadioButton(selected = isSelected, onClick = onSelect)
-        Spacer(modifier = Modifier.width(8.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = model.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal
-            )
-            Text(
-                text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (isRecommended) {
-                SettingsBadge(
-                    text = stringResource(R.string.ai_ondevice_recommended),
-                    modifier = Modifier.padding(top = 4.dp)
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(selected = isSelected, onClick = onSelect)
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = model.displayName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal
+                )
+                Text(
+                    text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (isRecommended) {
+                    Text(
+                        text = stringResource(R.string.ai_ondevice_recommended),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+            if (isDownloaded) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = stringResource(R.string.ai_ondevice_download_complete),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            if (isRamRisk) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = stringResource(R.string.ai_ondevice_oom_warning),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
                 )
             }
-        }
-        if (isDownloaded) {
-            Icon(
-                imageVector = Icons.Default.CheckCircle,
-                contentDescription = stringResource(R.string.ai_ondevice_download_complete),
-                tint = MaterialTheme.colorScheme.tertiary,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-        }
-        if (isRamRisk) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = stringResource(R.string.ai_ondevice_oom_warning),
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }

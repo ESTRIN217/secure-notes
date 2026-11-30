@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
@@ -99,23 +98,27 @@ fun AboutScreen(
                     appName = "Llama.cpp",
                     imageContentDescription = null,
                     version = BuildConfig.LLAMA_CPP_VERSION,
+                    platformLabel = platformLabel,
+                    archLabel = archLabel,
                     onClick = { openUrl("https://github.com/ggml-org/llama.cpp") }
                 )
             }
 
             item {
-                SettingsCardGroup {
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Lock,
+                // Fila única: su propia tarjeta con la forma agrupada de un elemento.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
                         title = stringResource(R.string.about_encryption),
                         subtitle = stringResource(R.string.about_desc),
+                        icon = Icons.Default.Lock,
+                        shape = groupedCardShape(0, 1),
                         onClick = {}
                     )
                 }
             }
 
             item {
-                SettingsSectionTitle(title = stringResource(R.string.about_developer))
+                SettingsSectionHeader(title = stringResource(R.string.about_developer))
                 DeveloperCard(
                     onWebsiteClick = { openUrl("https://notes-502213.web.app") },
                     onGithubClick = { openUrl("https://github.com/ESTRIN217") }
@@ -123,46 +126,39 @@ fun AboutScreen(
             }
 
             item {
-                SettingsSectionTitle(title = stringResource(R.string.about_useful_links))
-                SettingsCardGroup {
-                    SettingsListTile(
-                        leadingIcon = Icons.Outlined.Description,
+                SettingsSectionHeader(title = stringResource(R.string.about_useful_links))
+                // Cuatro filas consecutivas: cada una es su tarjeta, separadas 2 dp y sin divisores.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
                         title = stringResource(R.string.about_terms),
                         subtitle = stringResource(R.string.about_terms_desc),
+                        icon = Icons.Outlined.Description,
                         trailingIcon = Icons.Default.ChevronRight,
+                        shape = groupedCardShape(0, 4),
                         onClick = onNavigateToLegalInfo
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Code,
+                    SettingsActionRow(
                         title = stringResource(R.string.about_licenses),
                         subtitle = stringResource(R.string.about_licenses_desc),
+                        icon = Icons.Default.Code,
                         trailingIcon = Icons.Default.ChevronRight,
+                        shape = groupedCardShape(1, 4),
                         onClick = onNavigateToLicenses
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Code,
+                    SettingsActionRow(
                         title = stringResource(R.string.about_view_repo),
                         subtitle = stringResource(R.string.about_repo_subtitle),
+                        icon = Icons.Default.Code,
                         trailingIcon = Icons.Default.ChevronRight,
+                        shape = groupedCardShape(2, 4),
                         onClick = { openUrl("https://github.com/ESTRIN217/secure-notes") }
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = Icons.Outlined.Description,
+                    SettingsActionRow(
                         title = stringResource(R.string.about_license),
                         subtitle = stringResource(R.string.about_license_desc),
+                        icon = Icons.Outlined.Description,
                         trailingIcon = Icons.Default.ChevronRight,
+                        shape = groupedCardShape(3, 4),
                         onClick = { openUrl("https://github.com/ESTRIN217/secure-notes/blob/master/LICENSE") }
                     )
                 }
@@ -236,6 +232,7 @@ private fun HeaderCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Etiquetas sueltas (no acompañan a una fila): badge compartido del tema.
                     if (platformLabel != null) {
                         SettingsBadge(text = platformLabel)
                     }
@@ -256,17 +253,10 @@ private fun DeveloperCard(
     onWebsiteClick: () -> Unit,
     onGithubClick: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-        )
-    ) {
+    // Contenido especial: tarjeta agrupada en lugar del Card con borde (spec 048, RF-393).
+    SettingsGroupedCard(index = 0, count = 1) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(

@@ -6,9 +6,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -93,7 +92,13 @@ fun ChangelogContent(modifier: Modifier = Modifier) {
                         modifier = Modifier.fillMaxSize(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(releases) { release -> ChangelogReleaseItem(release = release) }
+                        itemsIndexed(releases) { index, release ->
+                            ChangelogReleaseItem(
+                                release = release,
+                                index = index,
+                                count = releases.size
+                            )
+                        }
                         item {
                             Spacer(modifier = Modifier.height(8.dp))
                             OutlinedButton(
@@ -140,48 +145,62 @@ fun ChangelogScreen() {
 }
 
 @Composable
-private fun ChangelogReleaseItem(release: GithubRelease) {
+private fun ChangelogReleaseItem(
+    release: GithubRelease,
+    index: Int,
+    count: Int
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SettingsBadge(text = stringResource(R.string.update_current_version_label, release.version))
-            Text(
-                text = release.date,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
+        ReleaseVersionRow(release)
         Spacer(modifier = Modifier.height(4.dp))
-
-        SettingsCardGroup {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-                if (release.title.isNotEmpty() && release.title != release.version && release.title != "v${release.version}") {
-                    Text(
-                        text = release.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
-                MarkdownText(
-                    markdown = release.body,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textStyle = MaterialTheme.typography.bodyMedium
-                )
-            }
+        // Notas Markdown: contenido especial en tarjeta agrupada (spec 048, RF-393).
+        SettingsGroupedCard(index = index, count = count) {
+            ReleaseNotes(release)
         }
     }
+}
+
+@Composable
+private fun ReleaseVersionRow(release: GithubRelease) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Etiqueta suelta: texto con tipografía y color del tema.
+        Text(
+            text = stringResource(R.string.update_current_version_label, release.version),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = release.date,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ReleaseNotes(release: GithubRelease) {
+    if (release.title.isNotEmpty() && release.title != release.version &&
+        release.title != "v${release.version}"
+    ) {
+        Text(
+            text = release.title,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+    }
+    MarkdownText(
+        markdown = release.body,
+        color = MaterialTheme.colorScheme.onSurface,
+        textStyle = MaterialTheme.typography.bodyMedium
+    )
 }

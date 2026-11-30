@@ -19,8 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.DecryptedNote
-import com.example.ui.settings.SettingsCardGroup
-import com.example.ui.settings.SettingsListTile
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.groupedCardShape
 import com.example.util.exportMultipleToHtmlAsync
 import com.example.util.exportMultipleToJson
 import com.example.util.exportMultipleToMarkdown
@@ -64,54 +65,46 @@ fun ShareFormatSheet(
             @Suppress("DEPRECATION")
             val articleIcon = Icons.Default.Article
 
-                var exportingHtml by remember { mutableStateOf(false) }
-                val scope = rememberCoroutineScope()
+            var exportingHtml by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
 
-                SettingsCardGroup {
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Description,
-                        title = stringResource(id = R.string.share_format_txt),
-                        modifier = Modifier.testTag("share_format_txt_btn"),
-                        onClick = {
-                            exportMultipleToTxt(context, selectedNotes)
-                            onDismiss()
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Code,
-                        title = stringResource(id = R.string.share_format_md),
-                        modifier = Modifier.testTag("share_format_md_btn"),
-                        onClick = {
-                            exportMultipleToMarkdown(context, selectedNotes)
-                            onDismiss()
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = articleIcon,
-                        title = stringResource(id = R.string.share_format_pdf),
-                        modifier = Modifier.testTag("share_format_pdf_btn"),
-                        onClick = {
-                            exportMultipleToPdf(context, selectedNotes)
-                            onDismiss()
-                        }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    if (exportingHtml) {
+            // Cinco elementos consecutivos: cada fila es su tarjeta y el progreso es contenido especial.
+            val formatCount = 5
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsActionRow(
+                    title = stringResource(id = R.string.share_format_txt),
+                    icon = Icons.Default.Description,
+                    modifier = Modifier.testTag("share_format_txt_btn"),
+                    shape = groupedCardShape(0, formatCount),
+                    onClick = {
+                        exportMultipleToTxt(context, selectedNotes)
+                        onDismiss()
+                    }
+                )
+                SettingsActionRow(
+                    title = stringResource(id = R.string.share_format_md),
+                    icon = Icons.Default.Code,
+                    modifier = Modifier.testTag("share_format_md_btn"),
+                    shape = groupedCardShape(1, formatCount),
+                    onClick = {
+                        exportMultipleToMarkdown(context, selectedNotes)
+                        onDismiss()
+                    }
+                )
+                SettingsActionRow(
+                    title = stringResource(id = R.string.share_format_pdf),
+                    icon = articleIcon,
+                    modifier = Modifier.testTag("share_format_pdf_btn"),
+                    shape = groupedCardShape(2, formatCount),
+                    onClick = {
+                        exportMultipleToPdf(context, selectedNotes)
+                        onDismiss()
+                    }
+                )
+                if (exportingHtml) {
+                    SettingsGroupedCard(index = 3, count = formatCount) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             CircularProgressIndicator(
@@ -124,38 +117,37 @@ fun ShareFormatSheet(
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
                             )
                         }
-                    } else {
-                        SettingsListTile(
-                            leadingIcon = Icons.Default.Web,
-                            title = stringResource(id = R.string.share_format_html),
-                            modifier = Modifier.testTag("share_format_html_btn"),
-                            onClick = {
-                                exportingHtml = true
-                                scope.launch {
-                                    try {
-                                        exportMultipleToHtmlAsync(context, selectedNotes)
-                                    } finally {
-                                        exportingHtml = false
-                                    }
-                                    onDismiss()
-                                }
-                            }
-                        )
                     }
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Settings,
-                        title = stringResource(id = R.string.share_format_json),
-                        modifier = Modifier.testTag("share_format_json_btn"),
+                } else {
+                    SettingsActionRow(
+                        title = stringResource(id = R.string.share_format_html),
+                        icon = Icons.Default.Web,
+                        modifier = Modifier.testTag("share_format_html_btn"),
+                        shape = groupedCardShape(3, formatCount),
                         onClick = {
-                            exportMultipleToJson(context, selectedNotes)
-                            onDismiss()
+                            exportingHtml = true
+                            scope.launch {
+                                try {
+                                    exportMultipleToHtmlAsync(context, selectedNotes)
+                                } finally {
+                                    exportingHtml = false
+                                }
+                                onDismiss()
+                            }
                         }
                     )
                 }
+                SettingsActionRow(
+                    title = stringResource(id = R.string.share_format_json),
+                    icon = Icons.Default.Settings,
+                    modifier = Modifier.testTag("share_format_json_btn"),
+                    shape = groupedCardShape(4, formatCount),
+                    onClick = {
+                        exportMultipleToJson(context, selectedNotes)
+                        onDismiss()
+                    }
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
         }

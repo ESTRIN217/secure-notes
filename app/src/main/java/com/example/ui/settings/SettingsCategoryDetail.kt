@@ -2,6 +2,8 @@ package com.example.ui.settings
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,9 +13,6 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,16 +126,18 @@ internal fun SettingsCategoryContent(
     )
 }
 
-/** RF-331: cabecera de sección en color de acento y tarjeta separada. */
+/** Cabecera compartida y filas agrupadas, separadas 2 dp y sin divisores (spec 048, RF-390 y RF-392). */
 @Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
+private fun SectionRows(
+    title: String,
+    rows: @Composable ColumnScope.() -> Unit
+) {
+    SettingsSectionHeader(title = title)
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        content = rows
     )
-    SettingsCardGroup(content = content)
 }
 
 @Composable
@@ -146,29 +147,29 @@ private fun AppearanceSections(appTheme: AppTheme, darkMode: DarkModeOption, onO
         DarkModeOption.ON -> stringResource(R.string.settings_dark_mode_on)
         DarkModeOption.OFF -> stringResource(R.string.settings_dark_mode_off)
     }
-    Section(stringResource(R.string.settings_theme)) {
-        SettingsListTile(
-            leadingIcon = Icons.Default.Palette,
+    SectionRows(title = stringResource(R.string.settings_theme)) {
+        SettingsActionRow(
             title = stringResource(R.string.settings_theme),
             subtitle = stringResource(labelRes(appTheme)),
+            icon = Icons.Default.Palette,
+            shape = groupedCardShape(0, 2),
             onClick = { onOpen(0) }
         )
-        RowDivider()
-        SettingsListTile(
-            leadingIcon = Icons.Default.DarkMode,
+        SettingsActionRow(
             title = stringResource(R.string.toggle_dark_theme),
             subtitle = currentThemeLabel,
+            icon = Icons.Default.DarkMode,
+            shape = groupedCardShape(1, 2),
             onClick = { onOpen(1) }
         )
     }
 }
 
-/** RF-332: el contenido del bottom sheet de idioma se pinta en el detalle, sin modal. */
+/** RF-332: el contenido del selector de idioma se pinta en el detalle, sin modal. */
 @Composable
 private fun LanguageSection(language: String, onSelect: (String) -> Unit) {
-    Section(stringResource(R.string.settings_language)) {
-        LanguageOptionsColumn(language, onSelect)
-    }
+    SettingsSectionHeader(title = stringResource(R.string.settings_language))
+    LanguageOptionsColumn(language, onSelect)
 }
 
 @Composable
@@ -179,33 +180,25 @@ private fun ToolsSections(
     onFloatingToggle: (Boolean) -> Unit,
     onOpenCodeEditor: () -> Unit
 ) {
-    Section(stringResource(R.string.floating_mode_title)) {
-        SettingsSwitchTile(
-            icon = Icons.Default.Layers,
+    SectionRows(title = stringResource(R.string.floating_mode_title)) {
+        SettingsSwitchRow(
             title = stringResource(R.string.floating_mode_title),
             subtitle = stringResource(R.string.floating_mode_desc),
+            icon = Icons.Default.Layers,
             checked = floatingActive,
             onCheckedChange = { enable ->
                 if (enable && !canUseOverlay) onPermission() else onFloatingToggle(enable)
             }
         )
     }
-    Section(stringResource(R.string.code_editor)) {
-        SettingsListTile(
-            leadingIcon = Icons.Default.Code,
+    SectionRows(title = stringResource(R.string.code_editor)) {
+        SettingsActionRow(
             title = stringResource(R.string.code_editor),
             subtitle = stringResource(R.string.code_editor_desc),
+            icon = Icons.Default.Code,
             onClick = onOpenCodeEditor
         )
     }
-}
-
-@Composable
-private fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant
-    )
 }
 
 @Composable

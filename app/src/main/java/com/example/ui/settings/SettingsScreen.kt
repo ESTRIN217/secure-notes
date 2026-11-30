@@ -1,38 +1,39 @@
 package com.example.ui.settings
 
-import android.app.Activity
-import android.os.Build
-import android.widget.Toast
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.AppConstants
+import com.example.BuildConfig
 import com.example.DarkModeOption
 import com.example.R
 import com.example.data.ai.AiBackend
-import androidx.compose.material3.TopAppBar
-import com.example.ui.floating.FloatingPermissionDialog
-import com.example.ui.viewmodel.AiViewModel
-import com.example.ui.theme.labelRes
-import com.example.ui.viewmodel.ThemeViewModel
-import com.example.util.FloatingBubbleManager
 
 // ---------------------------------------------------------------------------
 // Theme Dialog
@@ -61,24 +62,18 @@ fun ThemeDialog(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            SettingsCardGroup {
-                val options = listOf(
-                    Triple(DarkModeOption.SYSTEM, stringResource(R.string.settings_dark_mode_system), Icons.Default.BrightnessAuto),
-                    Triple(DarkModeOption.OFF, stringResource(R.string.settings_dark_mode_off), Icons.Default.LightMode),
-                    Triple(DarkModeOption.ON, stringResource(R.string.settings_dark_mode_on), Icons.Default.DarkMode)
-                )
-
+            val options = listOf(
+                Triple(DarkModeOption.SYSTEM, stringResource(R.string.settings_dark_mode_system), Icons.Default.BrightnessAuto),
+                Triple(DarkModeOption.OFF, stringResource(R.string.settings_dark_mode_off), Icons.Default.LightMode),
+                Triple(DarkModeOption.ON, stringResource(R.string.settings_dark_mode_on), Icons.Default.DarkMode)
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 options.forEachIndexed { index, (mode, label, icon) ->
-                    if (index > 0) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                        )
-                    }
                     ThemeOptionRow(
                         icon = icon,
                         label = label,
                         isSelected = mode == currentTheme,
+                        shape = groupedCardShape(index, options.size),
                         onClick = {
                             onThemeSelected(mode)
                             onDismiss()
@@ -90,39 +85,43 @@ fun ThemeDialog(
     }
 }
 
+/** Fila de selección: el check marca la opción elegida, sin flecha de navegación (spec 048, RF-391). */
 @Composable
 private fun ThemeOptionRow(
     icon: ImageVector,
     label: String,
     isSelected: Boolean,
+    shape: RoundedCornerShape,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        SettingsIconContainer(icon = icon, isSelected = isSelected)
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = FontWeight.SemiBold
-            ),
-            modifier = Modifier.weight(1f)
-        )
-
-        if (isSelected) {
-            Spacer(modifier = Modifier.width(12.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Icon(
-                imageVector = Icons.Default.Check,
+                imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = if (isSelected) MaterialTheme.colorScheme.primary
+                       else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
             )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            SelectedCheck(isSelected)
         }
     }
 }
@@ -184,24 +183,23 @@ fun AiBackendBottomSheet(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
 
-            SettingsCardGroup {
+            val count = if (BuildConfig.HAS_ON_DEVICE_AI) 2 else 1
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 BackendOption(
                     icon = Icons.Default.Wifi,
                     title = stringResource(R.string.ai_ollama),
                     subtitle = stringResource(R.string.ai_ollama_desc),
                     isSelected = currentBackend == AiBackend.OLLAMA,
+                    shape = groupedCardShape(0, count),
                     onClick = { onBackendSelected(AiBackend.OLLAMA) }
                 )
-                if (com.example.BuildConfig.HAS_ON_DEVICE_AI) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
+                if (BuildConfig.HAS_ON_DEVICE_AI) {
                     BackendOption(
                         icon = Icons.Default.PhoneAndroid,
                         title = stringResource(R.string.ai_ondevice),
                         subtitle = stringResource(R.string.ai_ondevice_desc),
                         isSelected = currentBackend == AiBackend.ON_DEVICE,
+                        shape = groupedCardShape(1, count),
                         onClick = { onBackendSelected(AiBackend.ON_DEVICE) }
                     )
                 }
@@ -210,37 +208,64 @@ fun AiBackendBottomSheet(
     }
 }
 
+/** Fila de selección de backend: conserva el check de la opción activa (spec 048, RF-391). */
 @Composable
 private fun BackendOption(
     icon: ImageVector,
     title: String,
     subtitle: String,
     isSelected: Boolean,
+    shape: RoundedCornerShape,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
     ) {
-        SettingsIconContainer(icon = icon, isSelected = isSelected)
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (isSelected) MaterialTheme.colorScheme.primary
+                       else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
             )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            SelectedCheck(isSelected)
         }
-        if (isSelected) {
-            Spacer(modifier = Modifier.width(12.dp))
-            Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        }
+    }
+}
+
+@Composable
+private fun SelectedCheck(isSelected: Boolean) {
+    if (isSelected) {
+        Spacer(modifier = Modifier.width(12.dp))
+        Icon(
+            imageVector = Icons.Default.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }

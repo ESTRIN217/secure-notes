@@ -59,8 +59,11 @@ class EditorInvariantsTest {
          * el `discardAction` que borra la fila que la sesión creó (RF-212), `hasContentToSave()` delega
          * en la pieza pura de «vacía» y nace `canPersistChanges()` para separar «hay contenido» de
          * «merece persistir» (una nota existente vaciada sí se guarda, RF-214).
+         *
+         * La spec 048 lo baja a **2283**: desaparecen los dos imports huérfanos de los widgets
+         * retirados (`SettingsCardGroup` y `SettingsSwitchTile`); el cuerpo del editor no cambia.
          */
-        const val MAX_LINEAS = 2285
+        const val MAX_LINEAS = 2283
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0

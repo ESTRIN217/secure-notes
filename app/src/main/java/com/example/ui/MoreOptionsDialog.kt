@@ -27,9 +27,10 @@ import androidx.compose.ui.window.Dialog
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.Note
-import com.example.ui.settings.SettingsCardGroup
-import com.example.ui.settings.SettingsListTile
-import com.example.ui.settings.SettingsSwitchTile
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.SettingsSwitchRow
+import com.example.ui.settings.groupedCardShape
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.exportMultipleToHtmlAsync
 import com.example.util.exportMultipleToTxt
@@ -111,14 +112,16 @@ fun MoreOptionsDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                SettingsCardGroup {
-                    SettingsSwitchTile(
-                        icon = Icons.Default.Shield,
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    SettingsSwitchRow(
                         title = stringResource(id = R.string.label_e2e_encryption),
                         subtitle = stringResource(
                             id = if (isPasswordSet) R.string.desc_e2e_encryption_enabled
                             else R.string.desc_e2e_encryption_disabled
                         ),
+                        icon = Icons.Default.Shield,
                         checked = isEncrypted,
                         onCheckedChange = {
                             if (!isPasswordSet) {
@@ -130,13 +133,14 @@ fun MoreOptionsDialog(
                             } else {
                                 onEncryptionChange(it)
                             }
-                        }
+                        },
+                        shape = groupedCardShape(0, 1)
                     )
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                SettingsCardGroup {
+                SettingsGroupedCard(index = 0, count = 1) {
                     val toggleShapes = IconButtonDefaults.toggleableShapes(
                         shape = IconButtonDefaults.mediumRoundShape,
                         pressedShape = IconButtonDefaults.mediumPressedShape,
@@ -144,9 +148,7 @@ fun MoreOptionsDialog(
                     )
                     val toggleSize = IconButtonDefaults.mediumContainerSize()
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -235,36 +237,34 @@ fun MoreOptionsDialog(
                 var exportingHtml by remember { mutableStateOf(false) }
                 val scope = rememberCoroutineScope()
 
-                SettingsCardGroup {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     shareFormats.forEachIndexed { index, (formatKey, icon, labelResId) ->
-                        if (index > 0) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
-                            )
-                        }
                         if (formatKey == "HTML" && exportingHtml) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(24.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text(
-                                    text = stringResource(id = labelResId),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
-                                )
+                            // Durante la exportación HTML se muestra el progreso en una tarjeta agrupada.
+                            SettingsGroupedCard(index = index, count = shareFormats.size) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    Text(
+                                        text = stringResource(id = labelResId),
+                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
+                                    )
+                                }
                             }
                         } else {
-                            SettingsListTile(
-                                leadingIcon = icon,
+                            SettingsActionRow(
                                 title = stringResource(id = labelResId),
+                                icon = icon,
                                 modifier = Modifier.testTag("share_format_${formatKey.lowercase()}_btn"),
+                                shape = groupedCardShape(index, shareFormats.size),
                                 onClick = {
                                     val notesToShare = listOf(decryptedNoteForShare)
                                     when (formatKey) {
@@ -283,7 +283,7 @@ fun MoreOptionsDialog(
                                                     onDismiss()
                                                 }
                                             }
-                                            return@SettingsListTile
+                                            return@SettingsActionRow
                                         }
                                         "JSON" -> exportSingleNoteToJson(context, decryptedNoteForShare.note, title, content)
                                     }

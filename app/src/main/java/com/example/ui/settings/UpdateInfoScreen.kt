@@ -14,11 +14,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -38,7 +35,6 @@ import com.estrin217.markdown.MarkdownText
 import com.example.ui.markdown.markdownColors
 import com.example.R
 import com.example.data.AppUpdateConfig
-import androidx.compose.material3.TopAppBar
 import com.example.ui.viewmodel.UpdaterViewModel
 import com.example.ui.viewmodel.UpdateDownloadState
 
@@ -49,7 +45,7 @@ fun UpdateInfoScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showChangelog by remember { mutableStateOf(false) }
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
     val installPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
@@ -116,13 +112,13 @@ fun UpdateInfoScreen(
         ) {
             // --- CURRENT VERSION ---
             item {
-                SettingsSectionTitle(title = stringResource(R.string.update_current_version))
+                SettingsSectionHeader(title = stringResource(R.string.update_current_version))
                 Spacer(modifier = Modifier.height(8.dp))
-                SettingsCardGroup {
-                    SettingsListTile(
-                        leadingIcon = Icons.Default.Info,
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
                         title = stringResource(R.string.update_current_version_label, uiState.currentVersion),
                         subtitle = stringResource(R.string.update_device_arch_foss, deviceArch),
+                        icon = Icons.Default.Info,
                         onClick = {}
                     )
                 }
@@ -130,39 +126,35 @@ fun UpdateInfoScreen(
 
             // --- UPDATE SETTINGS ---
             item {
-                SettingsSectionTitle(title = stringResource(R.string.update_settings_title))
+                SettingsSectionHeader(title = stringResource(R.string.update_settings_title))
                 Spacer(modifier = Modifier.height(8.dp))
-                SettingsCardGroup {
-                    Column {
-                        SettingsSwitchTile(
-                            title = stringResource(R.string.update_auto_check),
-                            icon = Icons.Default.Refresh,
-                            checked = uiState.autoUpdate,
-                            onCheckedChange = { viewModel.toggleAutoUpdate(it) }
-                        )
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                        SettingsSwitchTile(
-                            title = stringResource(R.string.update_notifications),
-                            icon = Icons.Default.NotificationsNone,
-                            subtitle = if (uiState.notifications && !uiState.notificationPermissionGranted) {
-                                stringResource(R.string.update_notifications_permission_missing)
-                            } else {
-                                null
-                            },
-                            checked = uiState.notifications &&
-                                (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || uiState.notificationPermissionGranted),
-                            onCheckedChange = { handleNotificationToggle(it) }
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.update_auto_check),
+                        icon = Icons.Default.Refresh,
+                        checked = uiState.autoUpdate,
+                        onCheckedChange = { viewModel.toggleAutoUpdate(it) },
+                        shape = groupedCardShape(0, 2)
+                    )
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.update_notifications),
+                        icon = Icons.Default.NotificationsNone,
+                        subtitle = if (uiState.notifications && !uiState.notificationPermissionGranted) {
+                            stringResource(R.string.update_notifications_permission_missing)
+                        } else {
+                            null
+                        },
+                        checked = uiState.notifications &&
+                            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || uiState.notificationPermissionGranted),
+                        onCheckedChange = { handleNotificationToggle(it) },
+                        shape = groupedCardShape(1, 2)
+                    )
                 }
             }
 
             // --- CHECK FOR UPDATES ---
             item {
-                SettingsSectionTitle(title = stringResource(R.string.update_check_now))
+                SettingsSectionHeader(title = stringResource(R.string.update_check_now))
                 Spacer(modifier = Modifier.height(8.dp))
                 val targetIcon = when {
                     uiState.isChecking -> Icons.Default.HourglassEmpty
@@ -174,17 +166,14 @@ fun UpdateInfoScreen(
                     uiState.hasUpdate -> stringResource(R.string.update_latest_version, uiState.latestVersion ?: "")
                     else -> stringResource(R.string.update_check_now)
                 }
-                SettingsCardGroup {
-                    SettingsListTile(
-                        leadingIcon = targetIcon,
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
                         title = targetTitle,
+                        icon = targetIcon,
                         trailingIcon = Icons.Default.ChevronRight,
                         onClick = {
                             if (uiState.hasUpdate) {
-                                val intent = android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse(AppUpdateConfig.releasesWebUrl)
-                                )
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateConfig.releasesWebUrl))
                                 context.startActivity(intent)
                             } else {
                                 viewModel.checkForUpdates()
@@ -197,22 +186,23 @@ fun UpdateInfoScreen(
             // --- DOWNLOAD & INSTALL ---
             if (uiState.hasUpdate) {
                 item {
-                    SettingsSectionTitle(title = stringResource(R.string.update_download_title))
+                    SettingsSectionHeader(title = stringResource(R.string.update_download_title))
                     Spacer(modifier = Modifier.height(8.dp))
-                    SettingsCardGroup {
-                        when (val state = uiState.downloadState) {
-                            UpdateDownloadState.Idle -> {
-                                SettingsListTile(
-                                    leadingIcon = Icons.Default.Download,
+                    when (val state = uiState.downloadState) {
+                        UpdateDownloadState.Idle -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                SettingsActionRow(
                                     title = stringResource(R.string.update_download_install),
                                     subtitle = stringResource(R.string.update_download_subtitle, AppUpdateConfig.GITHUB_REPO),
+                                    icon = Icons.Default.Download,
                                     trailingIcon = Icons.Default.ChevronRight,
                                     onClick = { viewModel.downloadAndInstall() }
                                 )
                             }
-                            is UpdateDownloadState.Downloading -> {
-                                SettingsListTile(
-                                    leadingIcon = Icons.Default.Sync,
+                        }
+                        is UpdateDownloadState.Downloading -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                SettingsActionRow(
                                     title = stringResource(R.string.update_downloading),
                                     subtitle = if (state.totalMb > 0) {
                                         stringResource(
@@ -224,30 +214,36 @@ fun UpdateInfoScreen(
                                     } else {
                                         stringResource(R.string.platform_unknown)
                                     },
+                                    icon = Icons.Default.Sync,
                                     trailingIcon = Icons.Default.Close,
-                                    onClick = { viewModel.cancelDownload() }
+                                    onClick = { viewModel.cancelDownload() },
+                                    shape = groupedCardShape(0, 2)
                                 )
-                                LinearProgressIndicator(
-                                    progress = { state.progress },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 24.dp, vertical = 8.dp)
-                                )
+                                SettingsGroupedCard(index = 1, count = 2) {
+                                    LinearProgressIndicator(
+                                        progress = { state.progress },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                             }
-                            UpdateDownloadState.PreparingInstall -> {
-                                SettingsListTile(
-                                    leadingIcon = Icons.Default.CheckCircle,
+                        }
+                        UpdateDownloadState.PreparingInstall -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                SettingsActionRow(
                                     title = stringResource(R.string.update_preparing_install),
+                                    icon = Icons.Default.CheckCircle,
                                     onClick = {}
                                 )
                             }
-                            is UpdateDownloadState.DownloadFailed -> {
-                                SettingsListTile(
-                                    leadingIcon = Icons.Default.Error,
+                        }
+                        is UpdateDownloadState.DownloadFailed -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                SettingsActionRow(
                                     title = stringResource(R.string.update_download_failed),
                                     subtitle = state.error,
-                                    onClick = { viewModel.checkForUpdates() },
-                                    trailingIcon = Icons.Default.Refresh
+                                    icon = Icons.Default.Error,
+                                    trailingIcon = Icons.Default.Refresh,
+                                    onClick = { viewModel.checkForUpdates() }
                                 )
                             }
                         }
@@ -258,11 +254,11 @@ fun UpdateInfoScreen(
             // --- INSTALL PERMISSION ---
             if (uiState.needsInstallPermission) {
                 item {
-                    SettingsCardGroup {
-                        SettingsListTile(
-                            leadingIcon = Icons.Default.Security,
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SettingsActionRow(
                             title = stringResource(R.string.update_install_permission_title),
                             subtitle = stringResource(R.string.update_install_permission_subtitle),
+                            icon = Icons.Default.Security,
                             trailingIcon = Icons.Default.ChevronRight,
                             onClick = {
                                 val intent = Intent(
@@ -279,10 +275,10 @@ fun UpdateInfoScreen(
             // --- ERROR ---
             if (uiState.updateError) {
                 item {
-                    SettingsCardGroup {
-                        SettingsListTile(
-                            leadingIcon = Icons.Default.Error,
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SettingsActionRow(
                             title = stringResource(R.string.update_check_failed),
+                            icon = Icons.Default.Error,
                             trailingIcon = Icons.Default.Refresh,
                             onClick = { viewModel.checkForUpdates() }
                         )
@@ -293,7 +289,7 @@ fun UpdateInfoScreen(
             // --- CHANGELOG ---
             if (uiState.hasUpdate && uiState.latestChangelog != null) {
                 item {
-                    SettingsCardGroup {
+                    SettingsGroupedCard(index = 0, count = 1) {
                         Column {
                             TextButton(
                                 onClick = { showChangelog = !showChangelog },

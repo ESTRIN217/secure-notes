@@ -8,7 +8,6 @@ import androidx.biometric.AuthenticationResult
 import androidx.biometric.AuthenticationResultCallback
 import androidx.biometric.AuthenticationRequest.Biometric.Strength
 import androidx.biometric.AuthenticationRequest.Companion.biometricRequest
-import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.compose.rememberAuthenticationLauncher
 import androidx.compose.foundation.layout.*
@@ -17,13 +16,11 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -35,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.AppConstants
 import com.example.AutoLockTimeout
-import androidx.compose.material3.TopAppBar
 import com.example.PasswordType
 import com.example.R
 import com.example.ui.viewmodel.NotesViewModel
@@ -127,19 +123,23 @@ fun PrivacySettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Security Status
+            // Estado de seguridad
             item {
-                SettingsSectionTitle(title = stringResource(R.string.label_e2e_encryption))
-                SettingsCardGroup {
+                SettingsSectionHeader(title = stringResource(R.string.label_e2e_encryption))
+                SettingsGroupedCard(index = 0, count = 1) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsIconContainer(
-                            icon = Icons.Default.Shield,
-                            isSelected = isPasswordSet
+                        Icon(
+                            imageVector = Icons.Default.Shield,
+                            contentDescription = null,
+                            tint = if (isPasswordSet) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
+                            modifier = Modifier.size(22.dp)
                         )
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
@@ -152,7 +152,11 @@ fun PrivacySettingsScreen(
                             Text(
                                 text = if (isPasswordSet) stringResource(R.string.security_active) else stringResource(R.string.setup_credentials),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isPasswordSet) Color(0xFF43A047) else MaterialTheme.colorScheme.error
+                                color = if (isPasswordSet) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                }
                             )
                         }
                     }
@@ -165,14 +169,9 @@ fun PrivacySettingsScreen(
                     // ==============================
                     // SETUP PASSWORD
                     // ==============================
-                    SettingsSectionTitle(title = stringResource(R.string.label_setup_password))
-                    SettingsCardGroup {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
+                    SettingsSectionHeader(title = stringResource(R.string.label_setup_password))
+                    SettingsGroupedCard(index = 0, count = 1) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             // Password type selector
                             Text(
                                 text = stringResource(R.string.password_type_label),
@@ -331,21 +330,18 @@ fun PrivacySettingsScreen(
                     // ==============================
                     // ACTIVE SECURITY
                     // ==============================
-                    SettingsSectionTitle(title = stringResource(R.string.security_active))
-                    SettingsCardGroup {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                    SettingsSectionHeader(title = stringResource(R.string.security_active))
+                    val hasBiometric = biometricManager.isBiometricAvailable()
+                    val cardCount = if (hasBiometric) 5 else 4
+                    val screenshotIndex = if (hasBiometric) 2 else 1
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        // Resumen del estado y del tipo de credencial
+                        SettingsGroupedCard(index = 0, count = cardCount) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF43A047),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
@@ -353,61 +349,67 @@ fun PrivacySettingsScreen(
                                     text = stringResource(R.string.security_active),
                                     style = MaterialTheme.typography.bodyLarge.copy(
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF43A047)
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 )
                             }
-
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                                 text = stringResource(
                                     if (passwordType == PasswordType.PIN) R.string.security_pin_type else R.string.security_password_type
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
 
-                            // Biometric toggle
-                            if (biometricManager.isBiometricAvailable()) {
-                                SettingsSwitchTile(
-                                    icon = Icons.Default.Fingerprint,
-                                    title = stringResource(R.string.biometric_unlock_label),
-                                    subtitle = stringResource(
-                                        if (isBiometricEnabled) R.string.biometric_enabled_desc else R.string.biometric_disabled_desc
-                                    ),
-                                    checked = isBiometricEnabled,
-                                    onCheckedChange = { enabled ->
-                                        if (enabled) {
-                                            pendingEnableBiometric = true
-                                        } else {
-                                            viewModel.setBiometricEnabled(false)
-                                        }
+                        // Biometría
+                        if (hasBiometric) {
+                            SettingsSwitchRow(
+                                icon = Icons.Default.Fingerprint,
+                                title = stringResource(R.string.biometric_unlock_label),
+                                subtitle = stringResource(
+                                    if (isBiometricEnabled) R.string.biometric_enabled_desc else R.string.biometric_disabled_desc
+                                ),
+                                checked = isBiometricEnabled,
+                                onCheckedChange = { enabled ->
+                                    if (enabled) {
+                                        pendingEnableBiometric = true
+                                    } else {
+                                        viewModel.setBiometricEnabled(false)
                                     }
-                                )
-                            }
-
-                            // Screenshot / Recents toggle
-                            SettingsSwitchTile(
-                                icon = Icons.Default.PhotoCamera,
-                                title = stringResource(R.string.screenshot_toggle_label),
-                                subtitle = stringResource(R.string.screenshot_toggle_desc),
-                                checked = screenshotEnabled,
-                                onCheckedChange = { viewModel.setScreenshotEnabled(it) }
+                                },
+                                shape = groupedCardShape(1, cardCount)
                             )
+                        }
 
-                            // Auto-lock timeout
-                            val autoLockTimeout by viewModel.autoLockTimeout.collectAsStateWithLifecycle()
-                            var showAutoLockDialog by remember { mutableStateOf(false) }
+                        // Capturas y recientes
+                        SettingsSwitchRow(
+                            icon = Icons.Default.PhotoCamera,
+                            title = stringResource(R.string.screenshot_toggle_label),
+                            subtitle = stringResource(R.string.screenshot_toggle_desc),
+                            checked = screenshotEnabled,
+                            onCheckedChange = { viewModel.setScreenshotEnabled(it) },
+                            shape = groupedCardShape(screenshotIndex, cardCount)
+                        )
 
+                        // Bloqueo automático
+                        val autoLockTimeout by viewModel.autoLockTimeout.collectAsStateWithLifecycle()
+                        var showAutoLockDialog by remember { mutableStateOf(false) }
+                        SettingsGroupedCard(index = screenshotIndex + 1, count = cardCount) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                SettingsIconContainer(
-                                    icon = Icons.Default.Timer,
-                                    isSelected = autoLockTimeout != 0L
+                                Icon(
+                                    imageVector = Icons.Default.Timer,
+                                    contentDescription = null,
+                                    tint = if (autoLockTimeout != 0L) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.size(22.dp)
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -432,6 +434,7 @@ fun PrivacySettingsScreen(
                                     )
                                 }
                             }
+                        }
 
                             if (showAutoLockDialog) {
                                 AlertDialog(
@@ -489,12 +492,12 @@ fun PrivacySettingsScreen(
                             var changeConfirmPasswordInput by remember { mutableStateOf("") }
                             var changePasswordError by remember { mutableStateOf<String?>(null) }
 
+                        SettingsGroupedCard(index = screenshotIndex + 2, count = cardCount) {
                             Button(
                                 onClick = { showChangePasswordDialog = true },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp)
-                                    .padding(horizontal = 12.dp),
+                                    .height(50.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.change_password))
@@ -620,7 +623,6 @@ fun PrivacySettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(50.dp)
-                                    .padding(horizontal = 12.dp)
                                     .testTag("remove_password_btn"),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                             ) {

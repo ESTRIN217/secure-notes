@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -95,7 +94,7 @@ fun DriveCloudSection(
         }
     }
 
-    SettingsSectionTitle(title = stringResource(R.string.backup_cloud_section))
+    SettingsSectionHeader(title = stringResource(R.string.backup_cloud_section))
     CloudSection(
         isDriveLinked = uiState.isDriveLinked,
         lastSyncTime = uiState.lastSyncTime,
@@ -130,10 +129,15 @@ private fun CloudSection(
     val colorScheme = MaterialTheme.colorScheme
     val isSyncing = syncStage != SyncStage.IDLE
 
-    SettingsCardGroup(modifier = modifier) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    SettingsGroupedCard(index = 0, count = 1, modifier = modifier) {
+        Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SettingsIconContainer(icon = Icons.Outlined.Cloud)
+                Icon(
+                    imageVector = Icons.Outlined.Cloud,
+                    contentDescription = null,
+                    tint = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,10 +147,18 @@ private fun CloudSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        SettingsBadge(
-                            text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
-                                   else stringResource(R.string.backup_e2ee_disabled_badge)
-                        )
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
+                                       else stringResource(R.string.backup_e2ee_disabled_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                     if (isDriveLinked && accountEmail != null) {
                         Text(
@@ -157,7 +169,7 @@ private fun CloudSection(
                     } else {
                         Text(
                             text = if (isDriveLinked) stringResource(R.string.drive_linked) else stringResource(R.string.drive_unlinked),
-                            color = if (isDriveLinked) Color(0xFF42A5F5) else colorScheme.onSurfaceVariant,
+                            color = if (isDriveLinked) colorScheme.primary else colorScheme.onSurfaceVariant,
                             fontSize = 12.sp
                         )
                     }

@@ -1,7 +1,9 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Note
@@ -18,7 +20,8 @@ import com.example.ui.chat.ATTACHMENT_FILE_ID
 import com.example.ui.chat.ATTACHMENT_NOTE_ID
 import com.example.ui.chat.AttachmentSource
 import com.example.ui.chat.attachmentSourceFor
-import com.example.ui.settings.SettingsListTile
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.groupedCardShape
 
 /**
  * Hoja modal de adjuntos del chat: **exactamente cuatro** opciones — «Nota», «Archivo», «System
@@ -59,25 +62,48 @@ fun AttachmentAiSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState
     ) {
+        // Cuatro filas consecutivas: cada una es su tarjeta, separadas 2 dp y sin divisores.
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            NoteTile(onDismiss = onDismiss, onPickNote = onPickNote)
-            FileTile(onDismiss = onDismiss, onPickFile = onPickFile)
-            SystemMessageTile(onDismiss = onDismiss, onOpen = onOpenSystemMessage)
-            ToolsTile(onDismiss = onDismiss, onOpen = onOpenTools)
+            NoteTile(
+                shape = groupedCardShape(0, 4),
+                onDismiss = onDismiss,
+                onPickNote = onPickNote
+            )
+            FileTile(
+                shape = groupedCardShape(1, 4),
+                onDismiss = onDismiss,
+                onPickFile = onPickFile
+            )
+            SystemMessageTile(
+                shape = groupedCardShape(2, 4),
+                onDismiss = onDismiss,
+                onOpen = onOpenSystemMessage
+            )
+            ToolsTile(
+                shape = groupedCardShape(3, 4),
+                onDismiss = onDismiss,
+                onOpen = onOpenTools
+            )
         }
     }
 }
 
 /** Azulejo «Nota» (RF-300): la fuente la decide `attachmentSourceFor` (RF-34, intacto). */
 @Composable
-private fun NoteTile(onDismiss: () -> Unit, onPickNote: () -> Unit) {
-    SettingsListTile(
-        leadingIcon = Icons.AutoMirrored.Filled.Note,
+private fun NoteTile(
+    shape: RoundedCornerShape,
+    onDismiss: () -> Unit,
+    onPickNote: () -> Unit
+) {
+    SettingsActionRow(
         title = stringResource(R.string.attach_note),
         subtitle = stringResource(R.string.attach_note_subtitle),
+        icon = Icons.AutoMirrored.Filled.Note,
         trailingIcon = Icons.Default.ChevronRight,
+        shape = shape,
         onClick = {
             when (attachmentSourceFor(ATTACHMENT_NOTE_ID)) {
                 AttachmentSource.NOTE -> {
@@ -94,12 +120,17 @@ private fun NoteTile(onDismiss: () -> Unit, onPickNote: () -> Unit) {
 
 /** Azulejo «Archivo» (RF-300): la fuente la decide `attachmentSourceFor` (RF-34, intacto). */
 @Composable
-private fun FileTile(onDismiss: () -> Unit, onPickFile: () -> Unit) {
-    SettingsListTile(
-        leadingIcon = Icons.AutoMirrored.Filled.InsertDriveFile,
+private fun FileTile(
+    shape: RoundedCornerShape,
+    onDismiss: () -> Unit,
+    onPickFile: () -> Unit
+) {
+    SettingsActionRow(
         title = stringResource(R.string.attach_file),
         subtitle = stringResource(R.string.attach_file_subtitle),
+        icon = Icons.AutoMirrored.Filled.InsertDriveFile,
         trailingIcon = Icons.Default.ChevronRight,
+        shape = shape,
         onClick = {
             when (attachmentSourceFor(ATTACHMENT_FILE_ID)) {
                 AttachmentSource.FILE -> {
@@ -115,12 +146,17 @@ private fun FileTile(onDismiss: () -> Unit, onPickFile: () -> Unit) {
 
 /** Azulejo «System Message» (RF-300, RF-301): cierra la hoja antes de abrir el editor del prompt. */
 @Composable
-private fun SystemMessageTile(onDismiss: () -> Unit, onOpen: () -> Unit) {
-    SettingsListTile(
-        leadingIcon = Icons.Default.EditNote,
+private fun SystemMessageTile(
+    shape: RoundedCornerShape,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit
+) {
+    SettingsActionRow(
         title = stringResource(R.string.attach_system_message),
         subtitle = stringResource(R.string.attach_system_message_subtitle),
+        icon = Icons.Default.EditNote,
         trailingIcon = Icons.Default.ChevronRight,
+        shape = shape,
         onClick = {
             onDismiss()
             onOpen()
@@ -130,12 +166,17 @@ private fun SystemMessageTile(onDismiss: () -> Unit, onOpen: () -> Unit) {
 
 /** Azulejo «Tools» (RF-300, RF-304): cierra la hoja antes de abrir el submenú de herramientas. */
 @Composable
-private fun ToolsTile(onDismiss: () -> Unit, onOpen: () -> Unit) {
-    SettingsListTile(
-        leadingIcon = Icons.Default.Build,
+private fun ToolsTile(
+    shape: RoundedCornerShape,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit
+) {
+    SettingsActionRow(
         title = stringResource(R.string.attach_tools),
         subtitle = stringResource(R.string.attach_tools_subtitle),
+        icon = Icons.Default.Build,
         trailingIcon = Icons.Default.ChevronRight,
+        shape = shape,
         onClick = {
             onDismiss()
             onOpen()
