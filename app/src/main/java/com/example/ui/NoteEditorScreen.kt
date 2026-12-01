@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,6 +66,7 @@ import com.example.ui.editor.setTagValue
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.tagValueOf
 import com.example.ui.editor.applyTransformForTag
+import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.editor.buildMatchRanges
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
@@ -297,6 +299,8 @@ fun NoteEditorScreen(
 
     val isKeyboardVisible = WindowInsets.isImeVisible
     val keyboardController = LocalSoftwareKeyboardController.current
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val isLargeScreen = remember(screenWidthDp) { isLargeScreenWidth(screenWidthDp) }
 
     fun executeAiAction(
         action: AiAction
@@ -1395,6 +1399,359 @@ fun NoteEditorScreen(
         if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection.first)
     }
 
+    @Composable
+    fun NoteEditorToolbar(toolbarModifier: Modifier = Modifier, inTopBar: Boolean = false) {
+        if (inTopBar) {
+                                EditorToolbarContent(
+                                    modifier = toolbarModifier,
+                                activeTextStyles = activeTextStyles,
+                                isSpeaking = isSpeaking,
+                                aiEnabled = aiEnabled,
+                                showAiPanel = showAiPanel,
+                                canUndo = historyIndex > 0,
+                                canRedo = historyIndex < history.lastIndex,
+                                onUndo = {
+                                    syncActiveBlock()
+                                    if (historyIndex > 0) {
+                                        historyIndex--
+                                        val prevBlocks = history[historyIndex]
+                                        blocks = prevBlocks
+                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                        toolbarActiveBlockIndex = idx
+                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                        activeSelection = text.length..text.length
+                                    }
+                                },
+                                onRedo = {
+                                    syncActiveBlock()
+                                    if (historyIndex < history.lastIndex) {
+                                        historyIndex++
+                                        val nextBlocks = history[historyIndex]
+                                        blocks = nextBlocks
+                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                        toolbarActiveBlockIndex = idx
+                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                        activeSelection = text.length..text.length
+                                    }
+                                },
+                                onToggleTag = { applyTag(it) },
+                                decreaseIndent = decreaseIndent,
+                                pasteFromClipboard = pasteFromClipboard,
+                                insertCurrentDate = insertCurrentDate,
+                                applyTagWithVal = { tag, value -> applyTagWithVal(tag, value) },
+                                onClearFormatting = {
+                                    pendingTypingStyle = null
+                                    val segs = activeSegments()
+                                    if (segs.isNotEmpty()) {
+                                        val plain = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        val selStart = activeSelection.first.coerceIn(0, plain.length)
+                                        val selEnd = activeSelection.last.coerceIn(0, plain.length).coerceAtLeast(selStart)
+                                        val start = if (selStart == selEnd) 0 else selStart
+                                        val end = if (selStart == selEnd) plain.length else selEnd
+                                        val newSegs = com.example.util.RichTextConverter.applySpanStyle(segs, start, end) {
+                                            it.copy(
+                                                bold = false, italic = false, underline = false, strikethrough = false,
+                                                code = false, colorHex = null, bgColorHex = null,
+                                                fontFamily = null, fontSizeSp = null,
+                                                baseline = com.example.data.model.TextBaseline.NORMAL
+                                            )
+                                        }
+                                        commitSegmentsWithSelection(newSegs, selStart)
+                                    }
+                                },
+                                onOpenMoreFormatting = { showMoreFormattingSheet = true },
+                                onOpenPalette = { showPaletteSheet = true },
+                                onTtsToggle = {
+                                    when {
+                                        isSpeaking -> {
+                                            tts?.stop()
+                                            ttsPaused = true
+                                            isSpeaking = false
+                                        }
+                                        ttsPaused -> {
+                                            speakTts(ttsParts, ttsPartIndex.coerceIn(0, (ttsParts.size - 1).coerceAtLeast(0)))
+                                        }
+                                        else -> {
+                                            val sel = activeSelection
+                                            val parts = if (sel.first != sel.last) {
+                                                val plain = com.example.util.RichTextConverter.segmentsToPlainText(activeSegments())
+                                                listOf(
+                                                    plain.substring(
+                                                        sel.first.coerceIn(0, plain.length),
+                                                        sel.last.coerceIn(sel.first, plain.length)
+                                                    )
+                                                )
+                                            } else {
+                                                com.example.util.buildTtsChunks(title, blocks)
+                                            }
+                                            val clean = parts.map { it.trim() }.filter { it.isNotBlank() }
+                                            if (clean.isEmpty()) {
+                                                Toast.makeText(context, context.getString(R.string.nothing_to_read), Toast.LENGTH_SHORT).show()
+                                            } else {
+                                                ttsParts = clean
+                                                ttsPartIndex = 0
+                                                ttsPaused = false
+                                                speakTts(clean, 0)
+                                            }
+                                        }
+                                    }
+                                },
+                                onOpenDrawing = {
+                                    insertDrawingBlock()
+                                },
+                                onOpenAttachments = { showVoiceFileSheet = true },
+                                onOpenAi = {
+                                    aiSelectionStart = activeSelection.first
+                                    aiSelectionEnd = activeSelection.last
+                                    if (activeSelection.first != activeSelection.last) {
+                                        showAiContextSheet = true
+                                    } else {
+                                        aiViewModel.attachNoteAsAttachment(noteId, title, content)
+                                        onNavigateToAiChat(noteId)
+                                    }
+                                },
+                                onToggleAiPanel = { showAiPanel = !showAiPanel },
+                                onToggleKeyboard = {
+                                    if (isKeyboardVisible) {
+                                        keyboardController?.hide()
+                                    } else {
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                onOpenbgFontColor = { showTextBgColorSheet = true },
+                                onOpenInlineLink = {
+                                    val cursor = toolbarActiveCursorOffset.coerceIn(0, toolbarParseResult.text.length)
+                                    val urlAtCursor = toolbarParseResult.text.getStringAnnotations("URL", cursor, cursor).firstOrNull()?.item
+                                    if (urlAtCursor != null) {
+                                        clickedUrlAddress = urlAtCursor
+                                        clickedUrlAbsoluteOffset = cursor
+                                        urlEditRange = null
+                                        showUrlDialog = true
+                                    } else {
+                                        inlineLinkMode = true
+                                        pageLinkTargetBlockIndex = -1
+                                        showNoteLinkPicker = true
+                                    }
+                                },
+                                onOpenEquation = { showEquationDialog = true },
+                                searchQuery = searchQuery,
+                                onSearchQueryChange = { searchQuery = it },
+                                matchCount = matchRanges.size,
+                                currentMatchIndex = currentMatchIndex,
+                                onPreviousMatch = {
+                                    if (matchRanges.isNotEmpty()) {
+                                        currentMatchIndex = (currentMatchIndex - 1 + matchRanges.size) % matchRanges.size
+                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                onNextMatch = {
+                                    if (matchRanges.isNotEmpty()) {
+                                        currentMatchIndex = (currentMatchIndex + 1) % matchRanges.size
+                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                caseSensitive = searchCaseSensitive,
+                                onCaseSensitiveChange = { searchCaseSensitive = it },
+                                fullWord = searchFullWord,
+                                onFullWordChange = { searchFullWord = it },
+                                onOpenFontSizeSheet = { showFontSizeSheet = true },
+                                onConvertBlock = {
+                                    convertBlockMode = true
+                                    showMoreFormattingSheet = true
+                                },
+                                onDeleteBlock = {
+                                    val deletedBlock = blocks.getOrNull(toolbarActiveBlockIndex)
+                                    deleteActiveBlock()
+                                    if (deletedBlock?.isLegacyDrawing == true) {
+                                        attachments = attachments.filterNot { it.type == "drawing" && it.path == deletedBlock.content }
+                                    }
+                                },
+                                onMoveBlockUp = { moveActiveBlockUp() },
+                                onMoveBlockDown = { moveActiveBlockDown() }
+                            )
+        } else {
+                                EditorToolbarContainer(
+                                    modifier = toolbarModifier,
+                                activeTextStyles = activeTextStyles,
+                                isSpeaking = isSpeaking,
+                                aiEnabled = aiEnabled,
+                                showAiPanel = showAiPanel,
+                                canUndo = historyIndex > 0,
+                                canRedo = historyIndex < history.lastIndex,
+                                onUndo = {
+                                    syncActiveBlock()
+                                    if (historyIndex > 0) {
+                                        historyIndex--
+                                        val prevBlocks = history[historyIndex]
+                                        blocks = prevBlocks
+                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                        toolbarActiveBlockIndex = idx
+                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                        activeSelection = text.length..text.length
+                                    }
+                                },
+                                onRedo = {
+                                    syncActiveBlock()
+                                    if (historyIndex < history.lastIndex) {
+                                        historyIndex++
+                                        val nextBlocks = history[historyIndex]
+                                        blocks = nextBlocks
+                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                        toolbarActiveBlockIndex = idx
+                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                        activeSelection = text.length..text.length
+                                    }
+                                },
+                                onToggleTag = { applyTag(it) },
+                                decreaseIndent = decreaseIndent,
+                                pasteFromClipboard = pasteFromClipboard,
+                                insertCurrentDate = insertCurrentDate,
+                                applyTagWithVal = { tag, value -> applyTagWithVal(tag, value) },
+                                onClearFormatting = {
+                                    pendingTypingStyle = null
+                                    val segs = activeSegments()
+                                    if (segs.isNotEmpty()) {
+                                        val plain = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                        val selStart = activeSelection.first.coerceIn(0, plain.length)
+                                        val selEnd = activeSelection.last.coerceIn(0, plain.length).coerceAtLeast(selStart)
+                                        val start = if (selStart == selEnd) 0 else selStart
+                                        val end = if (selStart == selEnd) plain.length else selEnd
+                                        val newSegs = com.example.util.RichTextConverter.applySpanStyle(segs, start, end) {
+                                            it.copy(
+                                                bold = false, italic = false, underline = false, strikethrough = false,
+                                                code = false, colorHex = null, bgColorHex = null,
+                                                fontFamily = null, fontSizeSp = null,
+                                                baseline = com.example.data.model.TextBaseline.NORMAL
+                                            )
+                                        }
+                                        commitSegmentsWithSelection(newSegs, selStart)
+                                    }
+                                },
+                                onOpenMoreFormatting = { showMoreFormattingSheet = true },
+                                onOpenPalette = { showPaletteSheet = true },
+                                onTtsToggle = {
+                                    when {
+                                        isSpeaking -> {
+                                            tts?.stop()
+                                            ttsPaused = true
+                                            isSpeaking = false
+                                        }
+                                        ttsPaused -> {
+                                            speakTts(ttsParts, ttsPartIndex.coerceIn(0, (ttsParts.size - 1).coerceAtLeast(0)))
+                                        }
+                                        else -> {
+                                            val sel = activeSelection
+                                            val parts = if (sel.first != sel.last) {
+                                                val plain = com.example.util.RichTextConverter.segmentsToPlainText(activeSegments())
+                                                listOf(
+                                                    plain.substring(
+                                                        sel.first.coerceIn(0, plain.length),
+                                                        sel.last.coerceIn(sel.first, plain.length)
+                                                    )
+                                                )
+                                            } else {
+                                                com.example.util.buildTtsChunks(title, blocks)
+                                            }
+                                            val clean = parts.map { it.trim() }.filter { it.isNotBlank() }
+                                            if (clean.isEmpty()) {
+                                                Toast.makeText(context, context.getString(R.string.nothing_to_read), Toast.LENGTH_SHORT).show()
+                                            } else {
+                                                ttsParts = clean
+                                                ttsPartIndex = 0
+                                                ttsPaused = false
+                                                speakTts(clean, 0)
+                                            }
+                                        }
+                                    }
+                                },
+                                onOpenDrawing = {
+                                    insertDrawingBlock()
+                                },
+                                onOpenAttachments = { showVoiceFileSheet = true },
+                                onOpenAi = {
+                                    aiSelectionStart = activeSelection.first
+                                    aiSelectionEnd = activeSelection.last
+                                    if (activeSelection.first != activeSelection.last) {
+                                        showAiContextSheet = true
+                                    } else {
+                                        aiViewModel.attachNoteAsAttachment(noteId, title, content)
+                                        onNavigateToAiChat(noteId)
+                                    }
+                                },
+                                onToggleAiPanel = { showAiPanel = !showAiPanel },
+                                onToggleKeyboard = {
+                                    if (isKeyboardVisible) {
+                                        keyboardController?.hide()
+                                    } else {
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                onOpenbgFontColor = { showTextBgColorSheet = true },
+                                onOpenInlineLink = {
+                                    val cursor = toolbarActiveCursorOffset.coerceIn(0, toolbarParseResult.text.length)
+                                    val urlAtCursor = toolbarParseResult.text.getStringAnnotations("URL", cursor, cursor).firstOrNull()?.item
+                                    if (urlAtCursor != null) {
+                                        clickedUrlAddress = urlAtCursor
+                                        clickedUrlAbsoluteOffset = cursor
+                                        urlEditRange = null
+                                        showUrlDialog = true
+                                    } else {
+                                        inlineLinkMode = true
+                                        pageLinkTargetBlockIndex = -1
+                                        showNoteLinkPicker = true
+                                    }
+                                },
+                                onOpenEquation = { showEquationDialog = true },
+                                searchQuery = searchQuery,
+                                onSearchQueryChange = { searchQuery = it },
+                                matchCount = matchRanges.size,
+                                currentMatchIndex = currentMatchIndex,
+                                onPreviousMatch = {
+                                    if (matchRanges.isNotEmpty()) {
+                                        currentMatchIndex = (currentMatchIndex - 1 + matchRanges.size) % matchRanges.size
+                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                onNextMatch = {
+                                    if (matchRanges.isNotEmpty()) {
+                                        currentMatchIndex = (currentMatchIndex + 1) % matchRanges.size
+                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
+                                        editorFocusRequester.requestFocus()
+                                    }
+                                },
+                                caseSensitive = searchCaseSensitive,
+                                onCaseSensitiveChange = { searchCaseSensitive = it },
+                                fullWord = searchFullWord,
+                                onFullWordChange = { searchFullWord = it },
+                                onOpenFontSizeSheet = { showFontSizeSheet = true },
+                                onConvertBlock = {
+                                    convertBlockMode = true
+                                    showMoreFormattingSheet = true
+                                },
+                                onDeleteBlock = {
+                                    val deletedBlock = blocks.getOrNull(toolbarActiveBlockIndex)
+                                    deleteActiveBlock()
+                                    if (deletedBlock?.isLegacyDrawing == true) {
+                                        attachments = attachments.filterNot { it.type == "drawing" && it.path == deletedBlock.content }
+                                    }
+                                },
+                                onMoveBlockUp = { moveActiveBlockUp() },
+                                onMoveBlockDown = { moveActiveBlockDown() }
+                            )
+        }
+    }
+
     BackHandler(onBack = handleSaveAndExit)
 
     Scaffold(
@@ -1405,7 +1762,11 @@ fun NoteEditorScreen(
           Column {
             tabBarContent()
             TopAppBar(
-            title = {},
+            title = {
+              if (isLargeScreen) {
+                NoteEditorToolbar(toolbarModifier = Modifier.fillMaxWidth(), inTopBar = true)
+              }
+            },
             navigationIcon = {
               IconButton(onClick = handleSaveAndExit) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -1423,186 +1784,14 @@ fun NoteEditorScreen(
           }
         },
       bottomBar = {
-        if (isKeyboardVisible) {
-                    EditorToolbarContainer(
-                        // El inset vive UNA vez, en el bottomBar: `ime` gana con el teclado abierto,
-                        // `navigationBars` con el teclado cerrado. El `Box` de contenido ya no repite
-                        // el `imePadding()`, que además duplicaba el `innerPadding` del Scaffold.
-                        modifier = Modifier.windowInsetsPadding(
-                            WindowInsets.ime.union(WindowInsets.navigationBars)
-                        ),
-                    activeTextStyles = activeTextStyles,
-                    isSpeaking = isSpeaking,
-                    aiEnabled = aiEnabled,
-                    showAiPanel = showAiPanel,
-                    canUndo = historyIndex > 0,
-                    canRedo = historyIndex < history.lastIndex,
-                    onUndo = {
-                        syncActiveBlock()
-                        if (historyIndex > 0) {
-                            historyIndex--
-                            val prevBlocks = history[historyIndex]
-                            blocks = prevBlocks
-                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                            toolbarActiveBlockIndex = idx
-                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                            activeSelection = text.length..text.length
-                        }
-                    },
-                    onRedo = {
-                        syncActiveBlock()
-                        if (historyIndex < history.lastIndex) {
-                            historyIndex++
-                            val nextBlocks = history[historyIndex]
-                            blocks = nextBlocks
-                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                            toolbarActiveBlockIndex = idx
-                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                            activeSelection = text.length..text.length
-                        }
-                    },
-                    onToggleTag = { applyTag(it) },
-                    decreaseIndent = decreaseIndent,
-                    pasteFromClipboard = pasteFromClipboard,
-                    insertCurrentDate = insertCurrentDate,
-                    applyTagWithVal = { tag, value -> applyTagWithVal(tag, value) },
-                    onClearFormatting = {
-                        pendingTypingStyle = null
-                        val segs = activeSegments()
-                        if (segs.isNotEmpty()) {
-                            val plain = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                            val selStart = activeSelection.first.coerceIn(0, plain.length)
-                            val selEnd = activeSelection.last.coerceIn(0, plain.length).coerceAtLeast(selStart)
-                            val start = if (selStart == selEnd) 0 else selStart
-                            val end = if (selStart == selEnd) plain.length else selEnd
-                            val newSegs = com.example.util.RichTextConverter.applySpanStyle(segs, start, end) {
-                                it.copy(
-                                    bold = false, italic = false, underline = false, strikethrough = false,
-                                    code = false, colorHex = null, bgColorHex = null,
-                                    fontFamily = null, fontSizeSp = null,
-                                    baseline = com.example.data.model.TextBaseline.NORMAL
-                                )
-                            }
-                            commitSegmentsWithSelection(newSegs, selStart)
-                        }
-                    },
-                    onOpenMoreFormatting = { showMoreFormattingSheet = true },
-                    onOpenPalette = { showPaletteSheet = true },
-                    onTtsToggle = {
-                        when {
-                            isSpeaking -> {
-                                tts?.stop()
-                                ttsPaused = true
-                                isSpeaking = false
-                            }
-                            ttsPaused -> {
-                                speakTts(ttsParts, ttsPartIndex.coerceIn(0, (ttsParts.size - 1).coerceAtLeast(0)))
-                            }
-                            else -> {
-                                val sel = activeSelection
-                                val parts = if (sel.first != sel.last) {
-                                    val plain = com.example.util.RichTextConverter.segmentsToPlainText(activeSegments())
-                                    listOf(
-                                        plain.substring(
-                                            sel.first.coerceIn(0, plain.length),
-                                            sel.last.coerceIn(sel.first, plain.length)
-                                        )
-                                    )
-                                } else {
-                                    com.example.util.buildTtsChunks(title, blocks)
-                                }
-                                val clean = parts.map { it.trim() }.filter { it.isNotBlank() }
-                                if (clean.isEmpty()) {
-                                    Toast.makeText(context, context.getString(R.string.nothing_to_read), Toast.LENGTH_SHORT).show()
-                                } else {
-                                    ttsParts = clean
-                                    ttsPartIndex = 0
-                                    ttsPaused = false
-                                    speakTts(clean, 0)
-                                }
-                            }
-                        }
-                    },
-                    onOpenDrawing = {
-                        insertDrawingBlock()
-                    },
-                    onOpenAttachments = { showVoiceFileSheet = true },
-                    onOpenAi = {
-                        aiSelectionStart = activeSelection.first
-                        aiSelectionEnd = activeSelection.last
-                        if (activeSelection.first != activeSelection.last) {
-                            showAiContextSheet = true
-                        } else {
-                            aiViewModel.attachNoteAsAttachment(noteId, title, content)
-                            onNavigateToAiChat(noteId)
-                        }
-                    },
-                    onToggleAiPanel = { showAiPanel = !showAiPanel },
-                    onToggleKeyboard = {
-                        if (isKeyboardVisible) {
-                            keyboardController?.hide()
-                        } else {
-                            editorFocusRequester.requestFocus()
-                        }
-                    },
-                    onOpenbgFontColor = { showTextBgColorSheet = true },
-                    onOpenInlineLink = {
-                        val cursor = toolbarActiveCursorOffset.coerceIn(0, toolbarParseResult.text.length)
-                        val urlAtCursor = toolbarParseResult.text.getStringAnnotations("URL", cursor, cursor).firstOrNull()?.item
-                        if (urlAtCursor != null) {
-                            clickedUrlAddress = urlAtCursor
-                            clickedUrlAbsoluteOffset = cursor
-                            urlEditRange = null
-                            showUrlDialog = true
-                        } else {
-                            inlineLinkMode = true
-                            pageLinkTargetBlockIndex = -1
-                            showNoteLinkPicker = true
-                        }
-                    },
-                    onOpenEquation = { showEquationDialog = true },
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { searchQuery = it },
-                    matchCount = matchRanges.size,
-                    currentMatchIndex = currentMatchIndex,
-                    onPreviousMatch = {
-                        if (matchRanges.isNotEmpty()) {
-                            currentMatchIndex = (currentMatchIndex - 1 + matchRanges.size) % matchRanges.size
-                            setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                            editorFocusRequester.requestFocus()
-                        }
-                    },
-                    onNextMatch = {
-                        if (matchRanges.isNotEmpty()) {
-                            currentMatchIndex = (currentMatchIndex + 1) % matchRanges.size
-                            setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                            editorFocusRequester.requestFocus()
-                        }
-                    },
-                    caseSensitive = searchCaseSensitive,
-                    onCaseSensitiveChange = { searchCaseSensitive = it },
-                    fullWord = searchFullWord,
-                    onFullWordChange = { searchFullWord = it },
-                    onOpenFontSizeSheet = { showFontSizeSheet = true },
-                    onConvertBlock = {
-                        convertBlockMode = true
-                        showMoreFormattingSheet = true
-                    },
-                    onDeleteBlock = {
-                        val deletedBlock = blocks.getOrNull(toolbarActiveBlockIndex)
-                        deleteActiveBlock()
-                        if (deletedBlock?.isLegacyDrawing == true) {
-                            attachments = attachments.filterNot { it.type == "drawing" && it.path == deletedBlock.content }
-                        }
-                    },
-                    onMoveBlockUp = { moveActiveBlockUp() },
-                    onMoveBlockDown = { moveActiveBlockDown() }
-                )
-              }
+        if (!isLargeScreen && isKeyboardVisible) {
+            NoteEditorToolbar(
+                toolbarModifier = Modifier.windowInsetsPadding(
+                    WindowInsets.ime.union(WindowInsets.navigationBars)
+                ),
+                inTopBar = false
+            )
+        }
       }
     ) { innerPadding ->
         val isDark = isSystemInDarkTheme()

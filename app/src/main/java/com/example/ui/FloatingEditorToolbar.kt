@@ -92,6 +92,10 @@ enum class EditorToolbarMode {
     SEARCH
 }
 
+/**
+ * Contenedor compacto (móvil): envuelve el contenido en una [HorizontalFloatingToolbar] M3 Expressive.
+ * En tablet/PC el contenido se coloca en el TopAppBar vía [EditorToolbarContent].
+ */
 @Composable
 fun EditorToolbarContainer(
     modifier: Modifier = Modifier,
@@ -136,16 +140,110 @@ fun EditorToolbarContainer(
     onMoveBlockUp: () -> Unit,
     onMoveBlockDown: () -> Unit
 ) {
+    HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = modifier
+            .fillMaxWidth(0.95f)
+            .padding(bottom = 8.dp),
+        colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
+        contentPadding = FloatingToolbarDefaults.ContentPadding,
+    ) {
+        EditorToolbarContent(
+            activeTextStyles = activeTextStyles,
+            isSpeaking = isSpeaking,
+            aiEnabled = aiEnabled,
+            showAiPanel = showAiPanel,
+            canUndo = canUndo,
+            canRedo = canRedo,
+            onUndo = onUndo,
+            onRedo = onRedo,
+            onToggleTag = onToggleTag,
+            onClearFormatting = onClearFormatting,
+            onOpenMoreFormatting = onOpenMoreFormatting,
+            onOpenPalette = onOpenPalette,
+            onTtsToggle = onTtsToggle,
+            onOpenDrawing = onOpenDrawing,
+            onOpenAttachments = onOpenAttachments,
+            onOpenAi = onOpenAi,
+            onToggleAiPanel = onToggleAiPanel,
+            onToggleKeyboard = onToggleKeyboard,
+            onOpenbgFontColor = onOpenbgFontColor,
+            onOpenInlineLink = onOpenInlineLink,
+            onOpenEquation = onOpenEquation,
+            searchQuery = searchQuery,
+            onSearchQueryChange = onSearchQueryChange,
+            matchCount = matchCount,
+            currentMatchIndex = currentMatchIndex,
+            onPreviousMatch = onPreviousMatch,
+            onNextMatch = onNextMatch,
+            caseSensitive = caseSensitive,
+            onCaseSensitiveChange = onCaseSensitiveChange,
+            fullWord = fullWord,
+            onFullWordChange = onFullWordChange,
+            decreaseIndent = decreaseIndent,
+            pasteFromClipboard = pasteFromClipboard,
+            insertCurrentDate = insertCurrentDate,
+            applyTagWithVal = applyTagWithVal,
+            onOpenFontSizeSheet = onOpenFontSizeSheet,
+            onConvertBlock = onConvertBlock,
+            onDeleteBlock = onDeleteBlock,
+            onMoveBlockUp = onMoveBlockUp,
+            onMoveBlockDown = onMoveBlockDown
+        )
+    }
+}
+
+/**
+ * Contenido de la toolbar (modos MAIN/TEXT_FORMAT/SEARCH) sin contenedor flotante.
+ * Se reutiliza en el [HorizontalFloatingToolbar] de móvil y en el TopAppBar de tablet/PC.
+ */
+@Composable
+fun EditorToolbarContent(
+    modifier: Modifier = Modifier,
+    activeTextStyles: Set<String>,
+    isSpeaking: Boolean,
+    aiEnabled: Boolean,
+    showAiPanel: Boolean,
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onUndo: () -> Unit,
+    onRedo: () -> Unit,
+    onToggleTag: (String) -> Unit,
+    onClearFormatting: () -> Unit,
+    onOpenMoreFormatting: () -> Unit,
+    onOpenPalette: () -> Unit,
+    onTtsToggle: () -> Unit,
+    onOpenDrawing: () -> Unit,
+    onOpenAttachments: () -> Unit,
+    onOpenAi: () -> Unit,
+    onToggleAiPanel: () -> Unit,
+    onToggleKeyboard: () -> Unit,
+    onOpenbgFontColor: () -> Unit,
+    onOpenInlineLink: () -> Unit,
+    onOpenEquation: () -> Unit,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    matchCount: Int,
+    currentMatchIndex: Int,
+    onPreviousMatch: () -> Unit,
+    onNextMatch: () -> Unit,
+    caseSensitive: Boolean,
+    onCaseSensitiveChange: (Boolean) -> Unit,
+    fullWord: Boolean,
+    onFullWordChange: (Boolean) -> Unit,
+    decreaseIndent: () -> Unit,
+    pasteFromClipboard: () -> Unit,
+    insertCurrentDate: () -> Unit,
+    applyTagWithVal: (String, String) -> Unit,
+    onOpenFontSizeSheet: () -> Unit,
+    onConvertBlock: () -> Unit,
+    onDeleteBlock: () -> Unit,
+    onMoveBlockUp: () -> Unit,
+    onMoveBlockDown: () -> Unit
+) {
     var currentMode by remember { mutableStateOf(EditorToolbarMode.MAIN) }
 
-    HorizontalFloatingToolbar(
-    expanded = true,
-    modifier = modifier
-      .fillMaxWidth(0.95f)
-        .padding(bottom = 8.dp),
-    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
-    scrollBehavior = null
-    ) {
+    androidx.compose.foundation.layout.Box(modifier = modifier.fillMaxWidth()) {
         when (currentMode) {
             EditorToolbarMode.MAIN -> FloatingEditorToolbar(
                 aiEnabled = aiEnabled,
