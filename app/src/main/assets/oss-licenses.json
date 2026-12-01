@@ -5,7 +5,7 @@
   "libraries": [
     {
       "name": "Kotlin (stdlib, plugin Compose)",
-      "version": "2.4.10",
+      "version": "2.4.21",
       "license": "Apache-2.0",
       "copyright": "JetBrains",
       "url": "https://github.com/JetBrains/kotlin/blob/master/license/LICENSE",
@@ -13,7 +13,7 @@
     },
     {
       "name": "Jetpack Compose (BOM: ui, runtime, activity-compose, lifecycle, navigation)",
-      "version": "BOM 2026.09.00, activity 1.13.0, lifecycle 2.11.0, navigation 2.9.8",
+      "version": "BOM 2026.11.01, activity 1.13.0, lifecycle 2.11.1, navigation 2.9.8",
       "license": "Apache-2.0",
       "copyright": "Google / AOSP",
       "url": "https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt",
@@ -21,7 +21,7 @@
     },
     {
       "name": "Material 3 + Material Icons + window-size-class + adaptive + adaptive-navigation",
-      "version": "1.5.0-alpha28",
+      "version": "1.5.0",
       "license": "Apache-2.0",
       "copyright": "Google",
       "url": "https://github.com/material-components/material-components-android/blob/master/LICENSE",
@@ -29,7 +29,7 @@
     },
     {
       "name": "AndroidX base (core-ktx, lifecycle-runtime-ktx, fragment-compose)",
-      "version": "core-ktx 1.19.0, lifecycle 2.11.0, fragment-compose 1.8.6",
+      "version": "core-ktx 1.19.1, lifecycle 2.11.1, fragment-compose 1.9.1",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt",
@@ -45,7 +45,7 @@
     },
     {
       "name": "Room (runtime, ktx)",
-      "version": "2.8.4",
+      "version": "2.8.5",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://developer.android.com/jetpack/androidx/releases/room",
@@ -61,7 +61,7 @@
     },
     {
       "name": "WorkManager",
-      "version": "2.11.2",
+      "version": "2.12.0",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://developer.android.com/jetpack/androidx/releases/work",
@@ -69,7 +69,7 @@
     },
     {
       "name": "Biometric (+ biometric-compose)",
-      "version": "1.4.0-alpha07",
+      "version": "1.4.0-rc01",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://developer.android.com/jetpack/androidx/releases/biometric",
@@ -93,7 +93,7 @@
     },
     {
       "name": "OkHttp",
-      "version": "5.4.0",
+      "version": "5.5.1",
       "license": "Apache-2.0",
       "copyright": "Square",
       "url": "https://github.com/square/okhttp/blob/master/LICENSE.txt",
@@ -109,7 +109,7 @@
     },
     {
       "name": "Media3 (exoplayer, ui, common, hls)",
-      "version": "1.7.1",
+      "version": "1.11.1",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://github.com/androidx/media/blob/release/LICENSE",
@@ -117,7 +117,7 @@
     },
     {
       "name": "PDF Viewer (viewer, viewer-fragment, document-service, compose)",
-      "version": "1.0.0-alpha19",
+      "version": "1.0.0-alpha19 (fragment 1.0.0-beta01)",
       "license": "Apache-2.0",
       "copyright": "AOSP",
       "url": "https://github.com/androidx/androidx/blob/androidx-main/pdf/pdf-viewer/build.gradle",
@@ -141,7 +141,7 @@
     },
     {
       "name": "LaTeX (base, parser, renderer)",
-      "version": "1.5.4",
+      "version": "1.8.1",
       "license": "MIT",
       "copyright": "huarangmeng (c) 2026",
       "url": "https://github.com/huarangmeng/latex/blob/master/LICENSE",
@@ -173,7 +173,7 @@
     },
     {
       "name": "Play Services Auth + GoogleId + credentials-play-services-auth",
-      "version": "auth 21.6.0, googleid 1.2.0, creds-psa 1.6.0",
+      "version": "auth 22.0.0, googleid 1.2.1, creds-psa 1.6.0",
       "license": "Propietaria (Android SDK License)",
       "copyright": "Google",
       "url": "https://developer.android.com/studio/terms.html",

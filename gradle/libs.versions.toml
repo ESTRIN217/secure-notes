@@ -1,23 +1,23 @@
 [versions]
-agp = "9.4.1"
-coreKtx = "1.19.0"
-junit = "6.1.2"
+agp = "9.5.1"
+coreKtx = "1.19.1"
+junit = "6.1.3"
 # JUnit 4 es el framework con el que están escritas todas las pruebas del repo. `junit` (arriba) es el de
 # Jupiter, que no llega al classpath de ejecución sin `useJUnitPlatform()`; este alias existe para que un módulo
 # **puro** (sin Robolectric, que es lo que arrastraba el 4 de forma transitiva) pueda declarar el suyo.
 junit4 = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
-lifecycleRuntimeKtx = "2.11.0"
-lifecycleViewmodelCompose = "2.11.0"
-lifecycleRuntimeCompose = "2.11.0"
+lifecycleRuntimeKtx = "2.11.1"
+lifecycleViewmodelCompose = "2.11.1"
+lifecycleRuntimeCompose = "2.11.1"
 activityCompose = "1.13.0"
-kotlin = "2.4.20"
-composeBom = "2026.09.00"
-googleDevtoolsKsp = "2.3.12"
-roomRuntime = "2.8.4"
-roomKtx = "2.8.4"
-roomCompiler = "2.8.4"
+kotlin = "2.4.21"
+composeBom = "2026.11.01"
+googleDevtoolsKsp = "2.3.14"
+roomRuntime = "2.8.5"
+roomKtx = "2.8.5"
+roomCompiler = "2.8.5"
 kotlinxCoroutinesTest = "1.11.0"
 core = "1.7.0"
 runner = "1.7.0"
@@ -25,24 +25,24 @@ coilCompose = "3.6.3"
 kotlinxCoroutinesAndroid = "1.11.0"
 kotlinxCoroutinesCore = "1.11.0"
 securityCrypto = "1.1.0"
-playServicesAuth = "21.6.0"
-okhttp = "5.4.0"
-datastorePreferences = "1.2.1"
-robolectric = "4.17"
-roborazzi = "1.68.0"
-orgJson = "20240303"
+playServicesAuth = "22.0.0"
+okhttp = "5.5.1"
+datastorePreferences = "1.3.0"
+robolectric = "4.18.1"
+roborazzi = "1.80.0"
+orgJson = "20260814"
 secretsGradlePlugin = "2.0.1"
-googleServices = "4.5.0"
-latex = "1.5.4"
-workRuntimeKtx = "2.11.2"
-biometric = "1.4.0-alpha07"
-biometricCompose = "1.4.0-alpha07"
+googleServices = "4.6.0"
+latex = "1.8.1"
+workRuntimeKtx = "2.12.0"
+biometric = "1.4.0-rc01"
+biometricCompose = "1.4.0-rc01"
 credentials = "1.6.0"
 
 credentialsPlayServicesAuth = "1.6.0"
-googleId = "1.2.0"
-material3 = "1.5.0-alpha28"
-media3 = "1.7.1"
+googleId = "1.2.1"
+material3 = "1.5.0"
+media3 = "1.11.1"
 glance = "1.3.0-alpha02"
 # commonmark-java ya **no se declara**: la spec 019 quito las tres declaraciones de `:editor-de-codigo`
 # al borrarse el generador de HTML. Sigue dentro del APK, y ahora **por una sola via**: `markwon-core`
@@ -119,12 +119,12 @@ googleid = { group = "com.google.android.libraries.identity.googleid", name = "g
 androidx-work-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtx" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 androidx-biometric-compose = { group = "androidx.biometric", name = "biometric-compose", version.ref = "biometricCompose" }
-androidx-pdf-viewer-fragment = { group = "androidx.pdf", name = "pdf-viewer-fragment", version = "1.0.0-alpha04" }
+androidx-pdf-viewer-fragment = { group = "androidx.pdf", name = "pdf-viewer-fragment", version = "1.0.0-beta01" }
 androidx-media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
 androidx-media3-ui = { group = "androidx.media3", name = "media3-ui", version.ref = "media3" }
 androidx-media3-common = { group = "androidx.media3", name = "media3-common", version.ref = "media3" }
 androidx-media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
-androidx-fragment-compose = { group = "androidx.fragment", name = "fragment-compose", version = "1.8.6" }
+androidx-fragment-compose = { group = "androidx.fragment", name = "fragment-compose", version = "1.9.1" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 

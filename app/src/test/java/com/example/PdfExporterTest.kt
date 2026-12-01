@@ -32,7 +32,7 @@ import java.io.OutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36])
+@Config(sdk = [37])
 class PdfExporterTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()

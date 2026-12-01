@@ -69,7 +69,7 @@ fun EditableTextBlock(
 
 ### Comportamientos internos a respetar
 
-- **Backspace en campo vacío** (orden de precedencia, `EditableTextBlock.kt:330`):
+- **Backspace en campo vacío** (orden de precedencia, `EditableTextBlock.kt:416`):
   1. `onEmptyBackspace != null` → se invoca (p. ej. checklist convierte a TEXT en lugar de borrar).
   2. `blockType in exitOnEmptyTypes` → `onConvertToText()` (HEADING/listas → texto).
   3. si no → `onDeleteBlock()` (fusiona con el bloque anterior).
@@ -153,7 +153,7 @@ Checklist de una integración completa:
 6. **`NoteEditorScreen`** — inserción real (handler del comando), `refreshXxxMeta` si aplica (p. ej. `refreshBookmarkMeta`), y persistencia.
 7. **Render en preview** — `NoteContentBlock.RenderContent`/`NoteContentBlockRenderer` y `NoteContentBlockConverter` (lista de notas).
 8. **Exportadores** — rama en `MarkdownConverter`/`HtmlConverter` (o `RichTextConverter.blocksToMarkdown/Html`) y `util/export/*`.
-9. **Tests** — al menos un test de round-trip de serialización del `meta`/`richTextJson` (patrón: `FileBlockMetaTest`, `BookmarkBlockMetaTest`, `ChecklistBlockTest`). Los tests de screenshot requieren `@GraphicsMode(NATIVE)` + `@Config(sdk = [36])`.
+9. **Tests** — al menos un test de round-trip de serialización del `meta`/`richTextJson` (patrón: `FileBlockMetaTest`, `BookmarkBlockMetaTest`, `ChecklistBlockTest`). Los tests de screenshot requieren `@GraphicsMode(NATIVE)` + `@Config(sdk = [37])`.
 
 ### Convenciones
 
@@ -168,7 +168,7 @@ Checklist de una integración completa:
 
 - **Room**: `.fallbackToDestructiveMigration()` — un cambio de esquema borra datos en silencio.
 - **Configuration cache**: invalidar con `./gradlew clean --no-configuration-cache` si el build actúa raro.
-- **KSP** (Room): los cambios de anotaciones requieren build limpio (`kotlin.incremental=false`).
+- **KSP** (Room): `kotlin.incremental=true`; si deja código obsoleto, haz `clean --no-configuration-cache` puntual, **no** desactivar el incremental.
 - **Tests**: los de Robolectric fallan en entornos sin runtime nativo (`DefaultNativeRuntimeLoader`) — es ambiental, no del código. Los tests de lógica pura (serialización, conversión) corren en JVM sin Robolectric.
 - **Escapar llaves en regex**: el motor ICU de Android crashea con `}` sin escapar (bug visto en `DrawingStrokeCodec`).
 - **Enlaces inline**: para que un enlace sea clickeable en modo edición hace falta `LinkAnnotation.Url` en el `visualTransformation` de `EditableTextBlock`, no solo en solo lectura.

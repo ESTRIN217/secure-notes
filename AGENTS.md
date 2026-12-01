@@ -25,28 +25,34 @@
 ```
 
 - **Unit tests**: `app/src/test/java/` — JUnit 4 + Robolectric + Roborazzi.
-- **Screenshot tests** (Roborazzi) output to `app/src/test/screenshots/` and require `@GraphicsMode(GraphicsMode.Mode.NATIVE)` + `@Config(sdk = [36])` (sdk = targetSdk, not compileSdk).
+- **Screenshot tests** (Roborazzi) output to `app/src/test/screenshots/` and require `@GraphicsMode(GraphicsMode.Mode.NATIVE)` + `@Config(sdk = [37])` (sdk = targetSdk, not compileSdk).
 - Room uses KSP — annotation processing changes require a clean build.
 - No instrumented tests (`connectedCheck`) usable without a device/emulator.
 - La tarea de pruebas **compila y ejecuta**: `:app:compileDebugUnitTestKotlin --rerun` → `BUILD SUCCESSFUL`
   (la nota que la daba por rota, por `PdfExporterTest` y `WidgetNotesTest`, era falsa: sus llamadas
-  coinciden con las firmas reales). ⚠️ La suite **con entorno de pruebas no se ejecuta en esta plataforma**:
-  `./gradlew test` falla en `:app`, y **38** de los fallos son de plataforma —
-  `java.lang.AssertionError at DefaultNativeRuntimeLoader.java:212`, porque **Robolectric no tiene runtime
-  nativo para `linux/aarch64`**. Medido en la spec 032: **868 tests, 38 fallos, 0 errores, 0 omitidos** —
-  los 38 son todos de plataforma. Los antiguos «3 preexistentes» (`HtmlExportMediaTest`,
+  coinciden con las firmas reales). ⚠️ **Medición histórica (spec 032)**: en `linux/aarch64`
+  `./gradlew test` daba **868 tests, 38 fallos, 0 errores, 0 omitidos**, todos
+  `java.lang.AssertionError at DefaultNativeRuntimeLoader.java:212` (Robolectric 4.17 no tenía
+  runtime nativo para esa arquitectura). Los antiguos «3 preexistentes» (`HtmlExportMediaTest`,
   `OnDeviceModelSourceTest`, la comparación `huggingface.co`) **ya pasan**. **La suite completa sí está
   verificada en verde, pero en un host `x86_64`** (codespace): la spec 002 cerró `./gradlew test` con
-  **842 tests, 0 fallos y 0 omitidos**. En `linux/aarch64` (este host) siguen los 38 de plataforma.
+  **842 tests, 0 fallos y 0 omitidos**. **Estado actual (2026-11-30)**: con Robolectric 4.18.1 los
+  tests aislados sí corren aquí; la suite completa aborta con SIGABRT en `GreetingScreenshotTest`
+  (Roborazzi 1.80, `GraphicsMode.NATIVE`), como se detalla más abajo.
   **CI (`test.yml`) está en verde**: ejecuta `:app:testIndependentDebugUnitTest` junto con los tests de
   los módulos librería, sin NDK ni `google-services.json` real (flavor `independent`).
   Para trabajar aquí, vuelve a las
   **pruebas puras** (las que no dependen de Robolectric): sí corren aquí. Los dos únicos avisos del compilador
   en `src/test` son preexistentes y ajenos: `EquationScreenshotTest.kt:22` y `GreetingScreenshotTest.kt:22`
   (`createComposeRule` v1→v2).
-- Robolectric 4.17 en **Java 25** necesita que las tareas `Test` reciban
+- Robolectric 4.18.1 (4.17 en su día) en **Java 25** necesita que las tareas `Test` reciban
   `--add-exports=java.base/jdk.internal.access=ALL-UNNAMED`; está configurado en `:app`,
   `:editor-de-codigo` y `:visor-pdf`. Sin esto, falla en el arranque del entorno Android antes de entrar al test.
+- **Robolectric 4.18.1 + Roborazzi 1.80 (2026-11-30)**: el runtime nativo ya funciona en este host para
+  tests aislados (`ExampleRobolectricTest` en verde), pero `GreetingScreenshotTest` (`GraphicsMode.NATIVE`)
+  aborta el JVM con SIGABRT y la suite completa no termina en `aarch64`. Ni `--enable-native-access=ALL-UNNAMED`
+  ni `forkEvery = 1` lo evitan (probados y revertidos). Aquí se verifican pruebas puras y tests dirigidos;
+  la suite completa sigue siendo competencia de CI en x86_64.
 - **Por eso, lo que se pueda decidir sin `Context` se decide en una función pura.** Si la alternativa necesita
   un `Context` (o `android`/`androidx`), la regla se queda **sin prueba**, y una regla sin prueba es una regla
   que nadie sabe si funciona. La decisión va a la pieza pura y el `Context` se queda en quien llama: es el
@@ -61,7 +67,7 @@ Single-app Android project (`:app` + library modules). MVVM with Jetpack Compose
 | Layer | Path | Key files |
 |---|---|---|
 | UI / Navigation | `com.example.ui` | `MainListScreen.kt`, `NoteEditorScreen.kt`, `AiChatScreen.kt`, `DrawingCanvasScreen.kt`, `SearchScreen.kt`, `LockScreen.kt` (media viewer vive en `:visor-media`: `com.estrin217.visormedia.ui.MediaViewerScreen`) |
-| Settings UI | `com.example.ui.settings` | `SettingsScreen.kt`, `PrivacySettingsScreen.kt`, `BackupRestoreScreen.kt`, `AiSettingsScreen.kt`, `StorageManagerScreen.kt`, `AboutScreen.kt`, `LegalInfoScreen.kt`, `LicensesScreen.kt`, `SettingsWidgets.kt` |
+| Settings UI | `com.example.ui.settings` | `SettingsApp.kt`, `SettingsComponents.kt`, `SettingsCategoryCatalog.kt`, `SettingsCategoryDetail.kt`, `SettingsDestination.kt`, `SettingsLauncher.kt`, `SettingsSearchIndex.kt`, `SettingsScreen.kt`, `PrivacySettingsScreen.kt`, `BackupRestoreScreen.kt`, `AiSettingsScreen.kt`, `StorageManagerScreen.kt`, `AboutScreen.kt`, `LegalInfoScreen.kt`, `LicensesScreen.kt`, `ChangelogSheet.kt`, `LanguageOptions.kt`, `ThemePickerDialog.kt` |
 | ViewModel | `com.example.ui.viewmodel` | `NotesViewModel.kt`, `ThemeViewModel.kt`, `BackupViewModel.kt`, `UpdaterViewModel.kt`, `AiViewModel.kt`, `StorageViewModel.kt`, `ChatHistoryViewModel.kt` |
 | Data (Room) | `com.example.data.local` | `NoteDatabase.kt`, `NoteDao.kt`, `TagDao.kt` |
 | Model | `com.example.data.model` | `Note.kt` (incluye `Tag`), `DecryptedNote.kt`, `NoteContentBlock.kt`, `DataBlock.kt`, `UiState.kt`, `Attachment.kt`, `NavigationSection.kt` |
@@ -85,9 +91,9 @@ El editor de código es un módulo librería (`:editor-de-codigo`, paquete `com.
 ## Key Conventions
 
 ### DI
-- No DI framework. ViewModels constructed via `ViewModelProvider.Factory` in `MainActivity.kt` (NotesViewModel ~line 196, AiViewModel ~line 229).
+- No DI framework. `ViewModelProvider.Factory` centralizadas en `ui/viewmodel/ViewModelFactories.kt` y compartidas por `MainActivity` y `SettingsActivity`.
 - Dependencies (`NoteDatabase`, `CipherService`, `GoogleDriveSyncService`) created manually and injected through factory.
-- `AiViewModel` created with `PreferencesRepository`, `OllamaService`, `OnDeviceService`, `ModelDownloader`, Room DAOs (`conversationDao`, `chatSessionDao`, `noteDao`, `memoryDao`) injected via factory.
+- `AiViewModel` created with `PreferencesRepository`, `OllamaService`, `AiModelHost`, `ModelDownloader`, `CipherService` y Room DAOs (`conversationDao`, `chatSessionDao`, `noteDao`, `memoryDao`) injected via factory.
 
 ### UI / State
 - `StateFlow` + `collectAsStateWithLifecycle()` for reactive UI. No additional reactive libraries.
@@ -129,8 +135,8 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
 
 - **Room**: `.fallbackToDestructiveMigration()` — schema changes destroy data silently.
 - **Configuration cache**: `org.gradle.configuration-cache=true` in `gradle.properties`. Invalidate with `--no-configuration-cache` if build acts stale.
-- **Kotlin**: `kotlin.incremental=true` (y `ksp.incremental=true`) en `gradle.properties` desde 2026-11-18: recompila solo lo cambiado, no los 342 ficheros de `:app` (2m39s por edición con incremental apagado). Si KSP/Room deja código generado obsoleto tras cambiar el esquema, haz `clean` puntual; **no** vuelvas a desactivar el incremental. `systemProp.TMPDIR` apunta a `/tmp/opencode` (el valor antiguo, `com.nullij.androidcodestudio`, no existe en este dispositivo).
-- **Robolectric**: Unit tests use `@Config(sdk = [36])` (targetSdk). Screenshot tests require `@GraphicsMode(GraphicsMode.Mode.NATIVE)`.
+- **Kotlin**: `kotlin.incremental=true` (y `ksp.incremental=true`) en `gradle.properties` desde 2026-11-18: recompila solo lo cambiado, no todos los ficheros de `:app` (2m39s por edición con incremental apagado). Si KSP/Room deja código generado obsoleto tras cambiar el esquema, haz `clean` puntual; **no** vuelvas a desactivar el incremental. `systemProp.TMPDIR` apunta a `/tmp/opencode` (el valor antiguo, `com.nullij.androidcodestudio`, no existe en este dispositivo).
+- **Robolectric**: Unit tests use `@Config(sdk = [37])` (targetSdk). Screenshot tests require `@GraphicsMode(GraphicsMode.Mode.NATIVE)`.
 - **llama.android binding semantics** (`com.arm.aichat.internal.InferenceEngineImpl`):
   - Singleton JNI engine. `setSystemPrompt()` is allowed **once per model load** and clears KV cache + chat history.
   - Conversation context accumulates across requests sharing the same system prompt — there is no public
@@ -248,7 +254,10 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
     y el `Intent` de otra app quedan cubiertos de una vez. Permiso de **lectura y escritura** con caída a lectura;
     si no se concede, se registra sin datos y la importación sigue. Solo `content://` (decisión **pura** en
     `PersistablePermission`), porque una ruta local no tiene permiso que persistir (RF-155…RF-158).
-- **MD3 Expressive opt-ins** (material3 `1.5.0-alpha28`):
+- **Compose BOM 2026.11.01**: `BasicTextField(value, onValueChange)` y `PasswordVisualTransformation`
+  están deprecados en `ui/` (la migración es a `TextFieldState` / `BasicSecureTextField`). Hoy solo
+  son warnings de compilación; no bloquean el build y no se han migrado todavía.
+- **MD3 Expressive opt-ins** (material3 `1.5.0`):
   - `LoadingIndicator` requires `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` — `@ExperimentalMaterial3Api` alone is NOT enough.
   - Its signature is `LoadingIndicator(modifier, color, polygons)` — there is **no `strokeWidth` param** (that is `CircularProgressIndicator`'s).
   - `LinearWavyProgressIndicator(progress = { f }, modifier = …)` works for determinate download progress.
@@ -259,8 +268,8 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
 - **New string keys must be added to all 9 locales** at once — a missing translation is not a build error, it
   just falls back to `values/` at runtime.
 - **Localizations**: `values/` (en), `values-es-rVE/` (es-VE), `values-pt-rBR/` (pt-BR), `values-fr/` (fr), `values-it/` (it), `values-en-rGB/`, `values-es-rES/`, `values-pt-rPT/`, `values-b+es+419/`.
-- `compileSdk = 37`, `targetSdk = 36`, `minSdk = 33`.
-- Gradle 9.7.1, AGP 9.4.1, Kotlin 2.4.20.
+- `compileSdk 37.2` (`release(37) { minorApiLevel = 2 }` en los 7 módulos), `targetSdk = 37`, `minSdk = 33`.
+- Gradle 9.9.3, AGP 9.5.1, Kotlin 2.4.21.
 
 ## Temas (`:tema`, spec 025) — reglas permanentes
 - **Un catálogo que comparten dos módulos va en un módulo propio**, no en la carpeta `theme/` de `:app`: la

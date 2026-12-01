@@ -12,9 +12,9 @@ flowchart TB
         NAV["Navigator + Screen (sellada)"]
         MAIN["MainListScreen"]
         EDIT["NoteEditorScreen + BlockEditor"]
-        SET["Settings / Legal / About"]
         AI["AiChatScreen"]
     end
+    SETTINGS["SettingsActivity (launchSettings)"]
     subgraph VM["ViewModels — StateFlow"]
         NVM["NotesViewModel"]
         TVM["ThemeViewModel"]
@@ -31,6 +31,7 @@ flowchart TB
         AIS["AIService<br/>OllamaService / OnDeviceService (solo full)"]
     end
     UI --> VM
+    SETTINGS --> VM
     VM --> DAO
     VM --> CIP
     VM --> DRIVE
@@ -80,7 +81,7 @@ el resto de la UI. `:lib` se incluye en `settings.gradle.kts` solo para tareas
 * Sin repositorio (YAGNI): los ViewModels consumen DAOs directamente; interfaces solo
   donde hay sustitución real (`CipherService`, `PreferencesRepository`,
   `CloudSyncManager`, `AIService`).
-* DI manual con `ViewModelProvider.Factory` en `MainActivity`; sin framework.
+* DI manual con factorías compartidas en `ui/viewmodel/ViewModelFactories.kt` (las usa también `SettingsActivity`); sin framework.
 * Navegación con jerarquía sellada `Screen` + `Navigator` y persistencia de ruta
   (`ScreenSaver`); pestañas de notas con `OpenNoteTabs` (LRU, máx 10).
 

@@ -35,8 +35,8 @@ val llamaCppVersion: String = run {
 
 android {
   namespace = "com.example"
-  buildToolsVersion = "36.1.0"
-  compileSdk { version = release(37) { minorApiLevel = 1 } }
+  buildToolsVersion = "37.0.0"
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   flavorDimensions += "distribution"
   productFlavors {
@@ -58,7 +58,7 @@ android {
   defaultConfig {
     applicationId = "com.estrin217.securenotes"
     minSdk = 33
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 5
     versionName = "4.1.0"
 
@@ -132,7 +132,7 @@ secrets {
 }
 
 // `:lib` (binding nativo de llama.cpp) está vendorizado en el repo. `settings.gradle.kts` lo
-// incluye siempre; no hay guardas de «checkout externo».
+// se excluye en tareas `independent`-only (`settings.gradle.kts`) para no exigir NDK/CMake.
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   // :lib (llama.cpp on-device) solo en flavor full; independent compila sin motor nativo.

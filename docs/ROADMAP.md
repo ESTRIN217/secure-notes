@@ -14,9 +14,9 @@ la arquitectura (cifrado client-side + IA local).
 * **Migraciones Room reales**: eliminar `fallbackToDestructiveMigration()` antes de
   cualquier cambio de esquema (hoy destruiría datos en silencio).
 * Cobertura Roborazzi de Legal/About/Licenses y del editor (bloques + tablas).
-* ✅ Suite completa (`./gradlew test`) verificada en host `x86_64` (842 tests, 0 fallos). El host
-  de desarrollo es `aarch64` y Robolectric no distribuye runtime nativo para esa arquitectura,
-  así que allí se usan las pruebas puras. CI (`test.yml`) ejecuta en verde los tests de los módulos
+* ✅ Suite completa verificada en host `x86_64` (spec 002: 842 tests, 0 fallos). En `aarch64` se usan
+  pruebas puras y dirigidas: con Robolectric 4.18.1 los tests aislados corren, pero la suite completa
+  aborta con SIGABRT en `GreetingScreenshotTest` (Roborazzi 1.80, `GraphicsMode.NATIVE`). CI (`test.yml`) ejecuta en verde los tests de los módulos
   librería y `:app:testIndependentDebugUnitTest` (flavor `independent`, sin `:lib`/NDK).
 
 ## Largo plazo

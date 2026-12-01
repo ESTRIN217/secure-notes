@@ -1164,7 +1164,7 @@ private fun ColumnResizeBar(modifier: Modifier = Modifier, primary: Color, activ
 // Los tres tiradores de la tabla (fila, columna y arrastre de la barra) salen de aquí.
 // Es un botón de icono de 48×48 dp de verdad, sin trucos de tamaño:
 //
-// - **Sin `Modifier.size`.** En material3 1.5.0-alpha28 `minimumInteractiveComponentSize()`
+// - **Sin `Modifier.size`.** En material3 1.5.0 `minimumInteractiveComponentSize()`
 //   mide `max(hijo, 48.dp)` desde dentro del `IconButton` e ignora los constraints de
 //   entrada, así que un `size` externo solo deformaría el contenido.
 // - **Sin anular el mínimo interactivo del tema.** Proveer el `CompositionLocal` que lo

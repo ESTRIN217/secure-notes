@@ -23,9 +23,10 @@ directo tras revisión. Cada PR describe **qué** cambia y **por qué**.
 
 ```bash
 sh gradlew test   # JUnit 4 + Robolectric + Roborazzi
+# En aarch64 la suite completa no termina (SIGABRT en Roborazzi NATIVE); ver AGENTS.md
 ```
 
-* Robolectric: `@Config(sdk = [36])` (= `targetSdk`).
+* Robolectric: `@Config(sdk = [37])` (= `targetSdk`).
 * Screenshots: `@GraphicsMode(NATIVE)`; salidas en `app/src/test/screenshots/`.
 * Estilo Kotlin oficial (`kotlin.code.style=official`).
 * Sin tests instrumentados sin dispositivo/emulador.

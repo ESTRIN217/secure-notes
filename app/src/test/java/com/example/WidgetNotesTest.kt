@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [37])
 class WidgetNotesTest {
 
     // `widgetTitle` y `widgetSummary` leen recursos vía `RichTextConverter`: sin contexto de

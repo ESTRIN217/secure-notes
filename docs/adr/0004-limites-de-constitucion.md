@@ -59,3 +59,5 @@ excepción y solapes entre ambos.
 * Cambiar la versión de una dependencia obliga a tocar los tres inventarios en el mismo cambio.
 * Queda una puerta manual: `./gradlew test` necesita un host x86_64, porque Robolectric 4.17 no
   distribuye runtime nativo para `linux/aarch64` y toda suite falla antes de ejecutar.
+  **Nota (2026-11-30)**: Robolectric 4.18.1 ya corre tests aislados en `aarch64`; la suite completa
+  aborta con SIGABRT en `GreetingScreenshotTest` (Roborazzi 1.80, `GraphicsMode.NATIVE`).

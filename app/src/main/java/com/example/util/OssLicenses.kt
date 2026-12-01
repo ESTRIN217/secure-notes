@@ -51,17 +51,17 @@ private fun parseLibraries(array: JSONArray): List<OssLibrary> {
 }
 
 private fun fallbackLicenses(): List<OssLibrary> = listOf(
-    OssLibrary("Kotlin", "2.4.10", "Apache-2.0", "https://github.com/JetBrains/kotlin/blob/master/license/LICENSE"),
-    OssLibrary("Jetpack Compose", "BOM 2026.09.00", "Apache-2.0", "https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt"),
-    OssLibrary("Material 3", "1.5.0-alpha28", "Apache-2.0", "https://github.com/material-components/material-components-android/blob/master/LICENSE"),
-    OssLibrary("Room", "2.8.4", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/room"),
-    OssLibrary("OkHttp", "5.4.0", "Apache-2.0", "https://github.com/square/okhttp/blob/master/LICENSE.txt"),
+    OssLibrary("Kotlin", "2.4.21", "Apache-2.0", "https://github.com/JetBrains/kotlin/blob/master/license/LICENSE"),
+    OssLibrary("Jetpack Compose", "BOM 2026.11.01", "Apache-2.0", "https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt"),
+    OssLibrary("Material 3", "1.5.0", "Apache-2.0", "https://github.com/material-components/material-components-android/blob/master/LICENSE"),
+    OssLibrary("Room", "2.8.5", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/room"),
+    OssLibrary("OkHttp", "5.5.1", "Apache-2.0", "https://github.com/square/okhttp/blob/master/LICENSE.txt"),
     OssLibrary("Coil 3", "3.6.3", "Apache-2.0", "https://github.com/coil-kt/coil/blob/main/LICENSE.txt"),
     OssLibrary("Kotlinx Coroutines", "1.11.0", "Apache-2.0", "https://github.com/Kotlin/kotlinx.coroutines/blob/master/LICENSE.txt"),
-    OssLibrary("WorkManager", "2.11.2", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/work"),
-    OssLibrary("Biometric", "1.4.0-alpha07", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/biometric"),
-    OssLibrary("Media3", "1.7.1", "Apache-2.0", "https://github.com/androidx/media/blob/release/LICENSE"),
-    OssLibrary("PDF Viewer", "1.0.0-alpha19", "Apache-2.0", "https://github.com/androidx/androidx/blob/androidx-main/pdf/pdf-viewer/build.gradle"),
-    OssLibrary("LaTeX", "1.5.4", "MIT", "https://github.com/huarangmeng/latex/blob/master/LICENSE"),
+    OssLibrary("WorkManager", "2.12.0", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/work"),
+    OssLibrary("Biometric", "1.4.0-rc01", "Apache-2.0", "https://developer.android.com/jetpack/androidx/releases/biometric"),
+    OssLibrary("Media3", "1.11.1", "Apache-2.0", "https://github.com/androidx/media/blob/release/LICENSE"),
+    OssLibrary("PDF Viewer", "1.0.0-alpha19 (fragment 1.0.0-beta01)", "Apache-2.0", "https://github.com/androidx/androidx/blob/androidx-main/pdf/pdf-viewer/build.gradle"),
+    OssLibrary("LaTeX", "1.8.1", "MIT", "https://github.com/huarangmeng/latex/blob/master/LICENSE"),
     OssLibrary("llama.cpp", "commit 3dc7285b4", "MIT", "https://github.com/ggml-org/llama.cpp/blob/master/LICENSE")
 )

@@ -7,7 +7,7 @@ plugins {
 
 android {
   namespace = "com.estrin217.pdfviewer"
-  compileSdk { version = release(37) { minorApiLevel = 1 } }
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   defaultConfig {
     minSdk = 31

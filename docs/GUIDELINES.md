@@ -6,15 +6,15 @@
 
 ## 1. Stack tecnológico
 
-* **Lenguaje:** Kotlin 2.4.20.
-* **UI:** Jetpack Compose (BOM 2026.09.00) con Material Design 3 Expressive.
+* **Lenguaje:** Kotlin 2.4.21.
+* **UI:** Jetpack Compose (BOM 2026.11.01) con Material Design 3 Expressive.
 * **Estado:** MVVM + `StateFlow` y `collectAsStateWithLifecycle()`. Sin otras librerías reactivas.
-* **Persistencia:** Room 2.8.4 (única fuente local). KSP solo para Room.
+* **Persistencia:** Room 2.8.5 (única fuente local). KSP solo para Room.
 * **Seguridad:** AES-256-GCM + PBKDF2-HMAC-SHA256 (200 000 iteraciones). Salt e IV
   aleatorios por nota (`SecureRandom`). La contraseña maestra solo vive en memoria
   durante la sesión; los respaldos se cifran en el dispositivo **antes** de subir a Drive
   (flavor `full`) o de exportar la copia local (ambos flavors).
-* **Red:** OkHttp 5.4.0, tanto para Ollama / LM Studio en la LAN como para Google Drive REST v3 (solo flavor `full`).
+* **Red:** OkHttp 5.5.1, tanto para Ollama / LM Studio en la LAN como para Google Drive REST v3 (solo flavor `full`).
 * **IA local:** llama.cpp nativo (JNI/NDK, solo `arm64-v8a`) vía binding `llama.android`
   (`:lib`, fachada `com.arm.aichat.AiChat`); `OnDeviceService` envuelve `LlamaCppEngine`.
   Solo en el flavor `full`; `independent` mantiene Ollama/LM Studio sin motor nativo.
@@ -87,11 +87,11 @@
 
 ## 8. Testing
 
-* Unitarios + Robolectric + Roborazzi con `./gradlew test`.
-* Robolectric con `@Config(sdk = [36])` (= `targetSdk`, no `compileSdk`).
+* Unitarios + Robolectric + Roborazzi con `./gradlew test` (en `aarch64`, solo pruebas puras/dirigidas: ver AGENTS.md).
+* Robolectric con `@Config(sdk = [37])` (= `targetSdk`, no `compileSdk`).
 * Screenshots Roborazzi con `@GraphicsMode(NATIVE)`; salidas en `app/src/test/screenshots/`.
 * Room usa KSP: tras cambiar anotaciones, build limpio
-  (`clean --no-configuration-cache`; hay bug conocido de caché).
+  (`clean --no-configuration-cache` solo ante síntomas de caché/KSP obsoleta; la configuration cache funciona).
 * Sin tests instrumentados (`connectedCheck`) sin dispositivo/emulador.
 
 ## 9. Seguridad y datos (no negociable)

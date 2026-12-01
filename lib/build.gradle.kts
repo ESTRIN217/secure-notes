@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.arm.aichat"
-    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     ndkVersion = "30.0.14904198"
 

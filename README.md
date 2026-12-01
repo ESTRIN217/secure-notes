@@ -5,8 +5,8 @@ Bloc de notas Android con **cifrado real en el dispositivo**, **editor por bloqu
 [![Latest release](https://img.shields.io/github/v/release/ESTRIN217/secure-notes?style=for-the-badge&labelColor=0d1117)](https://github.com/ESTRIN217/secure-notes/releases)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![minSdk](https://img.shields.io/badge/minSdk-33-blue.svg)
-![targetSdk](https://img.shields.io/badge/targetSdk-36-blue.svg)
-![Kotlin](https://img.shields.io/badge/kotlin-2.4.20-7F52FF.svg)
+![targetSdk](https://img.shields.io/badge/targetSdk-37-blue.svg)
+![Kotlin](https://img.shields.io/badge/kotlin-2.4.21-7F52FF.svg)
 [![Testing status](https://github.com/ESTRIN217/secure-notes/actions/workflows/test.yml/badge.svg)](https://github.com/ESTRIN217/secure-notes/actions/workflows/test.yml)
 
 <img src="public/assets/banner.png" width="720" alt="Secure Notes: Bloc de notas para Android con cifrado real"/>
@@ -86,9 +86,9 @@ MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:
 | Herramienta | Versión |
 |---|---|
 | JDK | 17 |
-| Gradle / AGP / Kotlin | 9.7.1 / 9.4.1 / 2.4.20 |
-| Android SDK | `compileSdk 37`, `targetSdk 36`, `minSdk 33` |
-| NDK / CMake (solo IA on-device) | 30.0.14904198 / la que resuelva el SDK |
+| Gradle / AGP / Kotlin | 9.9.3 / 9.5.1 / 2.4.21 |
+| Android SDK | `compileSdk 37.2`, `targetSdk 37`, `minSdk 33` |
+| NDK / CMake (solo IA on-device) | 30.0.14904198 / 3.31.6 (fijado en `lib/build.gradle.kts`) |
 | llama.cpp | motor nativo externo en `$HOME/llama.cpp` (solo este host); binding vendorizado en `lib/` (spec 039); si falta el motor, la build nativa falla a propósito (CI compila `:app` solo con el flavor `independent`, que no lo necesita) |
 | Firma | `key.properties` (copia desde `key.properties.template`) |
 | Google (solo flavor `full`, sync/Drive) | `app/src/full/google-services.json` (el flavor `independent` lleva un placeholder) |
@@ -114,6 +114,7 @@ cp key.properties.template key.properties   # completa tus datos de firma
 ./gradlew assembleFullDebug                # APK en app/build/outputs/apk/full/debug/
 ./gradlew assembleIndependentDebug         # sin llama.cpp ni Google Drive
 ./gradlew test                             # unitarios + Robolectric + Roborazzi
+# En aarch64 la suite completa aborta (Roborazzi NATIVE): usa pruebas puras/dirigidas; CI x86_64 es la referencia
 ```
 
 Si el build se comporta raro (caché de configuración o KSP), `./gradlew clean --no-configuration-cache`.
