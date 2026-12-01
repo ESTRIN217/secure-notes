@@ -37,7 +37,7 @@ import java.util.Locale
 class NotesListWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val notes = runCatching { loadWidgetNotes(context).take(WIDGET_LIST_MAX) }.getOrDefault(emptyList())
+        val notes = runCatching { loadWidgetNotes(context) }.getOrDefault(emptyList())
         val locked = notes.isEmpty() && isPasswordSet(context)
         provideContent {
             GlanceTheme {
@@ -89,9 +89,10 @@ class NotesListWidget : GlanceAppWidget() {
     private fun NoteListMiniCard(context: Context, note: Note) {
         val summary = widgetSummary(note.content, context)
         Column(
-            modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 6.dp)
+            modifier = GlanceModifier.fillMaxWidth().padding(bottom = 10.dp)
                 .background(GlanceTheme.colors.surfaceVariant).cornerRadius(12.dp)
-                .padding(12.dp).clickable(actionStartActivity(openNoteIntent(context, note.id)))
+                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .clickable(actionStartActivity(openNoteIntent(context, note.id)))
         ) {
             Text(text = widgetTitle(context, note), style = cardTitleStyle(), maxLines = 1)
             if (summary.isNotBlank()) {

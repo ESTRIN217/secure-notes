@@ -8,7 +8,6 @@ import com.example.data.model.Note
 import com.example.data.security.SecurePrefsStore
 import com.example.util.RichTextConverter
 
-const val WIDGET_LIST_MAX = 7
 
 fun widgetVisibleNotes(notes: List<Note>): List<Note> {
     return notes
@@ -25,6 +24,10 @@ fun widgetTitle(context: Context, note: Note): String {
 fun widgetSummary(content: String, context: Context): String {
     return RichTextConverter.contentToPlainText(content, context).trim().take(140)
 }
+
+/** El widget de una nota muestra todo el texto: una entrada por línea no vacía, en orden. */
+fun widgetParagraphs(plainText: String): List<String> =
+    plainText.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
 
 fun isPasswordSet(context: Context): Boolean {
     val appContext = context.applicationContext

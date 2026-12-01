@@ -31,6 +31,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import com.example.MainActivity
 import com.example.data.model.Note
+import com.example.util.RichTextConverter
 
 class SingleNoteWidget : GlanceAppWidget() {
 
@@ -74,13 +75,18 @@ class SingleNoteWidget : GlanceAppWidget() {
 
     @Composable
     private fun ColumnScope.NoteBody(context: Context, note: Note) {
-        val body = widgetSummary(note.content, context).ifBlank { "…" }
+        // El contenido se entrega completo: `widgetSummary` recorta a 140 caracteres y es solo
+        // para las tarjetas de la lista. Aquí se parte por líneas para que la LazyColumn scrollee.
+        val plain = RichTextConverter.contentToPlainText(note.content, context)
+        val paragraphs = widgetParagraphs(plain).ifEmpty { listOf("…") }
         Text(text = widgetTitle(context, note), style = noteTitleStyle(), maxLines = 2)
         Spacer(modifier = GlanceModifier.height(4.dp))
-        LazyColumn(modifier = GlanceModifier.defaultWeight()) {
-            items(listOf(body)) { paragraph -> Text(text = paragraph, style = noteBodyStyle()) }
+        LazyColumn(modifier = GlanceModifier.defaultWeight().padding(bottom = 48.dp)) {
+            items(paragraphs) { paragraph ->
+                Text(text = paragraph, style = noteBodyStyle())
+                Spacer(modifier = GlanceModifier.height(6.dp))
+            }
         }
-        Spacer(modifier = GlanceModifier.height(64.dp))
     }
 
     @Composable
@@ -91,6 +97,7 @@ class SingleNoteWidget : GlanceAppWidget() {
     @Composable
     private fun FloatingOpenButton(description: String, onClick: Action) {
         CircleIconButton(
+            modifier = GlanceModifier.padding(end = 4.dp, bottom = 4.dp),
             imageProvider = ImageProvider(com.example.R.drawable.open_in_new_24px),
             contentDescription = description,
             onClick = onClick
