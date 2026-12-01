@@ -3,9 +3,9 @@ package com.example
 import com.example.data.backup.BACKUP_SETTINGS
 import com.example.data.backup.DEFAULT_SETTINGS
 import com.example.data.backup.SettingType
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -91,13 +91,10 @@ class BackupSettingsInvariantsTest {
             val c = put(AppConstants.LANGUAGE_KEY, "es")
             """.trimIndent()
         )
-        assertTrue("El comentario de línea tiene que irse", !limpio.contains("esto no"))
-        assertTrue("El comentario de bloque tiene que irse", !limpio.contains("tampoco"))
-        assertTrue("El texto tiene que irse", !limpio.contains("ni esto"))
-        assertTrue(
-            "El código de verdad se queda, y es lo que el recorrido tiene que encontrar",
-            limpio.contains("put(AppConstants.LANGUAGE_KEY, ")
-        )
+        assertTrue(!limpio.contains("esto no"), "El comentario de línea tiene que irse")
+        assertTrue(!limpio.contains("tampoco"), "El comentario de bloque tiene que irse")
+        assertTrue(!limpio.contains("ni esto"), "El texto tiene que irse")
+        assertTrue(limpio.contains("put(AppConstants.LANGUAGE_KEY, "), "El código de verdad se queda, y es lo que el recorrido tiene que encontrar")
     }
 
     // ── RF-191: quien crea la copia no escribe la lista ─────────────────────────────────────
@@ -106,19 +103,12 @@ class BackupSettingsInvariantsTest {
     fun `quien crea la copia no escribe la lista a mano`() {
         val copias = COPIAS.map { ruta ->
             val codigo = codigo(ruta)
-            assertEquals(
-                "$ruta monta el bloque de ajustes a mano: tiene que pasar por la pieza compartida",
-                0,
-                ocurrencias(codigo, LISTA)
-            )
+            assertEquals(0, ocurrencias(codigo, LISTA), "$ruta monta el bloque de ajustes a mano: tiene que pasar por la pieza compartida")
             ruta to ocurrencias(codigo, COPIA)
         }
         val total = copias.sumOf { it.second }
-        assertTrue(
-            "Cada uno de los ${COPIAS.size} sitios que crean la copia tiene que llamar a la pieza " +
-                "compartida, y solo hay $total llamadas (mínimo $MIN_COPIAS)",
-            total >= MIN_COPIAS
-        )
+        assertTrue(total >= MIN_COPIAS, "Cada uno de los ${COPIAS.size} sitios que crean la copia tiene que llamar a la pieza " +
+                "compartida, y solo hay $total llamadas (mínimo $MIN_COPIAS)")
     }
 
     // ── RF-191: quien restaura tampoco ─────────────────────────────────────────────────────
@@ -127,19 +117,12 @@ class BackupSettingsInvariantsTest {
     fun `quien restaura no escribe la lista a mano`() {
         val restauradores = RESTAURADORES.map { ruta ->
             val codigo = codigo(ruta)
-            assertEquals(
-                "$ruta aplica los ajustes uno a uno: tiene que pasar por la pieza compartida",
-                0,
-                ocurrencias(codigo, LEE_BLOQUE)
-            )
+            assertEquals(0, ocurrencias(codigo, LEE_BLOQUE), "$ruta aplica los ajustes uno a uno: tiene que pasar por la pieza compartida")
             ruta to ocurrencias(codigo, APLICA)
         }
         val total = restauradores.sumOf { it.second }
-        assertTrue(
-            "Cada uno de los ${RESTAURADORES.size} sitios que restauran tiene que llamar a la pieza " +
-                "compartida, y solo hay $total llamadas (mínimo $MIN_RESTAURADORES)",
-            total >= MIN_RESTAURADORES
-        )
+        assertTrue(total >= MIN_RESTAURADORES, "Cada uno de los ${RESTAURADORES.size} sitios que restauran tiene que llamar a la pieza " +
+                "compartida, y solo hay $total llamadas (mínimo $MIN_RESTAURADORES)")
     }
 
     // ── RF-191: la lista vive en un solo fichero ───────────────────────────────────────────
@@ -158,16 +141,9 @@ class BackupSettingsInvariantsTest {
             .map { (ruta, codigo) -> ruta to ocurrencias(codigo, "val (BACKUP_SETTINGS|DEFAULT_SETTINGS)") }
             .filter { (_, cuantas) -> cuantas > 0 }
         val total = declaraciones.sumOf { (_, cuantas) -> cuantas }
-        assertTrue(
-            "El recorrido no ha encontrado ninguna declaración: no está leyendo nada",
-            total >= MIN_DECLARACIONES
-        )
-        assertEquals(
-            "Las listas del respaldo solo se declaran en un sitio, y solo son dos: " +
-                declaraciones.joinToString { "${it.first} (${it.second})" },
-            listOf(PIEZA to DECLARACIONES),
-            declaraciones
-        )
+        assertTrue(total >= MIN_DECLARACIONES, "El recorrido no ha encontrado ninguna declaración: no está leyendo nada")
+        assertEquals(listOf(PIEZA to DECLARACIONES), declaraciones, "Las listas del respaldo solo se declaran en un sitio, y solo son dos: " +
+                declaraciones.joinToString { "${it.first} (${it.second})" })
     }
 
     // ── RNF-120: la pieza es pura ───────────────────────────────────────────────────────────
@@ -175,17 +151,11 @@ class BackupSettingsInvariantsTest {
     @Test
     fun `la pieza no depende de compose y contiene las dos funciones puras`() {
         val codigo = codigo(PIEZA)
-        assertTrue(
-            "La pieza de los ajustes no puede importar Compose: su decisión tiene que probarse sin " +
-                "Robolectric",
-            !codigo.contains("androidx.compose")
-        )
+        assertTrue(!codigo.contains("androidx.compose"), "La pieza de los ajustes no puede importar Compose: su decisión tiene que probarse sin " +
+                "Robolectric")
         val puras = listOf("fun backupSettingsJson(", "fun restorableSettings(")
             .count { codigo.contains(it) }
-        assertTrue(
-            "Las dos funciones puras tienen que estar en la pieza y solo hay $puras",
-            puras >= MIN_FUNCIONES_PURAS
-        )
+        assertTrue(puras >= MIN_FUNCIONES_PURAS, "Las dos funciones puras tienen que estar en la pieza y solo hay $puras")
     }
 
     // ── RNF-194 (spec 042): el conjunto de herramientas deshabilitadas viaja en la copia ───
@@ -198,30 +168,16 @@ class BackupSettingsInvariantsTest {
     @Test
     fun `el conjunto de herramientas deshabilitadas viaja en la copia con su defecto vacio`() {
         val codigo = codigo(PIEZA)
-        assertTrue(
-            "AI_DISABLED_TOOLS_KEY tiene que viajar en BACKUP_SETTINGS como una línea TEXT",
-            codigo.contains("AppConstants.AI_DISABLED_TOOLS_KEY to SettingType.TEXT")
-        )
-        assertEquals(
-            "La línea nueva no puede saltarse el tipo de la lista",
-            SettingType.TEXT,
-            BACKUP_SETTINGS[AppConstants.AI_DISABLED_TOOLS_KEY]
-        )
-        assertEquals(
-            "El defecto del ajuste no cambia de paso",
-            "",
-            DEFAULT_SETTINGS[AppConstants.AI_DISABLED_TOOLS_KEY]
-        )
+        assertTrue(codigo.contains("AppConstants.AI_DISABLED_TOOLS_KEY to SettingType.TEXT"), "AI_DISABLED_TOOLS_KEY tiene que viajar en BACKUP_SETTINGS como una línea TEXT")
+        assertEquals(SettingType.TEXT, BACKUP_SETTINGS[AppConstants.AI_DISABLED_TOOLS_KEY], "La línea nueva no puede saltarse el tipo de la lista")
+        assertEquals("", DEFAULT_SETTINGS[AppConstants.AI_DISABLED_TOOLS_KEY], "El defecto del ajuste no cambia de paso")
     }
 
     // ── Decisión 2 del plan: el tema se resuelve con la regla de la spec 025 ───────────────
 
     @Test
     fun `la pieza resuelve el tema con la regla de la spec 025`() {
-        assertTrue(
-            "El tema que viaja tiene que salir de resolveStoredTheme y no de una caída propia",
-            codigo(PIEZA).contains("resolveStoredTheme(")
-        )
+        assertTrue(codigo(PIEZA).contains("resolveStoredTheme("), "El tema que viaja tiene que salir de resolveStoredTheme y no de una caída propia")
     }
 
     // ── El recorrido ───────────────────────────────────────────────────────────────────────
@@ -232,7 +188,7 @@ class BackupSettingsInvariantsTest {
      */
     private fun codigo(ruta: String): String {
         val fichero = File(ruta)
-        assertTrue("Falta $ruta: el inventario de la copia está desactualizado", fichero.exists())
+        assertTrue(fichero.exists(), "Falta $ruta: el inventario de la copia está desactualizado")
         return sinComentariosNiTextos(fichero.readText())
     }
 

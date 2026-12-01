@@ -1,11 +1,11 @@
 package com.example
 
 import com.example.util.MarkdownHandoff
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -66,7 +66,7 @@ class NoteHandoffTest {
     fun `la ruta se escribe dentro del directorio dado`() {
         val dir = tempDir()
         val ruta = MarkdownHandoff.write(dir, "x.md", "y")
-        assertTrue("la ruta se salio del directorio: $ruta", File(ruta).canonicalPath.startsWith(dir.canonicalPath))
+        assertTrue(File(ruta).canonicalPath.startsWith(dir.canonicalPath), "la ruta se salio del directorio: $ruta")
         dir.deleteRecursively()
     }
 
@@ -80,7 +80,7 @@ class NoteHandoffTest {
         val ruta = MarkdownHandoff.write(dir, "Documento Confidencial de Alvarez.md", "secreto")
         val nombreFichero = File(ruta).name
 
-        assertFalse("la ruta incluye el nombre del usuario: $nombreFichero", nombreFichero.contains("Alvarez"))
+        assertFalse(nombreFichero.contains("Alvarez"), "la ruta incluye el nombre del usuario: $nombreFichero")
         assertFalse(nombreFichero.contains("Confidencial"))
         assertEquals(MarkdownHandoff.FILE_NAME, nombreFichero)
         dir.deleteRecursively()
@@ -107,7 +107,7 @@ class NoteHandoffTest {
 
         MarkdownHandoff.consume(ruta)
 
-        assertFalse("el sobre sobrevivio al consumo", File(ruta).exists())
+        assertFalse(File(ruta).exists(), "el sobre sobrevivio al consumo")
         dir.deleteRecursively()
     }
 

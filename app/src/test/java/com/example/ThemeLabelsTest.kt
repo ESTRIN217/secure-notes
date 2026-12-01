@@ -2,9 +2,9 @@ package com.example
 
 import com.estrin217.tema.AppThemes
 import com.example.ui.theme.labelRes
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -47,7 +47,7 @@ class ThemeLabelsTest {
     fun `cada tema tiene un nombre propio`() {
         val nombres = AppThemes.all.map { it.id to labelRes(it) }
 
-        assertEquals("cada tema del catálogo tiene su clave", AppThemes.all.size, nombres.map { it.second }.toSet().size)
+        assertEquals(AppThemes.all.size, nombres.map { it.second }.toSet().size, "cada tema del catálogo tiene su clave")
     }
 
     @Test
@@ -55,9 +55,9 @@ class ThemeLabelsTest {
         // Un `error` y no un nombre por defecto: si algún día el catálogo crece y aquí no, que se note al
         // arrancar y no con un tema sin etiqueta en el selector.
         val inventado = AppThemes.vscodeDark.copy(id = "tema_inventado")
-        val fallo = org.junit.Assert.assertThrows(IllegalStateException::class.java) { labelRes(inventado) }
+        val fallo = org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException::class.java) { labelRes(inventado) }
 
-        assertTrue("el fallo tiene que decir qué tema es: ${fallo.message}", fallo.message!!.contains("tema_inventado"))
+        assertTrue(fallo.message!!.contains("tema_inventado"), "el fallo tiene que decir qué tema es: ${fallo.message}")
     }
 
     @Test
@@ -65,7 +65,7 @@ class ThemeLabelsTest {
         LOCALES.forEach { local ->
             val xml = File("$RES/$local/strings.xml").readText()
             CLAVES.forEach { clave ->
-                assertTrue("falta '$clave' en $local", xml.contains("name=\"$clave\""))
+                assertTrue(xml.contains("name=\"$clave\""), "falta '$clave' en $local")
             }
         }
     }
@@ -77,7 +77,7 @@ class ThemeLabelsTest {
         LOCALES.forEach { local ->
             val xml = File("$RES/$local/strings.xml").readText()
             listOf("settings_dynamic_colors", "settings_dynamic_colors_desc").forEach { clave ->
-                assertTrue("'$clave' sigue en $local", !xml.contains("name=\"$clave\""))
+                assertTrue(!xml.contains("name=\"$clave\""), "'$clave' sigue en $local")
             }
         }
     }
@@ -89,7 +89,7 @@ class ThemeLabelsTest {
         LOCALES.forEach { local ->
             val xml = File("$RES/$local/strings.xml").readText()
             val sinEscapar = Regex("<string name=\"[^\"]+\">[^<]*[^\\\\]'[^<]*</string>").findAll(xml)
-            assertTrue("$local tiene apóstrofos sin escapar: ${sinEscapar.map { it.value }.toList()}", sinEscapar.none())
+            assertTrue(sinEscapar.none(), "$local tiene apóstrofos sin escapar: ${sinEscapar.map { it.value }.toList()}")
         }
     }
 }

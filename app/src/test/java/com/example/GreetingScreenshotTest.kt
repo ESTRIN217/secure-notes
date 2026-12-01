@@ -7,23 +7,24 @@ import com.example.ui.LockScreenUiState
 import com.example.ui.theme.MyApplicationTheme
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import com.example.testing.JUnit4RuleExtension
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel8, sdk = [37])
 class GreetingScreenshotTest {
 
-  @get:Rule val composeTestRule = createComposeRule()
+  @RegisterExtension val composeTestRule = JUnit4RuleExtension(createComposeRule())
 
   @Test
   fun greeting_screenshot() {
-    composeTestRule.setContent {
+    composeTestRule.rule.setContent {
       MyApplicationTheme {
         LockScreenContent(
           state = LockScreenUiState(
@@ -42,6 +43,6 @@ class GreetingScreenshotTest {
       }
     }
 
-    composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/greeting.png")
+    composeTestRule.rule.onRoot().captureRoboImage(filePath = "src/test/screenshots/greeting.png")
   }
 }

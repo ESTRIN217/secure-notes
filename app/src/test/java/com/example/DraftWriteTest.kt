@@ -5,10 +5,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Las dos reglas de la escritura de un borrador (spec 027, RF-180, RF-182 y RF-183).
@@ -102,8 +102,8 @@ class DraftWriteTest {
 
         assertEquals(41, primera)
         assertEquals(41, segunda)
-        assertEquals("una sola inserción", 1, insertadas.size)
-        assertEquals("la segunda escribe sobre la fila de la primera", listOf(41), actualizadas)
+        assertEquals(1, insertadas.size, "una sola inserción")
+        assertEquals(listOf(41), actualizadas, "la segunda escribe sobre la fila de la primera")
     }
 
     @Test
@@ -140,7 +140,7 @@ class DraftWriteTest {
         val reintento = puerta.write { 12 }
 
         assertEquals(0, fallida)
-        assertTrue("una escritura fallida no puede decir que ya está guardado", vuelveAPreguntar)
+        assertTrue(vuelveAPreguntar, "una escritura fallida no puede decir que ya está guardado")
         assertEquals(12, reintento)
         assertEquals(12, puerta.state)
     }
@@ -198,7 +198,7 @@ class DraftWriteTest {
 
         pendienteDeRespondar.complete(9)
 
-        assertFalse("con la escritura en marcha no hay nada que descartar", apagado)
+        assertFalse(apagado, "con la escritura en marcha no hay nada que descartar")
         assertEquals(9, escritura.await())
         assertEquals(9, puerta.state)
     }

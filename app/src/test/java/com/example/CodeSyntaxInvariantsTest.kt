@@ -4,10 +4,10 @@ import androidx.compose.ui.graphics.Color
 import com.estrin217.tema.AppThemes
 import com.estrin217.tema.SyntaxThemes
 import com.example.util.CodeSyntax
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -55,16 +55,16 @@ class CodeSyntaxInvariantsTest {
         /** Todos los `.kt` de `:app` bajo `src/main`, comprobando que el recorrido mira algo de verdad. */
         fun fuentesDeLaApp(): List<File> {
             val ficheros = File(JAVA).walkTopDown().filter { it.extension == "kt" }.toList()
-            assertTrue("el recorrido de `:app` está roto: solo ve ${ficheros.size} ficheros", ficheros.size >= MINIMO_DE_FICHEROS)
+            assertTrue(ficheros.size >= MINIMO_DE_FICHEROS, "el recorrido de `:app` está roto: solo ve ${ficheros.size} ficheros")
             return ficheros
         }
     }
 
     private fun leerCodigoComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue("no se está leyendo $etiqueta ($ruta): el recorrido está roto", texto.lines().size >= 5)
+        assertTrue(texto.lines().size >= 5, "no se está leyendo $etiqueta ($ruta): el recorrido está roto")
         val codigo = leerCodigo(ruta)
-        assertTrue("el recorrido de $etiqueta ($ruta) se ha quedado sin código", codigo.isNotBlank())
+        assertTrue(codigo.isNotBlank(), "el recorrido de $etiqueta ($ruta) se ha quedado sin código")
         return codigo
     }
 
@@ -73,7 +73,7 @@ class CodeSyntaxInvariantsTest {
     @Test
     fun `los ficheros duplicados ya no existen`() {
         DUPLICADOS_QUE_SE_FUERON.forEach { ruta ->
-            assertFalse("seguía existiendo el duplicado $ruta", File(ruta).exists())
+            assertFalse(File(ruta).exists(), "seguía existiendo el duplicado $ruta")
         }
     }
 
@@ -86,7 +86,7 @@ class CodeSyntaxInvariantsTest {
             }
             .map { it.name }
 
-        assertTrue("quedan referencias al resaltador o al catálogo retirados: $supervivientes", supervivientes.isEmpty())
+        assertTrue(supervivientes.isEmpty(), "quedan referencias al resaltador o al catálogo retirados: $supervivientes")
     }
 
     // ── RF-131 / RF-132: una sola implementación y un solo catálogo ─────────────────────────
@@ -97,7 +97,7 @@ class CodeSyntaxInvariantsTest {
             .filter { leerCodigo(it.path).contains("SupportedLanguage") }
             .map { it.name }
 
-        assertEquals("el catálogo del editor debe conocerse SOLO en CodeSyntax", listOf("CodeSyntax.kt"), conCatalogo)
+        assertEquals(listOf("CodeSyntax.kt"), conCatalogo, "el catálogo del editor debe conocerse SOLO en CodeSyntax")
     }
 
     @Test
@@ -109,22 +109,22 @@ class CodeSyntaxInvariantsTest {
             }
             .map { it.name }
 
-        assertTrue("hay una tabla de resaltado propia en: $conTabla", conTabla.isEmpty())
+        assertTrue(conTabla.isEmpty(), "hay una tabla de resaltado propia en: $conTabla")
     }
 
     @Test
     fun `el selector se alimenta del catalogo compartido`() {
         val codigo = leerCodigoComprobando(SHEET, "la hoja de idiomas")
 
-        assertTrue("la hoja no usa CodeSyntax.options()", codigo.contains("CodeSyntax.options()"))
-        assertFalse("la hoja enumera idiomas por su cuenta", codigo.contains("SupportedLanguage"))
+        assertTrue(codigo.contains("CodeSyntax.options()"), "la hoja no usa CodeSyntax.options()")
+        assertFalse(codigo.contains("SupportedLanguage"), "la hoja enumera idiomas por su cuenta")
     }
 
     @Test
     fun `los dos bloques resaltan con la implementacion compartida`() {
         listOf(READ_ONLY to "el bloque de lectura", EDITABLE to "el bloque de edición").forEach { (ruta, etiqueta) ->
             val codigo = leerCodigoComprobando(ruta, etiqueta)
-            assertTrue("$etiqueta no llama al resaltador compartido", codigo.contains("CodeSyntax.highlight("))
+            assertTrue(codigo.contains("CodeSyntax.highlight("), "$etiqueta no llama al resaltador compartido")
         }
     }
 
@@ -138,7 +138,7 @@ class CodeSyntaxInvariantsTest {
 
         listOf(READ_ONLY, EDITABLE).forEach { ruta ->
             val codigo = leerCodigoComprobando(ruta, ruta)
-            assertTrue("${ruta} resalta sin memorizar: se recalcularía en cada fotograma", memorizado.containsMatchIn(codigo))
+            assertTrue(memorizado.containsMatchIn(codigo), "${ruta} resalta sin memorizar: se recalcularía en cada fotograma")
         }
     }
 
@@ -146,8 +146,8 @@ class CodeSyntaxInvariantsTest {
     fun `el bloque saca la paleta del tema activo`() {
         listOf(READ_ONLY, EDITABLE).forEach { ruta ->
             val codigo = leerCodigoComprobando(ruta, ruta)
-            assertTrue("$ruta no lee el tema activo", codigo.contains("LocalAppTheme.current"))
-            assertTrue("$ruta no pide la paleta del bloque al catálogo", codigo.contains("AppThemes.notePalette("))
+            assertTrue(codigo.contains("LocalAppTheme.current"), "$ruta no lee el tema activo")
+            assertTrue(codigo.contains("AppThemes.notePalette("), "$ruta no pide la paleta del bloque al catálogo")
         }
     }
 
@@ -156,12 +156,12 @@ class CodeSyntaxInvariantsTest {
     @Test
     fun `el modulo del editor no conoce a la app`() {
         val ficheros = File(EDITOR).walkTopDown().filter { it.extension == "kt" }.toList()
-        assertTrue("el recorrido del editor está roto: solo ve ${ficheros.size} ficheros", ficheros.size >= 30)
+        assertTrue(ficheros.size >= 30, "el recorrido del editor está roto: solo ve ${ficheros.size} ficheros")
 
         val infractores = ficheros
             .filter { leerCodigo(it.path).contains("com.example.") }
             .map { it.name }
-        assertTrue("el editor menciona a la app: ${infractores}", infractores.isEmpty())
+        assertTrue(infractores.isEmpty(), "el editor menciona a la app: ${infractores}")
     }
 
     // ── RF-134: la paleta del bloque se conserva y no pinta fondo propio ────────────────────
@@ -173,17 +173,17 @@ class CodeSyntaxInvariantsTest {
         // cambiara un acento del catálogo, las notas de quien no toca el tema cambiarían de color sin avisar.
         val tema = AppThemes.notePalette(AppThemes.byId(null))
 
-        assertEquals("el color base lo pone el tema Material, no el editor", Color.Unspecified, tema.text)
-        assertEquals("el bloque no pinta fondo propio", Color.Unspecified, tema.background)
-        assertEquals("el bloque no pinta canal propio", Color.Unspecified, tema.gutterBackground)
+        assertEquals(Color.Unspecified, tema.text, "el color base lo pone el tema Material, no el editor")
+        assertEquals(Color.Unspecified, tema.background, "el bloque no pinta fondo propio")
+        assertEquals(Color.Unspecified, tema.gutterBackground, "el bloque no pinta canal propio")
 
-        assertEquals("keyword", Color(0xFF3B82F6), tema.keyword)
-        assertEquals("string", Color(0xFF16A34A), tema.string)
-        assertEquals("comment", Color(0xFF8B93A3), tema.comment)
-        assertEquals("number", Color(0xFF0891B2), tema.number)
-        assertEquals("function", Color(0xFFA855F7), tema.function)
-        assertEquals("type", Color(0xFF9333EA), tema.type)
-        assertEquals("annotation", Color(0xFF10B981), tema.annotation)
+        assertEquals(Color(0xFF3B82F6), tema.keyword, "keyword")
+        assertEquals(Color(0xFF16A34A), tema.string, "string")
+        assertEquals(Color(0xFF8B93A3), tema.comment, "comment")
+        assertEquals(Color(0xFF0891B2), tema.number, "number")
+        assertEquals(Color(0xFFA855F7), tema.function, "function")
+        assertEquals(Color(0xFF9333EA), tema.type, "type")
+        assertEquals(Color(0xFF10B981), tema.annotation, "annotation")
     }
 
     @Test
@@ -192,8 +192,8 @@ class CodeSyntaxInvariantsTest {
         // los de Monokai. No es un accidente: es lo que se pidió, y esta prueba lo deja escrito.
         val tema = AppThemes.notePalette(AppThemes.byId("monokai"))
 
-        assertEquals("keyword", SyntaxThemes.Monokai.keyword, tema.keyword)
-        assertEquals("string", SyntaxThemes.Monokai.string, tema.string)
+        assertEquals(SyntaxThemes.Monokai.keyword, tema.keyword, "keyword")
+        assertEquals(SyntaxThemes.Monokai.string, tema.string, "string")
         assertEquals(Color.Unspecified, tema.background)
     }
 
@@ -202,7 +202,7 @@ class CodeSyntaxInvariantsTest {
     @Test
     fun `las etiquetas traducidas siguen existiendo en values`() {
         val strings = leer("$RES/values/strings.xml")
-        assertTrue("falta code_lang_plain", strings.contains("name=\"code_lang_plain\""))
-        assertTrue("falta code_lang_shell", strings.contains("name=\"code_lang_shell\""))
+        assertTrue(strings.contains("name=\"code_lang_plain\""), "falta code_lang_plain")
+        assertTrue(strings.contains("name=\"code_lang_shell\""), "falta code_lang_shell")
     }
 }

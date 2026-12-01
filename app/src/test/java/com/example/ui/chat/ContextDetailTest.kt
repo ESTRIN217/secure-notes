@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 037 (RF-265…RF-270, RNF-160): detalle de ocupación del contexto. Tests JVM puros.

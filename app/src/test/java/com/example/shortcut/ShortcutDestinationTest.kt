@@ -1,8 +1,8 @@
 package com.example.shortcut
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Los destinos de los atajos del lanzador (spec 021, RF-125, RF-129).

@@ -6,10 +6,10 @@ import com.estrin217.editordecodigo.formatter.FormattingResult
 import com.estrin217.editordecodigo.syntax.SupportedLanguage
 import com.estrin217.editordecodigo.syntax.SyntaxHighlighter
 import com.estrin217.tema.SyntaxThemes
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class CodeToolsUnitTest {
 
@@ -70,7 +70,7 @@ class CodeToolsUnitTest {
       )
       assertNotNull(highlighted)
       assertEquals(code, highlighted.text)
-      assertTrue("Language ${lang.displayName} should produce span styles", highlighted.spanStyles.isNotEmpty())
+      assertTrue(highlighted.spanStyles.isNotEmpty(), "Language ${lang.displayName} should produce span styles")
     }
   }
 
@@ -129,7 +129,7 @@ class CodeToolsUnitTest {
 
     assertNotNull(highlighted)
     assertEquals(kotlinCode, highlighted.text)
-    assertTrue("Kotlin code should have numerous syntax styling spans", highlighted.spanStyles.size >= 10)
+    assertTrue(highlighted.spanStyles.size >= 10, "Kotlin code should have numerous syntax styling spans")
   }
 
   @Test
@@ -147,7 +147,7 @@ class CodeToolsUnitTest {
     // Verify comment style covers the first line
     val firstLineEnd = code.indexOf('\n')
     val commentSpan = highlighted.spanStyles.firstOrNull { it.start == 0 && it.end == firstLineEnd }
-    assertNotNull("First line must be styled as a comment", commentSpan)
+    assertNotNull(commentSpan, "First line must be styled as a comment")
     assertEquals(SyntaxThemes.OneDark.comment, commentSpan?.item?.color)
   }
 
@@ -155,23 +155,23 @@ class CodeToolsUnitTest {
   fun testJsonFormattingAndMinification() {
     val rawJson = "{\"nombre\":\"Caracas\",\"activo\":true,\"detalles\":{\"tasa\":42.5,\"items\":[1,2,3]}}"
     val formatResult = CodeFormattingManager.format(rawJson, SupportedLanguage.JSON, FormatOptions(indentSize = 2))
-    assertTrue("JSON formatting should succeed", formatResult is FormattingResult.Success)
+    assertTrue(formatResult is FormattingResult.Success, "JSON formatting should succeed")
     val formatted = (formatResult as FormattingResult.Success).formattedCode
-    assertTrue("Formatted JSON should contain newlines and indentation", formatted.contains("\n  \"nombre\": \"Caracas\""))
+    assertTrue(formatted.contains("\n  \"nombre\": \"Caracas\""), "Formatted JSON should contain newlines and indentation")
 
     val minifyResult = CodeFormattingManager.minify(formatted, SupportedLanguage.JSON)
-    assertTrue("JSON minification should succeed", minifyResult is FormattingResult.Success)
+    assertTrue(minifyResult is FormattingResult.Success, "JSON minification should succeed")
     val minified = (minifyResult as FormattingResult.Success).formattedCode
-    assertTrue("Minified JSON should not contain spaces or newlines between keys", minified.contains("\"nombre\":\"Caracas\""))
+    assertTrue(minified.contains("\"nombre\":\"Caracas\""), "Minified JSON should not contain spaces or newlines between keys")
   }
 
   @Test
   fun testJsonSyntaxErrorDiagnostic() {
     val invalidJson = "{\"nombre\": \"Caracas\", inactivo}"
     val result = CodeFormattingManager.format(invalidJson, SupportedLanguage.JSON)
-    assertTrue("Invalid JSON should produce error result", result is FormattingResult.Error)
+    assertTrue(result is FormattingResult.Error, "Invalid JSON should produce error result")
     val errorMsg = (result as FormattingResult.Error).message
-    assertTrue("Error message should be in Venezuelan Spanish", errorMsg.contains("pifia") || errorMsg.contains("JSON"))
+    assertTrue(errorMsg.contains("pifia") || errorMsg.contains("JSON"), "Error message should be in Venezuelan Spanish")
   }
 
   @Test
@@ -189,58 +189,58 @@ class CodeToolsUnitTest {
     """.trimIndent()
 
     val result = CodeFormattingManager.format(unformattedKotlin, SupportedLanguage.KOTLIN, FormatOptions(indentSize = 4))
-    assertTrue("Kotlin formatting should succeed", result is FormattingResult.Success)
+    assertTrue(result is FormattingResult.Success, "Kotlin formatting should succeed")
     val formatted = (result as FormattingResult.Success).formattedCode
 
-    assertTrue("Opening braces should have preceding space", formatted.contains("class Servicio {"))
-    assertTrue("Control structures should have space", formatted.contains("if (a>0) {"))
-    assertTrue("Functions should be indented inside class", formatted.contains("    fun procesar"))
+    assertTrue(formatted.contains("class Servicio {"), "Opening braces should have preceding space")
+    assertTrue(formatted.contains("if (a>0) {"), "Control structures should have space")
+    assertTrue(formatted.contains("    fun procesar"), "Functions should be indented inside class")
   }
 
   @Test
   fun testSqlFormatting() {
     val messySql = "select id, name, balance from users where status = 'active' and balance > 100 order by balance desc limit 5;"
     val result = CodeFormattingManager.format(messySql, SupportedLanguage.SQL)
-    assertTrue("SQL formatting should succeed", result is FormattingResult.Success)
+    assertTrue(result is FormattingResult.Success, "SQL formatting should succeed")
     val formatted = (result as FormattingResult.Success).formattedCode
 
-    assertTrue("SQL keywords must be capitalized", formatted.contains("SELECT") && formatted.contains("FROM"))
-    assertTrue("WHERE and ORDER BY should be placed cleanly", formatted.contains("WHERE") && formatted.contains("ORDER BY"))
+    assertTrue(formatted.contains("SELECT") && formatted.contains("FROM"), "SQL keywords must be capitalized")
+    assertTrue(formatted.contains("WHERE") && formatted.contains("ORDER BY"), "WHERE and ORDER BY should be placed cleanly")
   }
 
   @Test
   fun testXmlHtmlFormatting() {
     val rawXml = "<root><item id=\"1\"><name>Laptop</name></item></root>"
     val result = CodeFormattingManager.format(rawXml, SupportedLanguage.XML, FormatOptions(indentSize = 2))
-    assertTrue("XML formatting should succeed", result is FormattingResult.Success)
+    assertTrue(result is FormattingResult.Success, "XML formatting should succeed")
     val formatted = (result as FormattingResult.Success).formattedCode
 
-    assertTrue("Root tag should be at base indent", formatted.startsWith("<root>"))
-    assertTrue("Child tag should be indented", formatted.contains("  <item id=\"1\">"))
-    assertTrue("Single-line tag content should be preserved cleanly", formatted.contains("    <name>Laptop</name>"))
+    assertTrue(formatted.startsWith("<root>"), "Root tag should be at base indent")
+    assertTrue(formatted.contains("  <item id=\"1\">"), "Child tag should be indented")
+    assertTrue(formatted.contains("    <name>Laptop</name>"), "Single-line tag content should be preserved cleanly")
   }
 
   @Test
   fun testCssFormatting() {
     val rawCss = ".card { margin:16px; padding:8px; color:#fff; }"
     val result = CodeFormattingManager.format(rawCss, SupportedLanguage.CSS, FormatOptions(indentSize = 2))
-    assertTrue("CSS formatting should succeed", result is FormattingResult.Success)
+    assertTrue(result is FormattingResult.Success, "CSS formatting should succeed")
     val formatted = (result as FormattingResult.Success).formattedCode
 
-    assertTrue("Selector should precede open brace", formatted.contains(".card {"))
-    assertTrue("Declarations should be indented", formatted.contains("  margin: 16px;"))
-    assertTrue("Closing brace should close rule block", formatted.contains("}"))
+    assertTrue(formatted.contains(".card {"), "Selector should precede open brace")
+    assertTrue(formatted.contains("  margin: 16px;"), "Declarations should be indented")
+    assertTrue(formatted.contains("}"), "Closing brace should close rule block")
   }
 
   @Test
   fun testPythonFormatting() {
     val messyPython = "def calcular(total,tasa):\n\tresultado = total * tasa\n\treturn resultado\n"
     val result = CodeFormattingManager.format(messyPython, SupportedLanguage.PYTHON, FormatOptions(indentSize = 4))
-    assertTrue("Python formatting should succeed", result is FormattingResult.Success)
+    assertTrue(result is FormattingResult.Success, "Python formatting should succeed")
     val formatted = (result as FormattingResult.Success).formattedCode
 
-    assertTrue("Tabs should be normalized to 4 spaces", formatted.contains("    resultado"))
-    assertTrue("Comma spacing should be standardized", formatted.contains("def calcular(total, tasa):"))
+    assertTrue(formatted.contains("    resultado"), "Tabs should be normalized to 4 spaces")
+    assertTrue(formatted.contains("def calcular(total, tasa):"), "Comma spacing should be standardized")
   }
 
   @Test
@@ -252,15 +252,15 @@ class CodeToolsUnitTest {
     // Verify spans
     val spans = highlighted.spanStyles
     val atSpan = spans.find { it.start == 0 && it.end == 9 } // @Suppress
-    assertTrue("Full @Suppress annotation must be styled together in one span", atSpan != null)
-    assertEquals("Annotation color must match theme.annotation", theme.annotation, atSpan?.item?.color)
+    assertTrue(atSpan != null, "Full @Suppress annotation must be styled together in one span")
+    assertEquals(theme.annotation, atSpan?.item?.color, "Annotation color must match theme.annotation")
 
     val composableSpan = spans.find { it.start == 20 && it.end == 31 } // @Composable
-    assertTrue("Full @Composable annotation must be styled together in one span", composableSpan != null)
-    assertEquals("Annotation color must match theme.annotation", theme.annotation, composableSpan?.item?.color)
+    assertTrue(composableSpan != null, "Full @Composable annotation must be styled together in one span")
+    assertEquals(theme.annotation, composableSpan?.item?.color, "Annotation color must match theme.annotation")
 
     // Verify 'Suppress' inside @Suppress is not overwritten as a type
     val suppressOverlapType = spans.find { it.start == 1 && it.item.color == theme.type }
-    assertTrue("Suppress within @Suppress should NOT be overwritten with type color", suppressOverlapType == null)
+    assertTrue(suppressOverlapType == null, "Suppress within @Suppress should NOT be overwritten with type color")
   }
 }

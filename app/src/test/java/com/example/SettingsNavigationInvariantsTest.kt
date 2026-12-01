@@ -1,8 +1,8 @@
 package com.example
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -21,9 +21,9 @@ class SettingsNavigationInvariantsTest {
         assertTrue(screen.contains("launchSettings("))
         assertTrue(activity.contains("launchSettings("))
         // RF-352: el atajo de ajustes ya no pasa por ShortcutDestinations; apunta directo al alias.
-        assertFalse("el atajo no debe enrutarse por launchSettings", shortcuts.contains("launchSettings("))
+        assertFalse(shortcuts.contains("launchSettings("), "el atajo no debe enrutarse por launchSettings")
         for (removed in removedScreens) {
-            assertFalse("Screen.$removed sigue vivo", screen.contains("Screen.$removed"))
+            assertFalse(screen.contains("Screen.$removed"), "Screen.$removed sigue vivo")
         }
     }
 

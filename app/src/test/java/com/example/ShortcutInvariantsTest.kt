@@ -1,10 +1,10 @@
 package com.example
 
 import com.example.shortcut.ShortcutDestination
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -85,7 +85,7 @@ class ShortcutInvariantsTest {
     /** El `<intent>` de un atajo concreto: hace falta para atar su acción a su destino. */
     private fun intentDe(id: String): Element {
         val hijos = shortcut(id).getElementsByTagName("intent")
-        assertEquals("el atajo $id deberia tener exactamente un intent", 1, hijos.length)
+        assertEquals(1, hijos.length, "el atajo $id deberia tener exactamente un intent")
         return hijos.item(0) as Element
     }
 
@@ -117,7 +117,7 @@ class ShortcutInvariantsTest {
     private fun leer(nombre: String): String {
         val texto = File(nombre).readText()
         // Autocomprobación (regla 2 de la cabecera): si el recorrido leyó el fichero entero.
-        assertTrue("el recorrido de $nombre solo leio ${texto.length} caracteres", texto.length > 200)
+        assertTrue(texto.length > 200, "el recorrido de $nombre solo leio ${texto.length} caracteres")
         return texto
     }
 
@@ -137,7 +137,7 @@ class ShortcutInvariantsTest {
     fun `los shortcutId son literales y estan activados`() {
         atajos().forEach { atajo ->
             val id = atajo.getAttribute("android:shortcutId")
-            assertTrue("el shortcutId debe ser un literal, no un @string: $id", !id.startsWith("@"))
+            assertTrue(!id.startsWith("@"), "el shortcutId debe ser un literal, no un @string: $id")
             assertEquals("true", atajo.getAttribute("android:enabled"))
         }
     }
@@ -155,27 +155,21 @@ class ShortcutInvariantsTest {
     fun `las claves del XML son las del enum mas el atajo de ajustes`() {
         val delXml = atajos().map { it.getAttribute("android:shortcutId") }
 
-        assertEquals(
-            (ShortcutDestination.entries.map { it.clave } + AJUSTES).sorted(),
-            delXml.sorted()
-        )
+        assertEquals((ShortcutDestination.entries.map { it.clave } + AJUSTES).sorted(), delXml.sorted())
     }
 
     @Test
     fun `cada atajo tiene icono propio y cada icono existe y no lleva tinte`() {
         atajos().forEach { atajo ->
             val icono = atajo.getAttribute("android:icon")
-            assertTrue("falta el icono en ${atajo.getAttribute("android:shortcutId")}", icono.startsWith("@drawable/"))
+            assertTrue(icono.startsWith("@drawable/"), "falta el icono en ${atajo.getAttribute("android:shortcutId")}")
 
             // `removePrefix` se come tambien el directorio, asi que hay que volver a ponerlo: sin esto el
             // invariante buscaba `src/main/res/sc_new_note.xml` y fallaba por una ruta, no por el icono.
             val nombre = File("$RES/drawable", icono.removePrefix("@drawable/") + ".xml")
-            assertTrue("no existe el icono $nombre", nombre.exists())
+            assertTrue(nombre.exists(), "no existe el icono $nombre")
             // La documentacion dice que un icono de atajo "can't include tints": el lanzador lo tiñe.
-            assertFalse(
-                "$nombre lleva android:tint",
-                sinComentariosXml(leer(nombre.path)).contains("android:tint")
-            )
+            assertFalse(sinComentariosXml(leer(nombre.path)).contains("android:tint"), "$nombre lleva android:tint")
         }
     }
 
@@ -208,11 +202,8 @@ class ShortcutInvariantsTest {
         ESPERADO.values.forEach { clave ->
             LOCALES.forEach { locale ->
                 val fichero = File(RES, "$locale/strings.xml")
-                assertTrue("falta el locale $locale", fichero.exists())
-                assertTrue(
-                    "falta la clave $clave en $locale",
-                    fichero.readText().contains("name=\"$clave\"")
-                )
+                assertTrue(fichero.exists(), "falta el locale $locale")
+                assertTrue(fichero.readText().contains("name=\"$clave\""), "falta la clave $clave en $locale")
             }
         }
     }
@@ -225,13 +216,13 @@ class ShortcutInvariantsTest {
 
         assertEquals(5, intents.size)
         intents.forEach { intent ->
-            assertTrue("falta la accion", intent.getAttribute("android:action").isNotBlank())
+            assertTrue(intent.getAttribute("android:action").isNotBlank(), "falta la accion")
             assertEquals("com.estrin217.securenotes", intent.getAttribute("android:targetPackage"))
         }
         atajos().forEach { atajo ->
             val id = atajo.getAttribute("android:shortcutId")
             val esperado = if (id == AJUSTES) ALIAS_AJUSTES else MAIN_ACTIVITY
-            assertEquals("targetClass del atajo $id", esperado, intentDe(id).getAttribute("android:targetClass"))
+            assertEquals(esperado, intentDe(id).getAttribute("android:targetClass"), "targetClass del atajo $id")
         }
     }
 
@@ -248,18 +239,11 @@ class ShortcutInvariantsTest {
     fun `cada intent de los cuatro destinos lleva su accion`() {
         ShortcutDestination.entries.forEach { destino ->
             val accion = intentDe(destino.clave).getAttribute("android:action")
-            assertEquals(
-                "el atajo ${destino.clave} no lleva la accion que sabe interpretar la app",
-                destino.accion,
-                accion
-            )
+            assertEquals(destino.accion, accion, "el atajo ${destino.clave} no lleva la accion que sabe interpretar la app")
         }
         // RF-352: el atajo de ajustes no está en el enum, pero sigue llevando su acción por si un
         // atajo antiguo fijado apuntara todavía a MainActivity.
-        assertEquals(
-            "com.estrin217.securenotes.shortcut.SETTINGS",
-            intentDe(AJUSTES).getAttribute("android:action")
-        )
+        assertEquals("com.estrin217.securenotes.shortcut.SETTINGS", intentDe(AJUSTES).getAttribute("android:action"))
     }
 
     /**
@@ -269,8 +253,8 @@ class ShortcutInvariantsTest {
     @Test
     fun `ningun intent lleva data ni mimeType`() {
         intentions().forEach { intent ->
-            assertFalse("el intent lleva android:data", intent.hasAttribute("android:data"))
-            assertFalse("el intent lleva android:mimeType", intent.hasAttribute("android:mimeType"))
+            assertFalse(intent.hasAttribute("android:data"), "el intent lleva android:data")
+            assertFalse(intent.hasAttribute("android:mimeType"), "el intent lleva android:mimeType")
         }
     }
 
@@ -303,14 +287,14 @@ class ShortcutInvariantsTest {
                 }
             }
 
-        assertEquals("debe haber una sola Activity MAIN/LAUNCHER", 1, candidatas.size)
+        assertEquals(1, candidatas.size, "debe haber una sola Activity MAIN/LAUNCHER")
         val principal = candidatas.single()
         val metas = principal.getElementsByTagName("meta-data")
         val atajos = (0 until metas.length)
             .map { metas.item(it) as Element }
             .filter { it.getAttribute("android:name") == "android.app.shortcuts" }
 
-        assertEquals("falta el meta-data android.app.shortcuts en MainActivity", 1, atajos.size)
+        assertEquals(1, atajos.size, "falta el meta-data android.app.shortcuts en MainActivity")
         assertEquals("@xml/shortcuts", atajos.single().getAttribute("android:resource"))
     }
 
@@ -341,8 +325,8 @@ class ShortcutInvariantsTest {
     fun `los ficheros de destino y pendiente son puros`() {
         PUROS.forEach { nombre ->
             val codigo = sinComentarios(leer(nombre))
-            assertFalse("$nombre importa android", Regex("""^import android\.""", RegexOption.MULTILINE).containsMatchIn(codigo))
-            assertFalse("$nombre importa compose", codigo.contains("androidx.compose"))
+            assertFalse(Regex("""^import android\.""", RegexOption.MULTILINE).containsMatchIn(codigo), "$nombre importa android")
+            assertFalse(codigo.contains("androidx.compose"), "$nombre importa compose")
         }
     }
 
@@ -356,12 +340,11 @@ class ShortcutInvariantsTest {
     fun `los dos caminos de entrada llaman a la misma funcion`() {
         val codigo = sinComentarios(leer(MAIN))
 
-        assertTrue("el arranque en frio debe pasar por resolverAtajoEnArranque", codigo.contains("resolverAtajoEnArranque(activity?.intent, isUnlocked)"))
-        assertTrue("el camino caliente debe pasar por resolverAtajo", codigo.contains("resolverAtajo(intent, isUnlocked)"))
+        assertTrue(codigo.contains("resolverAtajoEnArranque(activity?.intent, isUnlocked)"), "el arranque en frio debe pasar por resolverAtajoEnArranque")
+        assertTrue(codigo.contains("resolverAtajo(intent, isUnlocked)"), "el camino caliente debe pasar por resolverAtajo")
         // El caliente **no** puede llevar la marca de «ya cumplido»: pulsar dos veces el mismo atajo tiene que
         // contar, y si compartieran marca la segunda pulsacion no haria nada.
-        assertTrue("el caliente tiene que llamar a resolverAtajo y no a resolverAtajoEnArranque",
-            codigo.contains("resolverAtajo(intent, isUnlocked)"))
+        assertTrue(codigo.contains("resolverAtajo(intent, isUnlocked)"), "el caliente tiene que llamar a resolverAtajo y no a resolverAtajoEnArranque")
     }
 
     /**
@@ -373,9 +356,9 @@ class ShortcutInvariantsTest {
     fun `el arranque en frio marca el atajo cumplido y la marca sobrevive al giro`() {
         val codigo = sinComentarios(leer(MAIN))
 
-        assertTrue("falta la marca del atajo cumplido", codigo.contains("rememberSaveable { mutableStateOf<String?>(null) }"))
-        assertTrue("el arranque en frio no compara contra la marca", codigo.contains("accion == atajoCumplido"))
-        assertTrue("el arranque en frio no escribe la marca", codigo.contains("atajoCumplido = accion"))
+        assertTrue(codigo.contains("rememberSaveable { mutableStateOf<String?>(null) }"), "falta la marca del atajo cumplido")
+        assertTrue(codigo.contains("accion == atajoCumplido"), "el arranque en frio no compara contra la marca")
+        assertTrue(codigo.contains("atajoCumplido = accion"), "el arranque en frio no escribe la marca")
     }
 
     /** El volcado tiene que estar en el efecto que **reacciona** a `isUnlocked`, no en uno que corre una vez. */
@@ -386,7 +369,7 @@ class ShortcutInvariantsTest {
         // el del traspaso— y con `substringAfter` este invariante miraría el primero y sería rojo sin motivo.
         val efecto = codigo.substringAfterLast("LaunchedEffect(isUnlocked)")
 
-        assertTrue("el volcado no esta en el LaunchedEffect(isUnlocked)", efecto.contains("atajoPendiente.drena()"))
+        assertTrue(efecto.contains("atajoPendiente.drena()"), "el volcado no esta en el LaunchedEffect(isUnlocked)")
     }
 
     /** El volcado **no** puede estar en un `if (isUnlocked)` ajeno: si el candado esta puesto, no hay nada que hacer. */
@@ -394,10 +377,7 @@ class ShortcutInvariantsTest {
     fun `el volcado cumple el destino con el mismo helper`() {
         val codigo = sinComentarios(leer(DESTINOS))
         ShortcutDestination.entries.forEach { destino ->
-            assertTrue(
-                "el destino ${destino.clave} no tiene brazo en ejecutarDestino",
-                codigo.contains("ShortcutDestination.${destino.name} ->")
-            )
+            assertTrue(codigo.contains("ShortcutDestination.${destino.name} ->"), "el destino ${destino.clave} no tiene brazo en ejecutarDestino")
         }
     }
 
@@ -424,18 +404,15 @@ class ShortcutInvariantsTest {
         val main = sinComentarios(leer(MAIN))
         val decision = main.substringAfter("fun resolverAtajo(")
             .substringBefore("LaunchedEffect(Unit)")
-        assertFalse("la resolucion de atajos llama a CipherService", decision.contains("CipherService"))
-        assertFalse(
-            "la resolucion de atajos llama a un DAO",
-            Regex("""\b\w+Dao\.""").containsMatchIn(decision)
-        )
+        assertFalse(decision.contains("CipherService"), "la resolucion de atajos llama a CipherService")
+        assertFalse(Regex("""\b\w+Dao\.""").containsMatchIn(decision), "la resolucion de atajos llama a un DAO")
 
         listOf(DESTINOS, *PUROS.toTypedArray()).forEach { nombre ->
             val codigo = sinComentarios(leer(nombre))
             // Solo se veta en la resolucion: `createSession` escribe, pero es el camino del boton de la lista
             // reutilizado (RF-126), no algo que el atajo anada.
-            assertFalse("$nombre llama a CipherService", codigo.contains("CipherService"))
-            assertFalse("$nombre llama a un DAO", Regex("""\b\w+Dao\.""").containsMatchIn(codigo))
+            assertFalse(codigo.contains("CipherService"), "$nombre llama a CipherService")
+            assertFalse(Regex("""\b\w+Dao\.""").containsMatchIn(codigo), "$nombre llama a un DAO")
         }
     }
 }

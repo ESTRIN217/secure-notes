@@ -9,17 +9,17 @@ import com.example.data.model.DataBlock
 import com.example.data.model.DrawingStroke
 import com.example.data.model.DrawingStrokeCodec
 import com.example.util.export.MarkdownAttachmentCollector
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 import java.io.File
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Config(sdk = [37])
 class MarkdownAttachmentCollectorTest {
 
@@ -97,10 +97,7 @@ class MarkdownAttachmentCollectorTest {
     fun `web url passes through and is not copied`() {
         val collector = MarkdownAttachmentCollector(context)
 
-        assertEquals(
-            "https://example.com/x.png",
-            collector.resolveMedia(DataBlock(type = BlockType.IMAGE, content = "https://example.com/x.png"))
-        )
+        assertEquals("https://example.com/x.png", collector.resolveMedia(DataBlock(type = BlockType.IMAGE, content = "https://example.com/x.png")))
         assertTrue(collector.mediaFiles.isEmpty())
     }
 

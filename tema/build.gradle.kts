@@ -22,6 +22,10 @@ android {
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
+tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
+}
+
 dependencies {
   // El catálogo de temas de la app y del editor de código (spec 025). Solo necesita los tipos de color y el
   // esquema de Material 3, que ya estaban en el APK: **cero artefactos nuevos** (RNF-99).
@@ -35,5 +39,7 @@ dependencies {
 
   // Pruebas **puras**, sin Robolectric: por eso el JUnit 4 se declara aquí en vez de llegar de forma transitiva
   // desde el `robolectric` que declaran los otros módulos. Y sin él sí corren en este entorno.
-  testImplementation(libs.junit4)
+  testImplementation(libs.junit)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.platform.launcher)
 }

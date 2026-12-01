@@ -1,9 +1,9 @@
 package com.example
 
 import com.example.ui.chat.greetingIndexFor
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de L3 (qué saludo se elige).
@@ -44,11 +44,7 @@ class ChatGreetingTest {
     @Test
     fun `traversing the whole set returns to the first index`() {
         for (day in 0L until 10L) {
-            assertEquals(
-                "day $day with count 3",
-                greetingIndexFor(day, 3),
-                greetingIndexFor(day + 3, 3)
-            )
+            assertEquals(greetingIndexFor(day, 3), greetingIndexFor(day + 3, 3), "day $day with count 3")
         }
     }
 
@@ -58,7 +54,7 @@ class ChatGreetingTest {
             val today = greetingIndexFor(day, 3)
             val tomorrow = greetingIndexFor(day + 1, 3)
 
-            assertEquals("day $day with count 3", (today + 1) % 3, tomorrow)
+            assertEquals((today + 1) % 3, tomorrow, "day $day with count 3")
         }
     }
 
@@ -77,7 +73,7 @@ class ChatGreetingTest {
         for (day in -50L until 50L) {
             val index = greetingIndexFor(day, 2)
 
-            assertTrue("day $day with count 2 gave $index", index in 0..1)
+            assertTrue(index in 0..1, "day $day with count 2 gave $index")
         }
     }
 
@@ -87,7 +83,7 @@ class ChatGreetingTest {
             for (day in -20L until 20L) {
                 val index = greetingIndexFor(day, count)
 
-                assertTrue("day $day with count $count gave $index", index in 0 until count)
+                assertTrue(index in 0 until count, "day $day with count $count gave $index")
             }
         }
     }
@@ -106,7 +102,7 @@ class ChatGreetingTest {
         for (day in 20_000L until 20_010L) {
             val index = greetingIndexFor(day, 3)
 
-            assertTrue("day $day with count 3 gave $index", index in 0..2)
+            assertTrue(index in 0..2, "day $day with count 3 gave $index")
         }
     }
 

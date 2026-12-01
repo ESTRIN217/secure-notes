@@ -3,10 +3,10 @@ package com.estrin217.editordecodigo
 import com.estrin217.editordecodigo.ui.EditorModes
 import com.estrin217.editordecodigo.ui.ViewMode
 import com.estrin217.editordecodigo.syntax.SupportedLanguage
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Los modos del editor y cuáles se ofrecen (spec 012, T6).
@@ -29,11 +29,7 @@ class EditorViewModeTest {
             SupportedLanguage.YAML, SupportedLanguage.BASH, SupportedLanguage.HTML,
             SupportedLanguage.CSS, SupportedLanguage.RUST
         ).forEach { language ->
-            assertEquals(
-                "el lenguaje ${language.displayName} no debería ofrecer más modos",
-                listOf(ViewMode.EDIT, ViewMode.VIEW),
-                EditorModes.availableFor(language)
-            )
+            assertEquals(listOf(ViewMode.EDIT, ViewMode.VIEW), EditorModes.availableFor(language), "el lenguaje ${language.displayName} no debería ofrecer más modos")
         }
     }
 
@@ -85,11 +81,7 @@ class EditorViewModeTest {
         // Es la misma condición de lenguaje: lo que se manda es el Markdown que se vería en la
         // vista previa, así que un archivo sin vista previa no tiene a dónde ir.
         SupportedLanguage.entries.forEach { language ->
-            assertEquals(
-                "el lenguaje ${language.displayName} discrepa entre las dos reglas",
-                EditorModes.supportsPreview(language),
-                EditorModes.canSendToNotes(true, language, true)
-            )
+            assertEquals(EditorModes.supportsPreview(language), EditorModes.canSendToNotes(true, language, true), "el lenguaje ${language.displayName} discrepa entre las dos reglas")
         }
     }
 

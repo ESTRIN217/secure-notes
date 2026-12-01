@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -36,53 +36,39 @@ class ToolsSheetInvariantsTest {
             Checkbox(onCheckedChange = { onToggle(name) })
             """.trimIndent()
         )
-        assertTrue("El comentario de bloque tiene que irse", !limpio.contains("en el KDoc"))
-        assertTrue("El texto tiene que irse", !limpio.contains("en un texto"))
-        assertTrue(
-            "El código de verdad se queda, y es lo que el recorrido tiene que contar",
-            limpio.contains("onToggle(name)")
-        )
+        assertTrue(!limpio.contains("en el KDoc"), "El comentario de bloque tiene que irse")
+        assertTrue(!limpio.contains("en un texto"), "El texto tiene que irse")
+        assertTrue(limpio.contains("onToggle(name)"), "El código de verdad se queda, y es lo que el recorrido tiene que contar")
     }
 
     /** RF-313: un toque produce exactamente un toggle. */
     @Test
     fun `ToolsRow tiene exactamente un onToggle`() {
         val cuerpo = cuerpoDeToolsRow(codigo())
-        assertEquals(
-            "ToolsRow debe tener un único onToggle(name) — el del Checkbox — y no el de un Row.clickable",
-            1,
-            ocurrencias(cuerpo, TOGGLE)
-        )
+        assertEquals(1, ocurrencias(cuerpo, TOGGLE), "ToolsRow debe tener un único onToggle(name) — el del Checkbox — y no el de un Row.clickable")
     }
 
     /** RNF-204: ningún segundo manejador de pulsación en la fila. */
     @Test
     fun `ToolsRow no tiene clickable`() {
         val cuerpo = cuerpoDeToolsRow(codigo())
-        assertTrue(
-            "El recorrido tiene que estar leyendo el cuerpo de ToolsRow, no un trozo vacío",
-            cuerpo.contains("Checkbox(")
-        )
-        assertEquals(
-            "ToolsRow no puede tener .clickable: un toque en la casilla dispararía dos toggles",
-            0,
-            ocurrencias(cuerpo, CLICKABLE)
-        )
+        assertTrue(cuerpo.contains("Checkbox("), "El recorrido tiene que estar leyendo el cuerpo de ToolsRow, no un trozo vacío")
+        assertEquals(0, ocurrencias(cuerpo, CLICKABLE), "ToolsRow no puede tener .clickable: un toque en la casilla dispararía dos toggles")
     }
 
     /** El código del fichero, sin comentarios ni textos, comprobando que existe. */
     private fun codigo(): String {
         val fichero = File(RUTA)
-        assertTrue("Falta $RUTA: el invariante no está leyendo la fuente", fichero.exists())
+        assertTrue(fichero.exists(), "Falta $RUTA: el invariante no está leyendo la fuente")
         return sinComentariosNiTextos(fichero.readText())
     }
 
     /** El cuerpo de `ToolsRow`, balanceando llaves para no contar otras filas ni la cabecera. */
     private fun cuerpoDeToolsRow(codigo: String): String {
         val inicio = codigo.indexOf(FUNCION)
-        assertTrue("No se encontró ToolsRow en $RUTA", inicio >= 0)
+        assertTrue(inicio >= 0, "No se encontró ToolsRow en $RUTA")
         val apertura = codigo.indexOf('{', inicio)
-        assertTrue("No se encontró el cuerpo de ToolsRow", apertura >= 0)
+        assertTrue(apertura >= 0, "No se encontró el cuerpo de ToolsRow")
         var nivel = 0
         var i = apertura
         while (i < codigo.length) {

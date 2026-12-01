@@ -1,15 +1,15 @@
 package com.example.util
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.FileNotFoundException
 
 /**
  * Cubre solo `failureMessage`: es la función pura que compone el mensaje de reemplazo y la
  * única a la que la Decisión 22 de la spec 001 abre la excepción de RF-19.
  *
- * Sin `@RunWith(RobolectricTestRunner::class)`, sin `@Config` y sin `ApplicationProvider` a
+ * Sin `@ExtendWith(RobolectricExtension::class)`, sin `@Config` y sin `ApplicationProvider` a
  * propósito: la función no toca Android y las suites Robolectric no tienen runtime nativo para
  * `linux/aarch64`.
  */
@@ -25,8 +25,8 @@ class OpaqueTraceTest {
         val sinExcepcion = OpaqueTrace.failureMessage("openInputStream", "image", idOpaque, null)
 
         listOf(conExcepcion, sinExcepcion).forEach { mensaje ->
-            assertTrue(mensaje, mensaje.contains("kind="))
-            assertTrue(mensaje, mensaje.contains(idOpaque))
+            assertTrue(mensaje.contains("kind="), mensaje)
+            assertTrue(mensaje.contains(idOpaque), mensaje)
         }
         assertTrue(conExcepcion.contains("IMAGE"))
         assertTrue(sinExcepcion.contains("image"))
@@ -42,9 +42,9 @@ class OpaqueTraceTest {
             "copy media to export", "IMAGE", idOpaque, falla.javaClass
         )
 
-        assertFalse(mensaje, mensaje.contains(rutaSecreta))
-        assertFalse(mensaje, mensaje.contains(texto))
+        assertFalse(mensaje.contains(rutaSecreta), mensaje)
+        assertFalse(mensaje.contains(texto), mensaje)
         // Lo único que se toma de la excepción es su clase, nunca su texto.
-        assertTrue(mensaje, mensaje.contains("exc=IllegalStateException"))
+        assertTrue(mensaje.contains("exc=IllegalStateException"), mensaje)
     }
 }

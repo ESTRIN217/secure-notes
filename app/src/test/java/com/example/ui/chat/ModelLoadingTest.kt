@@ -2,9 +2,9 @@ package com.example.ui.chat
 
 import com.example.data.ai.AiBackend
 import com.example.data.ai.ModelState
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 035 (RF-258, RF-259, RNF-153): decisiones de visibilidad de carga del modelo. JVM puro.

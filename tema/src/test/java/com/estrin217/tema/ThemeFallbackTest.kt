@@ -1,10 +1,10 @@
 package com.estrin217.tema
 
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
 
 /**
  * Qué esquema y qué paleta usa cada tema (spec 025, RF-161, RF-166, RF-167, RF-168).
@@ -28,8 +28,8 @@ class ThemeFallbackTest {
     @Test
     fun `un tema fijo devuelve el esquema del modo pedido`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            assertSame("${tema.id} en claro", tema.light, AppThemes.schemeFor(tema, dark = false))
-            assertSame("${tema.id} en oscuro", tema.dark, AppThemes.schemeFor(tema, dark = true))
+            assertSame(tema.light, AppThemes.schemeFor(tema, dark = false), "${tema.id} en claro")
+            assertSame(tema.dark, AppThemes.schemeFor(tema, dark = true), "${tema.id} en oscuro")
         }
     }
 
@@ -53,9 +53,9 @@ class ThemeFallbackTest {
         val bloque = AppThemes.notePalette(AppThemes.byId("monokai"))
         val monokai = SyntaxThemes.Monokai
 
-        assertEquals("el keyword del bloque es el del tema", monokai.keyword, bloque.keyword)
-        assertEquals("el fondo lo pone el tema Material, no la paleta", Color.Unspecified, bloque.background)
-        assertEquals("el texto base lo pone el tema Material", Color.Unspecified, bloque.text)
+        assertEquals(monokai.keyword, bloque.keyword, "el keyword del bloque es el del tema")
+        assertEquals(Color.Unspecified, bloque.background, "el fondo lo pone el tema Material, no la paleta")
+        assertEquals(Color.Unspecified, bloque.text, "el texto base lo pone el tema Material")
     }
 
     @Test
@@ -73,10 +73,6 @@ class ThemeFallbackTest {
     fun `el editor y el bloque del tema dinamico caen a paletas distintas`() {
         // La comprobación que justifica el `CompositionLocal` con el tema entero: las dos caídas son
         // deliberadamente diferentes, así que no puede llevar una sola paleta.
-        assertSame(
-            "el editor y el bloque no pueden caer a la misma paleta",
-            false,
-            AppThemes.editorPalette(AppThemes.dynamic) == AppThemes.notePalette(AppThemes.dynamic),
-        )
+        assertSame(false, AppThemes.editorPalette(AppThemes.dynamic) == AppThemes.notePalette(AppThemes.dynamic), "el editor y el bloque no pueden caer a la misma paleta")
     }
 }

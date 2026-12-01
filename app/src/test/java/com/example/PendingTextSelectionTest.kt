@@ -6,8 +6,8 @@ import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelection
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.consumePendingTextSelection
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class PendingTextSelectionTest {
 

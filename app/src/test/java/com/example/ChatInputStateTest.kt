@@ -11,12 +11,12 @@ import com.example.ui.chat.hintFor
 import com.example.ui.chat.shouldClearInput
 import com.example.ui.chat.shouldSend
 import com.example.ui.chat.writeTarget
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de L4 (habilitación, envío vacío, texto de ayuda y clave de ficha), L6 (qué muestra el
@@ -70,11 +70,7 @@ class ChatInputStateTest {
         for ((state, enabled) in expected) {
             val (hasText, hasAttachments, isProcessing) = state
 
-            assertEquals(
-                "text=$hasText attachments=$hasAttachments generating=$isProcessing",
-                enabled,
-                canSend(if (hasText) "hola" else "", hasAttachments, isProcessing)
-            )
+            assertEquals(enabled, canSend(if (hasText) "hola" else "", hasAttachments, isProcessing), "text=$hasText attachments=$hasAttachments generating=$isProcessing")
         }
     }
 
@@ -131,9 +127,9 @@ class ChatInputStateTest {
     fun `the key carries the position and the name and is never blank`() {
         val key = chipKey(2, "nota.txt")
 
-        assertTrue("key was $key", key.isNotBlank())
-        assertTrue("key was $key", key.contains("2"))
-        assertTrue("key was $key", key.contains("nota.txt"))
+        assertTrue(key.isNotBlank(), "key was $key")
+        assertTrue(key.contains("2"), "key was $key")
+        assertTrue(key.contains("nota.txt"), "key was $key")
     }
 
     @Test

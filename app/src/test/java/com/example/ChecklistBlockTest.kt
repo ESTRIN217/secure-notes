@@ -4,9 +4,9 @@ import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class ChecklistBlockTest {
 
@@ -35,7 +35,7 @@ class ChecklistBlockTest {
         assertEquals("false", restored[0].meta["checked"])
         assertEquals(original.ensureSegments().size, restored[0].ensureSegments().size)
         original.ensureSegments().zip(restored[0].ensureSegments()).forEach { (a, b) ->
-            assertTrue("no preserva estilo: $a vs $b", a.hasSameStyle(b))
+            assertTrue(a.hasSameStyle(b), "no preserva estilo: $a vs $b")
         }
     }
 

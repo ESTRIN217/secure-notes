@@ -1,9 +1,9 @@
 package com.estrin217.markdown
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * La dirección que se abre no es la que la rodeaba (spec 018, RF-106).
@@ -23,10 +23,7 @@ class DireccionParaAbrirTest {
     @Test
     fun `un parentesis de cierre sin abrir se quita`() {
         // El texto legal real, en los nueve idiomas.
-        assertEquals(
-            "https://github.com/ESTRIN217",
-            direccionParaAbrir("https://github.com/ESTRIN217)")
-        )
+        assertEquals("https://github.com/ESTRIN217", direccionParaAbrir("https://github.com/ESTRIN217)"))
     }
 
     @Test
@@ -44,18 +41,12 @@ class DireccionParaAbrirTest {
 
     @Test
     fun `el parentesis de una ruta anidada se conserva`() {
-        assertEquals(
-            "https://ejemplo.com/x_(y_1)/z",
-            direccionParaAbrir("https://ejemplo.com/x_(y_1)/z")
-        )
+        assertEquals("https://ejemplo.com/x_(y_1)/z", direccionParaAbrir("https://ejemplo.com/x_(y_1)/z"))
     }
 
     @Test
     fun `la ruta de wikipedia se conserva`() {
-        assertEquals(
-            "https://es.wikipedia.org/wiki/Anexo:Pel%C3%ADculas_(2010)",
-            direccionParaAbrir("https://es.wikipedia.org/wiki/Anexo:Pel%C3%ADculas_(2010)")
-        )
+        assertEquals("https://es.wikipedia.org/wiki/Anexo:Pel%C3%ADculas_(2010)", direccionParaAbrir("https://es.wikipedia.org/wiki/Anexo:Pel%C3%ADculas_(2010)"))
     }
 
     // ── El resto de la puntuación de la frase ─────────────────────────────────────────────
@@ -139,7 +130,7 @@ class DireccionParaAbrirTest {
             "https://ejemplo.com"
         ).forEach { direccion ->
             val una = direccionParaAbrir(direccion)
-            assertEquals(direccion, una, direccionParaAbrir(una))
+            assertEquals(una, direccionParaAbrir(una), direccion)
         }
     }
 
@@ -154,12 +145,12 @@ class DireccionParaAbrirTest {
         entradas.forEach { direccion ->
             val recortada = direccionParaAbrir(direccion)
             assertTrue(
-                "recortar '$direccion' no puede producir algo más largo: '$recortada'",
-                recortada.length <= direccion.length
+                recortada.length <= direccion.length,
+                "recortar '$direccion' no puede producir algo más largo: '$recortada'"
             )
             assertFalse(
-                "recortar no puede volver web una dirección que no lo era: '$direccion' -> '$recortada'",
-                !isWebLink(direccion) && isWebLink(recortada)
+                !isWebLink(direccion) && isWebLink(recortada),
+                "recortar no puede volver web una dirección que no lo era: '$direccion' -> '$recortada'"
             )
         }
     }

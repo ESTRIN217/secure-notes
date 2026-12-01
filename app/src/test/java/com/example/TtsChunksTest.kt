@@ -5,9 +5,9 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.util.buildTtsChunks
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class TtsChunksTest {
 
@@ -42,10 +42,7 @@ class TtsChunksTest {
             listOf(textBlock("Antes"), table, textBlock("Después"))
         )
 
-        assertEquals(
-            listOf("Lista", "Antes", "Producto", "Precio", "Té", "£2", "Después"),
-            chunks
-        )
+        assertEquals(listOf("Lista", "Antes", "Producto", "Precio", "Té", "£2", "Después"), chunks)
     }
 
     @Test

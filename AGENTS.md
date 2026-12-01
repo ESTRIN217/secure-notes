@@ -24,7 +24,7 @@
 ./gradlew test                   # unit + Robolectric + Roborazzi
 ```
 
-- **Unit tests**: `app/src/test/java/` — JUnit 4 + Robolectric + Roborazzi.
+- **Unit tests**: `app/src/test/java/` — JUnit 6 (Jupiter) + Robolectric + Roborazzi. Jupiter corre en `useJUnitPlatform()`; los tests Android usan `@ExtendWith(RobolectricExtension::class)` del módulo `org.robolectric:junit-platform`. JUnit 4 solo sobrevive en el adaptador `JUnit4RuleExtension` de las reglas `TestRule` de Compose.
 - **Screenshot tests** (Roborazzi) output to `app/src/test/screenshots/` and require `@GraphicsMode(GraphicsMode.Mode.NATIVE)` + `@Config(sdk = [37])` (sdk = targetSdk, not compileSdk).
 - Room uses KSP — annotation processing changes require a clean build.
 - No instrumented tests (`connectedCheck`) usable without a device/emulator.
@@ -45,10 +45,10 @@
   **pruebas puras** (las que no dependen de Robolectric): sí corren aquí. Los dos únicos avisos del compilador
   en `src/test` son preexistentes y ajenos: `EquationScreenshotTest.kt:22` y `GreetingScreenshotTest.kt:22`
   (`createComposeRule` v1→v2).
-- Robolectric 4.18.1 (4.17 en su día) en **Java 25** necesita que las tareas `Test` reciban
+- Robolectric 4.19-beta-1 (4.17/4.18.1 en su día) en **Java 25** necesita que las tareas `Test` reciban
   `--add-exports=java.base/jdk.internal.access=ALL-UNNAMED`; está configurado en `:app`,
   `:editor-de-codigo` y `:visor-pdf`. Sin esto, falla en el arranque del entorno Android antes de entrar al test.
-- **Robolectric 4.18.1 + Roborazzi 1.80 (2026-11-30)**: el runtime nativo ya funciona en este host para
+- **Robolectric 4.19-beta-1 + Roborazzi 1.80 (2026-12-01)**: el runtime nativo ya funciona en este host para
   tests aislados (`ExampleRobolectricTest` en verde), pero `GreetingScreenshotTest` (`GraphicsMode.NATIVE`)
   aborta el JVM con SIGABRT y la suite completa no termina en `aarch64`. Ni `--enable-native-access=ALL-UNNAMED`
   ni `forkEvery = 1` lo evitan (probados y revertidos). Aquí se verifican pruebas puras y tests dirigidos;

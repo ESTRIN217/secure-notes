@@ -1,9 +1,9 @@
 package com.estrin217.editordecodigo
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -38,7 +38,7 @@ class MarkdownPreviewContractTest {
 
     private fun leerComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue("no se está leyendo $etiqueta ($ruta)", texto.lines().size >= 5)
+        assertTrue(texto.lines().size >= 5, "no se está leyendo $etiqueta ($ruta)")
         return texto
     }
 
@@ -51,32 +51,17 @@ class MarkdownPreviewContractTest {
         // un README el HTML crudo es legítimo y adaptarlo retiraría etiquetas que sí significan algo.
         val pane = leerComprobando("$raizMain/ui/MarkdownPreviewPane.kt", "el panel de la vista previa")
 
-        assertFalse(
-            "la vista previa no debe adaptar el markup heredado: es Markdown de GitHub (RF-110)",
-            pane.contains("markdownForMessage")
-        )
-        assertFalse(
-            "la vista previa no debe importar la adaptación del chat",
-            pane.contains("ChatMarkdownSource")
-        )
-        assertTrue(
-            "el panel debe entregar su texto al motor tal cual",
-            pane.contains("MarkdownText(")
-        )
+        assertFalse(pane.contains("markdownForMessage"), "la vista previa no debe adaptar el markup heredado: es Markdown de GitHub (RF-110)")
+        assertFalse(pane.contains("ChatMarkdownSource"), "la vista previa no debe importar la adaptación del chat")
+        assertTrue(pane.contains("MarkdownText("), "el panel debe entregar su texto al motor tal cual")
     }
 
     @Test
     fun `el ViewModel entrega el texto y no lo convierte`() {
         val viewModel = leerComprobando("$raizMain/ui/CodeEditorViewModel.kt", "el ViewModel del editor")
 
-        assertFalse(
-            "el ViewModel no debe construir un documento: el motor lo pinta (RF-115)",
-            viewModel.contains("MarkdownRenderer") || viewModel.contains("toHtml") || viewModel.contains("HtmlDocument")
-        )
-        assertTrue(
-            "el retardo debe seguir: sin él, cada tecla reconstruiría los spans del documento entero",
-            viewModel.contains("PREVIEW_DEBOUNCE_MS")
-        )
+        assertFalse(viewModel.contains("MarkdownRenderer") || viewModel.contains("toHtml") || viewModel.contains("HtmlDocument"), "el ViewModel no debe construir un documento: el motor lo pinta (RF-115)")
+        assertTrue(viewModel.contains("PREVIEW_DEBOUNCE_MS"), "el retardo debe seguir: sin él, cada tecla reconstruiría los spans del documento entero")
     }
 
     @Test
@@ -90,11 +75,8 @@ class MarkdownPreviewContractTest {
         // previa y al vaciarla—. La que importa es la única que publica un identificador.
         val asignaciones = Regex("""_previewMarkdown\.value\s*=\s*(\w+)""")
             .findAll(viewModel).map { it.groupValues[1] }.toList()
-        assertTrue("no se encuentra la asignación del texto de la vista previa", asignaciones.isNotEmpty())
-        assertTrue(
-            "el texto que se publica tiene que ser el del editor, no un null ni nada transformado",
-            asignaciones.contains("text")
-        )
+        assertTrue(asignaciones.isNotEmpty(), "no se encuentra la asignación del texto de la vista previa")
+        assertTrue(asignaciones.contains("text"), "el texto que se publica tiene que ser el del editor, no un null ni nada transformado")
     }
 
     @Test
@@ -104,7 +86,7 @@ class MarkdownPreviewContractTest {
         // de la 012 otra vez.
         val arbol = File(raizMain).walkTopDown().filter { it.isFile && it.extension == "kt" }
         val ofensores = arbol.filter { it.readText().contains("ChatMarkdownText") }.toList()
-        assertTrue("el editor de código no debe usar el composable del chat", ofensores.isEmpty())
+        assertTrue(ofensores.isEmpty(), "el editor de código no debe usar el composable del chat")
     }
 
     @Test
@@ -112,7 +94,7 @@ class MarkdownPreviewContractTest {
         // Lo mismo, por el otro lado: el editor de código habla con `:markdown`, no con lo que hay en `:app`.
         val arbol = File(raizMain).walkTopDown().filter { it.isFile && it.extension == "kt" }
         val ofensores = arbol.filter { it.readText().contains("com.example.ui.markdown") }.toList()
-        assertTrue("el editor de código no debe importar nada del paquete del chat: está en otro módulo", ofensores.isEmpty())
+        assertTrue(ofensores.isEmpty(), "el editor de código no debe importar nada del paquete del chat: está en otro módulo")
     }
 
     // ── Lo que la 019 dejó de usar ───────────────────────────────────────────────────────
@@ -120,7 +102,7 @@ class MarkdownPreviewContractTest {
     @Test
     fun `ya no queda el generador de documento`() {
         listOf("markdown/MarkdownRenderer.kt", "markdown/MarkdownPreview.kt", "ui/PreviewThemeMapping.kt")
-            .forEach { assertFalse("debe estar borrado: $it", File("$raizMain/$it").exists()) }
+            .forEach { assertFalse(File("$raizMain/$it").exists(), "debe estar borrado: $it") }
     }
 
     @Test
@@ -128,13 +110,7 @@ class MarkdownPreviewContractTest {
         // Comprobación de que los dos lados del módulo nuevo están donde deben: lo del chat en `:app`, lo
         // compartido en `:markdown`.
         val pane = leerComprobando("$raizMain/ui/MarkdownPreviewPane.kt", "el panel de la vista previa")
-        assertTrue(
-            "el panel debe usar el motor del módulo compartido",
-            pane.contains("com.estrin217.markdown")
-        )
-        assertTrue(
-            "lo que es del chat tiene que seguir en :app",
-            File("$raizApp/ui/markdown/ChatMarkdownText.kt").exists()
-        )
+        assertTrue(pane.contains("com.estrin217.markdown"), "el panel debe usar el motor del módulo compartido")
+        assertTrue(File("$raizApp/ui/markdown/ChatMarkdownText.kt").exists(), "lo que es del chat tiene que seguir en :app")
     }
 }

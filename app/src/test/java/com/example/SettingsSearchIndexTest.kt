@@ -4,9 +4,9 @@ import com.example.ui.settings.CATEGORIES
 import com.example.ui.settings.SettingsDestination
 import com.example.ui.settings.matchesQuery
 import com.example.ui.settings.searchTermsFor
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /** Spec 044 enmienda, RF-339. Índice de búsqueda puro: sin Context ni Robolectric. */
 class SettingsSearchIndexTest {
@@ -14,10 +14,7 @@ class SettingsSearchIndexTest {
     @Test
     fun `every list entry has indexed detail terms`() {
         CATEGORIES.forEach { entry ->
-            assertTrue(
-                "${entry.destination} sin términos de detalle",
-                searchTermsFor(entry.destination).isNotEmpty()
-            )
+            assertTrue(searchTermsFor(entry.destination).isNotEmpty(), "${entry.destination} sin términos de detalle")
         }
     }
 
@@ -64,9 +61,6 @@ class SettingsSearchIndexTest {
     }
 
     private fun assertFinds(consulta: String, destination: SettingsDestination) {
-        assertTrue(
-            "$consulta no encuentra $destination",
-            matchesQuery(resolucionFalsa(destination), consulta)
-        )
+        assertTrue(matchesQuery(resolucionFalsa(destination), consulta), "$consulta no encuentra $destination")
     }
 }

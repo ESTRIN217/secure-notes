@@ -22,6 +22,10 @@ android {
   testOptions { unitTests { isIncludeAndroidResources = true } }
 }
 
+tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
+}
+
 dependencies {
   // El motor de GFM que pintan las superficies de Markdown de la app: chat con IA, texto legal, changelog,
   // pantalla de actualización y vista previa del editor de código (specs 017, 018 y 019). Vive aquí porque lo
@@ -48,11 +52,14 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
 
   testImplementation(libs.junit)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.platform.launcher)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.org.json)
   testImplementation(libs.robolectric)
+  testImplementation(libs.robolectric.junit.platform)
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)

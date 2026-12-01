@@ -1,9 +1,9 @@
 package com.example
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -78,10 +78,7 @@ class MarkdownSurfacesInvariantsTest {
      */
     private fun leerComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue(
-            "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código",
-            texto.lines().size >= MINIMO_DE_LINEAS
-        )
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código")
         return texto
     }
 
@@ -101,23 +98,18 @@ class MarkdownSurfacesInvariantsTest {
             for (nombre in TEXTOS_LEGALES) {
                 val valor = valorDe(fuente, nombre)
                     ?: error("$locale no define $nombre: la constitución 6 pide los nueve idiomas a la vez")
-                assertTrue("$locale/$nombre está vacío", valor.isNotBlank())
+                assertTrue(valor.isNotBlank(), "$locale/$nombre está vacío")
                 if (valor.contains("**")) marcados.add(nombre)
             }
             conMarcadoPorLocale[locale] = marcados
         }
 
         // Autocomprobación: si el recorrido no vio nada, la comparación de abajo daría verde por vacío.
-        assertTrue("ningún texto legal trae negrita en ningún idioma: el recorrido está roto",
-            conMarcadoPorLocale.values.any { it.isNotEmpty() })
+        assertTrue(conMarcadoPorLocale.values.any { it.isNotEmpty() }, "ningún texto legal trae negrita en ningún idioma: el recorrido está roto")
 
         val referencia = conMarcadoPorLocale.getValue("values")
         conMarcadoPorLocale.forEach { (locale, marcados) ->
-            assertEquals(
-                "$locale no trae la misma negrita que values/ (${referencia}): una traducción se quedó sin marcar",
-                referencia,
-                marcados
-            )
+            assertEquals(referencia, marcados, "$locale no trae la misma negrita que values/ (${referencia}): una traducción se quedó sin marcar")
         }
     }
 
@@ -130,10 +122,7 @@ class MarkdownSurfacesInvariantsTest {
             for (nombre in TEXTOS_LEGALES) {
                 val valor = valorDe(fuente, nombre) ?: error("$locale no define $nombre")
                 val heritadas = MARCA_PROPIO.filter { valor.contains(it) }
-                assertTrue(
-                    "$locale/$nombre lleva markup heredado ($heritadas), que el motor de GFM no sabe pintar",
-                    heritadas.isEmpty()
-                )
+                assertTrue(heritadas.isEmpty(), "$locale/$nombre lleva markup heredado ($heritadas), que el motor de GFM no sabe pintar")
             }
         }
 
@@ -146,25 +135,16 @@ class MarkdownSurfacesInvariantsTest {
                 if (MARCA_MARKDOWN.any { valor.contains(it) }) conMarkdown++
             }
         }
-        assertTrue("ningún texto legal trae Markdown: el recorrido está roto", conMarkdown > 0)
+        assertTrue(conMarkdown > 0, "ningún texto legal trae Markdown: el recorrido está roto")
     }
 
     @Test
     fun `la pantalla legal pinta con el motor y no con el analizador`() {
         val fuente = leerComprobando(LEGAL, "la pantalla legal")
 
-        assertTrue(
-            "la pantalla legal debe entregar su texto al motor de GFM",
-            fuente.contains("$COMPOSABLE(")
-        )
-        assertFalse(
-            "la pantalla legal ya no debe usar el analizador del markup heredado",
-            fuente.contains("RichTextParser")
-        )
-        assertTrue(
-            "la pantalla legal debe envolver su contenido con el motor",
-            fuente.contains("ProvidesMarkdownEngine")
-        )
+        assertTrue(fuente.contains("$COMPOSABLE("), "la pantalla legal debe entregar su texto al motor de GFM")
+        assertFalse(fuente.contains("RichTextParser"), "la pantalla legal ya no debe usar el analizador del markup heredado")
+        assertTrue(fuente.contains("ProvidesMarkdownEngine"), "la pantalla legal debe envolver su contenido con el motor")
     }
 
     @Test
@@ -177,10 +157,10 @@ class MarkdownSurfacesInvariantsTest {
             val valor = valorDe(fuente, "legal_section_security_content")
                 ?: error("$locale no define legal_section_security_content")
             val direcciones = Regex("""https?://[^\s<>()]+""").findAll(valor).map { it.value }.toList()
-            assertTrue("$locale no trae dirección en el aviso de seguridad", direcciones.isNotEmpty())
+            assertTrue(direcciones.isNotEmpty(), "$locale no trae dirección en el aviso de seguridad")
             direcciones.forEach { conEnlace++ }
         }
-        assertTrue("no se ha encontrado ningún enlace: el recorrido está roto", conEnlace > 0)
+        assertTrue(conEnlace > 0, "no se ha encontrado ningún enlace: el recorrido está roto")
     }
 
     // ── RF-105: las dos superficies de novedades ───────────────────────────────────────────
@@ -189,18 +169,9 @@ class MarkdownSurfacesInvariantsTest {
     fun `las dos superficies de novedades pintan con el motor`() {
         for ((etiqueta, ruta) in listOf("actualización" to ACTUALIZACION, "novedades" to NOVEDADES)) {
             val fuente = leerComprobando(ruta, "la pantalla de $etiqueta")
-            assertTrue(
-                "la pantalla de $etiqueta debe usar el composable de Markdown de la app",
-                fuente.contains("$COMPOSABLE(")
-            )
-            assertTrue(
-                "la pantalla de $etiqueta debe envolver su contenido con el motor",
-                fuente.contains("ProvidesMarkdownEngine")
-            )
-            assertFalse(
-                "la pantalla de $etiqueta no debe importar la librería que esta spec retira (RF-105)",
-                fuente.contains("dev.jeziellago")
-            )
+            assertTrue(fuente.contains("$COMPOSABLE("), "la pantalla de $etiqueta debe usar el composable de Markdown de la app")
+            assertTrue(fuente.contains("ProvidesMarkdownEngine"), "la pantalla de $etiqueta debe envolver su contenido con el motor")
+            assertFalse(fuente.contains("dev.jeziellago"), "la pantalla de $etiqueta no debe importar la librería que esta spec retira (RF-105)")
         }
     }
 
@@ -210,14 +181,8 @@ class MarkdownSurfacesInvariantsTest {
         // Adaptarlas retiraría etiquetas que ahí sí significan algo.
         for ((etiqueta, ruta) in listOf("actualización" to ACTUALIZACION, "novedades" to NOVEDADES)) {
             val fuente = leerComprobando(ruta, "la pantalla de $etiqueta")
-            assertFalse(
-                "la pantalla de $etiqueta no debe adaptar el markup heredado: es Markdown de GitHub",
-                fuente.contains("markdownForMessage")
-            )
-            assertFalse(
-                "la pantalla de $etiqueta no debe importar la adaptación del chat",
-                fuente.contains("ChatMarkdownSource")
-            )
+            assertFalse(fuente.contains("markdownForMessage"), "la pantalla de $etiqueta no debe adaptar el markup heredado: es Markdown de GitHub")
+            assertFalse(fuente.contains("ChatMarkdownSource"), "la pantalla de $etiqueta no debe importar la adaptación del chat")
         }
     }
 
@@ -234,14 +199,8 @@ class MarkdownSurfacesInvariantsTest {
         val chat = leerComprobando(CHAT, "la pantalla del chat")
         val llamada = Regex("""\bmarkdownForMessage\s*\(""")
 
-        assertEquals(
-            "la burbuja no debe adaptar el texto: lo hace el composable, una sola vez",
-            0, llamada.findAll(chat).count()
-        )
-        assertEquals(
-            "el composable debe adaptar el texto exactamente una vez",
-            1, llamada.findAll(composable).count()
-        )
+        assertEquals(0, llamada.findAll(chat).count(), "la burbuja no debe adaptar el texto: lo hace el composable, una sola vez")
+        assertEquals(1, llamada.findAll(composable).count(), "el composable debe adaptar el texto exactamente una vez")
     }
 
     // ── RNF-56: el chat y las superficies de nota no cambian ───────────────────────────────
@@ -256,14 +215,8 @@ class MarkdownSurfacesInvariantsTest {
         )
         val chat = leerComprobando(CHAT, "la pantalla del chat")
 
-        assertTrue(
-            "el composable de la burbuja debe adaptar el markup heredado",
-            composable.contains("ChatMarkdownSource.markdownForMessage")
-        )
-        assertFalse(
-            "la pantalla del chat no debe adaptar el texto: lo hace el composable",
-            chat.contains("markdownForMessage")
-        )
+        assertTrue(composable.contains("ChatMarkdownSource.markdownForMessage"), "el composable de la burbuja debe adaptar el markup heredado")
+        assertFalse(chat.contains("markdownForMessage"), "la pantalla del chat no debe adaptar el texto: lo hace el composable")
     }
 
     @Test
@@ -272,14 +225,8 @@ class MarkdownSurfacesInvariantsTest {
         // vista previa además perdería su recorte de 3-4 líneas.
         for ((etiqueta, ruta) in listOf("la vista previa" to LISTA, "el bloque plegable" to PLEGABLE)) {
             val fuente = leerComprobando(ruta, etiqueta)
-            assertTrue(
-                "$etiqueta debe seguir con el analizador de texto enriquecido",
-                fuente.contains("RichTextParser")
-            )
-            assertFalse(
-                "$etiqueta no debe usar el motor de GFM: su contenido no es Markdown",
-                fuente.contains("$COMPOSABLE(")
-            )
+            assertTrue(fuente.contains("RichTextParser"), "$etiqueta debe seguir con el analizador de texto enriquecido")
+            assertFalse(fuente.contains("$COMPOSABLE("), "$etiqueta no debe usar el motor de GFM: su contenido no es Markdown")
         }
     }
 
@@ -288,29 +235,20 @@ class MarkdownSurfacesInvariantsTest {
     @Test
     fun `la libreria retirada no aparece en el catalogo`() {
         val toml = leerComprobando(TOML, "el catálogo")
-        assertFalse(
-            "$LIBRERIA_RETIRADA no debe seguir en el catálogo (RF-107)",
-            toml.contains(LIBRERIA_RETIRADA)
-        )
+        assertFalse(toml.contains(LIBRERIA_RETIRADA), "$LIBRERIA_RETIRADA no debe seguir en el catálogo (RF-107)")
     }
 
     @Test
     fun `la libreria retirada no aparece en las dependencias de la app`() {
         val build = leerComprobando(BUILD_APP, "el fichero de construcción")
-        assertFalse(
-            "$LIBRERIA_RETIRADA no debe seguir siendo dependencia de la app (RF-107)",
-            build.contains("libs.compose.markdown")
-        )
+        assertFalse(build.contains("libs.compose.markdown"), "$LIBRERIA_RETIRADA no debe seguir siendo dependencia de la app (RF-107)")
     }
 
     @Test
     fun `la libreria retirada no aparece ni en las licencias ni en los avisos legales`() {
         for ((etiqueta, ruta) in listOf("el inventario" to LICENCIAS, "los avisos" to RESPUESTAS)) {
             val fuente = leerComprobando(ruta, etiqueta)
-            assertFalse(
-                "$LIBRERIA_RETIRADA no debe seguir en $etiqueta (RF-107)",
-                fuente.contains(LIBRERIA_RETIRADA)
-            )
+            assertFalse(fuente.contains(LIBRERIA_RETIRADA), "$LIBRERIA_RETIRADA no debe seguir en $etiqueta (RF-107)")
         }
     }
 
@@ -318,8 +256,8 @@ class MarkdownSurfacesInvariantsTest {
     fun `el inventario de licencias sigue listando el motor que si se usa`() {
         // Quitar una entrada es fácil; lo que no debe pasar es quitar de más.
         val inventario = leerComprobando(LICENCIAS, "el inventario")
-        assertTrue("el motor debe seguir en el inventario", inventario.contains("Markwon"))
-        assertTrue("el motor debe seguir en los avisos legales", leer(RESPUESTAS).contains("Markwon"))
+        assertTrue(inventario.contains("Markwon"), "el motor debe seguir en el inventario")
+        assertTrue(leer(RESPUESTAS).contains("Markwon"), "el motor debe seguir en los avisos legales")
     }
 
     // ── RNF-53: las versiones que si importan, leyéndolas ────────────────────────────────
@@ -333,8 +271,8 @@ class MarkdownSurfacesInvariantsTest {
         val toml = leerComprobando(TOML, "el catálogo")
 
         val markwon = Regex("""^markwon\s*=\s*"([^"]+)"""", RegexOption.MULTILINE).find(toml)
-        assertTrue("no se encuentra la asignación de markwon", markwon != null)
-        assertEquals("markwon", "4.6.2", markwon!!.groupValues[1])
+        assertTrue(markwon != null, "no se encuentra la asignación de markwon")
+        assertEquals("4.6.2", markwon!!.groupValues[1], "markwon")
     }
 
     @Test
@@ -342,22 +280,16 @@ class MarkdownSurfacesInvariantsTest {
         // Si volviera a declararse, dejaría de ser cosa de `markwon-core` y volvería a haber un sitio donde
         // mover su versión sin que nadie lo note.
         val toml = leerComprobando(TOML, "el catálogo")
-        assertFalse(
-            "el catálogo no debe volver a declarar commonmark (RNF-60)",
-            Regex("""^commonmark-(core|tables|strikethrough)\s*=""", RegexOption.MULTILINE).containsMatchIn(toml)
-        )
-        assertFalse(
-            "ningún módulo debe declarar commonmark",
-            File(BUILD_APP).readText().contains("libs.commonmark") ||
-                File("../editor-de-codigo/build.gradle.kts").readText().contains("libs.commonmark")
-        )
+        assertFalse(Regex("""^commonmark-(core|tables|strikethrough)\s*=""", RegexOption.MULTILINE).containsMatchIn(toml), "el catálogo no debe volver a declarar commonmark (RNF-60)")
+        assertFalse(File(BUILD_APP).readText().contains("libs.commonmark") ||
+                File("../editor-de-codigo/build.gradle.kts").readText().contains("libs.commonmark"), "ningún módulo debe declarar commonmark")
     }
 
     @Test
     fun `las seis piezas del motor siguen declaradas`() {
         val toml = leerComprobando(TOML, "el catálogo")
         listOf("core", "ext-tables", "ext-strikethrough", "ext-tasklist", "html", "linkify").forEach { pieza ->
-            assertTrue("falta la pieza $pieza del motor", toml.contains("io.noties.markwon\", name = \"$pieza\""))
+            assertTrue(toml.contains("io.noties.markwon\", name = \"$pieza\""), "falta la pieza $pieza del motor")
         }
     }
 
@@ -373,10 +305,10 @@ class MarkdownSurfacesInvariantsTest {
             "../markdown/src/main/java/com/estrin217/markdown/MarkdownEngine.kt", "el módulo del motor"
         )
         listOf("Coil", "coil3", "okhttp", "HttpURLConnection", "java.net.URL", "Glide").forEach {
-            assertFalse("el motor no debe nombrar $it: una imagen podría salir a la red (RNF-54, RNF-57)", fuente.contains(it))
+            assertFalse(fuente.contains(it), "el motor no debe nombrar $it: una imagen podría salir a la red (RNF-54, RNF-57)")
         }
         val plugins = fuente.lines().filter { it.contains(".usePlugin(") }
-        assertTrue("no se encuentra la lista de plugins: el recorrido está roto", plugins.size >= 6)
+        assertTrue(plugins.size >= 6, "no se encuentra la lista de plugins: el recorrido está roto")
     }
 
     @Test
@@ -384,10 +316,7 @@ class MarkdownSurfacesInvariantsTest {
         val fuente = leerComprobando(
             "../markdown/src/main/java/com/estrin217/markdown/MarkdownText.kt", "el composable de Markdown"
         )
-        assertFalse(
-            "el composable no debe construir un cargador de imágenes (RNF-54)",
-            Regex("""ImageLoader|AsyncDrawableLoader|coil3|coil\.""").containsMatchIn(fuente)
-        )
+        assertFalse(Regex("""ImageLoader|AsyncDrawableLoader|coil3|coil\.""").containsMatchIn(fuente), "el composable no debe construir un cargador de imágenes (RNF-54)")
     }
 
     // ── Auxiliares ────────────────────────────────────────────────────────────────────────

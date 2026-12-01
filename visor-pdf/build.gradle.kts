@@ -27,6 +27,7 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
   jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
 }
 
@@ -51,8 +52,11 @@ dependencies {
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.platform.launcher)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  testImplementation(libs.robolectric.junit.platform)
   testImplementation(libs.roborazzi)
   testImplementation(libs.roborazzi.compose)
   testImplementation(libs.roborazzi.junit.rule)

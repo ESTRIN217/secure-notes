@@ -1,12 +1,12 @@
 package com.example
 
 import com.example.util.MarkdownHandoff
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -50,7 +50,7 @@ class NoteHandoffTimingTest {
         assertNotNull(par)
         assertEquals("nota.md", par?.first)
         assertEquals("# Contenido\n", par?.second)
-        assertFalse("consume tiene que haber borrado el fichero", File(ruta).exists())
+        assertFalse(File(ruta).exists(), "consume tiene que haber borrado el fichero")
         dir.deleteRecursively()
     }
 
@@ -61,7 +61,7 @@ class NoteHandoffTimingTest {
         val ruta = MarkdownHandoff.write(dir, "una.md", "contenido")
 
         assertNotNull(MarkdownHandoff.consume(ruta))
-        assertNull("la segunda vez no deberia devolver nada", MarkdownHandoff.consume(ruta))
+        assertNull(MarkdownHandoff.consume(ruta), "la segunda vez no deberia devolver nada")
         dir.deleteRecursively()
     }
 
@@ -74,7 +74,7 @@ class NoteHandoffTimingTest {
         val ruta = File(dir, MarkdownHandoff.FILE_NAME).apply { writeText("no es json") }
 
         assertNull(MarkdownHandoff.consume(ruta.absolutePath))
-        assertFalse("el corrupto tambien debe borrarse", ruta.exists())
+        assertFalse(ruta.exists(), "el corrupto tambien debe borrarse")
         dir.deleteRecursively()
     }
 

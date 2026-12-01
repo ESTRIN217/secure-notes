@@ -7,41 +7,42 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.util.RichTextConverter
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
-import org.junit.Rule
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import com.example.testing.JUnit4RuleExtension
+import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel8, sdk = [37])
 class EquationScreenshotTest {
 
-    @get:Rule val composeTestRule = createComposeRule()
+    @RegisterExtension val composeTestRule = JUnit4RuleExtension(createComposeRule())
 
     @Test
     fun equation_inline_readonly() {
         val segs = RichTextConverter.markupToSegments(
             "Energía <eq>E=mc^2</eq> y fracción <eq>\\frac{a}{b}</eq> fin."
         )
-        composeTestRule.setContent {
+        composeTestRule.rule.setContent {
             MyApplicationTheme {
                 ReadOnlyTextBlock(segments = segs, onActivate = {})
             }
         }
-        composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/equation_inline.png")
+        composeTestRule.rule.onRoot().captureRoboImage(filePath = "src/test/screenshots/equation_inline.png")
     }
 
     @Test
     fun equation_invalid_fallback() {
         val segs = RichTextConverter.markupToSegments("Rota <eq>\\frac{a</eq> fin.")
-        composeTestRule.setContent {
+        composeTestRule.rule.setContent {
             MyApplicationTheme {
                 ReadOnlyTextBlock(segments = segs, onActivate = {})
             }
         }
-        composeTestRule.onRoot().captureRoboImage(filePath = "src/test/screenshots/equation_fallback.png")
+        composeTestRule.rule.onRoot().captureRoboImage(filePath = "src/test/screenshots/equation_fallback.png")
     }
 }

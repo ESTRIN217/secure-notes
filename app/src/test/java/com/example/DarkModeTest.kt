@@ -1,9 +1,9 @@
 package com.example
 
 import com.example.ui.theme.isDark
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * El ajuste de modo y el tema son dos cosas distintas (spec 025, RF-171, D8).
@@ -17,15 +17,15 @@ class DarkModeTest {
     @Test
     fun `encendido es oscuro y apagado es claro, diga lo que diga el sistema`() {
         listOf(false, true).forEach { sistema ->
-            assertTrue("con el modo encendido tiene que ser oscuro (sistema=$sistema)", DarkModeOption.ON.isDark(sistema))
-            assertFalse("con el modo apagado tiene que ser claro (sistema=$sistema)", DarkModeOption.OFF.isDark(sistema))
+            assertTrue(DarkModeOption.ON.isDark(sistema), "con el modo encendido tiene que ser oscuro (sistema=$sistema)")
+            assertFalse(DarkModeOption.OFF.isDark(sistema), "con el modo apagado tiene que ser claro (sistema=$sistema)")
         }
     }
 
     @Test
     fun `sistema sigue al sistema`() {
-        assertTrue("con el sistema en oscuro", DarkModeOption.SYSTEM.isDark(systemInDarkTheme = true))
-        assertFalse("con el sistema en claro", DarkModeOption.SYSTEM.isDark(systemInDarkTheme = false))
+        assertTrue(DarkModeOption.SYSTEM.isDark(systemInDarkTheme = true), "con el sistema en oscuro")
+        assertFalse(DarkModeOption.SYSTEM.isDark(systemInDarkTheme = false), "con el sistema en claro")
     }
 
     @Test
@@ -33,7 +33,7 @@ class DarkModeTest {
         val enClaro = DarkModeOption.entries.map { it.isDark(systemInDarkTheme = false) }
         val enOscuro = DarkModeOption.entries.map { it.isDark(systemInDarkTheme = true) }
 
-        assertTrue("con el sistema en claro, apagado y sistema tienen que coincidir: $enClaro", enClaro.count { !it } == 2)
-        assertTrue("con el sistema en oscuro, encendido y sistema tienen que coincidir: $enOscuro", enOscuro.count { it } == 2)
+        assertTrue(enClaro.count { !it } == 2, "con el sistema en claro, apagado y sistema tienen que coincidir: $enClaro")
+        assertTrue(enOscuro.count { it } == 2, "con el sistema en oscuro, encendido y sistema tienen que coincidir: $enOscuro")
     }
 }

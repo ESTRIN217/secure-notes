@@ -1,18 +1,18 @@
 package com.example.ui
 
 import androidx.compose.runtime.saveable.SaverScope
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 
 class OpenNoteTabsTest {
 
     private lateinit var tabs: OpenNoteTabs
 
-    @Before
+    @BeforeEach
     fun setUp() {
         tabs = OpenNoteTabs()
     }
@@ -159,10 +159,7 @@ class OpenNoteTabsTest {
         tabs.openPdf("content://pdf/1", "doc.pdf", now = 2L)
         tabs.openText("content://txt/1", "notes.txt", now = 3L)
 
-        assertEquals(
-            listOf("note:1", "pdf:content://pdf/1", "text:content://txt/1"),
-            tabs.tabs.value.map { it.key }
-        )
+        assertEquals(listOf("note:1", "pdf:content://pdf/1", "text:content://txt/1"), tabs.tabs.value.map { it.key })
     }
 
     @Test
@@ -198,14 +195,11 @@ class OpenNoteTabsTest {
         // El lambda dice que **ningún** archivo existe, que es lo que responde de verdad para una URL.
         tabs.pruneMissing(emptySet()) { false }
 
-        assertEquals(
-            listOf(
+        assertEquals(listOf(
                 "media:video:https://cdn.ejemplo.com/v.mp4",
                 "media:video:https://www.youtube.com/watch?v=dQw4w9WgXcQ",
                 "media:video:youtu.be/dQw4w9WgXcQ"
-            ),
-            tabs.tabs.value.map { it.key }
-        )
+            ), tabs.tabs.value.map { it.key })
     }
 
     @Test
@@ -217,7 +211,7 @@ class OpenNoteTabsTest {
         tabs.pruneMissing(emptySet()) { consultas++; false }
 
         // RNF-89: preguntar por una fuente web sería una petición de red por cada cambio de pestañas.
-        assertEquals("solo se debe preguntar por la fuente local", 1, consultas)
+        assertEquals(1, consultas, "solo se debe preguntar por la fuente local")
     }
 
     @Test

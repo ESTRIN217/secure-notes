@@ -1,9 +1,9 @@
 package com.example
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -135,11 +135,7 @@ class EditorInvariantsTest {
 
     @Test
     fun `el editor de notas no supera su presupuesto de lineas`() {
-        assertEquals(
-            "NoteEditorScreen.kt tiene ${lineas.size} líneas y el presupuesto es $MAX_LINEAS",
-            MAX_LINEAS,
-            lineas.size
-        )
+        assertEquals(MAX_LINEAS, lineas.size, "NoteEditorScreen.kt tiene ${lineas.size} líneas y el presupuesto es $MAX_LINEAS")
     }
 
     /**
@@ -175,15 +171,12 @@ class EditorInvariantsTest {
         )
         val medidos = declarados.map { nombre ->
             val ruta = java.io.File("src/main/java/com/example/ui/$nombre.kt")
-            assertTrue("Falta $nombre.kt: el inventario del editor está desactualizado", ruta.exists())
+            assertTrue(ruta.exists(), "Falta $nombre.kt: el inventario del editor está desactualizado")
             nombre to ruta.readLines().size
         }
         val grandes = medidos.filter { it.second > MAX_LINEAS_FICHERO }
-        assertTrue(
-            "Hay ${grandes.size} ficheros del editor por encima de las $MAX_LINEAS_FICHERO líneas: " +
-                grandes.joinToString { "${it.first} (${it.second})" },
-            grandes.isEmpty()
-        )
+        assertTrue(grandes.isEmpty(), "Hay ${grandes.size} ficheros del editor por encima de las $MAX_LINEAS_FICHERO líneas: " +
+                grandes.joinToString { "${it.first} (${it.second})" })
     }
 
     // ── RF-84: el estado muerto ───────────────────────────────────────────────────────────
@@ -191,37 +184,25 @@ class EditorInvariantsTest {
     @Test
     fun `el editor de notas no declara estado que nadie lee`() {
         val declarados = declaracionesLocales()
-        assertTrue(
-            "El recorrido solo ve ${declarados.size} declaraciones locales; el regex se ha roto",
-            declarados.size >= MIN_DECLARACIONES
-        )
+        assertTrue(declarados.size >= MIN_DECLARACIONES, "El recorrido solo ve ${declarados.size} declaraciones locales; el regex se ha roto")
         val muertos = declarados.filter { (_, nombre) ->
             Regex("\\b" + Regex.escape(nombre) + "\\b").findAll(fuente).count() == 1
         }
         val detalle = muertos.joinToString { "${it.second}@${it.first}" }
-        assertTrue(
-            "Hay ${muertos.size} declaraciones que nadie lee (el presupuesto es " +
-                "$MAX_ESTADO_MUERTO): $detalle",
-            muertos.size <= MAX_ESTADO_MUERTO
-        )
+        assertTrue(muertos.size <= MAX_ESTADO_MUERTO, "Hay ${muertos.size} declaraciones que nadie lee (el presupuesto es " +
+                "$MAX_ESTADO_MUERTO): $detalle")
     }
 
     @Test
     fun `el editor de notas no declara estado que nunca se asigna`() {
         val declarados = rememberLocales()
-        assertTrue(
-            "El recorrido solo ve ${declarados.size} estados; el regex se ha roto",
-            declarados.size >= MIN_REMEMBER
-        )
+        assertTrue(declarados.size >= MIN_REMEMBER, "El recorrido solo ve ${declarados.size} estados; el regex se ha roto")
         val jamasAsignados = declarados.filter { (_, nombre) ->
             Regex("\\b" + Regex.escape(nombre) + "\\s*(?:=[^=]|\\+=|-=|\\+\\+|--)")
                 .findAll(fuente).count() == 0
         }
-        assertTrue(
-            "Hay ${jamasAsignados.size} estados que se declaran y nunca se asignan (el presupuesto " +
-                "es $MAX_ESTADO_SIN_ASIGNAR): ${jamasAsignados.map { it.second }}",
-            jamasAsignados.size <= MAX_ESTADO_SIN_ASIGNAR
-        )
+        assertTrue(jamasAsignados.size <= MAX_ESTADO_SIN_ASIGNAR, "Hay ${jamasAsignados.size} estados que se declaran y nunca se asignan (el presupuesto " +
+                "es $MAX_ESTADO_SIN_ASIGNAR): ${jamasAsignados.map { it.second }}")
     }
 
     /**
@@ -255,16 +236,10 @@ class EditorInvariantsTest {
     @Test
     fun `ninguna funcion local del editor pasa de veinte lineas`() {
         val todas = funcionesLocales()
-        assertTrue(
-            "El recorrido solo ve ${todas.size} funciones locales; el regex se ha roto",
-            todas.size >= MIN_FUNCIONES
-        )
+        assertTrue(todas.size >= MIN_FUNCIONES, "El recorrido solo ve ${todas.size} funciones locales; el regex se ha roto")
         val largas = todas.filter { it.lineas > 20 }.sortedByDescending { it.lineas }
-        assertTrue(
-            "Hay ${largas.size} funciones locales de más de 20 líneas (el presupuesto es " +
-                "$MAX_FUNCIONES_LARGAS): ${largas.joinToString { "${it.nombre}@${it.desde}" }}",
-            largas.size <= MAX_FUNCIONES_LARGAS
-        )
+        assertTrue(largas.size <= MAX_FUNCIONES_LARGAS, "Hay ${largas.size} funciones locales de más de 20 líneas (el presupuesto es " +
+                "$MAX_FUNCIONES_LARGAS): ${largas.joinToString { "${it.nombre}@${it.desde}" }}")
     }
 
     private data class FuncionLocal(val nombre: String, val desde: Int, val hasta: Int) {
@@ -302,18 +277,14 @@ class EditorInvariantsTest {
     @Test
     fun `el guardado completo ocurre en un solo sitio`() {
         val guardados = Regex("viewModel\\.saveNote\\(").findAll(fuente).count()
-        assertEquals(
-            "Hay $guardados llamadas al guardado completo y el presupuesto es $MAX_GUARDADOS. " +
-                "Cada copia es una forma de que una se quede atrás.",
-            MAX_GUARDADOS,
-            guardados
-        )
+        assertEquals(MAX_GUARDADOS, guardados, "Hay $guardados llamadas al guardado completo y el presupuesto es $MAX_GUARDADOS. " +
+                "Cada copia es una forma de que una se quede atrás.")
     }
 
     @Test
     fun `la seleccion y el estado de la barra tienen un propietario por nota`() {
         val rutaEstado = File("src/main/java/com/example/ui/NoteEditorInteractionState.kt")
-        assertTrue("Falta el propietario del estado compartido del editor", rutaEstado.exists())
+        assertTrue(rutaEstado.exists(), "Falta el propietario del estado compartido del editor")
         val estado = rutaEstado.readText()
         assertTrue(estado.contains("toolbarActiveBlockIndex = mutableIntStateOf(0)"))
         assertTrue(estado.contains("toolbarActiveCursorOffset = mutableIntStateOf(0)"))
@@ -336,13 +307,13 @@ class EditorInvariantsTest {
         assertTrue(fuente.contains("fileOperations::handlePickedFile"))
         assertTrue(fuente.contains("fileOperations.openExternalFile(path)"))
         val files = File("src/main/java/com/example/ui/NoteEditorFileOperations.kt")
-        assertTrue("Falta el propietario de las operaciones de archivo", files.exists())
+        assertTrue(files.exists(), "Falta el propietario de las operaciones de archivo")
     }
 
     @Test
     fun `el movimiento de bloque conserva datos y mantiene el guardado destino`() {
         val plan = File("src/main/java/com/example/ui/editor/NoteBlockMovePlan.kt")
-        assertTrue("Falta el plan puro de movimiento entre notas", plan.exists())
+        assertTrue(plan.exists(), "Falta el plan puro de movimiento entre notas")
         assertTrue(fuente.contains("prepareNoteBlockMove(blocks, index, target.content)"))
         assertTrue(fuente.contains("content = move.destinationContent"))
         assertTrue(fuente.contains("applyBlocksChange(move.sourceBlocks)"))
@@ -362,20 +333,9 @@ class EditorInvariantsTest {
     @Test
     fun `la bandera del borrador y el autoguardado deciden con la pieza`() {
         val codigo = sinComentarios(fuente)
-        assertFalse(
-            "El editor vuelve a deducir el borrador de `noteId == 0`",
-            codigo.contains("noteId == 0 &&")
-        )
-        assertEquals(
-            "`isDraftUnsaved` se usa en el efecto y en `persistNote`, y en ningún otro sitio",
-            2,
-            Regex("isDraftUnsaved\\(noteId, draftWrite\\.state, hasContentToSave\\(\\)\\)").findAll(codigo).count()
-        )
-        assertEquals(
-            "El autoguardado y el `ON_STOP` deciden con `draftWriteId`, no con `noteId`",
-            2,
-            Regex("draftWriteId\\(noteId, draftWrite\\.state\\) != 0").findAll(codigo).count()
-        )
+        assertFalse(codigo.contains("noteId == 0 &&"), "El editor vuelve a deducir el borrador de `noteId == 0`")
+        assertEquals(2, Regex("isDraftUnsaved\\(noteId, draftWrite\\.state, hasContentToSave\\(\\)\\)").findAll(codigo).count(), "`isDraftUnsaved` se usa en el efecto y en `persistNote`, y en ningún otro sitio")
+        assertEquals(2, Regex("draftWriteId\\(noteId, draftWrite\\.state\\) != 0").findAll(codigo).count(), "El autoguardado y el `ON_STOP` deciden con `draftWriteId`, no con `noteId`")
     }
 
     /**
@@ -388,15 +348,9 @@ class EditorInvariantsTest {
     fun `el guardar del aviso pasa por el guardado del editor`() {
         val codigo = sinComentarios(fuente)
         val declarations = codigo.split("\n").filter { it.contains("draftGuard?.saveAction") }
-        assertEquals("El aviso debe tener un único `saveAction`", 1, declarations.size)
-        assertTrue(
-            "El «Guardar» del aviso tiene que llamar a `persistNote`: ${declarations[0]}",
-            declarations[0].contains("persistNote(contentForSave(), onSaved)")
-        )
-        assertTrue(
-            "El editor tiene que escribir por la puerta de la pieza pura",
-            codigo.contains("val draftWrite = remember(noteId) { DraftWriteGate(noteId) }")
-        )
+        assertEquals(1, declarations.size, "El aviso debe tener un único `saveAction`")
+        assertTrue(declarations[0].contains("persistNote(contentForSave(), onSaved)"), "El «Guardar» del aviso tiene que llamar a `persistNote`: ${declarations[0]}")
+        assertTrue(codigo.contains("val draftWrite = remember(noteId) { DraftWriteGate(noteId) }"), "El editor tiene que escribir por la puerta de la pieza pura")
     }
 
     /**
@@ -408,20 +362,13 @@ class EditorInvariantsTest {
     @Test
     fun `la pieza de la escritura no depende de la plataforma`() {
         val ruta = File("src/main/java/com/example/ui/DraftWrite.kt")
-        assertTrue("Falta la pieza de la escritura del borrador", ruta.exists())
+        assertTrue(ruta.exists(), "Falta la pieza de la escritura del borrador")
         val fuente = ruta.readText()
         val imports = Regex("^import .+$", RegexOption.MULTILINE).findAll(fuente).toList()
-        assertTrue(
-            "El recorrido solo ve ${imports.size} imports; el regex se ha roto",
-            imports.size >= MIN_IMPORTS
-        )
+        assertTrue(imports.size >= MIN_IMPORTS, "El recorrido solo ve ${imports.size} imports; el regex se ha roto")
         val platform = imports.map { it.value }.filter { it != "import androidx.compose.runtime.getValue" && it != "import androidx.compose.runtime.mutableIntStateOf" && it != "import androidx.compose.runtime.setValue" && !it.startsWith("import kotlinx.coroutines.") }
-        assertEquals(
-            "La pieza solo puede importar `androidx.compose.runtime` y `kotlinx.coroutines`: " +
-                platform.joinToString(),
-            0,
-            platform.size
-        )
+        assertEquals(0, platform.size, "La pieza solo puede importar `androidx.compose.runtime` y `kotlinx.coroutines`: " +
+                platform.joinToString())
     }
 
     /**
@@ -434,14 +381,8 @@ class EditorInvariantsTest {
     @Test
     fun `la decision de vacia vive en la pieza`() {
         val codigo = sinComentarios(fuente)
-        assertTrue(
-            "hasContentToSave() delega en la pieza pura",
-            codigo.contains("!isNoteEmpty(title, blocks, attachments)")
-        )
-        assertFalse(
-            "El editor vuelve a decidir con `content.isNotBlank()`",
-            codigo.contains("content.isNotBlank()")
-        )
+        assertTrue(codigo.contains("!isNoteEmpty(title, blocks, attachments)"), "hasContentToSave() delega en la pieza pura")
+        assertFalse(codigo.contains("content.isNotBlank()"), "El editor vuelve a decidir con `content.isNotBlank()`")
     }
 
     /**
@@ -453,19 +394,12 @@ class EditorInvariantsTest {
     @Test
     fun `la pieza de vacia no depende de la plataforma`() {
         val ruta = File("src/main/java/com/example/ui/DraftEmptiness.kt")
-        assertTrue("Falta la pieza de «vacía»", ruta.exists())
+        assertTrue(ruta.exists(), "Falta la pieza de «vacía»")
         val fuenteVacia = ruta.readText()
         val imports = Regex("^import .+$", RegexOption.MULTILINE).findAll(fuenteVacia).map { it.value }.toList()
-        assertTrue(
-            "El recorrido solo ve ${imports.size} imports; el regex se ha roto",
-            imports.isNotEmpty()
-        )
+        assertTrue(imports.isNotEmpty(), "El recorrido solo ve ${imports.size} imports; el regex se ha roto")
         val platform = imports.filter { it.startsWith("import android") || it.startsWith("import androidx") }
-        assertEquals(
-            "La pieza no puede importar `android` ni `androidx`: " + platform.joinToString(),
-            0,
-            platform.size
-        )
+        assertEquals(0, platform.size, "La pieza no puede importar `android` ni `androidx`: " + platform.joinToString())
     }
 
     /** El fichero sin comentarios: buscar en el texto de un `//` acaba hallando el propio invariante. */

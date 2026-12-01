@@ -1,10 +1,10 @@
 package com.example
 
 import com.example.ui.markdown.ChatMarkdownSource.markdownForMessage
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de lo que se entrega al motor de GFM del chat (spec 017, RF-99).
@@ -47,18 +47,12 @@ class ChatMarkdownSourceTest {
 
     @Test
     fun `una etiqueta url se convierte en enlace markdown`() {
-        assertEquals(
-            "Ver [la doc](https://ejemplo.com/doc) ahora",
-            markdownForMessage("Ver <url=https://ejemplo.com/doc>la doc</url> ahora")
-        )
+        assertEquals("Ver [la doc](https://ejemplo.com/doc) ahora", markdownForMessage("Ver <url=https://ejemplo.com/doc>la doc</url> ahora"))
     }
 
     @Test
     fun `la etiqueta url sobrevive a una direccion con signos`() {
-        assertEquals(
-            "[a](https://ejemplo.com/a?b=1&c=2#d)",
-            markdownForMessage("<url=https://ejemplo.com/a?b=1&c=2#d>a</url>")
-        )
+        assertEquals("[a](https://ejemplo.com/a?b=1&c=2#d)", markdownForMessage("<url=https://ejemplo.com/a?b=1&c=2#d>a</url>"))
     }
 
     @Test
@@ -70,18 +64,12 @@ class ChatMarkdownSourceTest {
 
     @Test
     fun `la etiqueta url de una nota interna tambien se traduce`() {
-        assertEquals(
-            "[nota](note://42)",
-            markdownForMessage("<url=note://42>nota</url>")
-        )
+        assertEquals("[nota](note://42)", markdownForMessage("<url=note://42>nota</url>"))
     }
 
     @Test
     fun `una etiqueta url con dos enlaces en la linea se traducen los dos`() {
-        assertEquals(
-            "[uno](https://a.com) y [dos](https://b.com)",
-            markdownForMessage("<url=https://a.com>uno</url> y <url=https://b.com>dos</url>")
-        )
+        assertEquals("[uno](https://a.com) y [dos](https://b.com)", markdownForMessage("<url=https://a.com>uno</url> y <url=https://b.com>dos</url>"))
     }
 
     // ── Lista de tarea del markup propio: se traduce a casilla (RF-99) ─────────────────────
@@ -113,10 +101,7 @@ class ChatMarkdownSourceTest {
     @Test
     fun `la casilla traduce las tres formas de escribir el estado`() {
         listOf("true", "checked").forEach { valor ->
-            assertEquals(
-                "- [x] Tarea",
-                markdownForMessage("<item checked=\"$valor\">Tarea</item>")
-            )
+            assertEquals("- [x] Tarea", markdownForMessage("<item checked=\"$valor\">Tarea</item>"))
         }
     }
 
@@ -126,7 +111,7 @@ class ChatMarkdownSourceTest {
     fun `las etiquetas de estilo se conservan intactas`() {
         listOf("b", "i", "u", "s", "sub", "sup", "code").forEach { etiqueta ->
             val crudo = "<$etiqueta>texto</$etiqueta>"
-            assertEquals("no debe tocar <$etiqueta>", crudo, markdownForMessage(crudo))
+            assertEquals(crudo, markdownForMessage(crudo), "no debe tocar <$etiqueta>")
         }
     }
 
@@ -146,8 +131,8 @@ class ChatMarkdownSourceTest {
         )
         salientes.forEach { crudo ->
             val salida = markdownForMessage(crudo)
-            assertFalse("no debe quedar etiqueta en $crudo -> $salida", salida.contains("<"))
-            assertTrue("el texto debe quedarse en $crudo -> $salida", salida.isNotBlank())
+            assertFalse(salida.contains("<"), "no debe quedar etiqueta en $crudo -> $salida")
+            assertTrue(salida.isNotBlank(), "el texto debe quedarse en $crudo -> $salida")
         }
     }
 
@@ -164,7 +149,7 @@ class ChatMarkdownSourceTest {
         )
         salientes.forEach { crudo ->
             val salida = markdownForMessage(crudo)
-            assertFalse("no debe quedar etiqueta en $crudo -> $salida", salida.contains("<"))
+            assertFalse(salida.contains("<"), "no debe quedar etiqueta en $crudo -> $salida")
         }
     }
 
@@ -190,7 +175,7 @@ class ChatMarkdownSourceTest {
 
         assertTrue(salida.contains("Mira"))
         assertTrue(salida.contains("esta foto"))
-        assertFalse("ninguna imagen puede quedar con su direccion (RNF-50)", salida.contains("ejemplo.com/a.png"))
+        assertFalse(salida.contains("ejemplo.com/a.png"), "ninguna imagen puede quedar con su direccion (RNF-50)")
     }
 
     // ── Un angulo que no es etiqueta no se toca (RF-99, caso limite 3) ─────────────────────
@@ -206,14 +191,14 @@ class ChatMarkdownSourceTest {
     fun `unos angulos vacios no se comen el texto de alrededor`() {
         val salida = markdownForMessage("a <> b")
 
-        assertTrue("el texto de alrededor tiene que quedarse: $salida", salida.contains("a ") && salida.contains(" b"))
+        assertTrue(salida.contains("a ") && salida.contains(" b"), "el texto de alrededor tiene que quedarse: $salida")
     }
 
     @Test
     fun `una etiqueta que no cierra no se come el texto que sigue`() {
         val salida = markdownForMessage("antes <color=#FF0000 despues")
 
-        assertTrue("el texto posterior tiene que seguir ahi", salida.contains("despues"))
+        assertTrue(salida.contains("despues"), "el texto posterior tiene que seguir ahi")
     }
 
     // ── La cercada manda: dentro es codigo (caso limite 1) ────────────────────────────────
@@ -252,7 +237,7 @@ class ChatMarkdownSourceTest {
         // El nombre de lenguaje no lleva espacios, asi que esto no es una cercada y hay que limpiarla.
         val salida = markdownForMessage("```kotlinly <color=#FF0000>x</color>")
 
-        assertFalse("no es una cerca: hay que limpiar", salida.contains("#FF0000"))
+        assertFalse(salida.contains("#FF0000"), "no es una cerca: hay que limpiar")
     }
 
     @Test

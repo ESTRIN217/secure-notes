@@ -9,11 +9,11 @@ import com.example.ui.table.isSignaled
 import com.example.ui.table.nextFocusSet
 import com.example.ui.table.rowHandleCenters
 import com.example.ui.table.selectionOutline
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de la geometría de la selección del bloque de tabla.
@@ -132,14 +132,8 @@ class TableSelectionGeometryTest {
     @Test
     fun `every row of the first column has its own outline`() {
         assertEquals(OutlineRect(0f, 0f, 100f, 44f), selectionOutline(metrics, SelectionState(focused = a)))
-        assertEquals(
-            OutlineRect(0f, 44f, 100f, 104f),
-            selectionOutline(metrics, SelectionState(focused = b)),
-        )
-        assertEquals(
-            OutlineRect(0f, 104f, 100f, 148f),
-            selectionOutline(metrics, SelectionState(focused = CellKey(2, 0))),
-        )
+        assertEquals(OutlineRect(0f, 44f, 100f, 104f), selectionOutline(metrics, SelectionState(focused = b)))
+        assertEquals(OutlineRect(0f, 104f, 100f, 148f), selectionOutline(metrics, SelectionState(focused = CellKey(2, 0))))
     }
 
     @Test
@@ -194,9 +188,7 @@ class TableSelectionGeometryTest {
 
     @Test
     fun `a stale focused cell does not fall back to the selected row`() {
-        assertNull(
-            selectionOutline(metrics, SelectionState(focused = CellKey(9, 0), selectedRow = 1))
-        )
+        assertNull(selectionOutline(metrics, SelectionState(focused = CellKey(9, 0), selectedRow = 1)))
     }
 
     @Test
@@ -295,8 +287,8 @@ class TableSelectionGeometryTest {
         val centers = rowHandleCenters(metrics)
         centers.forEachIndexed { row, center ->
             val top = center - metrics.rowHeights[row] / 2f
-            assertTrue("fila $row: $center", center > top)
-            assertTrue("fila $row: $center", center < top + metrics.rowHeights[row])
+            assertTrue(center > top, "fila $row: $center")
+            assertTrue(center < top + metrics.rowHeights[row], "fila $row: $center")
         }
     }
 
@@ -309,14 +301,8 @@ class TableSelectionGeometryTest {
     fun `the top edge of a cell sums the real heights of the rows above it`() {
         val desiguales = metrics.copy(rowHeights = listOf(44f, 160f, 44f))
         // Bordes de fila con esos altos: 0, 44 y 204.
-        assertEquals(
-            OutlineRect(0f, 44f, 100f, 204f),
-            selectionOutline(desiguales, SelectionState(focused = CellKey(1, 0))),
-        )
-        assertEquals(
-            OutlineRect(0f, 204f, 100f, 248f),
-            selectionOutline(desiguales, SelectionState(focused = CellKey(2, 0))),
-        )
+        assertEquals(OutlineRect(0f, 44f, 100f, 204f), selectionOutline(desiguales, SelectionState(focused = CellKey(1, 0))))
+        assertEquals(OutlineRect(0f, 204f, 100f, 248f), selectionOutline(desiguales, SelectionState(focused = CellKey(2, 0))))
     }
 
     @Test

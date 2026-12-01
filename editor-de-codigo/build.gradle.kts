@@ -28,6 +28,7 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
+  useJUnitPlatform()
   jvmArgs("--add-exports=java.base/jdk.internal.access=ALL-UNNAMED")
 }
 
@@ -56,11 +57,14 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   testImplementation(libs.junit)
+  testRuntimeOnly(libs.junit.jupiter.engine)
+  testRuntimeOnly(libs.junit.platform.launcher)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.androidx.core)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.org.json)
   testImplementation(libs.robolectric)
+  testImplementation(libs.robolectric.junit.platform)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
 }

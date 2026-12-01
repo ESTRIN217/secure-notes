@@ -1,8 +1,8 @@
 package com.example
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -76,16 +76,13 @@ class CrashInvariantsTest {
 
     private fun leerComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue(
-            "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código",
-            texto.lines().size >= MINIMO_DE_LINEAS
-        )
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código")
         return texto
     }
 
     private fun leerCodigoComprobando(ruta: String, etiqueta: String): String {
         val codigo = leerCodigoComprobandoSinQuitar(ruta)
-        assertTrue("el recorrido de $etiqueta ($ruta) se ha quedado sin código", codigo.isNotBlank())
+        assertTrue(codigo.isNotBlank(), "el recorrido de $etiqueta ($ruta) se ha quedado sin código")
         return codigo
     }
 
@@ -100,8 +97,8 @@ class CrashInvariantsTest {
     fun `el manejador se instala en onCreate de la Application`() {
         val codigo = leerCodigoComprobando(APLICACION, "la Application")
 
-        assertTrue("CrashReporter.instalar no está en SecureNotesApplication", codigo.contains("CrashReporter.instalar(this)"))
-        assertTrue("no está dentro de onCreate",bloqueDesde(codigo, "override fun onCreate()").contains("CrashReporter.instalar(this)"))
+        assertTrue(codigo.contains("CrashReporter.instalar(this)"), "CrashReporter.instalar no está en SecureNotesApplication")
+        assertTrue(bloqueDesde(codigo, "override fun onCreate()").contains("CrashReporter.instalar(this)"), "no está dentro de onCreate")
     }
 
     @Test
@@ -110,9 +107,9 @@ class CrashInvariantsTest {
 
         val leer = codigo.indexOf("getDefaultUncaughtExceptionHandler()")
         val poner = codigo.indexOf("setDefaultUncaughtExceptionHandler")
-        assertTrue("no guarda el manejador anterior", leer >= 0)
-        assertTrue("no instala ninguno", poner >= 0)
-        assertTrue("guarda el anterior DESPUÉS de sustituirlo: el fallo se escribiría dos veces", leer < poner)
+        assertTrue(leer >= 0, "no guarda el manejador anterior")
+        assertTrue(poner >= 0, "no instala ninguno")
+        assertTrue(leer < poner, "guarda el anterior DESPUÉS de sustituirlo: el fallo se escribiría dos veces")
     }
 
     @Test
@@ -121,8 +118,8 @@ class CrashInvariantsTest {
 
         val registrar = codigo.indexOf("registrar(context, hilo, fallo)")
         val delegar = codigo.indexOf("anterior.uncaughtException(hilo, fallo)")
-        assertTrue("registrar y delegar tienen que estar los dos", registrar >= 0 && delegar >= 0)
-        assertTrue("delega antes de registrar: el proceso muere sin informe", registrar < delegar)
+        assertTrue(registrar >= 0 && delegar >= 0, "registrar y delegar tienen que estar los dos")
+        assertTrue(registrar < delegar, "delega antes de registrar: el proceso muere sin informe")
     }
 
     @Test
@@ -131,9 +128,9 @@ class CrashInvariantsTest {
 
         // Matar a mano perdería el manejador que hubiera puesto el sistema o un runner de pruebas, y
         // rompería la premisa de RF-117: «la app se cierra como se cerraba».
-        assertFalse("mata el proceso a mano en vez de delegar", codigo.contains("killProcess") || codigo.contains("exitProcess"))
+        assertFalse(codigo.contains("killProcess") || codigo.contains("exitProcess"), "mata el proceso a mano en vez de delegar")
         // Registrar no puede lanzar: si falla, el proceso tiene que morir igualmente (caso límite 4).
-        assertTrue("registrar no va protegido", codigo.contains("catch (t: Throwable)"))
+        assertTrue(codigo.contains("catch (t: Throwable)"), "registrar no va protegido")
     }
 
     @Test
@@ -141,15 +138,15 @@ class CrashInvariantsTest {
         val codigo = leerCodigoComprobando(APLICACION, "la Application")
         val arranque = bloqueDesde(codigo, "override fun onCreate()")
 
-        assertTrue("no anuncia el fallo pendiente", arranque.contains("CrashNotifier.anunciar(this)"))
+        assertTrue(arranque.contains("CrashNotifier.anunciar(this)"), "no anuncia el fallo pendiente")
         // El canal tiene que existir **antes** de notificar: `notify()` sobre un canal que no existe es un
         // no-op silencioso, o sea, avisar sin avisar (caso límite 3).
         val canal = arranque.indexOf("CrashNotifier.crearCanal(this)")
         val anunciar = arranque.indexOf("CrashNotifier.anunciar(this)")
-        assertTrue("no crea el canal de notificaciones", canal >= 0)
-        assertTrue("notifica antes de crear el canal: el aviso no saldría nunca", canal < anunciar)
+        assertTrue(canal >= 0, "no crea el canal de notificaciones")
+        assertTrue(canal < anunciar, "notifica antes de crear el canal: el aviso no saldría nunca")
         // RNF-69: el manejador es lo único global que añade la spec.
-        assertFalse("hace algo más en onCreate de lo que dice la spec", arranque.contains("Coil") || arranque.contains("NoteDatabase"))
+        assertFalse(arranque.contains("Coil") || arranque.contains("NoteDatabase"), "hace algo más en onCreate de lo que dice la spec")
     }
 
     // ── RNF-64: lo puro, sin android ────────────────────────────────────────────────────────
@@ -158,20 +155,20 @@ class CrashInvariantsTest {
     fun `los tres ficheros puros NO importan android`() {
         PUROS.forEach { ruta ->
             val codigo = leerCodigoComprobando(ruta, ruta)
-            assertFalse("$ruta importa android: sus pruebas no correrían sin Robolectric", codigo.contains("import android"))
-            assertFalse("$ruta importa Compose", codigo.contains("androidx.compose"))
+            assertFalse(codigo.contains("import android"), "$ruta importa android: sus pruebas no correrían sin Robolectric")
+            assertFalse(codigo.contains("androidx.compose"), "$ruta importa Compose")
         }
     }
 
     @Test
     fun `el paquete del fallo NO usa ningun cliente de red`() {
         val ficheros = File("$JAVA/crash").listFiles { f -> f.extension == "kt" }!!.toList()
-        assertTrue("no hay ficheros en el paquete del fallo: el recorrido está roto", ficheros.size >= 5)
+        assertTrue(ficheros.size >= 5, "no hay ficheros en el paquete del fallo: el recorrido está roto")
 
         ficheros.forEach { fichero ->
             val codigo = leerCodigoComprobando(fichero.path, fichero.name)
             CLIENTES_DE_RED.forEach { cliente ->
-                assertFalse("${fichero.name} usa $cliente: el informe no sale solo del dispositivo", codigo.contains(cliente))
+                assertFalse(codigo.contains(cliente), "${fichero.name} usa $cliente: el informe no sale solo del dispositivo")
             }
         }
     }
@@ -182,8 +179,8 @@ class CrashInvariantsTest {
     fun `la pantalla del informe NO toca la base de datos ni el ViewModel de notas`() {
         listOf(ACTIVIDAD, PANTALLA).forEach { ruta ->
             val codigo = leerCodigoComprobando(ruta, ruta)
-            assertFalse("$ruta importa la base de datos: el informe no necesita la bóveda", codigo.contains("data.local"))
-            assertFalse("$ruta usa el ViewModel de notas", codigo.contains("NotesViewModel"))
+            assertFalse(codigo.contains("data.local"), "$ruta importa la base de datos: el informe no necesita la bóveda")
+            assertFalse(codigo.contains("NotesViewModel"), "$ruta usa el ViewModel de notas")
         }
     }
 
@@ -191,10 +188,10 @@ class CrashInvariantsTest {
     fun `la pantalla enseña el aviso de privacidad junto a las acciones`() {
         val codigo = leerCodigoComprobando(PANTALLA, "la pantalla del informe")
 
-        assertTrue("no pinta el aviso de privacidad (RNF-67)", codigo.contains("R.string.crash_send_privacy_warning"))
-        assertTrue("no ofrece Enviar", codigo.contains("R.string.crash_send_github"))
-        assertTrue("no ofrece Copiar", codigo.contains("R.string.crash_copy"))
-        assertTrue("no ofrece Compartir", codigo.contains("R.string.crash_share"))
+        assertTrue(codigo.contains("R.string.crash_send_privacy_warning"), "no pinta el aviso de privacidad (RNF-67)")
+        assertTrue(codigo.contains("R.string.crash_send_github"), "no ofrece Enviar")
+        assertTrue(codigo.contains("R.string.crash_copy"), "no ofrece Copiar")
+        assertTrue(codigo.contains("R.string.crash_share"), "no ofrece Compartir")
     }
 
     // ── RF-119, RF-120 y RF-122: notificación, aviso y consumo ──────────────────────────────
@@ -203,33 +200,33 @@ class CrashInvariantsTest {
     fun `la notificacion abre la pantalla del informe y se puede cancelar`() {
         val codigo = leerCodigoComprobando(NOTIFIER, "el notificador")
 
-        assertTrue("la notificación no abre la pantalla del informe", codigo.contains("Intent(context, CrashReportActivity::class.java)"))
-        assertTrue("no hay forma de cancelar la notificación", codigo.contains("fun cancelar("))
+        assertTrue(codigo.contains("Intent(context, CrashReportActivity::class.java)"), "la notificación no abre la pantalla del informe")
+        assertTrue(codigo.contains("fun cancelar("), "no hay forma de cancelar la notificación")
         // Sin el permiso, `notify()` es un no-op silencioso: avisar y no avisar sería lo mismo (caso límite 3).
-        assertTrue("no comprueba el permiso de notificaciones", codigo.contains("POST_NOTIFICATIONS"))
-        assertFalse("pide el permiso: molestaría en cada arranque", codigo.contains("requestPermissions"))
+        assertTrue(codigo.contains("POST_NOTIFICATIONS"), "no comprueba el permiso de notificaciones")
+        assertFalse(codigo.contains("requestPermissions"), "pide el permiso: molestaría en cada arranque")
     }
 
     @Test
     fun `la pantalla del informe esta declarada y NO es exported`() {
         val manifiesto = leerComprobando(MANIFIESTO, "el manifiesto")
 
-        assertTrue("no declara CrashReportActivity", manifiesto.contains("android:name=\".CrashReportActivity\""))
-        assertFalse("un informe de fallo no lo abre cualquiera que ponga el nombre de la clase", esExportada(manifiesto))
+        assertTrue(manifiesto.contains("android:name=\".CrashReportActivity\""), "no declara CrashReportActivity")
+        assertFalse(esExportada(manifiesto), "un informe de fallo no lo abre cualquiera que ponga el nombre de la clase")
     }
 
     @Test
     fun `el aviso de dentro de la app esta FUERA del if de la boveda`() {
         val codigo = leerCodigoComprobando(MAIN, "el contenido principal")
 
-        assertTrue("no lee el informe pendiente", codigo.contains("CrashReporter.hayInformePendiente"))
-        assertTrue("no ofrece ver el informe", codigo.contains("R.string.crash_notice_view"))
+        assertTrue(codigo.contains("CrashReporter.hayInformePendiente"), "no lee el informe pendiente")
+        assertTrue(codigo.contains("R.string.crash_notice_view"), "no ofrece ver el informe")
         // El aviso tiene que verse **también bloqueada**: si viviera dentro del `if`, saldría justo después de
         // un fallo, que es cuando más falta hace (caso límite 9).
         val cierreDeLaBoveda = codigo.indexOf("} else {")
         val aviso = codigo.indexOf("if (avisoDeFallo)")
-        assertTrue("el aviso no se pinta", aviso > 0)
-        assertTrue("el aviso está dentro del if de la bóveda: con la bóveda bloqueada no se ve", aviso > cierreDeLaBoveda)
+        assertTrue(aviso > 0, "el aviso no se pinta")
+        assertTrue(aviso > cierreDeLaBoveda, "el aviso está dentro del if de la bóveda: con la bóveda bloqueada no se ve")
     }
 
     @Test
@@ -238,19 +235,16 @@ class CrashInvariantsTest {
         val aviso = bloqueDesde(codigo, "if (avisoDeFallo)")
         val abrir = bloqueDesde(aviso, "onClick = {")
 
-        assertFalse(
-            "consume antes de abrir la pantalla: la abriría sin nada que enseñar",
-            abrir.contains("CrashReporter.consumir")
-        )
-        assertTrue("no abre la pantalla del informe", abrir.contains("CrashReportActivity::class.java"))
+        assertFalse(abrir.contains("CrashReporter.consumir"), "consume antes de abrir la pantalla: la abriría sin nada que enseñar")
+        assertTrue(abrir.contains("CrashReportActivity::class.java"), "no abre la pantalla del informe")
     }
 
     @Test
     fun `consumir borra el informe Y cancela la notificacion`() {
         val codigo = leerCodigoComprobando(REPORTER, "el reporter")
 
-        assertTrue("consumir no borra el informe", codigo.contains("almacenDe(context).consumir()"))
-        assertTrue("consumir no cancela la notificación", codigo.contains("CrashNotifier.cancelar(context)"))
+        assertTrue(codigo.contains("almacenDe(context).consumir()"), "consumir no borra el informe")
+        assertTrue(codigo.contains("CrashNotifier.cancelar(context)"), "consumir no cancela la notificación")
     }
 
     // ── RNF-66: el informe no viaja en el respaldo ──────────────────────────────────────────
@@ -259,10 +253,7 @@ class CrashInvariantsTest {
     fun `los dos XML de respaldo excluyen el dominio file entero`() {
         RESPALDO.forEach { ruta ->
             val xml = leerComprobando(ruta, ruta)
-            assertTrue(
-                "$ruta ya no excluye domain=\"file\": un informe de fallo empezaría a viajar al respaldo",
-                Regex("""<exclude\s+domain="file"\s+path="\."\s*/>""").containsMatchIn(xml)
-            )
+            assertTrue(Regex("""<exclude\s+domain="file"\s+path="\."\s*/>""").containsMatchIn(xml), "$ruta ya no excluye domain=\"file\": un informe de fallo empezaría a viajar al respaldo")
         }
     }
 
@@ -274,7 +265,7 @@ class CrashInvariantsTest {
             val ruta = "$RES/$local/strings.xml"
             val xml = leerComprobando(ruta, ruta)
             CLAVES_CRASH.forEach { clave ->
-                assertTrue("$local no tiene la clave $clave", xml.contains("name=\"$clave\""))
+                assertTrue(xml.contains("name=\"$clave\""), "$local no tiene la clave $clave")
             }
         }
     }
@@ -286,7 +277,7 @@ class CrashInvariantsTest {
             val ruta = "$RES/$local/strings.xml"
             val nombres = Regex("""name="([^"]+)"""").findAll(leer(ruta)).map { it.groupValues[1] }.toList()
             val repetidos = nombres.groupBy { it }.filterValues { it.size > 1 }.keys
-            assertTrue("$local repite: $repetidos", repetidos.isEmpty())
+            assertTrue(repetidos.isEmpty(), "$local repite: $repetidos")
         }
     }
 
@@ -297,12 +288,12 @@ class CrashInvariantsTest {
             val xml = leer("$RES/$local/strings.xml")
             val nuevos = Regex("""<string name="crash_[^"]+">(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
                 .findAll(xml).map { it.groupValues[1] }.toList()
-            assertTrue("$local no ha leído ningún texto de crash: el recorrido está roto", nuevos.size >= 10)
+            assertTrue(nuevos.size >= 10, "$local no ha leído ningún texto de crash: el recorrido está roto")
             nuevos.forEach { valor ->
                 // Se busca un apóstrofo **sin barra delante**: `d\'erreur` es la forma correcta y contiene
                 // igualmente el carácter. Un `'` solo rompe en mergeDebugResources, no al compilar Kotlin.
                 val crudo = Regex("(?<!\\\\)'").findAll(valor).count()
-                assertTrue("$local tiene un apóstrofo crudo en: $valor", crudo == 0)
+                assertTrue(crudo == 0, "$local tiene un apóstrofo crudo en: $valor")
             }
         }
     }
@@ -312,7 +303,7 @@ class CrashInvariantsTest {
     /** El trozo de código que va desde `marcador` hasta la llave que cierra ese nivel. */
     private fun bloqueDesde(codigo: String, marcador: String): String {
         val desde = codigo.indexOf(marcador)
-        assertTrue("no se encuentra `$marcador`: el recorrido está roto, no el código", desde >= 0)
+        assertTrue(desde >= 0, "no se encuentra `$marcador`: el recorrido está roto, no el código")
         var nivel = 0
         var i = desde
         while (i < codigo.length) {

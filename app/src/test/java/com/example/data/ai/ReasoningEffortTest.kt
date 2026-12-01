@@ -1,8 +1,8 @@
 package com.example.data.ai
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Mapeos esfuerzo de razonamiento → tope de tokens y `think` (spec 033, RF-218/RF-219, RNF-140).
@@ -55,16 +55,13 @@ class ReasoningEffortTest {
 
     @Test
     fun `el orden del enum es el de la hoja, default primero y max ultimo`() {
-        assertEquals(
-            listOf(
+        assertEquals(listOf(
                 ReasoningEffort.DEFAULT,
                 ReasoningEffort.OFF,
                 ReasoningEffort.LOW,
                 ReasoningEffort.MEDIUM,
                 ReasoningEffort.HIGH,
                 ReasoningEffort.MAX,
-            ),
-            ReasoningEffort.entries.toList()
-        )
+            ), ReasoningEffort.entries.toList())
     }
 }

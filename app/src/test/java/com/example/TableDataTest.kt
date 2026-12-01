@@ -1,11 +1,11 @@
 package com.example
 
 import com.example.data.model.TableData
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas del modelo del bloque de tabla.
@@ -32,10 +32,7 @@ class TableDataTest {
 
     @Test
     fun `legacy headers become the first row`() {
-        assertEquals(
-            listOf(listOf("A", "B"), listOf("1", "2")),
-            read(twoByTwo).rows,
-        )
+        assertEquals(listOf(listOf("A", "B"), listOf("1", "2")), read(twoByTwo).rows)
     }
 
     @Test
@@ -49,18 +46,12 @@ class TableDataTest {
 
     @Test
     fun `a legacy table with no titles does not gain a phantom row`() {
-        assertEquals(
-            listOf(listOf("1", "2")),
-            read("""{"headers":[],"rows":[["1","2"]]}""").rows,
-        )
+        assertEquals(listOf(listOf("1", "2")), read("""{"headers":[],"rows":[["1","2"]]}""").rows)
     }
 
     @Test
     fun `a table already written is read without duplicating its first row`() {
-        assertEquals(
-            listOf(listOf("A", "B"), listOf("1", "2")),
-            read("""{"rows":[["A","B"],["1","2"]],"showHeader":true}""").rows,
-        )
+        assertEquals(listOf(listOf("A", "B"), listOf("1", "2")), read("""{"rows":[["A","B"],["1","2"]],"showHeader":true}""").rows)
     }
 
     @Test
@@ -117,7 +108,7 @@ class TableDataTest {
     @Test
     fun `the first row is written inside a row of its own when the header row is on`() {
         val html = read(twoByTwo).toHtml()
-        assertTrue(html, html.contains("<tr><th>A</th><th>B</th></tr>"))
+        assertTrue(html.contains("<tr><th>A</th><th>B</th></tr>"), html)
     }
 
     @Test
@@ -125,11 +116,11 @@ class TableDataTest {
         val html = read(twoByTwo).toHtml()
         // Antes de quitar las filas tiene que haber celdas de cabecera, o la comprobación
         // de abajo pasaría sin comprobar nada.
-        assertTrue(html, html.contains("<th"))
+        assertTrue(html.contains("<th"), html)
         // Se quitan las filas bien formadas: lo que quede fuera de ellas no pertenece a la tabla.
         val outsideRows = Regex("<tr>.*?</tr>", RegexOption.DOT_MATCHES_ALL).replace(html, "")
-        assertFalse(outsideRows, outsideRows.contains("<th"))
-        assertFalse(outsideRows, outsideRows.contains("<td"))
+        assertFalse(outsideRows.contains("<th"), outsideRows)
+        assertFalse(outsideRows.contains("<td"), outsideRows)
     }
 
     @Test
@@ -151,8 +142,8 @@ class TableDataTest {
     @Test
     fun `with the header row off the first row is still exported as a data row`() {
         val html = read("""{"headers":["A","B"],"rows":[["1","2"]],"showHeader":false}""").toHtml()
-        assertTrue(html, html.contains("<tr><td>A</td><td>B</td></tr>"))
-        assertFalse(html, html.contains("<th"))
+        assertTrue(html.contains("<tr><td>A</td><td>B</td></tr>"), html)
+        assertFalse(html.contains("<th"), html)
     }
 
     @Test
@@ -175,9 +166,9 @@ class TableDataTest {
     @Test
     fun `header cells are html escaped`() {
         val html = read("""{"headers":["A <b>H</b>"],"rows":[["x & y"]]}""").toHtml()
-        assertTrue(html, html.contains("&lt;b&gt;H&lt;/b&gt;"))
-        assertTrue(html, html.contains("x &amp; y"))
-        assertFalse(html, html.contains("<b>H</b>"))
+        assertTrue(html.contains("&lt;b&gt;H&lt;/b&gt;"), html)
+        assertTrue(html.contains("x &amp; y"), html)
+        assertFalse(html.contains("<b>H</b>"), html)
     }
 
     @Test
@@ -189,26 +180,17 @@ class TableDataTest {
 
     @Test
     fun `legacy html without a row around the titles still reads`() {
-        assertEquals(
-            listOf(listOf("A", "B"), listOf("1", "2")),
-            readHtml("<table><th>A</th><th>B</th><tr><td>1</td><td>2</td></tr></table>").rows,
-        )
+        assertEquals(listOf(listOf("A", "B"), listOf("1", "2")), readHtml("<table><th>A</th><th>B</th><tr><td>1</td><td>2</td></tr></table>").rows)
     }
 
     @Test
     fun `html with the titles inside a row reads the same`() {
-        assertEquals(
-            listOf(listOf("A", "B"), listOf("1", "2")),
-            readHtml("<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>").rows,
-        )
+        assertEquals(listOf(listOf("A", "B"), listOf("1", "2")), readHtml("<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>").rows)
     }
 
     @Test
     fun `html without titles is read as data rows`() {
-        assertEquals(
-            listOf(listOf("1", "2")),
-            readHtml("<table><tr><td>1</td><td>2</td></tr></table>").rows,
-        )
+        assertEquals(listOf(listOf("1", "2")), readHtml("<table><tr><td>1</td><td>2</td></tr></table>").rows)
     }
 
     @Test

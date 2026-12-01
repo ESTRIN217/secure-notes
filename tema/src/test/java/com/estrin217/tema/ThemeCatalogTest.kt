@@ -1,12 +1,12 @@
 package com.estrin217.tema
 
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * El catálogo de temas: seis entradas, tres reglas y ninguna a medio declarar (spec 025, RF-160, RF-161).
@@ -19,36 +19,32 @@ class ThemeCatalogTest {
 
     @Test
     fun `el catalogo tiene los seis temas con su identificador`() {
-        assertEquals(
-            "los seis temas del catálogo, en su orden",
-            listOf("dynamic", "default", "vscode_dark", "one_dark", "monokai", "github_light"),
-            AppThemes.all.map { it.id },
-        )
+        assertEquals(listOf("dynamic", "default", "vscode_dark", "one_dark", "monokai", "github_light"), AppThemes.all.map { it.id }, "los seis temas del catálogo, en su orden")
     }
 
     @Test
     fun `ningun identificador se repite`() {
         val repetidos = AppThemes.all.groupBy { it.id }.filterValues { it.size > 1 }.keys
 
-        assertEquals("identificadores repetidos: $repetidos", emptySet<String>(), repetidos)
+        assertEquals(emptySet<String>(), repetidos, "identificadores repetidos: $repetidos")
     }
 
     @Test
     fun `un tema dinamico no declara colores propios`() {
         val dinamico = AppThemes.byId("dynamic")
 
-        assertTrue("el tema dinámico es el único que no trae colores", dinamico.isDynamic)
-        assertEquals("un tema dinámico no lleva esquema claro", null, dinamico.light)
-        assertEquals("un tema dinámico no lleva esquema oscuro", null, dinamico.dark)
-        assertEquals("un tema dinámico no lleva paleta de resaltado", null, dinamico.syntax)
+        assertTrue(dinamico.isDynamic, "el tema dinámico es el único que no trae colores")
+        assertEquals(null, dinamico.light, "un tema dinámico no lleva esquema claro")
+        assertEquals(null, dinamico.dark, "un tema dinámico no lleva esquema oscuro")
+        assertEquals(null, dinamico.syntax, "un tema dinámico no lleva paleta de resaltado")
     }
 
     @Test
     fun `cada tema fijo trae los tres colores que necesita`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            assertTrue("${tema.id} sin esquema claro", tema.light != null)
-            assertTrue("${tema.id} sin esquema oscuro", tema.dark != null)
-            assertTrue("${tema.id} sin paleta de resaltado", tema.syntax != null)
+            assertTrue(tema.light != null, "${tema.id} sin esquema claro")
+            assertTrue(tema.dark != null, "${tema.id} sin esquema oscuro")
+            assertTrue(tema.syntax != null, "${tema.id} sin paleta de resaltado")
         }
     }
 
@@ -57,10 +53,7 @@ class ThemeCatalogTest {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
             val claro = tema.light!!
             val oscuro = tema.dark!!
-            assertTrue(
-                "${tema.id}: la superficie clara tiene que ser más clara que la oscura",
-                Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface),
-            )
+            assertTrue(Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface), "${tema.id}: la superficie clara tiene que ser más clara que la oscura")
         }
     }
 
@@ -85,7 +78,7 @@ class ThemeCatalogTest {
     @Test
     fun `un identificador guardado devuelve su tema`() {
         AppThemes.all.forEach { tema ->
-            assertSame("el identificador ${tema.id} no devolvió su tema", tema, AppThemes.byId(tema.id))
+            assertSame(tema, AppThemes.byId(tema.id), "el identificador ${tema.id} no devolvió su tema")
         }
     }
 
@@ -94,14 +87,14 @@ class ThemeCatalogTest {
         // Es lo que evita que un identificador de una versión anterior, o uno corrupto, deje la app sin tema
         // (RF-165). No es una hipótesis: `byId` no lanza.
         listOf(null, "", "   ", "no_existe", "VSCODE_DARK", "default_v2").forEach { id ->
-            assertSame("el identificador '$id' debería caer en el dinámico", AppThemes.dynamic, AppThemes.byId(id))
+            assertSame(AppThemes.dynamic, AppThemes.byId(id), "el identificador '$id' debería caer en el dinámico")
         }
     }
 
     @Test
     fun `el tema dinamico es el que se usa cuando no se sabe cual es`() {
         assertSame(AppThemes.dynamic, AppThemes.byId(null))
-        assertTrue("y es dinámico", AppThemes.byId(null).isDynamic)
+        assertTrue(AppThemes.byId(null).isDynamic, "y es dinámico")
     }
 
     @Test
@@ -134,16 +127,8 @@ class ThemeCatalogTest {
         // sería unFrankenstein. Basta mirar uno para verlo.
         AppThemes.all.filter { !it.isDynamic && it.id != "default" }.forEach { tema ->
             listOf("claro" to tema.light!!, "oscuro" to tema.dark!!).forEach { (modo, esquema) ->
-                assertNotEquals(
-                    "${tema.id} en $modo sigue siendo el morado de la línea base",
-                    0xFF6650A4,
-                    esquema.primary.argb(),
-                )
-                assertNotEquals(
-                    "${tema.id} en $modo tiene una superficie morada de la línea base",
-                    0xFFFFFBFE,
-                    esquema.surface.argb(),
-                )
+                assertNotEquals(0xFF6650A4, esquema.primary.argb(), "${tema.id} en $modo sigue siendo el morado de la línea base")
+                assertNotEquals(0xFFFFFBFE, esquema.surface.argb(), "${tema.id} en $modo tiene una superficie morada de la línea base")
             }
         }
     }
@@ -157,7 +142,7 @@ class ThemeCatalogTest {
                 }
             }
         }.let { fuera ->
-            assertTrue("roles fuera de sRGB: $fuera", fuera.isEmpty())
+            assertTrue(fuera.isEmpty(), "roles fuera de sRGB: $fuera")
         }
     }
 
@@ -165,7 +150,7 @@ class ThemeCatalogTest {
     fun `el generador es el mismo para el mismo tema, se llame las veces que se llame`() {
         // El catálogo construye los esquemas una vez, al cargarse el objeto. Si alguien los volviera a calcular
         // dentro de `schemeFor`, cada recomposición pintaría un objeto nuevo y la app perdería el skip.
-        assertSame("el catálogo debe guardar el esquema, no recalcularlo", AppThemes.default.light, AppThemes.default.light)
+        assertSame(AppThemes.default.light, AppThemes.default.light, "el catálogo debe guardar el esquema, no recalcularlo")
         assertSame(AppThemes.oneDark.dark, AppThemes.oneDark.dark)
     }
 
@@ -200,7 +185,7 @@ class ThemeCatalogTest {
             "lineNumber" to estandar.lineNumber,
             "searchMatchBackground" to estandar.searchMatchBackground,
         ).forEach { (rol, color) ->
-            assertNotEquals("la paleta estándar no puede tener $rol sin especificar", Color.Unspecified, color)
+            assertNotEquals(Color.Unspecified, color, "la paleta estándar no puede tener $rol sin especificar")
         }
     }
 }

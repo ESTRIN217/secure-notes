@@ -9,10 +9,10 @@ import com.estrin217.editordecodigo.syntax.SupportedLanguage
 import com.estrin217.editordecodigo.syntax.SyntaxHighlighter
 import com.estrin217.tema.SyntaxTheme
 import com.estrin217.tema.SyntaxThemes
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * El resaltador de Markdown alimentado por el tokenizador (spec 012, T4).
@@ -90,10 +90,7 @@ class MarkdownSyntaxHighlightTest {
         val result = highlight("~~tachado~~\n")
         val token = result.spanStyles.firstOrNull { it.start == 0 && it.end == 11 }
         assertEquals(theme.propertyKey, token?.item?.color)
-        assertEquals(
-            androidx.compose.ui.text.style.TextDecoration.LineThrough,
-            token?.item?.textDecoration
-        )
+        assertEquals(androidx.compose.ui.text.style.TextDecoration.LineThrough, token?.item?.textDecoration)
     }
 
     // ---------------------------------------------------------------- la precedencia, en color
@@ -176,6 +173,6 @@ class MarkdownSyntaxHighlightTest {
             .map { it.kind }
             .toSet()
 
-        assertTrue("tipos sin color en el resaltador: $sinPintar", sinPintar.isEmpty())
+        assertTrue(sinPintar.isEmpty(), "tipos sin color en el resaltador: $sinPintar")
     }
 }

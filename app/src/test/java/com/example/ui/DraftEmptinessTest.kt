@@ -5,9 +5,9 @@ import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * La regla «una nota nueva está vacía» (spec 032, RF-207…RF-210).
@@ -46,13 +46,11 @@ class DraftEmptinessTest {
 
     @Test
     fun `un adjunto cualquiera no esta vacio`() {
-        assertFalse(
-            isNoteEmpty(
+        assertFalse(isNoteEmpty(
                 title = "",
                 blocks = emptyList(),
                 attachments = listOf(Attachment(type = "file", path = "/files/nota.pdf", name = "nota.pdf"))
-            )
-        )
+            ))
     }
 
     // ── Bloques de texto ──────────────────────────────────────────────────────────────────

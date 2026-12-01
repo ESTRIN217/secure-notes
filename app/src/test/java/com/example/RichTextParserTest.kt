@@ -10,11 +10,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class RichTextParserTest {
 
@@ -303,7 +303,7 @@ class RichTextParserTest {
         assertEquals("x\u0304", MathRenderer.render("\\bar{x}").text)
         assertEquals("v\u20D7", MathRenderer.render("\\vec{v}").text)
         assertEquals("∑", MathRenderer.render("\\sum").text)
-        assertEquals("lim" + "i=0" , MathRenderer.render("\\lim_{i=0}").text)
+        assertEquals("lim" + "i=0", MathRenderer.render("\\lim_{i=0}").text)
         assertEquals("E=mc2", MathRenderer.render("E=mc^2").text)
         assertEquals("%", MathRenderer.render("\\%").text)
     }
@@ -464,7 +464,7 @@ class RichTextParserTest {
     fun testDefinicionDeReferenciaEsMarcaProtegida() {
         val parse = RichTextParser.parseWithMapping("x\n[r]: https://ejemplo.com\ny", hideTags = true)
         val definicion = parse.text.text.indexOf("https")
-        assertTrue("La definición debería ocultarse", definicion < 0)
+        assertTrue(definicion < 0, "La definición debería ocultarse")
         val range = parse.protectedRanges.first { it.first == 2 }
         assertEquals(2, parse.snapOffset(5))
         assertEquals(range.last + 1, parse.snapOffset(24))
@@ -610,7 +610,7 @@ class RichTextParserTest {
             hideTags = false, showTagsGray = true
         )
         val negrita = parsedGris.text.spanStyles.any { it.item.fontWeight == FontWeight.Bold }
-        assertTrue("La fila de cabecera debería ir en negrita", negrita)
+        assertTrue(negrita, "La fila de cabecera debería ir en negrita")
         assertTrue(parsedGris.text.text.contains("| --- | --- |"))
         assertTrue(parsedGris.text.spanStyles.any { it.item.color == Color(0xFF9E9E9E) })
 
@@ -620,7 +620,7 @@ class RichTextParserTest {
         )
         assertFalse(parsedOculto.text.text.contains("| --- | --- |"))
         val delimiterRange = parsedOculto.protectedRanges.firstOrNull { it.first == 16 }
-        assertTrue("La fila separadora debe estar protegida", delimiterRange != null)
+        assertTrue(delimiterRange != null, "La fila separadora debe estar protegida")
     }
 
     @Test

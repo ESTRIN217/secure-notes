@@ -1,8 +1,8 @@
 package com.example
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -45,7 +45,7 @@ class MarkdownRenderInvariantsTest {
     /** Lee y **comprueba que se ha leído de verdad**: una ruta equivocada haría `readText` petar por otro motivo. */
     private fun leerComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue("no se está leyendo $etiqueta ($ruta)", texto.lines().size >= MINIMO_DE_LINEAS)
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "no se está leyendo $etiqueta ($ruta)")
         return texto
     }
 
@@ -59,34 +59,25 @@ class MarkdownRenderInvariantsTest {
         // ninguno de los dos primeros, así que la versión es cosa de `markwon-core` y de nadie más, y una línea
         // de catálogo sin nada detrás **no fija nada**: solo lo aparenta.
         val toml = leerComprobando(TOML, "el catálogo")
-        assertFalse(
-            "commonmark no debe volver a declararse: el motor lo arrastra y nada más lo necesita (RNF-60)",
-            Regex("""^commonmark-(core|tables|strikethrough)\s*=""", RegexOption.MULTILINE).containsMatchIn(toml)
-        )
-        assertFalse(
-            "commonmark no debe volver a declararse en ningún módulo",
-            File("build.gradle.kts").readText().contains("libs.commonmark")
-        )
+        assertFalse(Regex("""^commonmark-(core|tables|strikethrough)\s*=""", RegexOption.MULTILINE).containsMatchIn(toml), "commonmark no debe volver a declararse: el motor lo arrastra y nada más lo necesita (RNF-60)")
+        assertFalse(File("build.gradle.kts").readText().contains("libs.commonmark"), "commonmark no debe volver a declararse en ningún módulo")
     }
 
     @Test
     fun `la version del motor es la que ya estaba en el apk`() {
         val toml = leer(TOML)
-        assertTrue("no se está leyendo el fichero del catálogo", toml.contains("markwon"))
+        assertTrue(toml.contains("markwon"), "no se está leyendo el fichero del catálogo")
 
         val asignacion = Regex("""^markwon\s*=\s*"([^"]+)"""", RegexOption.MULTILINE).find(toml)
-        assertTrue("no se encuentra la asignación de markwon", asignacion != null)
-        assertTrue(
-            "el motor debería seguir en $MARKWON_ESPERADA y está en ${asignacion!!.groupValues[1]}",
-            asignacion.groupValues[1] == MARKWON_ESPERADA
-        )
+        assertTrue(asignacion != null, "no se encuentra la asignación de markwon")
+        assertTrue(asignacion!!.groupValues[1] == MARKWON_ESPERADA, "el motor debería seguir en $MARKWON_ESPERADA y está en ${asignacion!!.groupValues[1]}")
     }
 
     @Test
     fun `las seis piezas del motor estan declaradas`() {
         val toml = leer(TOML)
         listOf("core", "ext-tables", "ext-strikethrough", "ext-tasklist", "html", "linkify").forEach { pieza ->
-            assertTrue("falta la pieza $pieza del motor", toml.contains("io.noties.markwon\", name = \"$pieza\""))
+            assertTrue(toml.contains("io.noties.markwon\", name = \"$pieza\""), "falta la pieza $pieza del motor")
         }
     }
 
@@ -98,10 +89,7 @@ class MarkdownRenderInvariantsTest {
         // y la dependencia no tiene a nadie detrás. Si algún día vuelve a hacer falta, esta prueba lo dice
         // antes de que alguien la declare «porque sí».
         val toml = leer(TOML)
-        assertFalse(
-            "compose-markdown no debe volver al catálogo: el motor de la app pinta las cuatro superficies",
-            toml.contains("compose-markdown")
-        )
+        assertFalse(toml.contains("compose-markdown"), "compose-markdown no debe volver al catálogo: el motor de la app pinta las cuatro superficies")
     }
 
     // ── RNF-50: pintar no hace red ──────────────────────────────────────────────────────────
@@ -113,13 +101,10 @@ class MarkdownRenderInvariantsTest {
         // imágenes» y pasó a ser «aquí no hay nada que sepa salir a la red». Las imágenes del chat las prohibit
         // el invariante de abajo, que mira **quién pasa el cargador**, no qué sabe el motor.
         val fuente = leer(MODULO_RENDER)
-        assertTrue("no se está leyendo el módulo de render", fuente.length > MINIMO_DE_LINEAS)
+        assertTrue(fuente.length > MINIMO_DE_LINEAS, "no se está leyendo el módulo de render")
 
         listOf("Coil", "coil3", "okhttp", "HttpURLConnection", "java.net.URL", "Glide").forEach {
-            assertFalse(
-                "el módulo del motor no debe nombrar $it: una imagen podría salir a la red (RNF-50, RNF-57)",
-                fuente.contains(it)
-            )
+            assertFalse(fuente.contains(it), "el módulo del motor no debe nombrar $it: una imagen podría salir a la red (RNF-50, RNF-57)")
         }
     }
 
@@ -131,16 +116,13 @@ class MarkdownRenderInvariantsTest {
         // sitio no se vería en un recorrido parcial.
         val arbol = File("src/main").walkTopDown().filter { it.isFile && it.extension == "kt" }
             .associate { it.path to it.readText() }
-        assertTrue("el recorrido está roto: no ha leído ningún Kotlin", arbol.size >= 30)
+        assertTrue(arbol.size >= 30, "el recorrido está roto: no ha leído ningún Kotlin")
 
         val ofensores = arbol.filter { (_, texto) ->
             texto.contains("imagenesLocalesDe") || texto.contains("LocalFileImageLoader")
         }.keys
-        assertTrue(
-            "ninguna superficie de la app debe pasar un cargador de imágenes: el chat y el texto legal no tienen " +
-                "imágenes y abrirlas sería una vía de salida (RNF-50). Está en: $ofensores",
-            ofensores.isEmpty()
-        )
+        assertTrue(ofensores.isEmpty(), "ninguna superficie de la app debe pasar un cargador de imágenes: el chat y el texto legal no tienen " +
+                "imágenes y abrirlas sería una vía de salida (RNF-50). Está en: $ofensores")
     }
 
     // ── RNF-49: el fichero puro sigue siendo puro ───────────────────────────────────────────
@@ -148,16 +130,13 @@ class MarkdownRenderInvariantsTest {
     @Test
     fun `la logica comprobable del render no importa nada de composicion`() {
         val fuente = leer(FUENTE_PURA)
-        assertTrue("no se está leyendo el fichero puro", fuente.length > MINIMO_DE_LINEAS)
+        assertTrue(fuente.length > MINIMO_DE_LINEAS, "no se está leyendo el fichero puro")
 
         val importa = fuente.lines().filter {
             it.startsWith("import androidx.compose") || it.startsWith("import android.")
         }
-        assertTrue(
-            "ChatMarkdownSource.kt no puede importar nada de composición o de la plataforma: sin eso sus " +
-                "pruebas no corren en la plataforma de desarrollo. Importa: $importa",
-            importa.isEmpty()
-        )
+        assertTrue(importa.isEmpty(), "ChatMarkdownSource.kt no puede importar nada de composición o de la plataforma: sin eso sus " +
+                "pruebas no corren en la plataforma de desarrollo. Importa: $importa")
     }
 
     // ── RNF-52: lo que ya funciona sigue funcionando ────────────────────────────────────────
@@ -165,11 +144,11 @@ class MarkdownRenderInvariantsTest {
     @Test
     fun `la pantalla del chat sigue exponiendo las acciones de burbuja`() {
         val fuente = leer(PANTALLA_CHAT)
-        assertTrue("no se está leyendo la pantalla del chat", fuente.length > MINIMO_DE_LINEAS)
+        assertTrue(fuente.length > MINIMO_DE_LINEAS, "no se está leyendo la pantalla del chat")
 
         // Spec 045: swipe eliminado; la fila de acciones es el único camino accesible.
         listOf("bubbleActions(", "BubbleActionRow", "BubbleAction.").forEach { accion ->
-            assertTrue("la acción $accion no debe desaparecer de la burbuja", fuente.contains(accion))
+            assertTrue(fuente.contains(accion), "la acción $accion no debe desaparecer de la burbuja")
         }
     }
 
@@ -178,13 +157,13 @@ class MarkdownRenderInvariantsTest {
         // RF-103. Es una decisión que se puede deshacer por accidente sin que nada se rompa: basta con
         // cambiar un `Text` por un `ChatMarkdownText` y la app sigue compilando y pareciendo correcta.
         val fuente = leer(PANTALLA_CHAT)
-        assertTrue("no se está leyendo la pantalla del chat", fuente.length > MINIMO_DE_LINEAS)
+        assertTrue(fuente.length > MINIMO_DE_LINEAS, "no se está leyendo la pantalla del chat")
 
         val inicio = fuente.indexOf("fun StreamingBubble")
-        assertTrue("no se encuentra la burbuja de la réplica en curso", inicio > 0)
+        assertTrue(inicio > 0, "no se encuentra la burbuja de la réplica en curso")
 
         val cuerpo = fuente.substring(inicio, (inicio + 2500).coerceAtMost(fuente.length))
-        assertTrue("la réplica en curso debe seguir con el analizador", cuerpo.contains("RichTextParser.parse"))
-        assertFalse("la réplica en curso no debe usar el motor de GFM (RF-103)", cuerpo.contains("ChatMarkdownText"))
+        assertTrue(cuerpo.contains("RichTextParser.parse"), "la réplica en curso debe seguir con el analizador")
+        assertFalse(cuerpo.contains("ChatMarkdownText"), "la réplica en curso no debe usar el motor de GFM (RF-103)")
     }
 }

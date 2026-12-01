@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * El corte compacto/grande del chat (spec 033, RF-215/RF-223, RNF-140): `600 dp` exacto ya es «grande».

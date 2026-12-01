@@ -5,8 +5,8 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class PlainTextExportTest {
 
@@ -17,10 +17,7 @@ class PlainTextExportTest {
         )
         val block = DataBlock(type = BlockType.TABLE, content = "", meta = mapOf("table" to data.toJson()))
 
-        assertEquals(
-            "| A | B |\n| --- | --- |\n| 1 | 2 |",
-            RichTextConverter.blocksToPlainText(listOf(block))
-        )
+        assertEquals("| A | B |\n| --- | --- |\n| 1 | 2 |", RichTextConverter.blocksToPlainText(listOf(block)))
     }
 
     @Test
@@ -32,10 +29,7 @@ class PlainTextExportTest {
             richTextJson = TextSegment.serialize(listOf(TextSegment(text = "cuerpo oculto")))
         )
 
-        assertEquals(
-            "Ver más\ncuerpo oculto",
-            RichTextConverter.blocksToPlainText(listOf(block))
-        )
+        assertEquals("Ver más\ncuerpo oculto", RichTextConverter.blocksToPlainText(listOf(block)))
     }
 
     @Test
@@ -50,10 +44,7 @@ class PlainTextExportTest {
             textBlock("abajo")
         )
 
-        assertEquals(
-            "arriba\n───\nabajo",
-            RichTextConverter.blocksToPlainText(blocks)
-        )
+        assertEquals("arriba\n───\nabajo", RichTextConverter.blocksToPlainText(blocks))
     }
 
     @Test
@@ -61,10 +52,7 @@ class PlainTextExportTest {
         val fileBlock = DataBlock(type = BlockType.FILE, content = "/storage/reporte.pdf", meta = mapOf("name" to "reporte.pdf"))
         val imgBlock = DataBlock(type = BlockType.IMAGE, content = "/storage/img.png")
 
-        assertEquals(
-            "[File: reporte.pdf]\n[Image]",
-            RichTextConverter.blocksToPlainText(listOf(fileBlock, imgBlock))
-        )
+        assertEquals("[File: reporte.pdf]\n[Image]", RichTextConverter.blocksToPlainText(listOf(fileBlock, imgBlock)))
     }
 
     @Test
@@ -74,20 +62,14 @@ class PlainTextExportTest {
             "<item>sin marca</item>\n" +
             "<hr/>\ntexto"
 
-        assertEquals(
-            "☑ hecho\n☐ pendiente\n☐ sin marca\n───\ntexto",
-            RichTextConverter.contentToPlainText(raw)
-        )
+        assertEquals("☑ hecho\n☐ pendiente\n☐ sin marca\n───\ntexto", RichTextConverter.contentToPlainText(raw))
     }
 
     @Test
     fun `legacy details exports summary and body`() {
         val raw = "<details><summary>Resumen</summary>cuerpo de detalle</details>"
 
-        assertEquals(
-            "Resumen\ncuerpo de detalle",
-            RichTextConverter.contentToPlainText(raw)
-        )
+        assertEquals("Resumen\ncuerpo de detalle", RichTextConverter.contentToPlainText(raw))
     }
 
     @Test
@@ -95,9 +77,6 @@ class PlainTextExportTest {
         val raw = "foto: <img src=\"/storage/f.png\" />\n" +
             "video: <video src=\"/storage/v.mp4\"></video>"
 
-        assertEquals(
-            "foto: [Image]\nvideo: [Video]",
-            RichTextConverter.contentToPlainText(raw)
-        )
+        assertEquals("foto: [Image]\nvideo: [Video]", RichTextConverter.contentToPlainText(raw))
     }
 }

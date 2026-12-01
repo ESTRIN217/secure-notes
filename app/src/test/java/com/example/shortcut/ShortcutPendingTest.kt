@@ -1,8 +1,8 @@
 package com.example.shortcut
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * El destino pendiente de un atajo (spec 021, RF-127, caso límite 4).
@@ -28,7 +28,7 @@ class ShortcutPendingTest {
 
         assertEquals(ShortcutDestination.SEARCH, pendiente.destino)
         assertEquals(ShortcutDestination.SEARCH, pendiente.drena())
-        assertNull("drenar tiene que vaciar, o el atajo se cumpliria dos veces", pendiente.destino)
+        assertNull(pendiente.destino, "drenar tiene que vaciar, o el atajo se cumpliria dos veces")
     }
 
     @Test
@@ -46,10 +46,6 @@ class ShortcutPendingTest {
         pendiente.registra(ShortcutDestination.NEW_NOTE)
         pendiente.registra(ShortcutDestination.AI_CHAT)
 
-        assertEquals(
-            "cumplir los dos seria saltar de pantalla sin que nadie lo pidiera",
-            ShortcutDestination.AI_CHAT,
-            pendiente.drena()
-        )
+        assertEquals(ShortcutDestination.AI_CHAT, pendiente.drena(), "cumplir los dos seria saltar de pantalla sin que nadie lo pidiera")
     }
 }

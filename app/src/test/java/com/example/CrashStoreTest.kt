@@ -7,13 +7,12 @@ import com.example.crash.DatosInforme
 import com.example.crash.TrazaRecortada
 
 import java.io.File
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 /**
  * Pruebas del almacén del informe (spec 020, RF-117, RF-122, RF-123 y casos límite 1 y 2).
@@ -24,11 +23,11 @@ import org.junit.rules.TemporaryFolder
  */
 class CrashStoreTest {
 
-    @get:Rule
-    val carpeta = TemporaryFolder()
+    @TempDir
+    lateinit var carpeta: File
 
     private fun store(): CrashStore {
-        val destino = File(carpeta.root, "crash/last_crash.txt")
+        val destino = File(carpeta, "crash/last_crash.txt")
         return CrashStore(destino)
     }
 
@@ -55,7 +54,7 @@ class CrashStoreTest {
 
         store.guardar("informe")
 
-        assertTrue(File(carpeta.root, "crash/last_crash.txt").isFile)
+        assertTrue(File(carpeta, "crash/last_crash.txt").isFile)
     }
 
     @Test
@@ -75,7 +74,7 @@ class CrashStoreTest {
         store.guardar("uno")
         store.guardar("dos")
 
-        assertEquals(listOf("last_crash.txt"), File(carpeta.root, "crash").list()!!.toList())
+        assertEquals(listOf("last_crash.txt"), File(carpeta, "crash").list()!!.toList())
     }
 
     @Test
@@ -95,7 +94,7 @@ class CrashStoreTest {
 
         assertTrue(store.consumir())
 
-        assertFalse(File(carpeta.root, "crash/last_crash.txt").exists())
+        assertFalse(File(carpeta, "crash/last_crash.txt").exists())
         assertFalse(store.hayPendiente())
     }
 

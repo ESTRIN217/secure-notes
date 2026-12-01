@@ -4,9 +4,9 @@ import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class MarkdownExportMediaTest {
 

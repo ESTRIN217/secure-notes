@@ -22,7 +22,7 @@ directo tras revisión. Cada PR describe **qué** cambia y **por qué**.
 ## Tests y estilo
 
 ```bash
-sh gradlew test   # JUnit 4 + Robolectric + Roborazzi
+sh gradlew test   # JUnit 6 (Jupiter) + Robolectric + Roborazzi
 # En aarch64 la suite completa no termina (SIGABRT en Roborazzi NATIVE); ver AGENTS.md
 ```
 

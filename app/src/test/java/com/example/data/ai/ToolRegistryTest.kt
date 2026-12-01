@@ -1,8 +1,8 @@
 package com.example.data.ai
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -34,14 +34,8 @@ class ToolRegistryTest {
     fun `sin conjunto manda todas las registradas`() {
         val specs = registro("search_notes", "get_note").getSpecsForApi()
         assertEquals(2, specs.size)
-        assertEquals(
-            "search_notes",
-            (specs[0]["function"] as Map<*, *>)["name"]
-        )
-        assertEquals(
-            "get_note",
-            (specs[1]["function"] as Map<*, *>)["name"]
-        )
+        assertEquals("search_notes", (specs[0]["function"] as Map<*, *>)["name"])
+        assertEquals("get_note", (specs[1]["function"] as Map<*, *>)["name"])
     }
 
     @Test
@@ -65,18 +59,12 @@ class ToolRegistryTest {
         val specs = registro("search_notes", "get_note")
             .getSpecsForApi(setOf("tool_borrada", "get_note"))
         assertEquals(1, specs.size)
-        assertEquals(
-            "search_notes",
-            (specs[0]["function"] as Map<*, *>)["name"]
-        )
+        assertEquals("search_notes", (specs[0]["function"] as Map<*, *>)["name"])
     }
 
     @Test
     fun `names refleja el registro en orden`() {
-        assertEquals(
-            listOf("search_notes", "get_note"),
-            registro("search_notes", "get_note").names()
-        )
+        assertEquals(listOf("search_notes", "get_note"), registro("search_notes", "get_note").names())
     }
 
     private val cinco = listOf(

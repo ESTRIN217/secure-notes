@@ -1,9 +1,9 @@
 package com.example.data.ai
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * La decisión del toggle de herramientas (spec 042, RF-305, RNF-191): [toggledDisabledTools] es la

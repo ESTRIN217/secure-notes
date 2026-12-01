@@ -3,11 +3,11 @@ package com.example
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.util.FileImporter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * La conversión de Markdown a bloques y el título de la nota (spec 013, T1).
@@ -43,8 +43,8 @@ class MarkdownNoteConversionTest {
     fun `las listas y las tareas se reconocen`() {
         val bloques = blocksOf("- uno\n- [ ] pendiente\n- [x] hecha\n")
         val tipos = bloques.map { it.type }
-        assertTrue("faltan vinetas en $tipos", tipos.contains(BlockType.BULLET_LIST))
-        assertEquals("faltan tareas en $tipos", 2, tipos.count { it == BlockType.CHECKLIST_ITEM })
+        assertTrue(tipos.contains(BlockType.BULLET_LIST), "faltan vinetas en $tipos")
+        assertEquals(2, tipos.count { it == BlockType.CHECKLIST_ITEM }, "faltan tareas en $tipos")
     }
 
     @Test
@@ -134,10 +134,7 @@ class MarkdownNoteConversionTest {
         // Un importador que cambiara de resultado entre llamadas pondria dos notas distintas por lo
         // mismo. La conversion pura tiene que ser una funcion de su entrada.
         val markdown = "# Guia\n\nTexto con **fuerte**.\n\n- [ ] tarea\n"
-        assertEquals(
-            FileImporter.markdownToBlockContent(markdown),
-            FileImporter.markdownToBlockContent(markdown)
-        )
+        assertEquals(FileImporter.markdownToBlockContent(markdown), FileImporter.markdownToBlockContent(markdown))
     }
 
     @Test
@@ -158,7 +155,7 @@ class MarkdownNoteConversionTest {
         val bloques = blocksOf("## Seccion\n\nUna frase con **negrita** y `codigo`.\n")
         val texto = bloques.joinToString(" | ") { it.content }
         listOf("Seccion", "Una frase con", "negrita", "codigo").forEach { trozo ->
-            assertTrue("falta [$trozo] en [$texto]", texto.contains(trozo))
+            assertTrue(texto.contains(trozo), "falta [$trozo] en [$texto]")
         }
     }
 }

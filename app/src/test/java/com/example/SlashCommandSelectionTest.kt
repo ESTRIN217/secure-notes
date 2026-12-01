@@ -3,8 +3,8 @@ package com.example
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.ui.editor.selectSlashCommand
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class SlashCommandSelectionTest {
 

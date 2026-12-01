@@ -1,9 +1,9 @@
 package com.estrin217.tema
 
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Test
 
 /**
  * La paleta del bloque de nota pierde la superficie y conserva los acentos del tema (spec 025, RF-167).
@@ -29,7 +29,7 @@ class NoteBlockPaletteTest {
                 "activeLineNumber" to bloque.activeLineNumber,
                 "searchMatchBackground" to bloque.searchMatchBackground,
             ).forEach { (campo, color) ->
-                assertEquals("${original.id}.$campo", Color.Unspecified, color)
+                assertEquals(Color.Unspecified, color, "${original.id}.$campo")
             }
         }
     }
@@ -53,7 +53,7 @@ class NoteBlockPaletteTest {
                 "annotation" to bloque.annotation,
                 "type" to bloque.type,
             ).forEach { (campo, color) ->
-                assertEquals("${original.id}.$campo no debería cambiar", original.acento(campo), color)
+                assertEquals(original.acento(campo), color, "${original.id}.$campo no debería cambiar")
             }
         }
     }
@@ -63,11 +63,7 @@ class NoteBlockPaletteTest {
         // Comprobación tonta que ha resultado útil: si `forNoteBlock()` devolviera la paleta tal cual, el bloque
         // empezaría a pintar fondo propio. Comparar la paleta entera lo dice en una línea.
         SyntaxThemes.all.forEach { original ->
-            assertNotEquals(
-                "${original.id} seguiría pintando su propio fondo",
-                original,
-                original.forNoteBlock(),
-            )
+            assertNotEquals(original, original.forNoteBlock(), "${original.id} seguiría pintando su propio fondo")
         }
     }
 
@@ -81,17 +77,17 @@ class NoteBlockPaletteTest {
             .filter { !it.isSynthetic && !it.name.startsWith("\$") }
             .map { it.name }
 
-        assertEquals("la paleta debería seguir teniendo 21 campos: 19 colores, id e isDark", 21, campos.size)
-        assertEquals("los doce acentos tienen que existir", emptySet<String>(), ACENTOS - campos.toSet())
-        assertEquals("las siete superficies tienen que existir", emptySet<String>(), SUPERFICIES - campos.toSet())
+        assertEquals(21, campos.size, "la paleta debería seguir teniendo 21 campos: 19 colores, id e isDark")
+        assertEquals(emptySet<String>(), ACENTOS - campos.toSet(), "los doce acentos tienen que existir")
+        assertEquals(emptySet<String>(), SUPERFICIES - campos.toSet(), "las siete superficies tienen que existir")
     }
 
     @Test
     fun `un acento y una superficie no se confunden`() {
         val bloque = SyntaxThemes.VSCodeDark.forNoteBlock()
 
-        assertNotEquals("un acento nunca va sin especificar", Color.Unspecified, bloque.keyword)
-        assertEquals("una superficie siempre va sin especificar", Color.Unspecified, bloque.background)
+        assertNotEquals(Color.Unspecified, bloque.keyword, "un acento nunca va sin especificar")
+        assertEquals(Color.Unspecified, bloque.background, "una superficie siempre va sin especificar")
     }
 
     private companion object {

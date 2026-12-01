@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
 import com.example.data.ai.ModelState
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 040 (RF-283, RF-284): decisiones puras de la vista de detalles de modelo on-device. JVM puro.
@@ -45,73 +45,46 @@ class ModelInfoTest {
 
     @Test
     fun action_notDownloaded_noDownloads_isDownload() {
-        assertEquals(
-            ModelEngineAction.DOWNLOAD,
-            modelEngineAction(isDownloaded = false, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.NOT_LOADED)
-        )
+        assertEquals(ModelEngineAction.DOWNLOAD, modelEngineAction(isDownloaded = false, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.NOT_LOADED))
     }
 
     @Test
     fun action_downloadingThis_isDownloadingThis() {
-        assertEquals(
-            ModelEngineAction.DOWNLOADING_THIS,
-            modelEngineAction(isDownloaded = false, isDownloadingThis = true, isAnyDownloadActive = true, isSelected = false, engineState = ModelState.NOT_LOADED)
-        )
+        assertEquals(ModelEngineAction.DOWNLOADING_THIS, modelEngineAction(isDownloaded = false, isDownloadingThis = true, isAnyDownloadActive = true, isSelected = false, engineState = ModelState.NOT_LOADED))
     }
 
     @Test
     fun action_anotherDownloadActive_isDownloadBusy() {
-        assertEquals(
-            ModelEngineAction.DOWNLOAD_BUSY,
-            modelEngineAction(isDownloaded = false, isDownloadingThis = false, isAnyDownloadActive = true, isSelected = false, engineState = ModelState.NOT_LOADED)
-        )
+        assertEquals(ModelEngineAction.DOWNLOAD_BUSY, modelEngineAction(isDownloaded = false, isDownloadingThis = false, isAnyDownloadActive = true, isSelected = false, engineState = ModelState.NOT_LOADED))
     }
 
     @Test
     fun action_downloadedNotSelected_notLoaded_isLoad() {
-        assertEquals(
-            ModelEngineAction.LOAD,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.NOT_LOADED)
-        )
+        assertEquals(ModelEngineAction.LOAD, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.NOT_LOADED))
     }
 
     @Test
     fun action_downloadedNotSelected_anotherModelReady_isLoad() {
-        assertEquals(
-            ModelEngineAction.LOAD,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.READY)
-        )
+        assertEquals(ModelEngineAction.LOAD, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = false, engineState = ModelState.READY))
     }
 
     @Test
     fun action_downloadedSelectedReady_isUnload() {
-        assertEquals(
-            ModelEngineAction.UNLOAD,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.READY)
-        )
+        assertEquals(ModelEngineAction.UNLOAD, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.READY))
     }
 
     @Test
     fun action_downloadedSelectedLoading_isLoading() {
-        assertEquals(
-            ModelEngineAction.LOADING,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.LOADING)
-        )
+        assertEquals(ModelEngineAction.LOADING, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.LOADING))
     }
 
     @Test
     fun action_downloadedSelectedError_isRetry() {
-        assertEquals(
-            ModelEngineAction.RETRY,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.ERROR)
-        )
+        assertEquals(ModelEngineAction.RETRY, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.ERROR))
     }
 
     @Test
     fun action_downloadedSelectedNotLoaded_isLoad() {
-        assertEquals(
-            ModelEngineAction.LOAD,
-            modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.NOT_LOADED)
-        )
+        assertEquals(ModelEngineAction.LOAD, modelEngineAction(isDownloaded = true, isDownloadingThis = false, isAnyDownloadActive = false, isSelected = true, engineState = ModelState.NOT_LOADED))
     }
 }

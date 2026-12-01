@@ -2,9 +2,9 @@ package com.example
 
 import com.example.ui.chat.AttachmentSource
 import com.example.ui.chat.attachmentSourceFor
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de L5 (qué acción corresponde a cada opción de la hoja de adjuntos).
@@ -68,8 +68,8 @@ class ChatAttachmentSheetOptionTest {
     @Test
     fun `the mapping is stable across repetitions`() {
         for (attempt in 0 until 50) {
-            assertEquals("note on attempt $attempt", AttachmentSource.NOTE, attachmentSourceFor("note"))
-            assertEquals("file on attempt $attempt", AttachmentSource.FILE, attachmentSourceFor("file"))
+            assertEquals(AttachmentSource.NOTE, attachmentSourceFor("note"), "note on attempt $attempt")
+            assertEquals(AttachmentSource.FILE, attachmentSourceFor("file"), "file on attempt $attempt")
         }
     }
 }

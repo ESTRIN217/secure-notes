@@ -5,17 +5,17 @@ import androidx.compose.ui.unit.TextUnit
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class RichTextConverterTest {
 
     private fun assertSameSegment(expected: TextSegment, actual: TextSegment) {
         assertEquals(expected.text, actual.text)
-        assertTrue("segmento no coincide: expected=$expected actual=$actual", expected.hasSameStyle(actual))
+        assertTrue(expected.hasSameStyle(actual), "segmento no coincide: expected=$expected actual=$actual")
     }
 
     @Test
@@ -103,9 +103,7 @@ class RichTextConverterTest {
         val annotated = RichTextConverter.segmentsToAnnotatedString(segs)
         assertEquals("H2x", annotated.text)
         assertNotNull(annotated.spanStyles.firstOrNull { it.item.baselineShift == BaselineShift.Subscript })
-        assertNotNull(
-            annotated.spanStyles.firstOrNull { it.item.fontSize != TextUnit.Unspecified }
-        )
+        assertNotNull(annotated.spanStyles.firstOrNull { it.item.fontSize != TextUnit.Unspecified })
     }
 
     @Test

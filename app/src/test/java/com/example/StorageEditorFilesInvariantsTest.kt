@@ -1,9 +1,9 @@
 package com.example
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -39,17 +39,17 @@ class StorageEditorFilesInvariantsTest {
     /** Lee **quitando comentarios**, para que un KDoc que explica por qué algo **no** está no dé verde. */
     private fun leerCodigo(ruta: String, etiqueta: String): String {
         val fichero = File(ruta)
-        assertTrue("no existe $etiqueta ($ruta)", fichero.exists())
+        assertTrue(fichero.exists(), "no existe $etiqueta ($ruta)")
         val texto = fichero.readText()
-        assertTrue("$etiqueta ($ruta) solo tiene ${texto.lines().size} líneas", texto.lines().size >= MINIMO_DE_LINEAS)
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "$etiqueta ($ruta) solo tiene ${texto.lines().size} líneas")
         return texto.replace(COMENTARIOS_KOTLIN, "")
     }
 
     private fun entre(texto: String, inicio: String, fin: String): String {
         val desde = texto.indexOf(inicio)
-        assertTrue("no está «$inicio» en el recorrido", desde >= 0)
+        assertTrue(desde >= 0, "no está «$inicio» en el recorrido")
         val hasta = texto.indexOf(fin, desde)
-        assertTrue("no está «$fin» después de «$inicio»", hasta > desde)
+        assertTrue(hasta > desde, "no está «$fin» después de «$inicio»")
         return texto.substring(desde, hasta)
     }
 
@@ -57,14 +57,8 @@ class StorageEditorFilesInvariantsTest {
     fun `el administrador suma los recientes del editor a lo referenciado`() {
         val codigo = leerCodigo(ANALIZADOR, "el analizador")
 
-        assertTrue(
-            "el escaneo no consulta al editor",
-            codigo.contains("CodeEditor.recentLocalFilePaths(context)")
-        )
-        assertTrue(
-            "las rutas del editor no se suman a las referenciadas",
-            codigo.contains("collectReferencedPaths(database) + collectEditorPaths(context)")
-        )
+        assertTrue(codigo.contains("CodeEditor.recentLocalFilePaths(context)"), "el escaneo no consulta al editor")
+        assertTrue(codigo.contains("collectReferencedPaths(database) + collectEditorPaths(context)"), "las rutas del editor no se suman a las referenciadas")
     }
 
     @Test
@@ -72,16 +66,16 @@ class StorageEditorFilesInvariantsTest {
         val codigo = leerCodigo(ANALIZADOR, "el analizador")
         val cuerpo = entre(codigo, "fun collectEditorPaths", "private fun extractPathsFromContent")
 
-        assertTrue("el fallo no se registra", cuerpo.contains("registrarFallo("))
-        assertTrue("el fallo no se cierra a cero rutas", cuerpo.contains("emptySet()"))
+        assertTrue(cuerpo.contains("registrarFallo("), "el fallo no se registra")
+        assertTrue(cuerpo.contains("emptySet()"), "el fallo no se cierra a cero rutas")
     }
 
     @Test
     fun `las dos piezas de decision son puras`() {
         for (ruta in listOf(INDICE_DE_RUTAS, PERMISO_PURO)) {
             val codigo = leerCodigo(ruta, ruta)
-            assertFalse("$ruta importa android", codigo.contains("import android"))
-            assertFalse("$ruta importa androidx", codigo.contains("import androidx"))
+            assertFalse(codigo.contains("import android"), "$ruta importa android")
+            assertFalse(codigo.contains("import androidx"), "$ruta importa androidx")
         }
     }
 
@@ -89,9 +83,9 @@ class StorageEditorFilesInvariantsTest {
     fun `el indice de rutas solo protege las locales`() {
         val codigo = leerCodigo(INDICE_DE_RUTAS, "el índice de rutas")
 
-        assertTrue("no se descartan las rutas sin filePath", codigo.contains("filePath?.takeIf { it.isNotBlank() }"))
-        assertTrue("no se normaliza el esquema file", codigo.contains("removePrefix(FILE_SCHEME)"))
-        assertTrue("no se descarta el almacenamiento compartido", codigo.contains("CONTENT_SCHEME"))
+        assertTrue(codigo.contains("filePath?.takeIf { it.isNotBlank() }"), "no se descartan las rutas sin filePath")
+        assertTrue(codigo.contains("removePrefix(FILE_SCHEME)"), "no se normaliza el esquema file")
+        assertTrue(codigo.contains("CONTENT_SCHEME"), "no se descarta el almacenamiento compartido")
     }
 
     @Test
@@ -99,32 +93,20 @@ class StorageEditorFilesInvariantsTest {
         val codigo = leerCodigo(FACHADA_EDITOR, "la fachada")
         val cuerpo = entre(codigo, "fun recentLocalFilePaths", "\n}")
 
-        assertTrue("la fachada no comprueba si la base existe", cuerpo.contains("databaseExists(appContext)"))
+        assertTrue(cuerpo.contains("databaseExists(appContext)"), "la fachada no comprueba si la base existe")
         val guarda = cuerpo.indexOf("databaseExists(appContext)")
         val obtiene = cuerpo.indexOf("getInstance(appContext)")
-        assertTrue("se obtiene la base antes de comprobar que existe", obtiene > guarda)
+        assertTrue(obtiene > guarda, "se obtiene la base antes de comprobar que existe")
     }
 
     @Test
     fun `los dos lectores piden el permiso persistente`() {
         val codigo = leerCodigo(LECTOR_EXTERNO, "el lector externo")
 
-        assertTrue(
-            "no se pide el permiso persistente",
-            codigo.contains("takePersistableUriPermission(uri, flags)")
-        )
-        assertTrue(
-            "el permiso no se pregunta a la pieza pura",
-            codigo.contains("PersistablePermission.appliesTo(uri.scheme)")
-        )
-        assertTrue(
-            "abrir un archivo no pide el permiso",
-            codigo.contains("persistSharedStoragePermission(context, uri)")
-        )
-        assertTrue(
-            "abrir una carpeta no pide el permiso",
-            codigo.contains("persistSharedStoragePermission(context, treeUri)")
-        )
+        assertTrue(codigo.contains("takePersistableUriPermission(uri, flags)"), "no se pide el permiso persistente")
+        assertTrue(codigo.contains("PersistablePermission.appliesTo(uri.scheme)"), "el permiso no se pregunta a la pieza pura")
+        assertTrue(codigo.contains("persistSharedStoragePermission(context, uri)"), "abrir un archivo no pide el permiso")
+        assertTrue(codigo.contains("persistSharedStoragePermission(context, treeUri)"), "abrir una carpeta no pide el permiso")
     }
 
     @Test
@@ -132,13 +114,10 @@ class StorageEditorFilesInvariantsTest {
         val codigo = leerCodigo(LECTOR_EXTERNO, "el lector externo")
         val cuerpo = entre(codigo, "fun persistSharedStoragePermission", "private fun tryPersist")
 
-        assertTrue("el fallo no se registra", cuerpo.contains("registrarFallo("))
-        assertTrue("no hay caída a solo lectura", cuerpo.contains("FLAG_GRANT_READ_URI_PERMISSION"))
+        assertTrue(cuerpo.contains("registrarFallo("), "el fallo no se registra")
+        assertTrue(cuerpo.contains("FLAG_GRANT_READ_URI_PERMISSION"), "no hay caída a solo lectura")
         // El registro no puede llevar el contenido ni la ruta: solo la clase de la excepción.
-        assertFalse("el registro lleva el mensaje de la excepción", cuerpo.contains("e.message"))
-        assertEquals(
-            1,
-            Regex("registrarFallo\\(").findAll(cuerpo).count()
-        )
+        assertFalse(cuerpo.contains("e.message"), "el registro lleva el mensaje de la excepción")
+        assertEquals(1, Regex("registrarFallo\\(").findAll(cuerpo).count())
     }
 }

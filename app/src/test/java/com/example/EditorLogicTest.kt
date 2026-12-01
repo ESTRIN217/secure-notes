@@ -26,12 +26,12 @@ import com.example.ui.editor.setTagValue
 import com.example.ui.editor.styleApplies
 import com.example.ui.editor.tagValueOf
 import com.example.util.RichTextConverter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de la lógica comprobable del editor de notas (spec 014, RF-87).
@@ -79,12 +79,8 @@ class EditorLogicTest {
     fun `quitar una etiqueta devuelve el tramo a su estado anterior`() {
         for (tag in listOf("b", "i", "u", "s", "code", "sub", "sup", "kbd", "var", "samp", "quote")) {
             val puesto = applyTransformForTag(tag, TextSegment("hola"))
-            assertTrue("la etiqueta $tag no se aplicó", styleApplies(tag, puesto) || tag == "sub" || tag == "sup")
-            assertEquals(
-                "quitar $tag no devuelve el tramo a su estado anterior",
-                TextSegment("hola"),
-                removeTransformForTag(tag, puesto)
-            )
+            assertTrue(styleApplies(tag, puesto) || tag == "sub" || tag == "sup", "la etiqueta $tag no se aplicó")
+            assertEquals(TextSegment("hola"), removeTransformForTag(tag, puesto), "quitar $tag no devuelve el tramo a su estado anterior")
         }
     }
 
@@ -112,25 +108,16 @@ class EditorLogicTest {
     fun `el tipo del bloque se refleja como estilo activo`() {
         assertTrue(computeToolbarStyle(BlockType.HEADING1, emptyList(), 0, true, null).contains("h1"))
         assertTrue(computeToolbarStyle(BlockType.HEADING3, emptyList(), 0, true, null).contains("h3"))
-        assertTrue(
-            "un bloque normal no enciende ninguna etiqueta de título",
-            computeToolbarStyle(BlockType.TEXT, emptyList(), 0, true, null).none { it.startsWith("h") }
-        )
+        assertTrue(computeToolbarStyle(BlockType.TEXT, emptyList(), 0, true, null).none { it.startsWith("h") }, "un bloque normal no enciende ninguna etiqueta de título")
     }
 
     @Test
     fun `el estilo activo es el del tramo donde esta el cursor`() {
         val tramos = listOf(TextSegment("ab"), TextSegment("cd", bold = true))
-        assertFalse(
-            "el cursor está en el primer tramo, que no es negrita",
-            computeToolbarStyle(BlockType.TEXT, tramos, 0, true, null).contains("b")
-        )
+        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 0, true, null).contains("b"), "el cursor está en el primer tramo, que no es negrita")
         assertTrue(computeToolbarStyle(BlockType.TEXT, tramos, 3, true, null).contains("b"))
-        assertFalse(
-            "con el cursor justo detrás del último carácter y nada pendiente, el tramo no pesa: " +
-                "es el comportamiento que había, y sorprende",
-            computeToolbarStyle(BlockType.TEXT, tramos, 4, true, null).contains("b")
-        )
+        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 4, true, null).contains("b"), "con el cursor justo detrás del último carácter y nada pendiente, el tramo no pesa: " +
+                "es el comportamiento que había, y sorprende")
     }
 
     @Test
@@ -144,8 +131,8 @@ class EditorLogicTest {
             collapsed = true,
             pending = TextSegment(italic = true)
         )
-        assertTrue("el tramo bajo el cursor debe seguir pesando", estilos.contains("b"))
-        assertTrue("lo pendiente debe añadirse", estilos.contains("i"))
+        assertTrue(estilos.contains("b"), "el tramo bajo el cursor debe seguir pesando")
+        assertTrue(estilos.contains("i"), "lo pendiente debe añadirse")
     }
 
     @Test
@@ -159,7 +146,7 @@ class EditorLogicTest {
             pending = TextSegment(bold = true)
         )
         assertTrue(estilos.contains("i"))
-        assertFalse("con selección el estilo pendiente no se aplica", estilos.contains("b"))
+        assertFalse(estilos.contains("b"), "con selección el estilo pendiente no se aplica")
     }
 
     @Test
@@ -217,10 +204,7 @@ class EditorLogicTest {
         // que la segunda coincidencia, que empieza en el 5 limpio, cae en el 12 del original. El
         // final es exclusivo: la coincidencia va del 7 al 10 y se anota 7..11.
         val conSieteDeEtiquetaAntes: (Int) -> Int = { it + 7 }
-        assertEquals(
-            listOf(7..11, 12..16),
-            buildMatchRanges("hola hola", "hola", false, true, conSieteDeEtiquetaAntes)
-        )
+        assertEquals(listOf(7..11, 12..16), buildMatchRanges("hola hola", "hola", false, true, conSieteDeEtiquetaAntes))
     }
 
     @Test
@@ -297,12 +281,9 @@ class EditorLogicTest {
         // Sustituir deja el bloque donde estaba; insertar, un hueco más abajo.
         assertEquals(1, insertionIndex(1, replaceInPlace = true, blockCount = 5))
         assertEquals(2, insertionIndex(1, replaceInPlace = false, blockCount = 5))
-        assertEquals("sustituir no empuja hacia abajo", 0, insertionIndex(0, true, 5))
+        assertEquals(0, insertionIndex(0, true, 5), "sustituir no empuja hacia abajo")
         assertEquals(5, insertionIndex(4, false, 5))
-        assertEquals(
-            "un índice por debajo de la lista se acota al 0 y, al ser inserción, cae en el 1",
-            1, insertionIndex(-3, false, 5)
-        )
+        assertEquals(1, insertionIndex(-3, false, 5), "un índice por debajo de la lista se acota al 0 y, al ser inserción, cae en el 1")
         assertEquals(0, insertionIndex(0, true, 0))
     }
 
@@ -350,23 +331,23 @@ class EditorLogicTest {
     fun `con el cursor encima de una letra se pone la etiqueta`() {
         val r = conmutable.aplica(listOf(TextSegment("hola")), 4, 0, 0)
         assertEquals("hola", RichTextConverter.segmentsToPlainText(r.segments!!))
-        assertTrue("la letra del cursor queda en negrita", styleApplies("b", r.segments!!.first()))
-        assertTrue("y se recuerda para lo que se escriba después", r.pending.bold)
+        assertTrue(styleApplies("b", r.segments!!.first()), "la letra del cursor queda en negrita")
+        assertTrue(r.pending.bold, "y se recuerda para lo que se escriba después")
     }
 
     @Test
     fun `con el cursor encima pulsar dos veces quita la etiqueta`() {
         val uno = conmutable.aplica(listOf(TextSegment("hola")), 4, 0, 0)
         val dos = conmutable.aplica(uno.segments!!, 4, 0, 0, uno.pending)
-        assertFalse("la segunda pulsación quita", styleApplies("b", dos.segments!!.first()))
+        assertFalse(styleApplies("b", dos.segments!!.first()), "la segunda pulsación quita")
         assertFalse(dos.pending.bold)
     }
 
     @Test
     fun `con el cursor al final del texto no hay letra que tocar`() {
         val r = conmutable.aplica(listOf(TextSegment("hola")), 4, 4, 4)
-        assertNull("no hay letra debajo, así que no se toca ningún tramo", r.segments)
-        assertTrue("pero se recuerda el estilo para lo siguiente", r.pending.bold)
+        assertNull(r.segments, "no hay letra debajo, así que no se toca ningún tramo")
+        assertTrue(r.pending.bold, "pero se recuerda el estilo para lo siguiente")
     }
 
     @Test
@@ -384,7 +365,7 @@ class EditorLogicTest {
     fun `con un tramo seleccionado a medias la primera pulsacion lo pone todo`() {
         val tramos = listOf(TextSegment("ab", bold = true), TextSegment("cd"))
         val r = conmutable.aplica(tramos, 4, 0, 4)
-        assertTrue("si solo parte lo tenía, la pulsación lo pone en todo", r.segments!!.all { it.bold })
+        assertTrue(r.segments!!.all { it.bold }, "si solo parte lo tenía, la pulsación lo pone en todo")
     }
 
     @Test
@@ -454,7 +435,7 @@ class EditorLogicTest {
         val seg = TextSegment("hola", bold = true, colorHex = "FF0000", fontSizeSp = 18f)
         val limpio = clearTagValue(seg, "color")
         assertNull(limpio.colorHex)
-        assertTrue("no toca lo de al lado", limpio.bold)
+        assertTrue(limpio.bold, "no toca lo de al lado")
         assertEquals(18f, limpio.fontSizeSp)
     }
 
@@ -475,8 +456,8 @@ class EditorLogicTest {
     @Test
     fun `un audio se reconoce por su tipo o por su extension`() {
         assertTrue(isAudioFile("audio/mpeg", "bin"))
-        assertTrue("el tipo puede venir equivocado", isAudioFile("application/octet-stream", "m4a"))
-        assertTrue("y la extension puede venir en mayusculas", isAudioFile("", "MP3"))
+        assertTrue(isAudioFile("application/octet-stream", "m4a"), "el tipo puede venir equivocado")
+        assertTrue(isAudioFile("", "MP3"), "y la extension puede venir en mayusculas")
     }
 
     @Test
@@ -533,17 +514,17 @@ class EditorLogicTest {
 
     @Test
     fun `una posicion que no cae en ningun enlace no encuentra nada`() {
-        assertNull("texto sin enlaces", findUrlAt(listOf(TextSegment("hola")), 2))
-        assertNull("el enlace de despues", findUrlAt(conEnlaces, 0))
-        assertNull("un texto que existe pero sin enlace", findUrlAt(conEnlaces, 12))
+        assertNull(findUrlAt(listOf(TextSegment("hola")), 2), "texto sin enlaces")
+        assertNull(findUrlAt(conEnlaces, 0), "el enlace de despues")
+        assertNull(findUrlAt(conEnlaces, 12), "un texto que existe pero sin enlace")
     }
 
     @Test
     fun `la posicion justo detras del enlace ya no es suya`() {
         // «aquí» ocupa de la 4 a la 7. El límite es `offset < fin`: con `<=`, la 8 —que ya es de la
         // siguiente— seguiría contando como el enlace y un clic al final lo editaría.
-        assertNotNull("la última letra sí es del enlace", findUrlAt(conEnlaces, 7))
-        assertNull("la posición siguiente ya es de otro sitio", findUrlAt(conEnlaces, 8))
+        assertNotNull(findUrlAt(conEnlaces, 7), "la última letra sí es del enlace")
+        assertNull(findUrlAt(conEnlaces, 8), "la posición siguiente ya es de otro sitio")
     }
 
     @Test
@@ -561,7 +542,7 @@ class EditorLogicTest {
     fun `una tabla sin cabecera tiene exactamente las filas pedidas`() {
         val filas = buildTableRows(3, 3, hasHeader = false, headerCell = cabecera)
         assertEquals(3, filas.size)
-        assertTrue("sin cabecera no queda ninguna fila fantasma", filas.none { it.isNotEmpty() && it.first().isNotEmpty() })
+        assertTrue(filas.none { it.isNotEmpty() && it.first().isNotEmpty() }, "sin cabecera no queda ninguna fila fantasma")
     }
 
     @Test
@@ -578,7 +559,7 @@ class EditorLogicTest {
             buildTableRows(2, 5, hasHeader = true, headerCell = cabecera),
             buildTableRows(2, 5, hasHeader = false, headerCell = cabecera)
         )) {
-            assertTrue("todas las filas miden lo mismo", filas.all { it.size == 5 })
+            assertTrue(filas.all { it.size == 5 }, "todas las filas miden lo mismo")
         }
     }
 
@@ -611,8 +592,8 @@ class EditorLogicTest {
 
     @Test
     fun `el primer bloque no sube y el ultimo no baja`() {
-        assertNull("el primero no tiene nada encima", moveBlockBy(tres, 0, -1))
-        assertNull("el ultimo no tiene nada debajo", moveBlockBy(tres, 2, 1))
+        assertNull(moveBlockBy(tres, 0, -1), "el primero no tiene nada encima")
+        assertNull(moveBlockBy(tres, 2, 1), "el ultimo no tiene nada debajo")
     }
 
     @Test
@@ -629,7 +610,7 @@ class EditorLogicTest {
     @Test
     fun `la nota nunca se queda sin un solo bloque`() {
         val uno = listOf(DataBlock(BlockType.TEXT, content = "unico"))
-        assertNull("borrar el ultimo bloque dejaria la nota sin nada que editar", deleteBlockAt(uno, 0))
+        assertNull(deleteBlockAt(uno, 0), "borrar el ultimo bloque dejaria la nota sin nada que editar")
         assertNull(deleteBlockAt(emptyList(), 0))
         assertNull(deleteBlockAt(tres, 7))
     }
@@ -639,7 +620,7 @@ class EditorLogicTest {
         val resultado = convertBlockAt(tres, 1, BlockType.QUOTE, mapOf("k" to "v"))
         assertEquals(BlockType.QUOTE, resultado?.get(1)?.type)
         assertEquals(mapOf("k" to "v"), resultado?.get(1)?.meta)
-        assertEquals("no toca el contenido", "dos", resultado?.get(1)?.content)
+        assertEquals("dos", resultado?.get(1)?.content, "no toca el contenido")
     }
 
     @Test
@@ -677,11 +658,8 @@ class EditorLogicTest {
             val importaCompose = fuente.lines().any {
                 it.startsWith("import androidx.compose") || it.startsWith("import android.")
             }
-            assertFalse(
-                "$nombre.kt importa algo de composición o de la plataforma: sin eso sus pruebas no " +
-                    "corren en la plataforma de desarrollo",
-                importaCompose
-            )
+            assertFalse(importaCompose, "$nombre.kt importa algo de composición o de la plataforma: sin eso sus pruebas no " +
+                    "corren en la plataforma de desarrollo")
         }
     }
 }

@@ -7,14 +7,14 @@ import com.example.data.model.DataBlock
 import com.example.data.model.Note
 import com.example.ui.floating.FloatingLifecycleOwner
 import com.example.ui.floating.FloatingTab
-import org.junit.After
-import org.junit.Assert.*
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 
 class FloatingBubbleTest {
 
-    @Before
+    @BeforeEach
     fun setup() {
         ArchTaskExecutor.getInstance().setDelegate(object : TaskExecutor() {
             override fun executeOnDiskIO(runnable: Runnable) = runnable.run()
@@ -23,7 +23,7 @@ class FloatingBubbleTest {
         })
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         ArchTaskExecutor.getInstance().setDelegate(null)
     }

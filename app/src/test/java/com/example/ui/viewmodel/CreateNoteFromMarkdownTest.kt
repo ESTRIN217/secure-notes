@@ -2,10 +2,10 @@ package com.example.ui.viewmodel
 
 import com.example.data.model.DataBlock
 import com.example.util.FileImporter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Lo que `createNoteFromMarkdown` pasa a `saveNoteAndGetId` (spec 013, T4).
@@ -82,7 +82,7 @@ class CreateNoteFromMarkdownTest {
         val markdown = "Antes\n\n![alt](imagenes/flujo.png)\n"
         val bloque = DataBlock.deserialize(prepare("con-imagen.md", markdown).content)
             ?.firstOrNull { it.type == com.example.data.model.BlockType.IMAGE }
-        assertTrue("la imagen no llego al bloque", bloque != null)
+        assertTrue(bloque != null, "la imagen no llego al bloque")
         assertTrue(bloque!!.content.contains("imagenes/flujo.png"))
     }
 }

@@ -8,25 +8,25 @@ import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.Note
 import kotlinx.coroutines.runBlocking
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 import java.io.File
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Config(sdk = [37])
 class StorageAudioFilesTest {
 
     private lateinit var context: Context
     private lateinit var database: NoteDatabase
 
-    @Before
+    @BeforeEach
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         database = Room.inMemoryDatabaseBuilder(context, NoteDatabase::class.java)
@@ -34,7 +34,7 @@ class StorageAudioFilesTest {
             .build()
     }
 
-    @After
+    @AfterEach
     fun tearDown() {
         database.close()
     }
@@ -58,9 +58,9 @@ class StorageAudioFilesTest {
 
         val (_, items) = StorageAnalyzer.scan(context, database)
         val item = items.firstOrNull { it.path == file.absolutePath }
-        assertTrue("audio file should be scanned", item != null)
+        assertTrue(item != null, "audio file should be scanned")
         assertEquals(StorageCategory.AUDIO, item!!.category)
-        assertFalse("referenced audio must not be orphan", item.isOrphan)
+        assertFalse(item.isOrphan, "referenced audio must not be orphan")
 
         val audioFiles = StorageAnalyzer.findAudioFiles(context, database)
         val info = audioFiles.firstOrNull { it.item.path == file.absolutePath }

@@ -7,9 +7,9 @@ import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.util.RichTextParser
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class AiMarkdownFormattingTest {
 
@@ -89,7 +89,7 @@ class AiMarkdownFormattingTest {
         for (action in AiAction.entries) {
             val prompt = AiPromptBuilder.buildUserPrompt(AiRequest(action = action, prompt = "x"))
 
-            assertTrue("Empty prompt for $action", prompt.isNotBlank())
+            assertTrue(prompt.isNotBlank(), "Empty prompt for $action")
         }
     }
 }

@@ -1,8 +1,8 @@
 package com.example.shortcut
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Qué se hace con un destino que llega del lanzador (spec 021, RF-127, RF-129).
@@ -24,7 +24,7 @@ class ShortcutDecisionTest {
         val decision = decidir(ShortcutDestination.SEARCH.accion, abierta = true, pendiente = pendiente)
 
         assertEquals(ShortcutDecision.Ejecutar(ShortcutDestination.SEARCH), decision)
-        assertNull("ejecutar no debe dejar nada pendiente", pendiente.destino)
+        assertNull(pendiente.destino, "ejecutar no debe dejar nada pendiente")
     }
 
     @Test
@@ -45,7 +45,7 @@ class ShortcutDecisionTest {
         assertNull(ShortcutPending().destino)
 
         assertEquals(ShortcutDecision.Ignorar, decidir("com.estrin217.securenotes.shortcut.NUEVO", abierta = false, pendiente = pendiente))
-        assertNull("un atajo desconocido no debe esperar al candado", pendiente.destino)
+        assertNull(pendiente.destino, "un atajo desconocido no debe esperar al candado")
     }
 
     @Test
@@ -62,16 +62,10 @@ class ShortcutDecisionTest {
     fun `los cuatro destinos se ejecutan con la boveda abierta y esperan con la cerrada`() {
         ShortcutDestination.entries.forEach { destino ->
             val alAbrir = ShortcutPending()
-            assertEquals(
-                ShortcutDecision.Ejecutar(destino),
-                decidir(destino.accion, abierta = true, pendiente = alAbrir)
-            )
+            assertEquals(ShortcutDecision.Ejecutar(destino), decidir(destino.accion, abierta = true, pendiente = alAbrir))
 
             val alCerrar = ShortcutPending()
-            assertEquals(
-                ShortcutDecision.Pendiente(destino),
-                decidir(destino.accion, abierta = false, pendiente = alCerrar)
-            )
+            assertEquals(ShortcutDecision.Pendiente(destino), decidir(destino.accion, abierta = false, pendiente = alCerrar))
             assertEquals(destino, alCerrar.destino)
         }
     }
@@ -84,9 +78,6 @@ class ShortcutDecisionTest {
     fun `el editor de codigo tambien espera al candado`() {
         val pendiente = ShortcutPending()
 
-        assertEquals(
-            ShortcutDecision.Pendiente(ShortcutDestination.CODE_EDITOR),
-            decidir(ShortcutDestination.CODE_EDITOR.accion, abierta = false, pendiente = pendiente)
-        )
+        assertEquals(ShortcutDecision.Pendiente(ShortcutDestination.CODE_EDITOR), decidir(ShortcutDestination.CODE_EDITOR.accion, abierta = false, pendiente = pendiente))
     }
 }

@@ -1,9 +1,9 @@
 package com.estrin217.markdown
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Qué direcciones se pueden abrir al pulsarlas (spec 017, RF-100; spec 018, RF-106).
@@ -49,14 +49,14 @@ class LinkPolicyTest {
             "ftp://ejemplo.com",
             "data:text/html,<b>x</b>"
         ).forEach { url ->
-            assertFalse("no debe abrirse $url", isWebLink(url))
+            assertFalse(isWebLink(url), "no debe abrirse $url")
         }
     }
 
     @Test
     fun `nada de texto no es una direccion`() {
         listOf("", "   ", "no tengo punto", "///", "...").forEach { url ->
-            assertFalse("no debe abrirse '$url'", isWebLink(url))
+            assertFalse(isWebLink(url), "no debe abrirse '$url'")
         }
     }
 
@@ -79,14 +79,8 @@ class LinkPolicyTest {
         // otra que no lo sea.
         val entradas = listOf("javascript:alert(1);", "file:///etc/passwd", "mailto:a@b.com", "data:text/html,x")
         entradas.forEach { url ->
-            assertTrue(
-                "recortar '$url' no puede producir algo más largo",
-                direccionParaAbrir(url).length <= url.length
-            )
-            assertFalse(
-                "recortar no puede volver web lo que no lo era: '$url'",
-                !isWebLink(url) && isWebLink(direccionParaAbrir(url))
-            )
+            assertTrue(direccionParaAbrir(url).length <= url.length, "recortar '$url' no puede producir algo más largo")
+            assertFalse(!isWebLink(url) && isWebLink(direccionParaAbrir(url)), "recortar no puede volver web lo que no lo era: '$url'")
         }
     }
 

@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 036 (RF-261, RF-262, RNF-156): derivación de tok/s. Tests JVM puros.

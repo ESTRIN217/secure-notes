@@ -3,11 +3,11 @@ package com.example.ui.viewmodel
 import com.example.data.updates.GithubAsset
 import org.json.JSONArray
 import org.json.JSONObject
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 class UpdaterViewModelTest {
@@ -57,10 +57,7 @@ class UpdaterViewModelTest {
             .put("browser_download_url", "https://github.com/ESTRIN217/secure-notes/releases/download/v3.0/secure-notes.apk")
         val assets = JSONArray().put(asset)
         val json = JSONObject().put("assets", assets)
-        assertEquals(
-            "https://github.com/ESTRIN217/secure-notes/releases/download/v3.0/secure-notes.apk",
-            UpdaterViewModel.parseApkUrlInternal(json)
-        )
+        assertEquals("https://github.com/ESTRIN217/secure-notes/releases/download/v3.0/secure-notes.apk", UpdaterViewModel.parseApkUrlInternal(json))
     }
 
     @Test
@@ -144,15 +141,9 @@ class UpdaterViewModelTest {
         val file = File.createTempFile("updater", ".tmp")
         try {
             file.writeText("hello")
-            assertEquals(
-                "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
-                UpdaterViewModel.sha256Of(file)
-            )
+            assertEquals("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824", UpdaterViewModel.sha256Of(file))
             file.writeText("hello!")
-            assertEquals(
-                "ce06092fb948d9ffac7d1a376e404b26b7575bcc11ee05a4615fef4fec3a308b",
-                UpdaterViewModel.sha256Of(file)
-            )
+            assertEquals("ce06092fb948d9ffac7d1a376e404b26b7575bcc11ee05a4615fef4fec3a308b", UpdaterViewModel.sha256Of(file))
         } finally {
             file.delete()
         }

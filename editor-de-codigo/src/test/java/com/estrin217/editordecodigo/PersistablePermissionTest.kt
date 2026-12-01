@@ -1,9 +1,9 @@
 package com.estrin217.editordecodigo
 
 import com.estrin217.editordecodigo.utils.PersistablePermission
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Qué URIs merecen que el editor pida el permiso persistente (spec 024, RF-158).

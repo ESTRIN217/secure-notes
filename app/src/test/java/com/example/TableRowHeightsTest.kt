@@ -3,8 +3,8 @@ package com.example
 import com.example.ui.table.moved
 import com.example.ui.table.resized
 import com.example.ui.table.without
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas del mantenimiento de la lista de altos por fila.

@@ -1,8 +1,8 @@
 package com.example
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -17,7 +17,7 @@ class SettingsComponentsInvariantsTest {
         for (file in settingsScreens) {
             val source = sinComentariosNiTextos(file)
             for (retired in retiredWidgets) {
-                assertFalse("$file sigue usando $retired", source.contains(retired))
+                assertFalse(source.contains(retired), "$file sigue usando $retired")
             }
         }
     }
@@ -27,26 +27,20 @@ class SettingsComponentsInvariantsTest {
         // Estos dos archivos solo tenían imports/contenedores huérfanos: no hay filas que migrar.
         for (file in settingsScreens - filesWithoutRows) {
             val source = sinComentariosNiTextos(file)
-            assertTrue(
-                "$file no usa ningún componente compartido",
-                sharedComponents.any(source::contains)
-            )
+            assertTrue(sharedComponents.any(source::contains), "$file no usa ningún componente compartido")
         }
     }
 
     @Test
     fun `the old widgets file is gone`() {
-        assertFalse("SettingsWidgets.kt sigue vivo", File(widgetsPath).exists())
+        assertFalse(File(widgetsPath).exists(), "SettingsWidgets.kt sigue vivo")
     }
 
     @Test
     fun `backup and storage lists keep horizontal padding`() {
         val padding = Regex("contentPadding\\s*=\\s*PaddingValues\\([^)]*start\\s*=\\s*16\\.dp[^)]*end\\s*=\\s*16\\.dp")
         for (file in listsWithCardsAtScreenEdge) {
-            assertTrue(
-                "$file perdió el padding horizontal de su LazyColumn",
-                padding.containsMatchIn(sinComentariosNiTextos(file))
-            )
+            assertTrue(padding.containsMatchIn(sinComentariosNiTextos(file)), "$file perdió el padding horizontal de su LazyColumn")
         }
     }
 

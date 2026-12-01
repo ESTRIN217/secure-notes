@@ -1,9 +1,9 @@
 package com.example
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -32,17 +32,17 @@ class NoteSelectionInvariantsTest {
     /** Lee **quitando comentarios**, para que un KDoc que explica por qué algo **no** está no dé verde. */
     private fun leerCodigo(ruta: String, etiqueta: String): String {
         val fichero = File(ruta)
-        assertTrue("no existe $etiqueta ($ruta)", fichero.exists())
+        assertTrue(fichero.exists(), "no existe $etiqueta ($ruta)")
         val texto = fichero.readText()
-        assertTrue("$etiqueta ($ruta) solo tiene ${texto.lines().size} líneas", texto.lines().size >= MINIMO_DE_LINEAS)
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "$etiqueta ($ruta) solo tiene ${texto.lines().size} líneas")
         return texto.replace(COMENTARIOS_KOTLIN, "")
     }
 
     private fun entre(texto: String, inicio: String, fin: String): String {
         val desde = texto.indexOf(inicio)
-        assertTrue("no está «$inicio» en el recorrido", desde >= 0)
+        assertTrue(desde >= 0, "no está «$inicio» en el recorrido")
         val hasta = texto.indexOf(fin, desde)
-        assertTrue("no está «$fin» después de «$inicio»", hasta > desde)
+        assertTrue(hasta > desde, "no está «$fin» después de «$inicio»")
         return texto.substring(desde, hasta)
     }
 
@@ -52,24 +52,18 @@ class NoteSelectionInvariantsTest {
     fun `la pieza de seleccion es pura`() {
         val codigo = leerCodigo(PIEZA_PURA, "la pieza de selección")
 
-        assertFalse("la pieza importa android", codigo.contains("import android"))
-        assertFalse("la pieza importa androidx", codigo.contains("import androidx"))
-        assertTrue("no está la condición de selección activa", codigo.contains("fun isActive(selected: Set<Int>)"))
-        assertTrue("no está la alternancia", codigo.contains("fun toggle(selected: Set<Int>, noteId: Int)"))
+        assertFalse(codigo.contains("import android"), "la pieza importa android")
+        assertFalse(codigo.contains("import androidx"), "la pieza importa androidx")
+        assertTrue(codigo.contains("fun isActive(selected: Set<Int>)"), "no está la condición de selección activa")
+        assertTrue(codigo.contains("fun toggle(selected: Set<Int>, noteId: Int)"), "no está la alternancia")
     }
 
     @Test
     fun `la pantalla no reescribe la condicion de seleccion`() {
         val codigo = leerCodigo(PANTALLA, "la pantalla")
 
-        assertFalse(
-            "la pantalla vuelve a comprobar si hay selección",
-            codigo.contains("selectedNoteIds.isNotEmpty()")
-        )
-        assertFalse(
-            "la pantalla vuelve a comprobar si no hay selección",
-            codigo.contains("selectedNoteIds.isEmpty()")
-        )
+        assertFalse(codigo.contains("selectedNoteIds.isNotEmpty()"), "la pantalla vuelve a comprobar si hay selección")
+        assertFalse(codigo.contains("selectedNoteIds.isEmpty()"), "la pantalla vuelve a comprobar si no hay selección")
     }
 
     @Test
@@ -81,13 +75,10 @@ class NoteSelectionInvariantsTest {
         val tarjetas = entre(codigo, "NoteCardItem(", "if (showCreateTagDialog) {")
 
         // Dos llamadas a NoteCardItem (cuadrícula y lista) × dos gestos = cuatro alternancias.
-        assertEquals("no se alterna en los cuatro gestos", 4, veces(tarjetas, "NoteSelection\\.toggle\\("))
+        assertEquals(4, veces(tarjetas, "NoteSelection\\.toggle\\("), "no se alterna en los cuatro gestos")
         // Solo los dos toques preguntan si hay modo selección.
-        assertEquals("el toque no pregunta por el modo", 2, veces(tarjetas, "NoteSelection\\.isActive\\("))
-        assertFalse(
-            "algún gesto de la tarjeta sigue vaciando la selección",
-            tarjetas.contains("selectedNoteIds = emptySet()")
-        )
+        assertEquals(2, veces(tarjetas, "NoteSelection\\.isActive\\("), "el toque no pregunta por el modo")
+        assertFalse(tarjetas.contains("selectedNoteIds = emptySet()"), "algún gesto de la tarjeta sigue vaciando la selección")
     }
 
     @Test
@@ -95,12 +86,12 @@ class NoteSelectionInvariantsTest {
         val codigo = leerCodigo(PANTALLA, "la pantalla")
         val atras = entre(codigo, "BackHandler(", "val sortedNotes")
 
-        assertTrue("el atrás no se habilita con la selección activa", atras.contains("enabled = NoteSelection.isActive(selectedNoteIds)"))
-        assertTrue("el atrás no pregunta por el modo", atras.contains("if (NoteSelection.isActive(selectedNoteIds))"))
+        assertTrue(atras.contains("enabled = NoteSelection.isActive(selectedNoteIds)"), "el atrás no se habilita con la selección activa")
+        assertTrue(atras.contains("if (NoteSelection.isActive(selectedNoteIds))"), "el atrás no pregunta por el modo")
 
         val limpia = atras.indexOf("selectedNoteIds = emptySet()")
         val navega = atras.indexOf("viewModel.currentSection.value = com.example.data.model.NavigationSection.HOME")
-        assertTrue("el atrás no cierra el modo", limpia >= 0)
-        assertTrue("el atrás no conserva la navegación", navega > limpia)
+        assertTrue(limpia >= 0, "el atrás no cierra el modo")
+        assertTrue(navega > limpia, "el atrás no conserva la navegación")
     }
 }

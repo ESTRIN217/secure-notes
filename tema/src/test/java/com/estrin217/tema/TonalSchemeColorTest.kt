@@ -1,9 +1,9 @@
 package com.estrin217.tema
 
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de color del generador tonal de `:tema` (spec 025, RF-161, RNF-101).
@@ -24,7 +24,7 @@ class TonalSchemeColorTest {
             val otro = TonalScheme.scheme(SEMILLAS_DE_PRUEBA, oscuro)
 
             val diferencia = uno.roles().zip(otro.roles()).filter { (a, b) -> a.second != b.second }
-            assertTrue("el generador no es determinista en oscuro=$oscuro: ${diferencia.map { it.first }}", diferencia.isEmpty())
+            assertTrue(diferencia.isEmpty(), "el generador no es determinista en oscuro=$oscuro: ${diferencia.map { it.first }}")
         }
     }
 
@@ -36,14 +36,14 @@ class TonalSchemeColorTest {
             false,
         )
 
-        assertTrue("dos temas con semillas distintas no pueden ser el mismo esquema", uno.primary != otro.primary)
+        assertTrue(uno.primary != otro.primary, "dos temas con semillas distintas no pueden ser el mismo esquema")
     }
 
     @Test
     fun `ningun color se sale del gamut de sRGB`() {
         listOf(false, true).forEach { oscuro ->
             TonalScheme.scheme(SEMILLAS_DE_PRUEBA, oscuro).roles().forEach { (rol, color) ->
-                assertTrue("$rol en oscuro=$oscuro está fuera de sRGB: $color", color.enGamutSrgb())
+                assertTrue(color.enGamutSrgb(), "$rol en oscuro=$oscuro está fuera de sRGB: $color")
             }
         }
     }
@@ -55,8 +55,8 @@ class TonalSchemeColorTest {
         val rampa = RampaTonal.deSemilla(Color(0xFFFF00FF))
         val claro = rampa.color(95)
 
-        assertTrue("un color recortado tiene que seguir dentro de sRGB", claro.enGamutSrgb())
-        assertTrue("el recorte no puede inventar croma donde no la hay", TonalScheme.chroma(claro) < 0.2)
+        assertTrue(claro.enGamutSrgb(), "un color recortado tiene que seguir dentro de sRGB")
+        assertTrue(TonalScheme.chroma(claro) < 0.2, "el recorte no puede inventar croma donde no la hay")
     }
 
     @Test
@@ -73,7 +73,7 @@ class TonalSchemeColorTest {
 
         acentos.forEach { (rol, color) ->
             val separacion = maxOf(color.red, color.green, color.blue) - minOf(color.red, color.green, color.blue)
-            assertTrue("$rol no es un gris: $color", separacion < 1f / 255f)
+            assertTrue(separacion < 1f / 255f, "$rol no es un gris: $color")
         }
     }
 
@@ -93,7 +93,7 @@ class TonalSchemeColorTest {
         )
 
         neutros.forEach { (rol, color) ->
-            assertTrue("$rol tiene demasiado matiz: $color", TonalScheme.chroma(color) < 0.02)
+            assertTrue(TonalScheme.chroma(color) < 0.02, "$rol tiene demasiado matiz: $color")
         }
     }
 
@@ -122,8 +122,8 @@ class TonalSchemeColorTest {
         val claro = TonalScheme.scheme(SEMILLAS_DE_PRUEBA, false)
         val oscuro = TonalScheme.scheme(SEMILLAS_DE_PRUEBA, true)
 
-        assertTrue("la superficie clara tiene que ser más clara que la oscura", luminancia(claro.surface) > luminancia(oscuro.surface))
-        assertTrue("el texto oscuro tiene que ser más claro que el de la superficie", luminancia(oscuro.onSurface) > luminancia(oscuro.surface))
+        assertTrue(luminancia(claro.surface) > luminancia(oscuro.surface), "la superficie clara tiene que ser más clara que la oscura")
+        assertTrue(luminancia(oscuro.onSurface) > luminancia(oscuro.surface), "el texto oscuro tiene que ser más claro que el de la superficie")
     }
 
     private fun luminancia(color: Color): Double = 0.2126 * color.red + 0.7152 * color.green + 0.0722 * color.blue

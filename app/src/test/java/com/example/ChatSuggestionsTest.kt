@@ -5,10 +5,10 @@ import com.example.ui.chat.ChatSuggestion
 import com.example.ui.chat.ChatSuggestionAction
 import com.example.ui.chat.requestFor
 import com.example.ui.chat.visibleSuggestions
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas de L1 (qué sugerencias se ven) y L2 (qué petición lanza cada una).

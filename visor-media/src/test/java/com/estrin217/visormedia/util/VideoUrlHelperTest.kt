@@ -1,10 +1,10 @@
 package com.estrin217.visormedia.util
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas **puras** de la clasificación de URLs de vídeo (spec 023, RF-141, RF-144, RF-145, RF-151).
@@ -49,10 +49,7 @@ class VideoUrlHelperTest {
     @Test
     fun `todas las extensiones de la lista son archivo de video directo`() {
         for (extension in extensionesSoportadas) {
-            assertTrue(
-                "falta la extensión .$extension en la lista cerrada (RF-141)",
-                VideoUrlHelper.isDirectVideoFileUrl("https://cdn.ejemplo.com/v.$extension")
-            )
+            assertTrue(VideoUrlHelper.isDirectVideoFileUrl("https://cdn.ejemplo.com/v.$extension"), "falta la extensión .$extension en la lista cerrada (RF-141)")
         }
     }
 
@@ -159,10 +156,7 @@ class VideoUrlHelperTest {
 
     @Test
     fun `el rotulo de YouTube no se queda con los parametros de detras`() {
-        assertEquals(
-            "dQw4w9WgXcQ",
-            VideoUrlHelper.webVideoLabel("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc&t=30")
-        )
+        assertEquals("dQw4w9WgXcQ", VideoUrlHelper.webVideoLabel("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc&t=30"))
         assertEquals("dQw4w9WgXcQ", VideoUrlHelper.webVideoLabel("https://youtu.be/dQw4w9WgXcQ?t=30"))
     }
 

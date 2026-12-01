@@ -7,10 +7,10 @@ import com.example.crash.DatosInforme
 import com.example.crash.TrazaRecortada
 
 import java.net.URLDecoder
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas puras de la URL de la incidencia de GitHub (spec 020, RF-121 y caso límite 6).
@@ -32,9 +32,9 @@ class CrashIssueUrlTest {
     fun `el titulo lleva el tipo de excepcion y no el mensaje`() {
         val titulo = CrashIssueUrl.titulo("java.lang.IllegalStateException: el texto de mi nota")
 
-        assertTrue(titulo, titulo.contains("IllegalStateException"))
+        assertTrue(titulo.contains("IllegalStateException"), titulo)
         // El mensaje puede llevar contenido del usuario (RNF-67): al título no se lleva.
-        assertFalse(titulo, titulo.contains("el texto de mi nota"))
+        assertFalse(titulo.contains("el texto de mi nota"), titulo)
     }
 
     @Test
@@ -66,14 +66,14 @@ class CrashIssueUrlTest {
         val url = CrashIssueUrl.url("[Crash] IllegalStateException de la app", "c")
 
         assertEquals("[Crash] IllegalStateException de la app", parametroDe(url, "title"))
-        assertTrue(url, "%20" in url)
+        assertTrue("%20" in url, url)
     }
 
     @Test
     fun `el cuerpo lleva el informe y la nota de que hay que revisarlo`() {
         val cuerpo = CrashIssueUrl.cuerpo("TRAZA DEL INFORME")
 
-        assertTrue(cuerpo, cuerpo.contains("TRAZA DEL INFORME"))
+        assertTrue(cuerpo.contains("TRAZA DEL INFORME"), cuerpo)
     }
 }
 

@@ -2,8 +2,8 @@ package com.estrin217.tema
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Los ocho esquemas del catálogo tienen que verse bien, y «verse bien» se mide (spec 025, RF-161, RNF-101).
@@ -70,7 +70,7 @@ class TonalSchemeContrastTest {
                 esquema.surfaceContainerHighest,
             ).toSet().size
 
-            assertTrue("$tema en $modo: solo hay $distintos contenedores distintos", distintos >= 4)
+            assertTrue(distintos >= 4, "$tema en $modo: solo hay $distintos contenedores distintos")
         }
     }
 
@@ -78,7 +78,7 @@ class TonalSchemeContrastTest {
     fun `el velo es negro en los dos modos`() {
         porCadaEsquema { tema, modo, esquema ->
             val velo = Contrast.relativeLuminance(esquema.scrim)
-            assertTrue("$tema en $modo: el velo debería ser negro (luminancia $velo)", velo < 0.01)
+            assertTrue(velo < 0.01, "$tema en $modo: el velo debería ser negro (luminancia $velo)")
         }
     }
 
@@ -88,14 +88,8 @@ class TonalSchemeContrastTest {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
             val claro = tema.light!!
             val oscuro = tema.dark!!
-            assertTrue(
-                "${tema.id}: la superficie clara debería ser más clara",
-                Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface),
-            )
-            assertTrue(
-                "${tema.id}: el acento oscuro debería ser más claro que el de su versión clara",
-                Contrast.relativeLuminance(oscuro.primary) > Contrast.relativeLuminance(claro.primary),
-            )
+            assertTrue(Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface), "${tema.id}: la superficie clara debería ser más clara")
+            assertTrue(Contrast.relativeLuminance(oscuro.primary) > Contrast.relativeLuminance(claro.primary), "${tema.id}: el acento oscuro debería ser más claro que el de su versión clara")
         }
     }
 
@@ -105,10 +99,7 @@ class TonalSchemeContrastTest {
         // acabaría en negro en claro o en blanco en oscuro, que es un color pero no un tema.
         porCadaEsquema { tema, modo, esquema ->
             val luminancia = Contrast.relativeLuminance(esquema.primary)
-            assertTrue(
-                "$tema en $modo: el acento se ha ido al extremo (luminancia $luminancia)",
-                luminancia in 0.02..0.8,
-            )
+            assertTrue(luminancia in 0.02..0.8, "$tema en $modo: el acento se ha ido al extremo (luminancia $luminancia)")
         }
     }
 
@@ -122,6 +113,6 @@ class TonalSchemeContrastTest {
 
     private fun exigir(minimo: Double, a: Color, b: Color, etiqueta: String) {
         val ratio = Contrast.ratio(a, b)
-        assertTrue("$etiqueta = ${"%.2f".format(ratio)}:1, y hace falta $minimo:1", ratio >= minimo)
+        assertTrue(ratio >= minimo, "$etiqueta = ${"%.2f".format(ratio)}:1, y hace falta $minimo:1")
     }
 }

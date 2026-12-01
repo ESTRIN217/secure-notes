@@ -1,8 +1,8 @@
 package com.estrin217.editordecodigo
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
@@ -33,10 +33,7 @@ class MarkdownPreviewInvariantsTest {
     /** Lee y **comprueba que se ha leído de verdad**: una ruta equivocada daría verde por vacío. */
     private fun leerComprobando(ruta: String, etiqueta: String): String {
         val texto = leer(ruta)
-        assertTrue(
-            "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código",
-            texto.lines().size >= MINIMO_DE_LINEAS
-        )
+        assertTrue(texto.lines().size >= MINIMO_DE_LINEAS, "no se está leyendo $etiqueta ($ruta): el recorrido está roto, no el código")
         return texto
     }
 
@@ -68,22 +65,19 @@ class MarkdownPreviewInvariantsTest {
         // Es el requisito entero de la spec. Se recorre **todo** el árbol de `src/main`, no solo los ficheros que
         // ya sabemos: un `WebView` nuevo en un fichero que nadie miraría pasaría si el recorrido fuera parcial.
         val arbol = leerArbol("src/main")
-        assertTrue("el recorrido está roto: no ha leído ningún Kotlin", arbol.size >= 10)
+        assertTrue(arbol.size >= 10, "el recorrido está roto: no ha leído ningún Kotlin")
 
         val ofensores = arbol.filter { (_, texto) ->
             texto.contains("WebView") || texto.contains("webView") || texto.contains("loadDataWithBaseURL")
         }.keys
-        assertTrue(
-            "no debe quedar ninguna referencia a WebView en el editor de código (RF-110). Está en: $ofensores",
-            ofensores.isEmpty()
-        )
+        assertTrue(ofensores.isEmpty(), "no debe quedar ninguna referencia a WebView en el editor de código (RF-110). Está en: $ofensores")
     }
 
     @Test
     fun `la vista previa se pinta con el motor del modulo markdown`() {
         val arbol = leerArbol("src/main")
         val quien = arbol.filter { (_, t) -> t.contains("MarkdownText(") }.keys
-        assertTrue("no se encuentra el composable del motor en el editor de código", quien.isNotEmpty())
+        assertTrue(quien.isNotEmpty(), "no se encuentra el composable del motor en el editor de código")
     }
 
     // ── RNF-60: fuera el generador de HTML y commonmark ────────────────────────────────────
@@ -96,17 +90,14 @@ class MarkdownPreviewInvariantsTest {
             "ui/PreviewThemeMapping.kt",
             "ui/components/MarkdownPreview.kt"
         ).forEach { ruta ->
-            assertFalse("este fichero debe estar borrado: $ruta", File("$RAIZ/$ruta").exists())
+            assertFalse(File("$RAIZ/$ruta").exists(), "este fichero debe estar borrado: $ruta")
         }
     }
 
     @Test
     fun `sus pruebas tampoco`() {
         listOf("MarkdownRendererTest.kt").forEach { nombre ->
-            assertFalse(
-                "esta prueba debe estar borrada con su código: $nombre",
-                File("src/test/java/com/estrin217/editordecodigo/$nombre").exists()
-            )
+            assertFalse(File("src/test/java/com/estrin217/editordecodigo/$nombre").exists(), "esta prueba debe estar borrada con su código: $nombre")
         }
     }
 
@@ -115,10 +106,7 @@ class MarkdownPreviewInvariantsTest {
         // Sigue en el APK, pero **por `markwon-core`**, que lo exige en `compile`. Declararlo aquí era para el
         // generador de HTML, que ya no existe.
         val build = leerComprobando(BUILD, "el fichero de construcción")
-        assertFalse(
-            "commonmark no debe seguir declarándose en la librería (RNF-60)",
-            build.contains("libs.commonmark")
-        )
+        assertFalse(build.contains("libs.commonmark"), "commonmark no debe seguir declarándose en la librería (RNF-60)")
     }
 
     // ── RNF-61: el motor es del módulo compartido ─────────────────────────────────────────
@@ -126,10 +114,7 @@ class MarkdownPreviewInvariantsTest {
     @Test
     fun `la libreria depende del modulo markdown`() {
         val build = leerComprobando(BUILD, "el fichero de construcción")
-        assertTrue(
-            "la librería debe declarar el módulo del motor",
-            build.contains("project(\":markdown\")")
-        )
+        assertTrue(build.contains("project(\":markdown\")"), "la librería debe declarar el módulo del motor")
     }
 
     @Test
@@ -137,14 +122,11 @@ class MarkdownPreviewInvariantsTest {
         // El módulo es lo que **comparten** las cinco superficies. Si su código hablara del chat o del editor
         // de código, la dependencia iría en un solo sentido y volvería a ser un problema.
         val arbol = leerArbol(MODULO_MARKDOWN)
-        assertTrue("no se ha leído el módulo del motor", arbol.size >= 3)
+        assertTrue(arbol.size >= 3, "no se ha leído el módulo del motor")
 
         listOf("AiChat", "ChatMarkdown", "editordecodigo", "CodeEditor").forEach { rastro ->
             val ofensores = arbol.filter { (_, t) -> t.contains(rastro) }.keys
-            assertTrue(
-                "el módulo compartido no debe mencionar $rastro. Está en: $ofensores",
-                ofensores.isEmpty()
-            )
+            assertTrue(ofensores.isEmpty(), "el módulo compartido no debe mencionar $rastro. Está en: $ofensores")
         }
     }
 
@@ -153,14 +135,11 @@ class MarkdownPreviewInvariantsTest {
         // RNF-57. El cargador de imágenes **no** puede tener una ruta de red, ni por error ni por descuido.
         val arbol = leerArbol(MODULO_MARKDOWN)
         val lista = arbol.filter { (_, t) -> t.contains("AsyncDrawableLoader") }.keys
-        assertTrue("no se encuentra el cargador de imágenes", lista.isNotEmpty())
+        assertTrue(lista.isNotEmpty(), "no se encuentra el cargador de imágenes")
 
         arbol.forEach { (ruta, texto) ->
             listOf("coil", "okhttp", "HttpURLConnection", "java.net.URL").forEach { red ->
-                assertFalse(
-                    "el cargador no puede tener una ruta de red ($red). Está en: $ruta (RNF-57)",
-                    texto.contains(red)
-                )
+                assertFalse(texto.contains(red), "el cargador no puede tener una ruta de red ($red). Está en: $ruta (RNF-57)")
             }
         }
     }
@@ -175,24 +154,18 @@ class MarkdownPreviewInvariantsTest {
         // registra aconditionally porque el chat **sí** lo quiere. Buscar «no hay HtmlPlugin en el módulo» sería una
         // regla falsa que además impediría al chat pintar `<b>` y `<details>`.
         val pane = leerArbol("$RAIZ/ui").getValue("$RAIZ/ui/MarkdownPreviewPane.kt")
-        assertTrue(
-            "la vista previa debe apagar la interpretación del HTML incrustado (RF-114)",
-            pane.contains("interpretandoHtml = false")
-        )
+        assertTrue(pane.contains("interpretandoHtml = false"), "la vista previa debe apagar la interpretación del HTML incrustado (RF-114)")
     }
 
     @Test
     fun `el modulo del motor no tiene nada que sepa salir a la red`() {
         // RNF-57. Ni Coil, ni cliente HTTP, ni una clase de imágenes de terceros: solo `BitmapFactory`.
         val arbol = leerArbol(MODULO_MARKDOWN)
-        assertTrue("no se ha leído el módulo del motor", arbol.size >= 4)
+        assertTrue(arbol.size >= 4, "no se ha leído el módulo del motor")
 
         arbol.forEach { (ruta, codigo) ->
             listOf("Coil", "coil3", "okhttp", "HttpURLConnection", "java.net.URL", "Glide").forEach { red ->
-                assertFalse(
-                    "el módulo no debe nombrar $red: una imagen podría salir a la red (RNF-57). Está en: $ruta",
-                    codigo.contains(red)
-                )
+                assertFalse(codigo.contains(red), "el módulo no debe nombrar $red: una imagen podría salir a la red (RNF-57). Está en: $ruta")
             }
         }
     }
@@ -205,15 +178,9 @@ class MarkdownPreviewInvariantsTest {
         // peso **no**, y sin esto la vista previa es inútil para cualquier documento largo.
         val arbol = leerArbol("src/main")
         val quienDesplaza = arbol.filter { (_, t) -> t.contains("verticalScroll") }.keys
-        assertTrue(
-            "la vista previa tiene que poder desplazarse (RNF-62)",
-            quienDesplaza.isNotEmpty()
-        )
-        assertTrue(
-            "el desplazamiento tiene que estar en el panel, no en el motor compartido: el motor se usa en " +
-                "superficies que ya se desplazan solas",
-            quienDesplaza.any { it.contains("Preview") }
-        )
+        assertTrue(quienDesplaza.isNotEmpty(), "la vista previa tiene que poder desplazarse (RNF-62)")
+        assertTrue(quienDesplaza.any { it.contains("Preview") }, "el desplazamiento tiene que estar en el panel, no en el motor compartido: el motor se usa en " +
+                "superficies que ya se desplazan solas")
     }
 
     @Test
@@ -223,14 +190,8 @@ class MarkdownPreviewInvariantsTest {
         val viewModel = leerComprobando(
             "$RAIZ/ui/CodeEditorViewModel.kt", "el ViewModel del editor"
         )
-        assertFalse(
-            "el ViewModel no debe construir HTML ni Markdown: lo pinta el motor (RF-115)",
-            viewModel.contains("MarkdownRenderer") || viewModel.contains("toHtmlDocument")
-        )
-        assertTrue(
-            "el retardo de la vista previa debe seguir en el ViewModel (RF-115)",
-            viewModel.contains("PREVIEW_DEBOUNCE_MS")
-        )
+        assertFalse(viewModel.contains("MarkdownRenderer") || viewModel.contains("toHtmlDocument"), "el ViewModel no debe construir HTML ni Markdown: lo pinta el motor (RF-115)")
+        assertTrue(viewModel.contains("PREVIEW_DEBOUNCE_MS"), "el retardo de la vista previa debe seguir en el ViewModel (RF-115)")
     }
 
         // ── RNF-61: lo que no se toca ──────────────────────────────────────────────────────────
@@ -242,13 +203,13 @@ class MarkdownPreviewInvariantsTest {
         // existiendo y con su gramática dentro, que es lo que se rompería si se hubieran vaciado por error.
         listOf("syntax/MarkdownTokenizer.kt", "syntax/MarkdownInline.kt", "syntax/MarkdownTokens.kt").forEach { ruta ->
             val texto = leerComprobando("$RAIZ/$ruta", "el resaltado del editor")
-            assertTrue("$ruta parece vacío", texto.lines().size >= 20)
+            assertTrue(texto.lines().size >= 20, "$ruta parece vacío")
         }
     }
 
     @Test
     fun `los modos de vista previa siguen siendo los mismos`() {
         val texto = leerComprobando("$RAIZ/ui/EditorViewMode.kt", "los modos de vista")
-        assertTrue("deben seguir los modos que ya había", texto.contains("PREVIEW") && texto.contains("SPLIT"))
+        assertTrue(texto.contains("PREVIEW") && texto.contains("SPLIT"), "deben seguir los modos que ya había")
     }
 }

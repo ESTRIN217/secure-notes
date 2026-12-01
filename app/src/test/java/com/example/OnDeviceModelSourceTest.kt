@@ -2,9 +2,9 @@ package com.example
 
 import com.example.data.ai.MODEL_CATALOG
 import com.example.data.ai.OnDeviceModel
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 class OnDeviceModelSourceTest {
 
@@ -21,18 +21,12 @@ class OnDeviceModelSourceTest {
 
     @Test
     fun `download url points at the resolve endpoint`() {
-        assertEquals(
-            "https://huggingface.co/org/repo/resolve/main/smollm2-360m-instruct-q4_k_m.gguf",
-            model("smollm2-360m-instruct-q4_k_m.gguf").downloadUrl
-        )
+        assertEquals("https://huggingface.co/org/repo/resolve/main/smollm2-360m-instruct-q4_k_m.gguf", model("smollm2-360m-instruct-q4_k_m.gguf").downloadUrl)
     }
 
     @Test
     fun `source page url points at the blob endpoint`() {
-        assertEquals(
-            "https://huggingface.co/org/repo/blob/main/model.gguf",
-            model("model.gguf").sourcePageUrl
-        )
+        assertEquals("https://huggingface.co/org/repo/blob/main/model.gguf", model("model.gguf").sourcePageUrl)
     }
 
     @Test
@@ -62,7 +56,7 @@ class OnDeviceModelSourceTest {
             assertTrue(m.downloadUrl.startsWith("https://huggingface.co/"))
             assertTrue(m.downloadUrl.endsWith(m.ggufFileName))
             assertTrue(m.sourceLabel.startsWith("https://huggingface.co/"))
-            assertTrue("missing quant label for ${m.id}", m.quantLabel.isNotEmpty())
+            assertTrue(m.quantLabel.isNotEmpty(), "missing quant label for ${m.id}")
         }
     }
 

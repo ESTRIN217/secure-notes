@@ -1,10 +1,10 @@
 package com.example
 
 import com.example.ui.settings.SettingsDestination
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 044, RNF-210. El destino del Intent es lógica pura: ninguna prueba de aquí necesita

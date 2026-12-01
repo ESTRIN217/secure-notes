@@ -1,8 +1,8 @@
 package com.example.data.ai
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Caché de `context_length` por modelo on-device derivada de GGUF (spec 033, RF-241).

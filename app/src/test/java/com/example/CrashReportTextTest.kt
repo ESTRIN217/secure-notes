@@ -6,10 +6,10 @@ import com.example.crash.CrashStore
 import com.example.crash.DatosInforme
 import com.example.crash.TrazaRecortada
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas puras del texto del informe (spec 020, RF-118 y caso límite 5).
@@ -34,28 +34,28 @@ class CrashReportTextTest {
     fun `el informe dice la version la de android el dispositivo el build el hilo y la fecha`() {
         val texto = CrashReportText.construir(datos)
 
-        assertTrue(texto, texto.contains("3.1.0"))
-        assertTrue(texto, texto.contains("16"))
-        assertTrue(texto, texto.contains("Pixel 9 Pro"))
-        assertTrue(texto, texto.contains("RELEASE"))
-        assertTrue(texto, texto.contains("main"))
+        assertTrue(texto.contains("3.1.0"), texto)
+        assertTrue(texto.contains("16"), texto)
+        assertTrue(texto.contains("Pixel 9 Pro"), texto)
+        assertTrue(texto.contains("RELEASE"), texto)
+        assertTrue(texto.contains("main"), texto)
         // 1_700_000_000_000 es 2023-11-14T22:13:20Z: la fecha se pone, no se deja un número crudo.
-        assertFalse(texto, texto.contains("1700000000000"))
+        assertFalse(texto.contains("1700000000000"), texto)
     }
 
     @Test
     fun `el informe lleva la traza entera`() {
         val texto = CrashReportText.construir(datos)
 
-        assertTrue(texto, texto.contains("IllegalStateException: boom"))
-        assertTrue(texto, texto.contains("com.example.Foo.bar(Foo.kt:42)"))
+        assertTrue(texto.contains("IllegalStateException: boom"), texto)
+        assertTrue(texto.contains("com.example.Foo.bar(Foo.kt:42)"), texto)
     }
 
     @Test
     fun `una traza corta no dice que se recorta`() {
         val texto = CrashReportText.construir(datos)
 
-        assertFalse(texto.lowercase(), CrashReportText.MARCA_DE_RECORTE.lowercase() in texto.lowercase())
+        assertFalse(CrashReportText.MARCA_DE_RECORTE.lowercase() in texto.lowercase(), texto.lowercase())
     }
 
     @Test
@@ -63,8 +63,8 @@ class CrashReportTextTest {
         val larga = (1..500).joinToString("\n") { "marco $it" }
         val texto = CrashReportText.construir(datos.copy(traza = larga))
 
-        assertTrue(texto, texto.contains("marco 1"))
-        assertFalse(texto, texto.contains("marco 201"))
+        assertTrue(texto.contains("marco 1"), texto)
+        assertFalse(texto.contains("marco 201"), texto)
     }
 
     @Test
@@ -73,10 +73,7 @@ class CrashReportTextTest {
         val texto = CrashReportText.construir(datos.copy(traza = larga))
 
         // La marca dice cuántos había, para que el recorte no se confunda con un fallo más corto.
-        assertEquals(
-            "[traza recortada: 200 of 500 lines]",
-            texto.lines().first { it.contains(CrashReportText.MARCA_DE_RECORTE) }.trim()
-        )
+        assertEquals("[traza recortada: 200 of 500 lines]", texto.lines().first { it.contains(CrashReportText.MARCA_DE_RECORTE) }.trim())
     }
 
     @Test

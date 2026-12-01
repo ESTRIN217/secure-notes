@@ -1,7 +1,7 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 045 (RF-355, RNF-215): contrato puro de acciones de burbuja.
@@ -20,10 +20,7 @@ class BubbleActionsTest {
             canInsert = false,
             hasContent = true
         )
-        assertEquals(
-            listOf(BubbleAction.EDIT, BubbleAction.RESEND, BubbleAction.COPY, BubbleAction.SHARE),
-            actions
-        )
+        assertEquals(listOf(BubbleAction.EDIT, BubbleAction.RESEND, BubbleAction.COPY, BubbleAction.SHARE), actions)
     }
 
     @Test
@@ -35,10 +32,7 @@ class BubbleActionsTest {
             canInsert = false,
             hasContent = true
         )
-        assertEquals(
-            listOf(BubbleAction.RETRY, BubbleAction.COPY, BubbleAction.SHARE),
-            actions
-        )
+        assertEquals(listOf(BubbleAction.RETRY, BubbleAction.COPY, BubbleAction.SHARE), actions)
     }
 
     @Test
@@ -50,10 +44,7 @@ class BubbleActionsTest {
             canInsert = true,
             hasContent = true
         )
-        assertEquals(
-            listOf(BubbleAction.COPY, BubbleAction.SHARE, BubbleAction.RESEND, BubbleAction.INSERT),
-            actions
-        )
+        assertEquals(listOf(BubbleAction.COPY, BubbleAction.SHARE, BubbleAction.RESEND, BubbleAction.INSERT), actions)
     }
 
     @Test
@@ -65,21 +56,12 @@ class BubbleActionsTest {
             canInsert = false,
             hasContent = true
         )
-        assertEquals(
-            listOf(BubbleAction.COPY, BubbleAction.SHARE, BubbleAction.RESEND),
-            actions
-        )
+        assertEquals(listOf(BubbleAction.COPY, BubbleAction.SHARE, BubbleAction.RESEND), actions)
     }
 
     @Test
     fun emptyContent_exposesNoActions() {
-        assertEquals(
-            emptyList<BubbleAction>(),
-            bubbleActions(isUser = true, isError = false, isLastAssistant = false, canInsert = false, hasContent = false)
-        )
-        assertEquals(
-            emptyList<BubbleAction>(),
-            bubbleActions(isUser = false, isError = false, isLastAssistant = false, canInsert = true, hasContent = false)
-        )
+        assertEquals(emptyList<BubbleAction>(), bubbleActions(isUser = true, isError = false, isLastAssistant = false, canInsert = false, hasContent = false))
+        assertEquals(emptyList<BubbleAction>(), bubbleActions(isUser = false, isError = false, isLastAssistant = false, canInsert = true, hasContent = false))
     }
 }

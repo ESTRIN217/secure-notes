@@ -3,9 +3,9 @@ package com.estrin217.editordecodigo
 import com.estrin217.editordecodigo.syntax.MdToken
 import com.estrin217.editordecodigo.syntax.MdTokenKind
 import com.estrin217.editordecodigo.syntax.MarkdownTokenizer
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Tokenizador de **nivel en línea** de Markdown (spec 012, T2).
@@ -25,7 +25,7 @@ class MarkdownTokenizerInlineTest {
 
     private fun only(src: String, kind: MdTokenKind): String {
         val found = tokenAt(src, kind)
-        assertEquals("se esperaba exactamente un token $kind en [$src]", 1, found.size)
+        assertEquals(1, found.size, "se esperaba exactamente un token $kind en [$src]")
         return textOf(src, found.first())
     }
 
@@ -33,14 +33,8 @@ class MarkdownTokenizerInlineTest {
     private fun assertInvariant(src: String) {
         var lastEnd = 0
         tokensOf(src).forEach { token ->
-            assertTrue(
-                "token solapado: $token en [$src]",
-                token.start >= lastEnd
-            )
-            assertTrue(
-                "token fuera de rango: $token en un texto de ${src.length}",
-                token.start >= 0 && token.end <= src.length && token.end > token.start
-            )
+            assertTrue(token.start >= lastEnd, "token solapado: $token en [$src]")
+            assertTrue(token.start >= 0 && token.end <= src.length && token.end > token.start, "token fuera de rango: $token en un texto de ${src.length}")
             lastEnd = token.end
         }
     }
@@ -244,10 +238,7 @@ class MarkdownTokenizerInlineTest {
     @Test
     fun `el contenido de una cerca no recibe nada en linea`() {
         val md = "```\n**fuerte** y [enlace](x)\n```\n"
-        assertEquals(
-            listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE),
-            kindsOf(md)
-        )
+        assertEquals(listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE), kindsOf(md))
     }
 
     @Test
@@ -296,7 +287,7 @@ class MarkdownTokenizerInlineTest {
             MdTokenKind.STRIKETHROUGH, MdTokenKind.LINK_TEXT, MdTokenKind.LINK_URL,
             MdTokenKind.AUTOLINK
         ).forEach { kind ->
-            assertTrue("falta $kind en [$md]", kindsOf(md).contains(kind))
+            assertTrue(kindsOf(md).contains(kind), "falta $kind en [$md]")
         }
         assertInvariant(md)
     }

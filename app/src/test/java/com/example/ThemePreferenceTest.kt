@@ -2,8 +2,8 @@ package com.example
 
 import com.estrin217.tema.AppThemes
 import com.example.data.theme.resolveStoredTheme
-import org.junit.Assert.assertSame
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Test
 
 /**
  * La migración del interruptor al tema (spec 025, RF-164, RF-165, HU-4).
@@ -32,11 +32,7 @@ class ThemePreferenceTest {
     fun `un tema guardado gana a lo que diga el interruptor antiguo`() {
         AppThemes.all.forEach { tema ->
             listOf(null, false, true).forEach { antiguo ->
-                assertSame(
-                    "el tema guardado '${tema.id}' debería ganar al interruptor antiguo=$antiguo",
-                    tema,
-                    resolveStoredTheme(tema.id, antiguo),
-                )
+                assertSame(tema, resolveStoredTheme(tema.id, antiguo), "el tema guardado '${tema.id}' debería ganar al interruptor antiguo=$antiguo")
             }
         }
     }
@@ -44,7 +40,7 @@ class ThemePreferenceTest {
     @Test
     fun `un identificador que no existe cae en el dinamico`() {
         listOf("", "   ", "no_existe", "otro_valor").forEach { id ->
-            assertSame("el identificador '$id' debería caer en el dinámico", AppThemes.dynamic, resolveStoredTheme(id, null))
+            assertSame(AppThemes.dynamic, resolveStoredTheme(id, null), "el identificador '$id' debería caer en el dinámico")
         }
     }
 

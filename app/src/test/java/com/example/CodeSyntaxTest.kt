@@ -3,11 +3,11 @@ package com.example
 import com.estrin217.editordecodigo.syntax.SupportedLanguage
 import com.estrin217.tema.AppThemes
 import com.example.util.CodeSyntax
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Pruebas **puras** (sin Robolectric) del pegamento entre el bloque de código y el catálogo del editor
@@ -40,7 +40,7 @@ class CodeSyntaxTest {
     @Test
     fun `every identifier the app writes resolves to a language`() {
         for (id in storedIdsTheAppWrites) {
-            assertNotNull("identificador sin idioma: $id", CodeSyntax.fromStoredId(id))
+            assertNotNull(CodeSyntax.fromStoredId(id), "identificador sin idioma: $id")
         }
     }
 
@@ -81,16 +81,13 @@ class CodeSyntaxTest {
     fun `highlighting never changes the text`() {
         val code = "fun main() {\n    val s = \"hola\"\n}\n"
         for (id in storedIdsTheAppWrites) {
-            assertEquals("el texto cambió con $id", code, CodeSyntax.highlight(code, id, paleta).text)
+            assertEquals(code, CodeSyntax.highlight(code, id, paleta).text, "el texto cambió con $id")
         }
     }
 
     @Test
     fun `a known language actually highlights`() {
-        assertTrue(
-            "kotlin no resalta nada",
-            CodeSyntax.highlight("val x = 1", "kotlin", paleta).spanStyles.isNotEmpty()
-        )
+        assertTrue(CodeSyntax.highlight("val x = 1", "kotlin", paleta).spanStyles.isNotEmpty(), "kotlin no resalta nada")
     }
 
     // ---- RF-136 / RF-139: las opciones del selector son las de hoy --------------------------------
@@ -98,13 +95,9 @@ class CodeSyntaxTest {
     @Test
     fun `every selectable option resolves to a language`() {
         val selectable = CodeSyntax.options().filter { it.storedId.isNotBlank() }
-        assertEquals("el selector cambió de tamaño", 25, selectable.size)
+        assertEquals(25, selectable.size, "el selector cambió de tamaño")
         for (option in selectable) {
-            assertEquals(
-                "opción que no resuelve: ${option.storedId}",
-                option.language,
-                CodeSyntax.fromStoredId(option.storedId)
-            )
+            assertEquals(option.language, CodeSyntax.fromStoredId(option.storedId), "opción que no resuelve: ${option.storedId}")
         }
     }
 
@@ -117,14 +110,11 @@ class CodeSyntaxTest {
 
     @Test
     fun `options keep today's languages and order`() {
-        assertEquals(
-            listOf(
+        assertEquals(listOf(
                 "", "kotlin", "java", "python", "javascript", "typescript", "html", "css", "json", "xml",
                 "sql", "c", "cpp", "csharp", "go", "rust", "swift", "bash", "php", "ruby", "yaml",
                 "toml", "ini", "dart", "lua", "markdown"
-            ),
-            CodeSyntax.options().map { it.storedId }
-        )
+            ), CodeSyntax.options().map { it.storedId })
     }
 
     @Test
@@ -132,17 +122,14 @@ class CodeSyntaxTest {
         val literals = CodeSyntax.options()
             .associate { it.storedId to it.labelLiteral }
             .filterValues { it.isNotEmpty() }
-        assertEquals(
-            mapOf(
+        assertEquals(mapOf(
                 "kotlin" to "Kotlin", "java" to "Java", "python" to "Python", "javascript" to "JavaScript",
                 "typescript" to "TypeScript", "html" to "HTML", "css" to "CSS", "json" to "JSON",
                 "xml" to "XML", "sql" to "SQL", "c" to "C", "cpp" to "C++", "csharp" to "C#",
                 "go" to "Go", "rust" to "Rust", "swift" to "Swift", "php" to "PHP", "ruby" to "Ruby",
                 "yaml" to "YAML", "toml" to "TOML", "ini" to "INI", "dart" to "Dart", "lua" to "Lua",
                 "markdown" to "Markdown"
-            ),
-            literals
-        )
+            ), literals)
     }
 
     @Test

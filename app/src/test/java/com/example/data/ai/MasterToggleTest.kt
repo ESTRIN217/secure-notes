@@ -1,9 +1,9 @@
 package com.example.data.ai
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Las decisiones del checkbox maestro (spec 043, RF-308, RF-309, RNF-198): viven en piezas puras
@@ -19,18 +19,12 @@ class MasterToggleTest {
 
     @Test
     fun `desactivar todas anade las registradas al conjunto`() {
-        assertEquals(
-            cinco.toSet(),
-            allToolsToggle(emptySet(), cinco, enableAll = false)
-        )
+        assertEquals(cinco.toSet(), allToolsToggle(emptySet(), cinco, enableAll = false))
     }
 
     @Test
     fun `desactivar todas conserva las ya deshabilitadas`() {
-        assertEquals(
-            cinco.toSet() + "tool_borrada",
-            allToolsToggle(setOf("get_note", "tool_borrada"), cinco, enableAll = false)
-        )
+        assertEquals(cinco.toSet() + "tool_borrada", allToolsToggle(setOf("get_note", "tool_borrada"), cinco, enableAll = false))
     }
 
     @Test

@@ -20,17 +20,17 @@ import com.example.util.export.PdfBlockRenderer
 import com.example.util.export.PdfDocumentBackend
 import com.example.util.export.PdfDocumentFactory
 import com.example.util.export.PdfExporter
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.OutputStream
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [37])
 class PdfExporterTest {
@@ -142,7 +142,7 @@ class PdfExporterTest {
 
         val height = PdfBlockRenderer().measureBlock(block, HtmlMediaEmbedder(context), 495, context = context)
 
-        assertTrue("expected embedded image height, got $height", height > 200f)
+        assertTrue(height > 200f, "expected embedded image height, got $height")
         png.delete()
     }
 
@@ -163,7 +163,7 @@ class PdfExporterTest {
 
         val height = PdfBlockRenderer().measureBlock(block, HtmlMediaEmbedder(context), 495, context = context)
 
-        assertTrue("expected drawing height, got $height", height > 300f)
+        assertTrue(height > 300f, "expected drawing height, got $height")
     }
 
     @Test
@@ -225,7 +225,7 @@ class PdfExporterTest {
         backend.finishPage()
         backend.close()
 
-        assertTrue("expected multiple pages, got $pageNumber", pageNumber > 1)
+        assertTrue(pageNumber > 1, "expected multiple pages, got $pageNumber")
         assertEquals(pageNumber, backend.finishedPages)
     }
 

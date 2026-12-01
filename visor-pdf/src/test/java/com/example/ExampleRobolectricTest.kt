@@ -3,13 +3,13 @@ package com.example
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.estrin217.pdfviewer.R
-import org.junit.Assert.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 @Config(sdk = [37])
 class ExampleRobolectricTest {
 
@@ -33,7 +33,7 @@ class ExampleRobolectricTest {
     val hasColorOnSurface = typedArray.hasValue(0)
     val hasTextAppearance = typedArray.hasValue(1)
     typedArray.recycle()
-    org.junit.Assert.assertTrue(hasColorOnSurface)
-    org.junit.Assert.assertTrue(hasTextAppearance)
+    org.junit.jupiter.api.Assertions.assertTrue(hasColorOnSurface)
+    org.junit.jupiter.api.Assertions.assertTrue(hasTextAppearance)
   }
 }

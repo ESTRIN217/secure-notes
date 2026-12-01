@@ -1,8 +1,8 @@
 package com.example.ui.chat
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Spec 038 (RF-273, RF-274, RF-275, RNF-165): predicados de descarte de chats vacíos. JVM puro.

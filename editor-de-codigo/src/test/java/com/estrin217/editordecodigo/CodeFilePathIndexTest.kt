@@ -3,9 +3,9 @@ package com.estrin217.editordecodigo
 import com.estrin217.editordecodigo.data.model.CodeFile
 import com.estrin217.editordecodigo.syntax.SupportedLanguage
 import com.estrin217.editordecodigo.utils.CodeFilePathIndex
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Qué rutas locales protege el editor de código (spec 024, RF-152/RF-153, RNF-92).
@@ -71,10 +71,7 @@ class CodeFilePathIndexTest {
     @Test
     fun `dos filas con la misma ruta cuentan una vez`() {
         val ruta = "/data/user/0/app/files/code_files/e.md"
-        assertEquals(
-            setOf(ruta),
-            CodeFilePathIndex.localPaths(listOf(fila("e.md", ruta), fila("e.md", ruta)))
-        )
+        assertEquals(setOf(ruta), CodeFilePathIndex.localPaths(listOf(fila("e.md", ruta), fila("e.md", ruta))))
     }
 
     @Test

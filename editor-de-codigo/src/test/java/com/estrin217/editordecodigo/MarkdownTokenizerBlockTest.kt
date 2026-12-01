@@ -3,9 +3,9 @@ package com.estrin217.editordecodigo
 import com.estrin217.editordecodigo.syntax.MdToken
 import com.estrin217.editordecodigo.syntax.MdTokenKind
 import com.estrin217.editordecodigo.syntax.MarkdownTokenizer
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Tokenizador de bloques de Markdown (spec 012, T1).
@@ -26,14 +26,8 @@ class MarkdownTokenizerBlockTest {
     private fun assertInvariant(src: String) {
         var lastEnd = 0
         tokensOf(src).forEach { token ->
-            assertTrue(
-                "token solapado: $token empieza en ${token.start} y el anterior acaba en $lastEnd",
-                token.start >= lastEnd
-            )
-            assertTrue(
-                "token fuera de rango: $token en un texto de ${src.length} caracteres",
-                token.start >= 0 && token.end <= src.length && token.end > token.start
-            )
+            assertTrue(token.start >= lastEnd, "token solapado: $token empieza en ${token.start} y el anterior acaba en $lastEnd")
+            assertTrue(token.start >= 0 && token.end <= src.length && token.end > token.start, "token fuera de rango: $token en un texto de ${src.length} caracteres")
             lastEnd = token.end
         }
     }
@@ -114,10 +108,7 @@ class MarkdownTokenizerBlockTest {
     @Test
     fun `la cerca con lenguaje marca apertura cuerpo y cierre`() {
         val md = "```kotlin\nval x = 1\n```\n"
-        assertEquals(
-            listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE),
-            kindsOf(md)
-        )
+        assertEquals(listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE), kindsOf(md))
         assertEquals("val x = 1", textOf(md, tokenAt(md, MdTokenKind.CODE_BLOCK).first()))
     }
 
@@ -146,10 +137,7 @@ class MarkdownTokenizerBlockTest {
     fun `dentro de la cerca no sale ningun token de otra construccion`() {
         val md = "```markdown\n# No soy un titulo\n- [ ] No soy una tarea\n***\n```\n"
         val kinds = kindsOf(md)
-        assertEquals(
-            listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE),
-            kinds
-        )
+        assertEquals(listOf(MdTokenKind.CODE_FENCE, MdTokenKind.CODE_BLOCK, MdTokenKind.CODE_FENCE), kinds)
     }
 
     @Test
@@ -209,10 +197,7 @@ class MarkdownTokenizerBlockTest {
     @Test
     fun `la lista de tarea separa el vineta del marcador`() {
         val md = "- [ ] Pendiente\n"
-        assertEquals(
-            listOf(MdTokenKind.BULLET_MARK, MdTokenKind.TASK_MARK),
-            kindsOf(md)
-        )
+        assertEquals(listOf(MdTokenKind.BULLET_MARK, MdTokenKind.TASK_MARK), kindsOf(md))
         assertEquals("-", textOf(md, tokenAt(md, MdTokenKind.BULLET_MARK).first()))
         assertEquals("[ ]", textOf(md, tokenAt(md, MdTokenKind.TASK_MARK).first()))
     }
@@ -257,7 +242,7 @@ class MarkdownTokenizerBlockTest {
     @Test
     fun `las tres rayas de separacion se reconocen`() {
         listOf("---", "***", "___", "- - -", "-----").forEach { sep ->
-            assertTrue("no reconocio $sep", kindsOf("$sep\n").contains(MdTokenKind.THEMATIC_BREAK))
+            assertTrue(kindsOf("$sep\n").contains(MdTokenKind.THEMATIC_BREAK), "no reconocio $sep")
         }
     }
 
@@ -278,10 +263,7 @@ class MarkdownTokenizerBlockTest {
     @Test
     fun `una definicion lleva dos puntos y destino`() {
         val conDestino = "[ref]: https://ejemplo.com\n"
-        assertEquals(
-            conDestino.trimEnd('\n'),
-            textOf(conDestino, tokenAt(conDestino, MdTokenKind.LINK_REF).single())
-        )
+        assertEquals(conDestino.trimEnd('\n'), textOf(conDestino, tokenAt(conDestino, MdTokenKind.LINK_REF).single()))
     }
 
     // ---------------------------------------------------------------- invariante
@@ -320,10 +302,7 @@ class MarkdownTokenizerBlockTest {
 
         assertInvariant(md)
         tokensOf(md).forEach { token ->
-            assertTrue(
-                "token degenerado: $token",
-                token.end > token.start && token.start >= 0 && token.end <= md.length
-            )
+            assertTrue(token.end > token.start && token.start >= 0 && token.end <= md.length, "token degenerado: $token")
         }
     }
 
