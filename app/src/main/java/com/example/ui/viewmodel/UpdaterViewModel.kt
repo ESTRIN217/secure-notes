@@ -41,6 +41,7 @@ data class UpdaterUiState(
     val autoUpdate: Boolean = true,
     val notifications: Boolean = true,
     val notificationPermissionGranted: Boolean = true,
+    val lastCheckTime: Long = 0L,
     val isChecking: Boolean = false,
     val hasUpdate: Boolean = false,
     val latestVersion: String? = null,
@@ -49,7 +50,10 @@ data class UpdaterUiState(
     val checksum: String? = null,
     val updateError: Boolean = false,
     val needsInstallPermission: Boolean = false,
-    val downloadState: UpdateDownloadState = UpdateDownloadState.Idle
+    val downloadState: UpdateDownloadState = UpdateDownloadState.Idle,
+    val releases: List<GithubRelease> = emptyList(),
+    val isLoadingReleases: Boolean = false,
+    val releasesError: Boolean = false
 )
 
 sealed class UpdateDownloadState {
@@ -89,10 +93,26 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         UpdaterUiState(
             autoUpdate = sharedPrefs.getBoolean(AppConstants.AUTO_UPDATE_CHECK_KEY, true),
             notifications = sharedPrefs.getBoolean(AppConstants.UPDATE_NOTIFICATIONS_KEY, true),
-            notificationPermissionGranted = canPostNotifications()
+            notificationPermissionGranted = canPostNotifications(),
+            lastCheckTime = sharedPrefs.getLong(AppConstants.LAST_UPDATE_CHECK_KEY, 0L)
         )
     )
     val uiState: StateFlow<UpdaterUiState> = _uiState.asStateFlow()
+
+    /** Spec 049, RF-397: el historial se pide una vez; fallar no tira la pantalla de ajustes. */
+    fun loadReleases(force: Boolean = false) {
+        if (_uiState.value.releases.isNotEmpty() && !force) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingReleases = true, releasesError = false) }
+            try {
+                val history = fetcher.fetchReleases()
+                _uiState.update { it.copy(releases = history, isLoadingReleases = false) }
+            } catch (e: Exception) {
+                Log.e(TAG, "failed to load release history", e)
+                _uiState.update { it.copy(isLoadingReleases = false, releasesError = true) }
+            }
+        }
+    }
 
     fun toggleAutoUpdate(enabled: Boolean) {
         _uiState.update { it.copy(autoUpdate = enabled) }
@@ -390,7 +410,9 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun persistUpdateCheck() {
-        sharedPrefs.edit().putLong(AppConstants.LAST_UPDATE_CHECK_KEY, System.currentTimeMillis()).apply()
+        val now = System.currentTimeMillis()
+        sharedPrefs.edit().putLong(AppConstants.LAST_UPDATE_CHECK_KEY, now).apply()
+        _uiState.update { it.copy(lastCheckTime = now) }
     }
 
     internal companion object {

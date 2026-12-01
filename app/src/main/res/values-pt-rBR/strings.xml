@@ -310,8 +310,6 @@ O que deseja fazer?</string>
     <string name="settings_backup_restore">Backup e Restauração</string>
     <string name="settings_backup_restore_desc">Backups locais e na nuvem</string>
     <string name="settings_information">Informações</string>
-    <string name="settings_changelog">Registro de Alterações</string>
-    <string name="settings_changelog_desc">Últimas notas de lançamento</string>
     <string name="settings_check_update">Verificar Atualizações</string>
     <string name="settings_about">Sobre</string>
     <string name="settings_about_desc">Informações e links do aplicativo</string>
@@ -334,8 +332,6 @@ O que deseja fazer?</string>
     <string name="update_check_now">Verificar Atualização</string>
     <string name="update_checking">Verificando atualizações…</string>
     <string name="update_latest_version">Última: %s</string>
-    <string name="update_show_changelog">Ver registro de alterações</string>
-    <string name="update_hide_changelog">Ocultar registro de alterações</string>
     <string name="update_download_title">Baixar e Instalar</string>
     <string name="update_download_install">Baixar e Instalar APK</string>
     <string name="update_download_subtitle">Das versões do GitHub de %s</string>
@@ -1166,7 +1162,6 @@ O que deseja fazer?</string>
     <string name="settings_appearance_desc">Tema, modo escuro e aparência</string>
     <string name="settings_language_desc">Idioma da interface</string>
     <string name="settings_group_app_info">App e informações</string>
-    <string name="settings_check_update_desc">Verificar novas versões</string>
     <string name="chat_action_copy">Copiar</string>
     <string name="chat_action_share">Compartilhar</string>
     <string name="chat_action_edit">Editar</string>
@@ -1178,4 +1173,15 @@ O que deseja fazer?</string>
     <string name="chat_status_completed">Concluído</string>
     <string name="chat_status_error">Erro</string>
     <string name="chat_pinned_status">Conversa fixada</string>
+    <string name="settings_update_summary">Notas de versão e opções de atualização</string>
+    <string name="update_detail_title">Atualização do aplicativo</string>
+    <string name="update_last_check">Última verificação de atualizações concluída</string>
+    <string name="update_never_checked">Nunca</string>
+    <string name="update_release_notes_title">Novidades do %1$s %2$s</string>
+    <string name="update_share_apk">Compartilhar APK do aplicativo</string>
+    <string name="update_share_apk_desc">Compartilhe o pacote do aplicativo instalado como arquivo</string>
+    <string name="update_status_up_to_date">O Secure Notes está atualizado</string>
+    <string name="update_status_update_available">Há uma atualização disponível</string>
+    <string name="settings_changelog">Registro de alterações</string>
+    <string name="update_share_title">Compartilhar aplicativo</string>
 </resources>

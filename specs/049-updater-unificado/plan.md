@@ -1,0 +1,72 @@
+# Plan — Spec 049
+
+## Archivos y responsabilidades
+- `ui/settings/SettingsDestination.kt`: nuevo destino `UPDATE_DETAIL("update_detail")` (no categoría).
+- `ui/settings/SettingsCategoryCatalog.kt`: catálogo 12 → 11 entradas; `UPDATE` con resumen que
+  menciona notas de versión. RF-397, RF-401.
+- `ui/settings/SettingsSearchIndex.kt`: términos del changelog fusionados en `UPDATE` y en
+  `UPDATE_DETAIL`; sin clave `CHANGELOG`. RF-401.
+- `ui/settings/SettingsApp.kt`: `UPDATE` y `CHANGELOG` → resumen; `UPDATE_DETAIL` → detalle. RF-397, RF-398.
+- `ui/settings/UpdateOverviewScreen.kt` (nuevo): resumen con tarjeta superior, ajustes, compartir APK,
+  historial y hoja de notas. RF-397, RF-400, RF-402.
+- `ui/settings/UpdateInfoScreen.kt`: pasa a ser solo el detalle (estado, versión, última búsqueda,
+  botón de búsqueda, descarga). RF-398, RF-399, RF-403.
+- `ui/settings/ChangelogSheet.kt`: se convierte en la hoja modal de notas de una release; desaparece
+  `ChangelogScreen`. RF-400.
+- `ui/viewmodel/UpdaterViewModel.kt`: estado de releases (`releases`, `isLoadingReleases`,
+  `releasesError`) y `loadReleases()`; expone la hora de última comprobación para la tarjeta. RF-397, RF-403.
+- `res/values*/strings.xml`: claves nuevas en 9 locales y borrado de las que queden sin uso. RNF-236.
+- `app/src/test/...`: catálogo/índice actualizados y pruebas puras de etiquetas. RF-404.
+
+## Funciones puras (con tests)
+- `ui/settings/UpdatePresentation.kt`: `lastCheckLabel(timestamp, neverLabel, format)` y
+  `releaseNotesTitle(version, appName)` reciben el formateador y las etiquetas como parámetros: son
+  puros y se prueban sin `Context` ni Robolectric. La composición solo pasa
+  `CachedDateFormatters::timeOnly` y `stringResource`. RF-404, RNF-238.
+
+## Algoritmo (pseudocódigo)
+```
+UPDATE -> UpdateOverviewScreen(updater, onOpenDetail = { navigate(UPDATE_DETAIL) })
+  tarjeta: SettingsActionRow(titulo = "Actualización de la aplicación",
+                             subtitle = estado + version, onClick = onOpenDetail)
+  ajustes: SettingsSwitchRow(auto, notificaciones)   // se mueven desde UpdateInfoScreen
+  compartir: SettingsActionRow -> ACTION_SEND con FileProvider (cache-path)
+  historial: itemsIndexed(viewModel.releases) {
+      SettingsActionRow(version, date, onClick = { showNotesSheet(release) })
+  }
+  hoja: ModalBottomSheet { ReleaseNotes(release) }   // MarkdownEngine una vez en el resumen
+
+UPDATE_DETAIL -> UpdateInfoScreen(updater)
+  titulo = upToDate | searching | updateAvailable
+  ProgressIndicator lineal mientras isChecking
+  tarjetas: version+arch | lastCheckLabel
+  boton inferior: Buscar actualizaciones (enabled = !isChecking)
+  si hasUpdate: seccion de descarga actual
+```
+
+## Decisiones justificadas
+- **Dos pantallas, no una** (alternativa descartada: todo en una sola): es lo que muestran las tres
+  grabaciones de referencia y mantiene el detalle como destino compartido por deep link.
+- **Conservar `CHANGELOG` como alias** (alternativa: borrar el enum): evita romper atajos o intents
+  externos que aún envíen `extra = "changelog"`.
+- **Releases en el ViewModel** (alternativa: `LaunchedEffect` en el Composable): la red y el estado
+  derivado viven fuera de la interfaz; el Composable solo pinta.
+- **Hoja modal para las notas** (alternativa: notas inline): coincide con la grabación y evita una
+  `LazyColumn` anidada; el motor Markdown se provee una sola vez (spec 018).
+- **Compartir APK con el `FileProvider` existente** (alternativa: nueva dependencia de compartir):
+  ya hay `cache-path` y un patrón de `ACTION_SEND` en `BackupRestoreScreen`.
+
+## Estrategia de tests
+1. Tests rojos nuevos en `UpdatePresentationTest` y ajustes en catálogo/índice.
+2. Implementar y verificar en verde con `./gradlew :app:testIndependentDebugUnitTest --tests ...`.
+3. Compilar ambos flavors (el resumen es común; compartir APK no es flavor-specific).
+4. Verificación visual en dispositivo pendiente: tarjeta, hoja de notas y barra de búsqueda.
+
+## Cobertura de RF
+| Parte del plan | RF |
+|---|---|
+| Catálogo, índice y alias | 397, 401 |
+| Resumen y hoja de notas | 397, 400, 402 |
+| Detalle y progreso | 398, 399, 403 |
+| ViewModel de releases | 397, 403 |
+| Funciones puras y tests | 404 |

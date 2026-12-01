@@ -14,7 +14,7 @@ class SettingsCategoryCatalogTest {
 
     @Test
     fun `there are twelve unique entries in six groups`() {
-        assertEquals(12, CATEGORIES.size)
+        assertEquals(11, CATEGORIES.size)
         assertEquals(CATEGORIES.size, CATEGORIES.map { it.destination }.toSet().size)
         assertEquals(setOf(
                 SettingsGroup.GENERAL, SettingsGroup.PRIVACY, SettingsGroup.STORAGE_DATA,
@@ -35,10 +35,9 @@ class SettingsCategoryCatalogTest {
     }
 
     @Test
-    fun `app info section contains updates changelog and about`() {
+    fun `app info section contains updates and about`() {
         assertEquals(listOf(
                 SettingsDestination.UPDATE,
-                SettingsDestination.CHANGELOG,
                 SettingsDestination.ABOUT
             ), CATEGORIES.filter { it.group == SettingsGroup.APP_INFO }.map { it.destination })
     }

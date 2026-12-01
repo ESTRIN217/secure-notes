@@ -80,13 +80,7 @@ val CATEGORIES: List<SettingsCategoryInfo> = listOf(
     SettingsCategoryInfo(
         SettingsDestination.UPDATE,
         R.string.settings_check_update,
-        R.string.settings_check_update_desc,
-        SettingsGroup.APP_INFO
-    ),
-    SettingsCategoryInfo(
-        SettingsDestination.CHANGELOG,
-        R.string.settings_changelog,
-        R.string.settings_changelog_desc,
+        R.string.settings_update_summary,
         SettingsGroup.APP_INFO
     ),
     SettingsCategoryInfo(

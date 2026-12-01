@@ -646,8 +646,11 @@ internal fun SettingsDetailContent(
             SettingsDestination.AI, SettingsDestination.AI_SETTINGS -> AiSettingsScreen(aiViewModel)
             SettingsDestination.LEGAL_INFO -> LegalInfoScreen()
             SettingsDestination.LICENSES -> LicensesScreen()
-            SettingsDestination.UPDATE -> UpdateInfoScreen(updaterViewModel)
-            SettingsDestination.CHANGELOG -> ChangelogScreen()
+            SettingsDestination.UPDATE, SettingsDestination.CHANGELOG -> UpdateOverviewScreen(
+                viewModel = updaterViewModel,
+                onOpenDetail = { onNavigate(SettingsDestination.UPDATE_DETAIL) }
+            )
+            SettingsDestination.UPDATE_DETAIL -> UpdateInfoScreen(updaterViewModel)
             SettingsDestination.ABOUT -> AboutScreen(
                 onNavigateToLegalInfo = { onNavigate(SettingsDestination.LEGAL_INFO) },
                 onNavigateToLicenses = { onNavigate(SettingsDestination.LICENSES) }
@@ -693,8 +696,8 @@ internal fun categoryLabel(destination: SettingsDestination): String = when (des
     SettingsDestination.LEGAL_INFO -> stringResource(R.string.settings_terms_privacy)
     SettingsDestination.LICENSES -> stringResource(R.string.settings_licenses)
     SettingsDestination.INFORMATION -> stringResource(R.string.settings_information)
-    SettingsDestination.UPDATE -> stringResource(R.string.settings_check_update)
-    SettingsDestination.CHANGELOG -> stringResource(R.string.settings_changelog)
+    SettingsDestination.UPDATE, SettingsDestination.UPDATE_DETAIL, SettingsDestination.CHANGELOG ->
+        stringResource(R.string.settings_check_update)
     SettingsDestination.ABOUT -> stringResource(R.string.settings_about)
     else -> stringResource(R.string.nav_settings)
 }
@@ -711,8 +714,8 @@ internal fun categoryIcon(destination: SettingsDestination): ImageVector = when 
     SettingsDestination.LEGAL -> Icons.Default.Description
     SettingsDestination.LEGAL_INFO -> Icons.Default.Description
     SettingsDestination.LICENSES -> Icons.Default.Code
-    SettingsDestination.UPDATE -> Icons.Default.Update
-    SettingsDestination.CHANGELOG -> Icons.Default.History
+    SettingsDestination.UPDATE, SettingsDestination.UPDATE_DETAIL, SettingsDestination.CHANGELOG ->
+        Icons.Default.Update
     SettingsDestination.ABOUT -> Icons.Default.Info
     else -> Icons.Default.Update
 }

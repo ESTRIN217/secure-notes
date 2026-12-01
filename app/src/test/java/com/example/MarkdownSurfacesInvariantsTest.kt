@@ -27,7 +27,7 @@ class MarkdownSurfacesInvariantsTest {
         const val RESPUESTAS = "../THIRD-PARTY-NOTICES"
 
         const val LEGAL = "src/main/java/com/example/ui/settings/LegalInfoScreen.kt"
-        const val ACTUALIZACION = "src/main/java/com/example/ui/settings/UpdateInfoScreen.kt"
+        const val RESUMEN = "src/main/java/com/example/ui/settings/UpdateOverviewScreen.kt"
         const val NOVEDADES = "src/main/java/com/example/ui/settings/ChangelogSheet.kt"
         const val CHAT = "src/main/java/com/example/ui/AiChatScreen.kt"
         const val LISTA = "src/main/java/com/example/ui/MainListScreen.kt"
@@ -167,10 +167,11 @@ class MarkdownSurfacesInvariantsTest {
 
     @Test
     fun `las dos superficies de novedades pintan con el motor`() {
-        for ((etiqueta, ruta) in listOf("actualización" to ACTUALIZACION, "novedades" to NOVEDADES)) {
-            val fuente = leerComprobando(ruta, "la pantalla de $etiqueta")
-            assertTrue(fuente.contains("$COMPOSABLE("), "la pantalla de $etiqueta debe usar el composable de Markdown de la app")
-            assertTrue(fuente.contains("ProvidesMarkdownEngine"), "la pantalla de $etiqueta debe envolver su contenido con el motor")
+        val resumen = leerComprobando(RESUMEN, "la pantalla de actualización")
+        val hoja = leerComprobando(NOVEDADES, "la hoja de novedades")
+        assertTrue(resumen.contains("ProvidesMarkdownEngine"), "el resumen debe envolver su contenido con el motor")
+        assertTrue(hoja.contains("$COMPOSABLE("), "la hoja debe usar el composable de Markdown de la app")
+        for ((etiqueta, fuente) in listOf("actualización" to resumen, "novedades" to hoja)) {
             assertFalse(fuente.contains("dev.jeziellago"), "la pantalla de $etiqueta no debe importar la librería que esta spec retira (RF-105)")
         }
     }
@@ -179,7 +180,7 @@ class MarkdownSurfacesInvariantsTest {
     fun `las notas de una release se entregan literales, sin adaptar`() {
         // Caso límite 2 de la spec: las notas se escriben en GitHub, donde el HTML crudo es legítimo.
         // Adaptarlas retiraría etiquetas que ahí sí significan algo.
-        for ((etiqueta, ruta) in listOf("actualización" to ACTUALIZACION, "novedades" to NOVEDADES)) {
+        for ((etiqueta, ruta) in listOf("actualización" to RESUMEN, "novedades" to NOVEDADES)) {
             val fuente = leerComprobando(ruta, "la pantalla de $etiqueta")
             assertFalse(fuente.contains("markdownForMessage"), "la pantalla de $etiqueta no debe adaptar el markup heredado: es Markdown de GitHub")
             assertFalse(fuente.contains("ChatMarkdownSource"), "la pantalla de $etiqueta no debe importar la adaptación del chat")

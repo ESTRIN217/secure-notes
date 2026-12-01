@@ -28,6 +28,7 @@ enum class SettingsDestination(val extraValue: String) {
     LEGAL_INFO("legal_info"),
     LICENSES("licenses"),
     UPDATE("update"),
+    UPDATE_DETAIL("update_detail"),
     CHANGELOG("changelog"),
     ABOUT("about");
 

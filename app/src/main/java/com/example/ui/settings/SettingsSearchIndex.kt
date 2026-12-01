@@ -55,11 +55,13 @@ private val DETAIL_TERMS: Map<SettingsDestination, List<Int>> = mapOf(
         R.string.settings_licenses, R.string.licenses_title, R.string.about_license_desc
     ),
     SettingsDestination.UPDATE to listOf(
-        R.string.settings_check_update, R.string.update_current_version, R.string.update_auto_check,
-        R.string.update_download_install
+        R.string.settings_check_update, R.string.settings_update_summary,
+        R.string.update_current_version, R.string.update_auto_check, R.string.update_download_install,
+        R.string.update_last_check, R.string.update_release_notes_title
     ),
-    SettingsDestination.CHANGELOG to listOf(
-        R.string.settings_changelog, R.string.settings_changelog_desc, R.string.update_show_changelog
+    SettingsDestination.UPDATE_DETAIL to listOf(
+        R.string.update_detail_title, R.string.update_current_version, R.string.update_check_now,
+        R.string.update_last_check
     ),
     SettingsDestination.ABOUT to listOf(
         R.string.settings_about, R.string.about_title, R.string.about_github,

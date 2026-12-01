@@ -310,8 +310,6 @@ What would you like to do?</string>
     <string name="settings_backup_restore">Backup &amp; Restore</string>
     <string name="settings_backup_restore_desc">Local and cloud backups</string>
     <string name="settings_information">Information</string>
-    <string name="settings_changelog">Changelog</string>
-    <string name="settings_changelog_desc">Latest release notes</string>
     <string name="settings_check_update">Check for Updates</string>
     <string name="settings_about">About</string>
     <string name="settings_about_desc">App info and links</string>
@@ -334,8 +332,6 @@ What would you like to do?</string>
     <string name="update_check_now">Check for Update</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_latest_version">Latest: %s</string>
-    <string name="update_show_changelog">View changelog</string>
-    <string name="update_hide_changelog">Hide changelog</string>
     <string name="update_download_title">Download &amp; Install</string>
     <string name="update_download_install">Download &amp; Install APK</string>
     <string name="update_download_subtitle">From %s GitHub releases</string>
@@ -1165,7 +1161,6 @@ What would you like to do?</string>
     <string name="settings_appearance_desc">Theme, dark mode and look</string>
     <string name="settings_language_desc">Interface language</string>
     <string name="settings_group_app_info">App &amp; info</string>
-    <string name="settings_check_update_desc">Check for new versions</string>
     <string name="chat_action_copy">Copy</string>
     <string name="chat_action_share">Share</string>
     <string name="chat_action_edit">Edit</string>
@@ -1177,4 +1172,15 @@ What would you like to do?</string>
     <string name="chat_status_completed">Completed</string>
     <string name="chat_status_error">Error</string>
     <string name="chat_pinned_status">Pinned conversation</string>
+    <string name="settings_update_summary">Release notes and update options</string>
+    <string name="update_detail_title">App update</string>
+    <string name="update_last_check">Last update check completed</string>
+    <string name="update_never_checked">Never</string>
+    <string name="update_release_notes_title">What\'s new in %1$s %2$s</string>
+    <string name="update_share_apk">Share app APK</string>
+    <string name="update_share_apk_desc">Share the installed app package as a file</string>
+    <string name="update_status_up_to_date">Secure Notes is up to date</string>
+    <string name="update_status_update_available">An update is available</string>
+    <string name="settings_changelog">Changelog</string>
+    <string name="update_share_title">Share app</string>
 </resources>
