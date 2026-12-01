@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.animation.animateColorAsState

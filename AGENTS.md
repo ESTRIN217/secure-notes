@@ -254,9 +254,15 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
     y el `Intent` de otra app quedan cubiertos de una vez. Permiso de **lectura y escritura** con caída a lectura;
     si no se concede, se registra sin datos y la importación sigue. Solo `content://` (decisión **pura** en
     `PersistablePermission`), porque una ruta local no tiene permiso que persistir (RF-155…RF-158).
-- **Compose BOM 2026.11.01**: `BasicTextField(value, onValueChange)` y `PasswordVisualTransformation`
-  están deprecados en `ui/` (la migración es a `TextFieldState` / `BasicSecureTextField`). Hoy solo
-  son warnings de compilación; no bloquean el build y no se han migrado todavía.
+- **Compose BOM 2026.11.01**: `BasicTextField(value, onValueChange)`, `PasswordVisualTransformation`
+  y `VisualTransformation`/`OffsetMapping` están deprecados. La migración real es a `TextFieldState`,
+  `SecureTextField` y `OutputTransformation`, pero toca 17 ficheros (casi todo el editor de bloques,
+  con selección y resaltado propios) y no se ha hecho: esos ficheros llevan `@file:Suppress("DEPRECATION")`
+  con la razón. **No añadir campos nuevos con la API legacy**; al migrar, quitar el suppress del fichero.
+  Sí se corrigieron lo simple: `GoogleIdTokenCredential.id` → `email` (con caída a `uniqueId`) y
+  `createComposeRule` v2 en los screenshot tests. Después de esto, cero avisos de Kotlin en el build.
+  Queda un aviso de Gradle por `android.enableResourceOptimizations=false` fijado en la config global
+  del host (`/root/.gradle/gradle.properties`); se conserva por el bug histórico de aapt2.
 - **MD3 Expressive opt-ins** (material3 `1.5.0`):
   - `LoadingIndicator` requires `@OptIn(ExperimentalMaterial3ExpressiveApi::class)` — `@ExperimentalMaterial3Api` alone is NOT enough.
   - Its signature is `LoadingIndicator(modifier, color, polygons)` — there is **no `strokeWidth` param** (that is `CircularProgressIndicator`'s).

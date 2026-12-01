@@ -1,3 +1,4 @@
+@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.estrin217.editordecodigo.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
