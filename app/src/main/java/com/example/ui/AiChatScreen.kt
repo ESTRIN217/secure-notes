@@ -70,6 +70,7 @@ import com.example.ui.chat.ToolsSheet
 import com.example.ui.chat.AssistantDestination
 import com.example.ui.chat.AssistantRail
 import com.example.ui.chat.chatLayoutMode
+import com.example.ui.chat.ChatWindowLayout
 import com.example.ui.chat.shouldShowAssistantRail
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.TurnMetrics
@@ -113,7 +114,13 @@ fun AiChatScreen(
     onInsert: ((String) -> Unit)?,
     onNavigateToChatSearch: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
-    onNavigateToMain: () -> Unit = {}
+    onNavigateToMain: () -> Unit = {},
+    /**
+     * Spec 050 (RF-409): asistente **embebido** en un panel anclado. Fuerza modo Compacto
+     * (`ChatWindowLayout.COMPACT`, sin rail) **independientemente del ancho total de la ventana**;
+     * no se mide `LocalConfiguration.screenWidthDp`. `false` = comportamiento actual (spec 046).
+     */
+    forceCompact: Boolean = false
 ) {
     var currentAction by remember { mutableStateOf(AiAction.GENERATE) }
     var inputText by remember { mutableStateOf("") }
@@ -171,8 +178,12 @@ fun AiChatScreen(
     val clipboard = LocalClipboard.current
     val haptic = LocalHapticFeedback.current
     val configuration = LocalConfiguration.current
-    val isLargeScreen = remember(configuration.screenWidthDp) { isLargeScreenWidth(configuration.screenWidthDp) }
-    val chatLayout = remember(configuration.screenWidthDp) { chatLayoutMode(configuration.screenWidthDp) }
+    val isLargeScreen = remember(configuration.screenWidthDp, forceCompact) {
+        !forceCompact && isLargeScreenWidth(configuration.screenWidthDp)
+    }
+    val chatLayout = remember(configuration.screenWidthDp, forceCompact) {
+        if (forceCompact) ChatWindowLayout.COMPACT else chatLayoutMode(configuration.screenWidthDp)
+    }
     val reduceMotion = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
@@ -317,55 +328,63 @@ fun AiChatScreen(
     val showRailForInput = shouldShowAssistantRail(chatLayout)
     @Composable
     fun ConversationPane(showHistoryNav: Boolean) {
+        fun shareConversation() {
+            val path = viewModel.exportConversation(context, effectiveSessionId) ?: return
+            scope.launch {
+                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(
+                        android.content.Intent.EXTRA_STREAM,
+                        androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", java.io.File(path))
+                    )
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(android.content.Intent.createChooser(sendIntent, context.getString(R.string.chat_export)))
+            }
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
               modifier = Modifier
               .fillMaxSize(),
               contentWindowInsets = WindowInsets(0,0,0,0),
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = sessionTitle.ifBlank { stringResource(R.string.nav_chats) },
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    modifier = Modifier.statusBarsPadding(),
-                    navigationIcon = {
-                        if (showHistoryNav) {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                                Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.chat_history_title))
+                if (forceCompact) {
+                    // Spec 050: ocultar TopAppBar interna; usar DockedAiPanelHeader con sus botones.
+                    DockedAiPanelHeader(
+                        title = sessionTitle.ifBlank { stringResource(R.string.ai_assistant) },
+                        onClose = onBack,
+                        onHistory = { scope.launch { drawerState.open() } },
+                        historyEnabled = showHistoryNav,
+                        onShare = { shareConversation() },
+                        shareEnabled = effectiveSessionId > 0 && conversationHistory.isNotEmpty()
+                    )
+                } else {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = sessionTitle.ifBlank { stringResource(R.string.nav_chats) },
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        modifier = Modifier.statusBarsPadding(),
+                        navigationIcon = {
+                            if (showHistoryNav) {
+                                IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                    Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.chat_history_title))
+                                }
                             }
-                        }
-                    },
-                    actions = {
-                        if (effectiveSessionId > 0) {
-                            if (conversationHistory.isNotEmpty()) {
-                                IconButton(onClick = {
-                                    val path = viewModel.exportConversation(context, effectiveSessionId)
-                                    if (path != null) {
-                                        scope.launch {
-                                            val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                                type = "text/plain"
-                                                putExtra(android.content.Intent.EXTRA_STREAM,
-                                        androidx.core.content.FileProvider.getUriForFile(
-                                                        context, "${context.packageName}.fileprovider", java.io.File(path)
-                                                        )
-                                                )
-                                                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                            }
-                                            context.startActivity(android.content.Intent.createChooser(sendIntent, context.getString(R.string.chat_export)))
-                                        }
-                                    }
-                                }) {
+                        },
+                        actions = {
+                            if (effectiveSessionId > 0 && conversationHistory.isNotEmpty()) {
+                                IconButton(onClick = { shareConversation() }) {
                                     Icon(Icons.Default.Share, contentDescription = stringResource(R.string.chat_export))
                                 }
                             }
                         }
-                    }
-                )
+                    )
+                }
             },
             bottomBar = {
               val bottomInsets = WindowInsets.ime.union(WindowInsets.navigationBars)

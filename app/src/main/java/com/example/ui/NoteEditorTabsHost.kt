@@ -36,6 +36,7 @@ import com.estrin217.visormedia.ui.MediaViewerScreen
 import com.estrin217.visormedia.util.VideoUrlHelper
 import com.example.data.model.DecryptedNote
 import com.example.ui.viewmodel.AiViewModel
+import com.example.ui.viewmodel.ChatHistoryViewModel
 import com.example.ui.viewmodel.NotesViewModel
 import kotlinx.coroutines.launch
 import java.io.File
@@ -54,6 +55,7 @@ fun NoteEditorTabsHost(
     tabsManager: OpenNoteTabs,
     viewModel: NotesViewModel,
     aiViewModel: AiViewModel,
+    chatHistoryViewModel: ChatHistoryViewModel,
     onSelectNote: (Int) -> Unit,
     onBack: () -> Unit,
     onNavigateToDrawing: (Int, String?) -> Unit,
@@ -98,6 +100,7 @@ fun NoteEditorTabsHost(
         tabsManager = tabsManager,
         viewModel = viewModel,
         aiViewModel = aiViewModel,
+        chatHistoryViewModel = chatHistoryViewModel,
         notes = notes,
         tabs = tabs,
         selectedIndex = selectedIndex,
@@ -129,6 +132,7 @@ private fun TabContent(
     tabsManager: OpenNoteTabs,
     viewModel: NotesViewModel,
     aiViewModel: AiViewModel,
+    chatHistoryViewModel: ChatHistoryViewModel,
     notes: List<DecryptedNote>,
     tabs: List<OpenTab>,
     selectedIndex: Int,
@@ -159,6 +163,7 @@ private fun TabContent(
                 noteId = tab.noteId,
                 viewModel = viewModel,
                 aiViewModel = aiViewModel,
+                chatHistoryViewModel = chatHistoryViewModel,
                 onBack = { gateOrRun(tabsManager, tabs, PendingTabAction.Back, guard, selectedIndex, setPending, onSelectNote, onBack) },
                 onNavigateToDrawing = onNavigateToDrawing,
                 onNavigateToMediaViewer = { type, src -> tabsManager.openMedia(type, src, anchorNoteId) },

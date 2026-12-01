@@ -55,6 +55,7 @@ import com.example.data.model.Note
 import com.example.data.model.NoteContentBlock
 import com.example.data.model.TableData
 import com.example.ui.viewmodel.AiViewModel
+import com.example.ui.viewmodel.ChatHistoryViewModel
 import com.example.data.model.createRawContent
 import com.example.data.model.parseNoteContentAndAttachments
 import com.example.data.model.parseTags
@@ -67,6 +68,10 @@ import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.tagValueOf
 import com.example.ui.editor.applyTransformForTag
 import com.example.ui.chat.isLargeScreenWidth
+import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
+import com.example.ui.chat.EditorAssistantPresentation
+import com.example.ui.chat.editorAssistantPresentation
+import com.example.ui.chat.selectedRangeText
 import com.example.ui.editor.buildMatchRanges
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
@@ -131,6 +136,7 @@ fun NoteEditorScreen(
     noteId: Int,
     viewModel: NotesViewModel,
     aiViewModel: AiViewModel,
+    chatHistoryViewModel: ChatHistoryViewModel,
     onBack: () -> Unit,
     onNavigateToDrawing: (Int, String?) -> Unit = { _, _ -> },
     onNavigateToMediaViewer: (String, String) -> Unit = { _, _ -> },
@@ -287,6 +293,8 @@ fun NoteEditorScreen(
     // ── AI Integration State ─────────────────────────────────
     var showAiContextSheet by remember { mutableStateOf(false) }
     var showAiPanel by remember { mutableStateOf(false) }
+    // Spec 050: asistente IA anclado a la derecha en tablet/PC (RF-405…RF-415).
+    var showDockedAssistant by remember { mutableStateOf(false) }
     var aiPromptInput by remember { mutableStateOf("") }
     var aiSelectionStart by remember { mutableIntStateOf(0) }
     var aiSelectionEnd by remember { mutableIntStateOf(0) }
@@ -301,6 +309,29 @@ fun NoteEditorScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
     val isLargeScreen = remember(screenWidthDp) { isLargeScreenWidth(screenWidthDp) }
+
+    // Spec 050 RF-413: al pasar a Compacto (<600 dp) se cierra el panel anclado sin perder estado.
+    LaunchedEffect(isLargeScreen) {
+        if (!isLargeScreen) showDockedAssistant = false
+    }
+
+    // Spec 050: decisión de presentación (función pura) + adjunto de nota. ≤20 líneas.
+    fun openAiAssistant() {
+        val hasSelection = activeSelection.first != activeSelection.last
+        aiSelectionStart = activeSelection.first
+        aiSelectionEnd = activeSelection.last
+        when (editorAssistantPresentation(isLargeScreen, hasSelection)) {
+            EditorAssistantPresentation.DOCKED_PANEL -> {
+                aiViewModel.attachNoteAsAttachment(noteId, title, content)
+                showDockedAssistant = true
+            }
+            EditorAssistantPresentation.CONTEXT_SHEET -> showAiContextSheet = true
+            EditorAssistantPresentation.FULLSCREEN_NAV -> {
+                aiViewModel.attachNoteAsAttachment(noteId, title, content)
+                onNavigateToAiChat(noteId)
+            }
+        }
+    }
 
     fun executeAiAction(
         action: AiAction
@@ -1504,16 +1535,7 @@ fun NoteEditorScreen(
                                     insertDrawingBlock()
                                 },
                                 onOpenAttachments = { showVoiceFileSheet = true },
-                                onOpenAi = {
-                                    aiSelectionStart = activeSelection.first
-                                    aiSelectionEnd = activeSelection.last
-                                    if (activeSelection.first != activeSelection.last) {
-                                        showAiContextSheet = true
-                                    } else {
-                                        aiViewModel.attachNoteAsAttachment(noteId, title, content)
-                                        onNavigateToAiChat(noteId)
-                                    }
-                                },
+                                onOpenAi = { openAiAssistant() },
                                 onToggleAiPanel = { showAiPanel = !showAiPanel },
                                 onToggleKeyboard = {
                                     if (isKeyboardVisible) {
@@ -1678,16 +1700,7 @@ fun NoteEditorScreen(
                                     insertDrawingBlock()
                                 },
                                 onOpenAttachments = { showVoiceFileSheet = true },
-                                onOpenAi = {
-                                    aiSelectionStart = activeSelection.first
-                                    aiSelectionEnd = activeSelection.last
-                                    if (activeSelection.first != activeSelection.last) {
-                                        showAiContextSheet = true
-                                    } else {
-                                        aiViewModel.attachNoteAsAttachment(noteId, title, content)
-                                        onNavigateToAiChat(noteId)
-                                    }
-                                },
+                                onOpenAi = { openAiAssistant() },
                                 onToggleAiPanel = { showAiPanel = !showAiPanel },
                                 onToggleKeyboard = {
                                     if (isKeyboardVisible) {
@@ -1754,8 +1767,10 @@ fun NoteEditorScreen(
 
     BackHandler(onBack = handleSaveAndExit)
 
+    Row(modifier = Modifier.fillMaxSize()) {
     Scaffold(
       modifier = Modifier
+        .weight(1f)
         .statusBarsPadding()
         .navigationBarsPadding(),
         topBar = {
@@ -2459,6 +2474,21 @@ fun NoteEditorScreen(
                 }
             )
         }
+
+    }
+
+    // ── Level 4: Asistente IA anclado a la derecha (spec 050) ──────────
+    if (showDockedAssistant) {
+        NoteEditorDockedAiPanel(
+            aiViewModel = aiViewModel,
+            chatHistoryViewModel = chatHistoryViewModel,
+            noteId = noteId,
+            selectedText = selectedRangeText(contentValue.text, aiSelectionStart, aiSelectionEnd),
+            onClose = { showDockedAssistant = false },
+            onInsert = { text -> aiViewModel.requestInsert(text) },
+            onNavigateToSettings = {}
+        )
+    }
 
     }
 }
