@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -93,6 +95,14 @@ enum class EditorToolbarMode {
 }
 
 /**
+ * Altura máxima de la barra flotante. Sin este límite, `HorizontalFloatingToolbar`
+ * (M3 Expressive) puede inflar su `Row` hasta ocupar todo el espacio disponible,
+ * p. ej. al entrar en modo SEARCH. `requiredHeightIn` (no `heightIn`) porque
+ * `Constraints.constrain` puede elevar el `max` al `minHeight` entrante.
+ */
+val ToolbarMaxHeight = 112.dp
+
+/**
  * Contenedor compacto (móvil): envuelve el contenido en una [HorizontalFloatingToolbar] M3 Expressive.
  * En tablet/PC el contenido se coloca en el TopAppBar vía [EditorToolbarContent].
  */
@@ -144,6 +154,8 @@ fun EditorToolbarContainer(
         expanded = true,
         modifier = modifier
             .fillMaxWidth(0.95f)
+            // requiredHeightIn (no heightIn): no se puede dejar clamp por el incoming.
+            .requiredHeightIn(max = ToolbarMaxHeight)
             .padding(bottom = 8.dp),
         colors = FloatingToolbarDefaults.standardFloatingToolbarColors(),
         contentPadding = FloatingToolbarDefaults.ContentPadding,
@@ -611,7 +623,11 @@ private fun InlineSearchBar(
 ) {
     var showMoreOptions by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 96.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
