@@ -96,3 +96,15 @@ ModelManagerPanel modo FULL_WIDTH:
 - `NavigationRailContent` espera un `NavController`-like de la app principal; reutilizar el patrón
   sin acoplar AiChatScreen al `Navigator` de notas.
 - La tabla de modelos tiene muchas acciones por fila; con `weight` hay que garantizar min widths.
+
+## Enmienda 2026-12-02 (RF-416…RF-418)
+
+- `ui/chat/AssistantRail.kt` → `RailBrand`: se elimina el `Box` + `Icons.Default.AutoAwesome` junto al
+  título; se añade `IconButton(onClick = onToggleExpanded)` tras el título (`weight(1f)` en el texto,
+  botón al final; en rail colapsado queda solo el botón); se quita el `RailNavItem` de
+  colapsar/expandir del pie; no hay funciones puras nuevas ni tests de layout nuevos (cambio puro de
+  composición; los puros de `ChatWindowLayout` siguen vigentes).
+- `ui/chat/DockToRight.kt` (nuevo): `ImageVector` Material Symbols `dock_to_right` (outlined 24dp,
+  `PathFillType.NonZero`, sin dependencias nuevas); contenido accesible `R.string.back`, sin texto
+  visible; sin cadenas nuevas en los 9 locales.
+- Cadena `R.string.back` reutilizada como `contentDescription`; `R.string.nav_home` intacto.

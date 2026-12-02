@@ -154,7 +154,6 @@ sealed class Screen {
                 },
                 onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
-                onNavigateToMain = { context.navigator.onNavigateBack(Screen.MainList) }
             )
         }
     }
@@ -175,7 +174,6 @@ sealed class Screen {
                 onInsert = null,
                 onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
-                onNavigateToMain = { context.navigator.onNavigateBack(Screen.MainList) }
             )
         }
     }
@@ -196,7 +194,6 @@ sealed class Screen {
                 onInsert = null,
                 onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
-                onNavigateToMain = { context.navigator.onNavigateBack(Screen.MainList) }
             )
         }
     }

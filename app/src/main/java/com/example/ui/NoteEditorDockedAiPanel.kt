@@ -73,7 +73,6 @@ fun NoteEditorDockedAiPanel(
                     onInsert = onInsert,
                     onNavigateToChatSearch = {},
                     onNavigateToSettings = onNavigateToSettings,
-                    onNavigateToMain = {},
                     forceCompact = true
                 )
             }

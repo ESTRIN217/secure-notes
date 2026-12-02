@@ -167,3 +167,42 @@ retira. RF-361, RF-365…RF-369 siguen vigentes.
 Ninguna. Decisiones confirmadas por el usuario para la enmienda: enmendar la 046 (no spec nueva),
 modelos como destino de ancho completo tipo llama.cpp (074005), rail con Ajustes y el resto de
 destinos, rail colapsable tipo 074019, y conservar las sugerencias del chat vacío.
+## Enmienda 2026-12-02 (RF-416…RF-422)
+
+Petición directa confirmada por el usuario sobre la cabecera del rail en Media o mayor:
+
+- RF-416: EL SISTEMA no muestra ningún icono junto al título en la cabecera del rail; el título
+  (`app_name`) permanece solo cuando el rail está expandido.
+- RF-417: CUANDO el usuario pulsa el control de colapsar/expandir el rail, EL SISTEMA alterna entre
+  rail expandido y rail de solo iconos conservando el destino activo (RF-371); el control se coloca
+  inmediatamente **después del título** en la cabecera del rail, no en el pie, y está siempre visible
+  también con el rail colapsado.
+- RF-418: EL SISTEMA usa el icono `dock_to_right` (Material Symbols, outlined, 24dp, peso 400;
+  incrustado, sin dependencias nuevas) en ese control, **sin texto visible**; la semántica accesible
+  se conserva con `R.string.back` como `contentDescription`. Sin cadenas nuevas en los 9 locales.
+
+- RF-419: EL SISTEMA no muestra el botón «Volver al inicio» (`R.string.nav_home`) en el pie del rail;
+  se elimina el callback `onNavigateToMain` de `AssistantRail` y `AiChatScreen` (y su cableado en
+  `Screen.kt` / `NoteEditorDockedAiPanel.kt`); `R.string.nav_home` sigue vigente en la navegación
+  principal de la app (`NavigationRailContent`).
+
+- RF-420: MIENTRAS el rail está visible, EL SISTEMA permite hacer scroll de **todo lo que está debajo
+  del título** (destinos, divisor, historial y conversaciones fijadas/recientes) en un único contenedor
+  scrollable; solo la cabecera con el título y el control de colapsar/expandir permanece fija; el
+  orden y la semántica de los destinos (RF-368, RF-378) no cambian.
+
+- RF-421: EL SISTEMA pinta cada conversación del rail con el componente común `ChatSessionCard`
+  (`ui/ChatHistoryScreen.kt`, el mismo de historial/drawer/chat), sustituyendo la fila propia
+  `RailSessionRow`; se conserva `onClick`, `onTogglePin` y se cablean `onRename`/`onDelete` a los
+  mismos diálogos existentes (`showRenameDialog`/`showDeleteDialog`, `chatHistoryViewModel`); sin
+  cadenas nuevas ni dependencias.
+
+- RF-422: EL SISTEMA comparte el **mismo contenido** entre el rail permanente (Media+) y el drawer
+  modal (Compacto): un único `RailContent` (`ui/chat/AssistantRail.kt`) con cabecera + destinos +
+  divisor + historial + conversaciones (`ChatSessionCard`, RF-421); en Compacto el drawer usa ese
+  contenido (`expanded=true`, sheet 320dp) y `ChatHistoryDrawerContent` se retira; el control de
+  cabecera es `dock_to_right` en tablet/PC (`onToggleExpanded`, rail colapsable RF-371) y **`X`**
+  (`R.string.close`) en móvil, donde pulsarlo **cierra el drawer**; en Compacto `Modelos` abre el
+  panel de modelos existente (`showModelPanel`, RF-377) y `Chat` lo cierra; `Búsqueda`, `Ajustes`,
+  `Nuevo chat`, fijar/renombrar/eliminar reutilizan los mismos callbacks y diálogos; sin cadenas
+  nuevas ni dependencias.

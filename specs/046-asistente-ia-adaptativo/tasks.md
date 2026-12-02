@@ -48,3 +48,29 @@ Estado: **implementada y verificada en dispositivo** (2026-11-22)
     actualizadas con el estado real; verificación en dispositivo de rail/breakpoints/tabla pendiente.
 
 **Verificación en dispositivo (2026-11-22)**: completada por el usuario. Pendientes históricos de verificación cerrados.
+
+## Enmienda 2026-12-02
+
+- [x] **T14. Cabecera del rail: sin icono junto al título; toggle `dock_to_right` después del título y sin texto.** RF-416, RF-417, RF-418, RF-371
+  - Hecho cuando: `RailBrand` no pinta `AutoAwesome`; el `IconButton` de colapsar/expandir
+    (`onToggleExpanded`, `DockToRight` incrustado en `ui/chat/DockToRight.kt`, sin dependencias
+    nuevas) va justo después del título, sin etiqueta visible, con `contentDescription = R.string.back`;
+    se quita del pie; sin cadenas nuevas; `compileIndependentDebugKotlin` verde.
+
+- [x] **T15. Eliminar el botón «Volver al inicio» del pie del rail.** RF-419
+  - Hecho cuando: no se pinta `RailNavItem` `nav_home`; `onNavigateToMain` se retira de
+    `AssistantRail`, `AiChatScreen` y sus call sites; sin cadenas nuevas; compile verde.
+
+- [x] **T16. Todo el contenido bajo el título del rail es scrollable.** RF-420
+  - Hecho cuando: destinos + divisor + historial + conversaciones viven en un único `LazyColumn`
+    bajo `RailBrand` (que queda fijo); no solo el historial hace scroll; compile verde; tests
+    `com.example.ui.chat.*` verdes.
+
+- [x] **T17. `RailSessionRow` → `ChatSessionCard`.** RF-421
+  - Hecho cuando: las conversaciones del rail usan `com.example.ui.ChatSessionCard`; `onRename`/
+    `onDelete` reutilizan los diálogos existentes; `RailSessionRow` retirado; compile verde.
+
+- [x] **T18. Unificar contenido drawer↔rail; `dock_to_right`→`X` en móvil.** RF-422
+  - Hecho cuando: `RailContent` compartido; drawer Compacto lo usa; `ChatHistoryDrawerContent` y
+    `drawerSearchQuery` retirados; toggle `Close`+`R.string.close` en móvil / `DockToRight` en
+    tablet-PC; compile verde; tests `com.example.ui.chat.*` verdes.

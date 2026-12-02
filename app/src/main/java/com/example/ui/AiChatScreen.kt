@@ -69,6 +69,7 @@ import com.example.ui.chat.SystemMessageDialog
 import com.example.ui.chat.ToolsSheet
 import com.example.ui.chat.AssistantDestination
 import com.example.ui.chat.AssistantRail
+import com.example.ui.chat.RailContent
 import com.example.ui.chat.chatLayoutMode
 import com.example.ui.chat.ChatWindowLayout
 import com.example.ui.chat.shouldShowAssistantRail
@@ -114,7 +115,6 @@ fun AiChatScreen(
     onInsert: ((String) -> Unit)?,
     onNavigateToChatSearch: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
-    onNavigateToMain: () -> Unit = {},
     /**
      * Spec 050 (RF-409): asistente **embebido** en un panel anclado. Fuerza modo Compacto
      * (`ChatWindowLayout.COMPACT`, sin rail) **independientemente del ancho total de la ventana**;
@@ -193,7 +193,6 @@ fun AiChatScreen(
     var showDeleteDialog by remember { mutableStateOf<ChatSessionWithPreview?>(null) }
     var showRenameDialog by remember { mutableStateOf<ChatSessionWithPreview?>(null) }
     var renameText by remember { mutableStateOf("") }
-    var drawerSearchQuery by remember { mutableStateOf("") }
 
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -694,9 +693,13 @@ fun AiChatScreen(
                 onNewChat = { chatHistoryViewModel.createSession(backend = backend) },
                 onSearch = onNavigateToChatSearch,
                 onSettings = onNavigateToSettings,
-                onNavigateToMain = onNavigateToMain,
                 onNavigateToChat = { id -> viewModel.loadSession(id, 0) },
-                onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) }
+                onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) },
+                onRenameSession = { session ->
+                    renameText = session.title
+                    showRenameDialog = session
+                },
+                onDeleteSession = { session -> showDeleteDialog = session }
             )
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(
@@ -743,26 +746,45 @@ fun AiChatScreen(
                     modifier = Modifier.width(320.dp),
                     drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
                 ) {
-                    ChatHistoryDrawerContent(
+                    // Unificación drawer↔rail: mismo contenido que `AssistantRail`;
+                    // en móvil el toggle `dock_to_right` es `X` y cierra el drawer.
+                    RailContent(
+                        destination = assistantDestination,
+                        expanded = true,
                         sessions = sessions,
-                        drawerSearchQuery = drawerSearchQuery,
-                        onSearchQueryChange = { drawerSearchQuery = it },
-                        onNavigateToSession = { sessionId ->
-                            viewModel.loadSession(sessionId, 0)
+                        activeSessionId = effectiveSessionId,
+                        onDestinationChange = { dest ->
+                            when (dest) {
+                                AssistantDestination.MODELS -> showModelPanel = true
+                                AssistantDestination.CHAT -> showModelPanel = false
+                            }
                             scope.launch { drawerState.close() }
                         },
-                        onCreateSession = {
+                        onToggleExpanded = { scope.launch { drawerState.close() } },
+                        onNewChat = {
                             chatHistoryViewModel.createSession(backend = backend)
                             scope.launch { drawerState.close() }
                         },
-                        onRename = { session ->
+                        onSearch = {
+                            onNavigateToChatSearch()
+                            scope.launch { drawerState.close() }
+                        },
+                        onSettings = {
+                            onNavigateToSettings()
+                            scope.launch { drawerState.close() }
+                        },
+                        onNavigateToChat = { sessionId ->
+                            viewModel.loadSession(sessionId, 0)
+                            scope.launch { drawerState.close() }
+                        },
+                        onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) },
+                        onRenameSession = { session ->
                             renameText = session.title
                             showRenameDialog = session
                         },
-                        onDelete = { showDeleteDialog = it },
-                        onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) },
-                        chatHistoryViewModel = chatHistoryViewModel,
-                        drawerState = { scope.launch { drawerState.close() } }
+                        onDeleteSession = { session -> showDeleteDialog = session },
+                        toggleIcon = Icons.Default.Close,
+                        toggleContentDescription = stringResource(R.string.close)
                     )
                 }
             }
@@ -1566,161 +1588,6 @@ fun NoteAttachmentSheet(
         }
     }
 }
-
-@Composable
-fun ChatHistoryDrawerContent(
-    sessions: List<ChatSessionWithPreview>,
-    drawerSearchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    onNavigateToSession: (Int) -> Unit,
-    onCreateSession: () -> Unit,
-    onRename: (ChatSessionWithPreview) -> Unit,
-    onDelete: (ChatSessionWithPreview) -> Unit,
-    onTogglePin: (ChatSessionWithPreview) -> Unit,
-    chatHistoryViewModel: ChatHistoryViewModel,
-    drawerState: () -> Unit
-) {
-    val filteredSessions = remember(sessions, drawerSearchQuery) {
-        if (drawerSearchQuery.isBlank()) sessions
-        else sessions.filter {
-            it.title.contains(drawerSearchQuery, ignoreCase = true) ||
-            it.previewText?.contains(drawerSearchQuery, ignoreCase = true) == true
-        }
-    }
-    val pinnedSessions = filteredSessions.filter { it.isPinned }
-    val otherSessions = filteredSessions.filter { !it.isPinned }
-
-    Column(modifier = Modifier.fillMaxHeight()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.chat_history_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = { drawerState() }) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-            }
-        }
-
-        OutlinedTextField(
-            value = drawerSearchQuery,
-            onValueChange = { query ->
-                onSearchQueryChange(query)
-                chatHistoryViewModel.setSearchQuery(query)
-            },
-            placeholder = { Text(stringResource(R.string.chat_search_hint)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
-            shape = RoundedCornerShape(24.dp),
-            trailingIcon = {
-              if (drawerSearchQuery.isNotEmpty()) {
-              IconButton(onClick = {
-                chatHistoryViewModel.setSearchQuery("")
-                onSearchQueryChange("")
-            }) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-            } }
-            }
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = onCreateSession,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(R.string.chat_new))
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        if (filteredSessions.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Chat,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        stringResource(R.string.chat_empty_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (pinnedSessions.isNotEmpty()) {
-                    item(key = "pinned_header") {
-                        Text(
-                            stringResource(R.string.chat_pinned_section),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-                        )
-                    }
-                    items(pinnedSessions, key = { "pin_${it.id}" }) { session ->
-                        ChatSessionCard(
-                            session = session,
-                            onClick = { onNavigateToSession(session.id) },
-                            onRename = { onRename(session) },
-                            onDelete = { onDelete(session) },
-                            onTogglePin = { onTogglePin(session) }
-                        )
-                    }
-                }
-
-                if (otherSessions.isNotEmpty()) {
-                    if (pinnedSessions.isNotEmpty()) {
-                        item(key = "divider") {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        }
-                    }
-                    items(otherSessions, key = { "sess_${it.id}" }) { session ->
-                        ChatSessionCard(
-                            session = session,
-                            onClick = { onNavigateToSession(session.id) },
-                            onRename = { onRename(session) },
-                            onDelete = { onDelete(session) },
-                            onTogglePin = { onTogglePin(session) }
-                        )
-                    }
-                }
-
-                item(key = "bottom_spacer") {
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-            }
-        }
-    }
-}
-
 // Claves de `contentType` para los listas del chat. Ints: no asignan por item.
 // T4: ATTACHMENT_CHIP vive ya en `ui/chat/ChatInputState.kt`, su única declaración (RF-39).
 private const val USER_TURN = 1

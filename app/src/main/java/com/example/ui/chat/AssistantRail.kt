@@ -21,11 +21,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.ChatSessionWithPreview
+import com.example.ui.ChatSessionCard
 
 /**
  * Rail lateral del asistente en Media+ (spec 046 enmienda, RF-370/RF-371/RF-378):
@@ -64,9 +63,10 @@ fun AssistantRail(
     onNewChat: () -> Unit,
     onSearch: () -> Unit,
     onSettings: () -> Unit,
-    onNavigateToMain: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
+    onRenameSession: (ChatSessionWithPreview) -> Unit,
+    onDeleteSession: (ChatSessionWithPreview) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val widthDp = assistantRailWidthDp(expanded)
@@ -76,130 +76,191 @@ fun AssistantRail(
             .fillMaxHeight()
             .width(widthDp.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .padding(vertical = 12.dp, horizontal = if (expanded) 12.dp else 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            RailBrand(expanded = expanded)
-            Spacer(modifier = Modifier.height(16.dp))
+        RailContent(
+            destination = destination,
+            expanded = expanded,
+            sessions = sessions,
+            activeSessionId = activeSessionId,
+            onDestinationChange = onDestinationChange,
+            onToggleExpanded = onToggleExpanded,
+            onNewChat = onNewChat,
+            onSearch = onSearch,
+            onSettings = onSettings,
+            onNavigateToChat = onNavigateToChat,
+            onTogglePin = onTogglePin,
+            onRenameSession = onRenameSession,
+            onDeleteSession = onDeleteSession
+        )
+    }
+}
 
-            RailNavItem(
-                icon = Icons.Default.Add,
-                label = stringResource(R.string.chat_new),
-                selected = false,
-                expanded = expanded,
-                onClick = onNewChat
-            )
-            RailNavItem(
-                icon = Icons.Default.Search,
-                label = stringResource(R.string.chat_search_hint),
-                selected = false,
-                expanded = expanded,
-                onClick = onSearch
-            )
-            RailNavItem(
-                icon = Icons.AutoMirrored.Filled.Chat,
-                label = stringResource(R.string.nav_chats),
-                selected = destination == AssistantDestination.CHAT,
-                expanded = expanded,
-                onClick = { onDestinationChange(AssistantDestination.CHAT) }
-            )
-            RailNavItem(
-                icon = Icons.Default.Memory,
-                label = stringResource(R.string.models_panel_title),
-                selected = destination == AssistantDestination.MODELS,
-                expanded = expanded,
-                onClick = { onDestinationChange(AssistantDestination.MODELS) }
-            )
-            RailNavItem(
-                icon = Icons.Default.Settings,
-                label = stringResource(R.string.nav_settings),
-                selected = false,
-                expanded = expanded,
-                onClick = onSettings
-            )
+/**
+ * Contenido compartido del rail y del drawer (unificación): cabecera + todo lo scrollable.
+ * El `toggleIcon`/`toggleContentDescription` difiere: `dock_to_right` en tablet/PC, `X` en móvil (drawer).
+ */
+@Composable
+fun RailContent(
+    destination: AssistantDestination,
+    expanded: Boolean,
+    sessions: List<ChatSessionWithPreview>,
+    activeSessionId: Int,
+    onDestinationChange: (AssistantDestination) -> Unit,
+    onToggleExpanded: () -> Unit,
+    onNewChat: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
+    onNavigateToChat: (Int) -> Unit,
+    onTogglePin: (ChatSessionWithPreview) -> Unit,
+    onRenameSession: (ChatSessionWithPreview) -> Unit,
+    onDeleteSession: (ChatSessionWithPreview) -> Unit,
+    toggleIcon: ImageVector = DockToRight,
+    toggleContentDescription: String = stringResource(R.string.back),
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxHeight()
+            .padding(vertical = 12.dp, horizontal = if (expanded) 12.dp else 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        RailBrand(
+            expanded = expanded,
+            onToggleExpanded = onToggleExpanded,
+            toggleIcon = toggleIcon,
+            toggleContentDescription = toggleContentDescription
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        RailScrollableContent(
+            destination = destination,
+            expanded = expanded,
+            sessions = sessions,
+            onDestinationChange = onDestinationChange,
+            onNewChat = onNewChat,
+            onSearch = onSearch,
+            onSettings = onSettings,
+            onNavigateToChat = onNavigateToChat,
+            onTogglePin = onTogglePin,
+            onRenameSession = onRenameSession,
+            onDeleteSession = onDeleteSession,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
 
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(if (expanded) 1f else 0.8f)
-                    .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (expanded) {
-                Text(
-                    text = stringResource(R.string.chat_history_title),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
-            val pinned = sessions.filter { it.isPinned }
-            val others = sessions.filterNot { it.isPinned }
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                items(pinned + others, key = { "rail_${it.id}" }) { session ->
-                    RailSessionRow(
-                        session = session,
-                        selected = session.id == activeSessionId,
-                        expanded = expanded,
-                        onClick = { onNavigateToChat(session.id) },
-                        onTogglePin = { onTogglePin(session) }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-            RailNavItem(
-                icon = if (expanded) Icons.AutoMirrored.Filled.ArrowBack else Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                label = stringResource(R.string.nav_home),
-                selected = false,
-                expanded = expanded,
-                onClick = onNavigateToMain
-            )
-            RailNavItem(
-                icon = if (expanded) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                label = stringResource(R.string.back),
-                selected = false,
-                expanded = expanded,
-                onClick = onToggleExpanded
+/**
+ * Todo lo que va debajo del título, scrollable (no solo el historial):
+ * destinos + divisor + conversaciones fijadas/recientes en un único `LazyColumn`.
+ */
+@Composable
+private fun RailScrollableContent(
+    destination: AssistantDestination,
+    expanded: Boolean,
+    sessions: List<ChatSessionWithPreview>,
+    onDestinationChange: (AssistantDestination) -> Unit,
+    onNewChat: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
+    onNavigateToChat: (Int) -> Unit,
+    onTogglePin: (ChatSessionWithPreview) -> Unit,
+    onRenameSession: (ChatSessionWithPreview) -> Unit,
+    onDeleteSession: (ChatSessionWithPreview) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val pinned = sessions.filter { it.isPinned }
+    val others = sessions.filterNot { it.isPinned }
+    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        item(key = "rail_destinations") {
+            RailDestinations(destination, expanded, onDestinationChange, onNewChat, onSearch, onSettings)
+        }
+        item(key = "rail_divider") { RailDivider(expanded) }
+        if (expanded) {
+            item(key = "rail_history_title") { RailHistoryTitle() }
+        }
+        items(pinned + others, key = { "rail_${it.id}" }) { session ->
+            ChatSessionCard(
+                session = session,
+                onClick = { onNavigateToChat(session.id) },
+                onRename = { onRenameSession(session) },
+                onDelete = { onDeleteSession(session) },
+                onTogglePin = { onTogglePin(session) }
             )
         }
     }
 }
 
 @Composable
-private fun RailBrand(expanded: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun RailDestinations(
+    destination: AssistantDestination,
+    expanded: Boolean,
+    onDestinationChange: (AssistantDestination) -> Unit,
+    onNewChat: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        RailNavItem(icon = Icons.Default.Add, label = stringResource(R.string.chat_new),
+            selected = false, expanded = expanded, onClick = onNewChat)
+        RailNavItem(icon = Icons.Default.Search, label = stringResource(R.string.chat_search_hint),
+            selected = false, expanded = expanded, onClick = onSearch)
+        RailNavItem(icon = Icons.AutoMirrored.Filled.Chat, label = stringResource(R.string.nav_chats),
+            selected = destination == AssistantDestination.CHAT, expanded = expanded,
+            onClick = { onDestinationChange(AssistantDestination.CHAT) })
+        RailNavItem(icon = Icons.Default.Memory, label = stringResource(R.string.models_panel_title),
+            selected = destination == AssistantDestination.MODELS, expanded = expanded,
+            onClick = { onDestinationChange(AssistantDestination.MODELS) })
+        RailNavItem(icon = Icons.Default.Settings, label = stringResource(R.string.nav_settings),
+            selected = false, expanded = expanded, onClick = onSettings)
+    }
+}
+
+@Composable
+private fun RailDivider(expanded: Boolean) {
+    Column {
+        Spacer(modifier = Modifier.height(6.dp))
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
-                .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+                .fillMaxWidth(if (expanded) 1f else 0.8f)
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant)
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun RailHistoryTitle() {
+    Text(
+        text = stringResource(R.string.chat_history_title),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun RailBrand(
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    toggleIcon: ImageVector,
+    toggleContentDescription: String
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         if (expanded) {
-            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        IconButton(onClick = onToggleExpanded) {
+            Icon(
+                imageVector = toggleIcon,
+                contentDescription = toggleContentDescription,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -250,51 +311,3 @@ private fun RailNavItem(
     }
 }
 
-@Composable
-private fun RailSessionRow(
-    session: ChatSessionWithPreview,
-    selected: Boolean,
-    expanded: Boolean,
-    onClick: () -> Unit,
-    onTogglePin: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(44.dp)
-            .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                RoundedCornerShape(10.dp)
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { this.selected = selected }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = if (session.isPinned) Icons.Default.PushPin else Icons.AutoMirrored.Filled.Chat,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp)
-        )
-        if (expanded) {
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = session.title,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = if (session.isPinned) Icons.Default.PushPin else Icons.Default.PushPin,
-                contentDescription = stringResource(R.string.chat_pin),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(16.dp)
-                    .clickable(onClick = onTogglePin)
-            )
-        }
-    }
-}
