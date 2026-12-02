@@ -1839,17 +1839,18 @@ fun NoteEditorScreen(
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
             ) {
-                OutlinedTextField(
+                TextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(stringResource(id = R.string.label_title)) },
+                    placeholder = { Text(stringResource(id = R.string.label_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    textStyle = MaterialTheme.typography.titleLarge,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("note_title_input"),
                     shape = RoundedCornerShape(15.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
                         focusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
                     )

@@ -411,16 +411,15 @@ fun MainListScreen(
                                             else -> {
                                                 Surface(
                                                     modifier = Modifier
-                                                        .height(48.dp)
+                                                        .height(52.dp)
                                                         .testTag("search_field"),
-                                                    shape = RoundedCornerShape(12.dp),
-                                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.15f),
-                                                    border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant)
+                                                    shape = RoundedCornerShape(50),
+                                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
                                                 ) {
                                                     Row(
                                                         modifier = Modifier
                                                             .fillMaxSize()
-                                                            .padding(horizontal = 4.dp),
+                                                            .padding(horizontal = 16.dp),
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
                                                         IconButton(
@@ -430,7 +429,8 @@ fun MainListScreen(
                                                             Icon(
                                                                 imageVector = Icons.Default.Search,
                                                                 contentDescription = stringResource(R.string.search_icon),
-                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.size(22.dp)
                                                             )
                                                         }
                                                         Text(
@@ -438,8 +438,8 @@ fun MainListScreen(
                                                             modifier = Modifier
                                                                 .weight(1f)
                                                                 .clickable { onNavigateToSearch() },
-                                                            style = MaterialTheme.typography.bodyMedium,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                                            fontSize = 15.5.sp,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                         IconButton(
                                                             onClick = {
