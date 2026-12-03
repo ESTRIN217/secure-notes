@@ -2487,7 +2487,6 @@ fun NoteEditorScreen(
             selectedText = selectedRangeText(contentValue.text, aiSelectionStart, aiSelectionEnd),
             onClose = { showDockedAssistant = false },
             onInsert = { text -> aiViewModel.requestInsert(text) },
-            onNavigateToSettings = {}
         )
     }
 

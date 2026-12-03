@@ -79,3 +79,7 @@ Estado: **implementada y verificada en dispositivo** (2026-11-22)
   - Hecho cuando: `AssistantDestination.SEARCH`; Búsqueda→`onDestinationChange(SEARCH)`; `ChatSearchScreen`
     reusado; `Screen.ChatSearch`/`onNavigateToChatSearch` retirados; `X`(close)→CHAT; `Scaffold`
     `topBar`(wide)/`bottomBar`(compact); compile verde; tests verdes.
+
+- [x] **T20. `AssistantDestination.SETTINGS` (`AiSettingsScreen`); ocultar lista de modelos.** RF-424
+  - Hecho cuando: Ajustes→`onDestinationChange(SETTINGS)`; `AiSettingsScreen` renderizado; 
+    `onSettings`/`onNavigateToSettings` retirados; `ModelOptionsList` oculto/retirado; `MODELS` intacto; compile+tests verdes.

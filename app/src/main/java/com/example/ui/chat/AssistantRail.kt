@@ -61,7 +61,6 @@ fun AssistantRail(
     onDestinationChange: (AssistantDestination) -> Unit,
     onToggleExpanded: () -> Unit,
     onNewChat: () -> Unit,
-    onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
@@ -83,7 +82,6 @@ fun AssistantRail(
             onDestinationChange = onDestinationChange,
             onToggleExpanded = onToggleExpanded,
             onNewChat = onNewChat,
-            onSettings = onSettings,
             onNavigateToChat = onNavigateToChat,
             onTogglePin = onTogglePin,
             onRenameSession = onRenameSession,
@@ -105,7 +103,6 @@ fun RailContent(
     onDestinationChange: (AssistantDestination) -> Unit,
     onToggleExpanded: () -> Unit,
     onNewChat: () -> Unit,
-    onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
@@ -127,19 +124,21 @@ fun RailContent(
             toggleContentDescription = toggleContentDescription
         )
         Spacer(modifier = Modifier.height(16.dp))
-        RailScrollableContent(
-            destination = destination,
-            expanded = expanded,
-            sessions = sessions,
-            onDestinationChange = onDestinationChange,
-            onNewChat = onNewChat,
-            onSettings = onSettings,
-            onNavigateToChat = onNavigateToChat,
-            onTogglePin = onTogglePin,
-            onRenameSession = onRenameSession,
-            onDeleteSession = onDeleteSession,
-            modifier = Modifier.weight(1f)
-        )
+        // Colapsado (solo iconos): se oculta todo lo que va bajo el título.
+        if (expanded) {
+            RailScrollableContent(
+                destination = destination,
+                expanded = expanded,
+                sessions = sessions,
+                onDestinationChange = onDestinationChange,
+                onNewChat = onNewChat,
+                onNavigateToChat = onNavigateToChat,
+                onTogglePin = onTogglePin,
+                onRenameSession = onRenameSession,
+                onDeleteSession = onDeleteSession,
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }
 
@@ -154,7 +153,6 @@ private fun RailScrollableContent(
     sessions: List<ChatSessionWithPreview>,
     onDestinationChange: (AssistantDestination) -> Unit,
     onNewChat: () -> Unit,
-    onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
@@ -165,7 +163,7 @@ private fun RailScrollableContent(
     val others = sessions.filterNot { it.isPinned }
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item(key = "rail_destinations") {
-            RailDestinations(destination, expanded, onDestinationChange, onNewChat, onSettings)
+            RailDestinations(destination, expanded, onDestinationChange, onNewChat)
         }
         item(key = "rail_divider") { RailDivider(expanded) }
         if (expanded) {
@@ -188,8 +186,7 @@ private fun RailDestinations(
     destination: AssistantDestination,
     expanded: Boolean,
     onDestinationChange: (AssistantDestination) -> Unit,
-    onNewChat: () -> Unit,
-    onSettings: () -> Unit
+    onNewChat: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         RailNavItem(icon = Icons.Default.Add, label = stringResource(R.string.chat_new),
@@ -204,7 +201,8 @@ private fun RailDestinations(
             selected = destination == AssistantDestination.MODELS, expanded = expanded,
             onClick = { onDestinationChange(AssistantDestination.MODELS) })
         RailNavItem(icon = Icons.Default.Settings, label = stringResource(R.string.nav_settings),
-            selected = false, expanded = expanded, onClick = onSettings)
+            selected = destination == AssistantDestination.SETTINGS, expanded = expanded,
+            onClick = { onDestinationChange(AssistantDestination.SETTINGS) })
     }
 }
 

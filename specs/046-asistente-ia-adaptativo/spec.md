@@ -134,8 +134,10 @@ retira. RF-361, RF-365…RF-369 siguen vigentes.
 - RF-370: MIENTRAS la ventana es Media o mayor, EL SISTEMA muestra un **rail lateral permanente** en
   el asistente de IA, con los destinos Nuevo chat, Búsqueda, Modelos, Ajustes y el resto de destinos
   de la app, más las conversaciones recientes y fijadas.
-- RF-371: EL SISTEMA permite **colapsar el rail** a una versión de solo iconos en Media o mayor, y
-  conserva el destino activo y su selección al colapsar/expandir.
+- RF-371: EL SISTEMA permite **colapsar el rail** en Media o mayor, y conserva el destino
+  activo y su selección al colapsar/expandir. **Ajuste 2026-12-03**: al colapsar,
+  `RailScrollableContent` se **oculta** por completo (queda solo la cabecera `RailBrand` con el
+  control `dock_to_right`); no se muestran destinos ni conversaciones en modo colapsado.
 - RF-372: CUANDO el usuario selecciona **Modelos** en el rail en Media o mayor, EL SISTEMA muestra la
   gestión de modelos como **destino del área principal a ancho completo**, sustituyendo al chat, con
   la tabla Model/Contexto/Estado/Acciones legible y sin columnas partidas.
@@ -167,7 +169,7 @@ retira. RF-361, RF-365…RF-369 siguen vigentes.
 Ninguna. Decisiones confirmadas por el usuario para la enmienda: enmendar la 046 (no spec nueva),
 modelos como destino de ancho completo tipo llama.cpp (074005), rail con Ajustes y el resto de
 destinos, rail colapsable tipo 074019, y conservar las sugerencias del chat vacío.
-## Enmienda 2026-12-02 (RF-416…RF-423)
+## Enmienda 2026-12-02 (RF-416…RF-424)
 
 Petición directa confirmada por el usuario sobre la cabecera del rail en Media o mayor:
 
@@ -217,3 +219,15 @@ Petición directa confirmada por el usuario sobre la cabecera del rail en Media 
   `isLargeScreenWidth(600)`, `compact` fuerza abajo); arriba con `Modifier.statusBarsPadding()`; sin cadenas nuevas ni dependencias; nota:
   spec 046 §Fuera de alcance «`ChatSearchScreen`, salvo decisión explícita…» queda superada por esta
   enmienda (decisión explícita del usuario).
+
+- RF-424: EL SISTEMA convierte los ajustes del asistente en un destino, `AssistantDestination.SETTINGS`,
+  **como Modelos/Búsqueda**: la entrada **Ajustes** del rail y del drawer pasa a
+  `onDestinationChange(SETTINGS)`; se renderiza `AiSettingsScreen` (`ui/settings`, `aiViewModel`) en el
+  área principal en Media+ y, en Compacto, dentro del drawer; se retira `onSettings`/`onNavigateToSettings`
+  (y su cableado `launchSettings(SettingsDestination.AI)`, `NoteEditorDockedAiPanel.onNavigateToSettings`)
+  — no se abre la pantalla de ajustes externa; `AssistantDestination.MODELS` se conserva; sin cadenas
+  nuevas. **Ocultando la lista de modelos en el asistente/en ajustes**: en `AiSettingsScreen`,
+  `onDeviceModelsSection` ya no renderiza `ModelOptionsList` (ni `ModelOptionRow`; se conserva
+  `SettingsSectionHeader(ai_ondevice_models)` + `SelectedModelPanel` del modelo seleccionado; `totalCount`
+  ajustado); `ModelOptionsList`/`ModelOptionRow` retirados; `recommendedModels`/`bestModel` ya no se
+  consumen; `AssistantDestination.MODELS` (`ModelManagerPanel`) sigue disponible por separado.

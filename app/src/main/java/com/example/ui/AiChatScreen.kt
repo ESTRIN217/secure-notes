@@ -69,6 +69,7 @@ import com.example.ui.chat.SystemMessageDialog
 import com.example.ui.chat.ToolsSheet
 import com.example.ui.chat.AssistantDestination
 import com.example.ui.chat.AssistantRail
+import com.example.ui.settings.AiSettingsScreen
 import com.example.ui.chat.RailContent
 import com.example.ui.chat.chatLayoutMode
 import com.example.ui.chat.ChatWindowLayout
@@ -113,7 +114,6 @@ fun AiChatScreen(
     selectedText: String,
     onBack: () -> Unit,
     onInsert: ((String) -> Unit)?,
-    onNavigateToSettings: () -> Unit = {},
     /**
      * Spec 050 (RF-409): asistente **embebido** en un panel anclado. Fuerza modo Compacto
      * (`ChatWindowLayout.COMPACT`, sin rail) **independientemente del ancho total de la ventana**;
@@ -244,6 +244,13 @@ fun AiChatScreen(
     // Spec 038 (RF-273/RF-275): salir de una sesión sin turnos ni draft ni adjuntos la borra
     // (silenciosamente, cascada incluida). Con draft pendiente o con turnos se conserva.
     BackHandler(enabled = !drawerState.isOpen) {
+        // Atrás en ajustes o búsqueda del asistente: volver a chats, sin salir de la pantalla.
+        if (assistantDestination == AssistantDestination.SETTINGS ||
+            assistantDestination == AssistantDestination.SEARCH
+        ) {
+            assistantDestination = AssistantDestination.CHAT
+            return@BackHandler
+        }
         val draft = effectiveText(inputText, editingMessage)
         val discard = shouldDiscardChatSession(
             turnsCount = conversationHistory.size,
@@ -324,6 +331,19 @@ fun AiChatScreen(
     }
 
     val showRailForInput = shouldShowAssistantRail(chatLayout)
+    @Composable
+    fun AssistantSettingsContent() {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                title = { Text(stringResource(R.string.nav_settings)) },
+                modifier = Modifier.statusBarsPadding()
+            )
+            Box(modifier = Modifier.weight(1f)) {
+                AiSettingsScreen(aiViewModel = viewModel, hideModelsList = true)
+            }
+        }
+    }
+
     @Composable
     fun AssistantSearchContent(compact: Boolean, closeDrawer: (() -> Unit)?) {
         ChatSearchScreen(
@@ -707,7 +727,6 @@ fun AiChatScreen(
                 onDestinationChange = { assistantDestination = it },
                 onToggleExpanded = { railExpanded = !railExpanded },
                 onNewChat = { chatHistoryViewModel.createSession(backend = backend) },
-                onSettings = onNavigateToSettings,
                 onNavigateToChat = { id -> viewModel.loadSession(id, 0) },
                 onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) },
                 onRenameSession = { session ->
@@ -731,6 +750,7 @@ fun AiChatScreen(
                 when (destination) {
                     AssistantDestination.CHAT -> ConversationPane(showHistoryNav = false)
                     AssistantDestination.SEARCH -> AssistantSearchContent(compact = false, closeDrawer = null)
+                    AssistantDestination.SETTINGS -> AssistantSettingsContent()
                     AssistantDestination.MODELS -> {
                         if (infoModel != null) {
                             ModelInfoContent(infoModel!!)
@@ -774,16 +794,13 @@ fun AiChatScreen(
                                 AssistantDestination.MODELS -> showModelPanel = true
                                 AssistantDestination.CHAT -> showModelPanel = false
                                 AssistantDestination.SEARCH -> assistantDestination = AssistantDestination.SEARCH
+                                AssistantDestination.SETTINGS -> assistantDestination = AssistantDestination.SETTINGS
                             }
                             scope.launch { drawerState.close() }
                         },
                         onToggleExpanded = { scope.launch { drawerState.close() } },
                         onNewChat = {
                             chatHistoryViewModel.createSession(backend = backend)
-                            scope.launch { drawerState.close() }
-                        },
-                        onSettings = {
-                            onNavigateToSettings()
                             scope.launch { drawerState.close() }
                         },
                         onNavigateToChat = { sessionId ->
@@ -802,10 +819,11 @@ fun AiChatScreen(
                 }
             }
         ) {
-            if (assistantDestination == AssistantDestination.SEARCH) {
-                AssistantSearchContent(compact = true, closeDrawer = { scope.launch { drawerState.close() } })
-            } else {
-                ConversationPane(showHistoryNav = true)
+            when (assistantDestination) {
+                AssistantDestination.SEARCH ->
+                    AssistantSearchContent(compact = true, closeDrawer = { scope.launch { drawerState.close() } })
+                AssistantDestination.SETTINGS -> AssistantSettingsContent()
+                else -> ConversationPane(showHistoryNav = true)
             }
         }
     }

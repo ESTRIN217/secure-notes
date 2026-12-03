@@ -152,7 +152,6 @@ sealed class Screen {
                     context.aiViewModel.requestInsert(text)
                     context.navigator.onNavigateBack(Screen.NoteEditor(noteId))
                 },
-                onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
     }
@@ -171,7 +170,6 @@ sealed class Screen {
                 selectedText = "",
                 onBack = { context.navigator.onNavigateBack(Screen.ChatHistory) },
                 onInsert = null,
-                onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
     }
@@ -190,7 +188,6 @@ sealed class Screen {
                 selectedText = "",
                 onBack = { context.navigator.onNavigateBack(Screen.MainList) },
                 onInsert = null,
-                onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
     }

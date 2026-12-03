@@ -79,7 +79,8 @@ fun ChatSearchScreen(
                     onClear = onClear,
                     onClose = onClose,
                     focusRequester = focusRequester,
-                    modifier = baseModifier
+                    // Sube y se coloca encima del teclado (IME).
+                    modifier = Modifier.imePadding().then(baseModifier)
                 )
             }
         }

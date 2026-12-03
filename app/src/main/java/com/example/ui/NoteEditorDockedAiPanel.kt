@@ -48,7 +48,6 @@ fun NoteEditorDockedAiPanel(
     selectedText: String,
     onClose: () -> Unit,
     onInsert: (String) -> Unit,
-    onNavigateToSettings: () -> Unit = {}
 ) {
     // Mantiene el modelo de IA vivo mientras el panel está visible y lo suelta al cerrar (RF-411).
     AiSurfaceLifecycle(aiViewModel)
@@ -71,7 +70,6 @@ fun NoteEditorDockedAiPanel(
                     selectedText = selectedText,
                     onBack = onClose,
                     onInsert = onInsert,
-                    onNavigateToSettings = onNavigateToSettings,
                     forceCompact = true
                 )
             }

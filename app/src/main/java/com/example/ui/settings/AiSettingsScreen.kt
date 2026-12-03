@@ -33,7 +33,7 @@ import com.example.ui.viewmodel.ConnectionState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AiSettingsScreen(aiViewModel: AiViewModel) {
+fun AiSettingsScreen(aiViewModel: AiViewModel, hideModelsList: Boolean = false) {
     val aiEnabled by aiViewModel.aiEnabled.collectAsStateWithLifecycle()
     val aiBackend by aiViewModel.backend.collectAsStateWithLifecycle()
     val aiEndpointUrl by aiViewModel.endpointUrl.collectAsStateWithLifecycle()
@@ -104,7 +104,8 @@ fun AiSettingsScreen(aiViewModel: AiViewModel) {
                         aiViewModel = aiViewModel,
                         models = recommendedModels,
                         bestModelId = bestModel?.id,
-                        deviceInfo = deviceInfo
+                        deviceInfo = deviceInfo,
+                        hideModelsList = hideModelsList
                     )
                 }
 
@@ -436,7 +437,8 @@ private fun LazyListScope.onDeviceModelsSection(
     aiViewModel: AiViewModel,
     models: List<OnDeviceModel>,
     bestModelId: String?,
-    deviceInfo: DeviceInfo
+    deviceInfo: DeviceInfo,
+    hideModelsList: Boolean = false
 ) {
     item {
         val selected by aiViewModel.selectedOnDeviceModel.collectAsStateWithLifecycle()
@@ -448,7 +450,8 @@ private fun LazyListScope.onDeviceModelsSection(
 
         SettingsSectionHeader(title = stringResource(R.string.ai_ondevice_models))
         val panelCount = if (selected != null) 1 else 0
-        val totalCount = panelCount + models.size
+        // Lista de modelos oculta SOLO si `hideModelsList` (abierto desde el asistente IA); se conserva `SelectedModelPanel`.
+        val totalCount = panelCount + if (hideModelsList) 0 else models.size
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             selected?.let { model ->
                 SettingsGroupedCard(index = 0, count = totalCount) {
@@ -466,20 +469,123 @@ private fun LazyListScope.onDeviceModelsSection(
                     )
                 }
             }
-            ModelOptionsList(
-                models = models,
-                bestModelId = bestModelId,
-                selectedModelId = selected?.id,
-                availableRamMb = deviceInfo.availableRamMb,
-                firstIndex = panelCount,
-                count = totalCount,
-                onSelect = { aiViewModel.selectOnDeviceModel(it) },
-                isDownloaded = { it.id in downloadedIds }
+            if (!hideModelsList) {
+                ModelOptionsList(
+                    models = models,
+                    bestModelId = bestModelId,
+                    selectedModelId = selected?.id,
+                    availableRamMb = deviceInfo.availableRamMb,
+                    firstIndex = panelCount,
+                    count = totalCount,
+                    onSelect = { aiViewModel.selectOnDeviceModel(it) },
+                    isDownloaded = { it.id in downloadedIds }
+                )
+            }
+        }
+    }
+}
+
+/** Opciones de modelo: cada fila es su propia Surface con la esquina agrupada que le toca. */
+@Composable
+private fun ModelOptionsList(
+    models: List<OnDeviceModel>,
+    bestModelId: String?,
+    selectedModelId: String?,
+    availableRamMb: Long,
+    firstIndex: Int,
+    count: Int,
+    onSelect: (OnDeviceModel) -> Unit,
+    isDownloaded: (OnDeviceModel) -> Boolean
+) {
+    if (models.isEmpty()) {
+        Text(
+            text = stringResource(R.string.ai_ondevice_no_compatible),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(16.dp)
+        )
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        models.forEachIndexed { offset, model ->
+            ModelOptionRow(
+                model = model,
+                shape = groupedCardShape(firstIndex + offset, count),
+                isSelected = selectedModelId == model.id,
+                isRecommended = bestModelId == model.id,
+                isDownloaded = isDownloaded(model),
+                isRamRisk = model.minRamMb > availableRamMb,
+                onSelect = { onSelect(model) }
             )
         }
     }
 }
 
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ModelOptionRow(
+    model: OnDeviceModel,
+    shape: RoundedCornerShape,
+    isSelected: Boolean,
+    isRecommended: Boolean,
+    isDownloaded: Boolean,
+    isRamRisk: Boolean,
+    onSelect: () -> Unit
+) {
+    val highlight = isSelected || isRecommended
+    Surface(
+        onClick = onSelect,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(selected = isSelected, onClick = onSelect)
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = model.displayName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal
+                )
+                Text(
+                    text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (isRecommended) {
+                    Text(
+                        text = stringResource(R.string.ai_ondevice_recommended),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
+            if (isDownloaded) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = stringResource(R.string.ai_ondevice_download_complete),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            if (isRamRisk) {
+                Icon(
+                    imageVector = Icons.Default.Warning,
+                    contentDescription = stringResource(R.string.ai_ondevice_oom_warning),
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectedModelPanel(
@@ -800,107 +906,6 @@ private fun ModelStateStatus(model: OnDeviceModel, modelState: ModelState, loade
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-}
-
-/** Opciones de modelo: cada fila es su propia Surface con la esquina agrupada que le toca. */
-@Composable
-private fun ModelOptionsList(
-    models: List<OnDeviceModel>,
-    bestModelId: String?,
-    selectedModelId: String?,
-    availableRamMb: Long,
-    firstIndex: Int,
-    count: Int,
-    onSelect: (OnDeviceModel) -> Unit,
-    isDownloaded: (OnDeviceModel) -> Boolean
-) {
-    if (models.isEmpty()) {
-        Text(
-            text = stringResource(R.string.ai_ondevice_no_compatible),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(16.dp)
-        )
-        return
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        models.forEachIndexed { offset, model ->
-            ModelOptionRow(
-                model = model,
-                shape = groupedCardShape(firstIndex + offset, count),
-                isSelected = selectedModelId == model.id,
-                isRecommended = bestModelId == model.id,
-                isDownloaded = isDownloaded(model),
-                isRamRisk = model.minRamMb > availableRamMb,
-                onSelect = { onSelect(model) }
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ModelOptionRow(
-    model: OnDeviceModel,
-    shape: RoundedCornerShape,
-    isSelected: Boolean,
-    isRecommended: Boolean,
-    isDownloaded: Boolean,
-    isRamRisk: Boolean,
-    onSelect: () -> Unit
-) {
-    val highlight = isSelected || isRecommended
-    Surface(
-        onClick = onSelect,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(selected = isSelected, onClick = onSelect)
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = model.displayName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal
-                )
-                Text(
-                    text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (isRecommended) {
-                    Text(
-                        text = stringResource(R.string.ai_ondevice_recommended),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                }
-            }
-            if (isDownloaded) {
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = stringResource(R.string.ai_ondevice_download_complete),
-                    tint = MaterialTheme.colorScheme.tertiary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-            }
-            if (isRamRisk) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = stringResource(R.string.ai_ondevice_oom_warning),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
-    }
 }
 
 private fun openExternalUrl(context: Context, url: String) {
