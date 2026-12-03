@@ -74,3 +74,8 @@ Estado: **implementada y verificada en dispositivo** (2026-11-22)
   - Hecho cuando: `RailContent` compartido; drawer Compacto lo usa; `ChatHistoryDrawerContent` y
     `drawerSearchQuery` retirados; toggle `Close`+`R.string.close` en móvil / `DockToRight` en
     tablet-PC; compile verde; tests `com.example.ui.chat.*` verdes.
+
+- [x] **T19. Búsqueda como `AssistantDestination.SEARCH`; barra+X arriba tablet / abajo móvil.** RF-423
+  - Hecho cuando: `AssistantDestination.SEARCH`; Búsqueda→`onDestinationChange(SEARCH)`; `ChatSearchScreen`
+    reusado; `Screen.ChatSearch`/`onNavigateToChatSearch` retirados; `X`(close)→CHAT; `Scaffold`
+    `topBar`(wide)/`bottomBar`(compact); compile verde; tests verdes.

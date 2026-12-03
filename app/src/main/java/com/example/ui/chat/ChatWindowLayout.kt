@@ -35,7 +35,7 @@ fun usesSecondarySheetForModels(layout: ChatWindowLayout): Boolean =
  * Destino del área principal del asistente en Media+ (spec 046 enmienda, RF-372/RF-373).
  * Puro, sin Android/Compose.
  */
-enum class AssistantDestination { CHAT, MODELS }
+enum class AssistantDestination { CHAT, MODELS, SEARCH }
 
 /** El rail permanente solo existe en Media+ (RF-370/RF-377). */
 fun shouldShowAssistantRail(layout: ChatWindowLayout): Boolean =

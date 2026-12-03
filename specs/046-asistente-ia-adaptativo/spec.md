@@ -167,7 +167,7 @@ retira. RF-361, RF-365…RF-369 siguen vigentes.
 Ninguna. Decisiones confirmadas por el usuario para la enmienda: enmendar la 046 (no spec nueva),
 modelos como destino de ancho completo tipo llama.cpp (074005), rail con Ajustes y el resto de
 destinos, rail colapsable tipo 074019, y conservar las sugerencias del chat vacío.
-## Enmienda 2026-12-02 (RF-416…RF-422)
+## Enmienda 2026-12-02 (RF-416…RF-423)
 
 Petición directa confirmada por el usuario sobre la cabecera del rail en Media o mayor:
 
@@ -206,3 +206,14 @@ Petición directa confirmada por el usuario sobre la cabecera del rail en Media 
   panel de modelos existente (`showModelPanel`, RF-377) y `Chat` lo cierra; `Búsqueda`, `Ajustes`,
   `Nuevo chat`, fijar/renombrar/eliminar reutilizan los mismos callbacks y diálogos; sin cadenas
   nuevas ni dependencias.
+
+- RF-423: EL SISTEMA convierte la búsqueda de conversaciones en un destino del asistente,
+  `AssistantDestination.SEARCH`, **como Modelos** (RF-372/RF-373): la entrada **Búsqueda** del rail y
+  del drawer pasa a `onDestinationChange(SEARCH)`; se renderiza `ChatSearchScreen` en el área
+  principal (rail en Media+) y, en Compacto, dentro del drawer; `Screen.ChatSearch`, `onNavigateToChatSearch`
+  y su `ScreenSaver` se retiran; `onNavigateToChat` carga la conversación y vuelve a `CHAT`; cerrar
+  (`X`, `R.string.close`, `onClose`) vuelve a `CHAT`. En `ChatSearchScreen`, la **barra de búsqueda +
+  `X`(close)** se muestra **arriba** en tablet/PC y **abajo** en móvil (`bottomBar` vs `topBar`;
+  `isLargeScreenWidth(600)`, `compact` fuerza abajo); arriba con `Modifier.statusBarsPadding()`; sin cadenas nuevas ni dependencias; nota:
+  spec 046 §Fuera de alcance «`ChatSearchScreen`, salvo decisión explícita…» queda superada por esta
+  enmienda (decisión explícita del usuario).

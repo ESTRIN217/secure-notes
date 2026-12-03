@@ -5,76 +5,83 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.viewmodel.ChatHistoryViewModel
 
+/**
+ * Búsqueda de conversaciones (spec 046 enmienda: `AssistantDestination.SEARCH`, como Modelos).
+ * La barra de búsqueda + `X` (`close`) van **arriba** en tablet/PC y **abajo** en móvil;
+ * `compact=true` (móvil / `forceCompact`) fuerza `bottomBar`. `onClose` cierra la búsqueda.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatSearchScreen(
     viewModel: ChatHistoryViewModel,
     onNavigateToChat: (Int) -> Unit,
-    onBack: () -> Unit
+    onClose: () -> Unit,
+    compact: Boolean = false
 ) {
-    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
+    val configuration = LocalConfiguration.current
+    val bottomPlacement = compact || !isLargeScreenWidth(configuration.screenWidthDp)
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     DisposableEffect(Unit) {
-        onDispose {
-            viewModel.setSearchQuery("")
-        }
+        onDispose { viewModel.setSearchQuery("") }
     }
+
+    val onQueryChange: (String) -> Unit = {
+        query = it
+        viewModel.setSearchQuery(it)
+    }
+    val onClear: () -> Unit = {
+        query = ""
+        viewModel.setSearchQuery("")
+    }
+    val baseModifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 8.dp)
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = {
-                            query = it
-                            viewModel.setSearchQuery(it)
-                        },
-                        placeholder = { Text(stringResource(R.string.chat_search_hint)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
-                        shape = RoundedCornerShape(24.dp),
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = {
-                                    query = ""
-                                    viewModel.setSearchQuery("")
-                                }) {
-                                    Icon(Icons.Default.Clear, contentDescription = null)
-                                }
-                            }
-                        }
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                }
-            )
+            if (!bottomPlacement) {
+                SearchBarRow(
+                    query = query,
+                    onQueryChange = onQueryChange,
+                    onClear = onClear,
+                    onClose = onClose,
+                    focusRequester = focusRequester,
+                    modifier = Modifier.statusBarsPadding().then(baseModifier)
+                )
+            }
+        },
+        bottomBar = {
+            if (bottomPlacement) {
+                SearchBarRow(
+                    query = query,
+                    onQueryChange = onQueryChange,
+                    onClear = onClear,
+                    onClose = onClose,
+                    focusRequester = focusRequester,
+                    modifier = baseModifier
+                )
+            }
         }
     ) { paddingValues ->
         if (sessions.isEmpty()) {
@@ -108,6 +115,39 @@ fun ChatSearchScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SearchBarRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onClose: () -> Unit,
+    focusRequester: FocusRequester,
+    modifier: Modifier = Modifier
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text(stringResource(R.string.chat_search_hint)) },
+            singleLine = true,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester),
+            shape = RoundedCornerShape(24.dp),
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = onClear) {
+                        Icon(Icons.Default.Clear, contentDescription = null)
+                    }
+                }
+            }
+        )
+        IconButton(onClick = onClose) {
+            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
         }
     }
 }

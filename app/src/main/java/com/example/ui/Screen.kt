@@ -152,7 +152,6 @@ sealed class Screen {
                     context.aiViewModel.requestInsert(text)
                     context.navigator.onNavigateBack(Screen.NoteEditor(noteId))
                 },
-                onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
@@ -172,7 +171,6 @@ sealed class Screen {
                 selectedText = "",
                 onBack = { context.navigator.onNavigateBack(Screen.ChatHistory) },
                 onInsert = null,
-                onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
@@ -192,7 +190,6 @@ sealed class Screen {
                 selectedText = "",
                 onBack = { context.navigator.onNavigateBack(Screen.MainList) },
                 onInsert = null,
-                onNavigateToChatSearch = { context.navigator.onNavigateTo(Screen.ChatSearch) },
                 onNavigateToSettings = { launchSettings(railAppContext, com.example.ui.settings.SettingsDestination.AI) },
             )
         }
@@ -209,17 +206,6 @@ sealed class Screen {
             )
         }
     }
-
-    object ChatSearch : Screen() {
-        @Composable
-        override fun render(context: ScreenContext) {
-            ChatSearchScreen(
-                viewModel = context.chatHistoryViewModel,
-                onNavigateToChat = { sessionId -> context.navigator.onNavigateTo(Screen.AiChatSession(sessionId)) },
-                onBack = { context.navigator.onNavigateBack(Screen.ChatHistory) }
-            )
-        }
-    }
 }
 
 val ScreenSaver = mapSaver(
@@ -233,7 +219,6 @@ val ScreenSaver = mapSaver(
             is Screen.AiChat -> mapOf("route" to "ai_chat", "noteId" to screen.noteId)
             is Screen.AiChatSession -> mapOf("route" to "ai_chat_session", "sessionId" to screen.sessionId)
             is Screen.ChatHistory -> mapOf("route" to "chat_history")
-            is Screen.ChatSearch -> mapOf("route" to "chat_search")
             is Screen.AiChatStandalone -> mapOf("route" to "ai_chat_standalone")
         }
     },
@@ -247,7 +232,6 @@ val ScreenSaver = mapSaver(
             "ai_chat" -> Screen.AiChat((map["noteId"] as? Int) ?: 0)
             "ai_chat_session" -> Screen.AiChatSession((map["sessionId"] as? Int) ?: 0)
             "chat_history" -> Screen.ChatHistory
-            "chat_search" -> Screen.ChatSearch
             "ai_chat_standalone" -> Screen.AiChatStandalone
             else -> Screen.MainList
         }

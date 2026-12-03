@@ -61,7 +61,6 @@ fun AssistantRail(
     onDestinationChange: (AssistantDestination) -> Unit,
     onToggleExpanded: () -> Unit,
     onNewChat: () -> Unit,
-    onSearch: () -> Unit,
     onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
@@ -84,7 +83,6 @@ fun AssistantRail(
             onDestinationChange = onDestinationChange,
             onToggleExpanded = onToggleExpanded,
             onNewChat = onNewChat,
-            onSearch = onSearch,
             onSettings = onSettings,
             onNavigateToChat = onNavigateToChat,
             onTogglePin = onTogglePin,
@@ -107,7 +105,6 @@ fun RailContent(
     onDestinationChange: (AssistantDestination) -> Unit,
     onToggleExpanded: () -> Unit,
     onNewChat: () -> Unit,
-    onSearch: () -> Unit,
     onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
@@ -136,7 +133,6 @@ fun RailContent(
             sessions = sessions,
             onDestinationChange = onDestinationChange,
             onNewChat = onNewChat,
-            onSearch = onSearch,
             onSettings = onSettings,
             onNavigateToChat = onNavigateToChat,
             onTogglePin = onTogglePin,
@@ -158,7 +154,6 @@ private fun RailScrollableContent(
     sessions: List<ChatSessionWithPreview>,
     onDestinationChange: (AssistantDestination) -> Unit,
     onNewChat: () -> Unit,
-    onSearch: () -> Unit,
     onSettings: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
@@ -170,7 +165,7 @@ private fun RailScrollableContent(
     val others = sessions.filterNot { it.isPinned }
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item(key = "rail_destinations") {
-            RailDestinations(destination, expanded, onDestinationChange, onNewChat, onSearch, onSettings)
+            RailDestinations(destination, expanded, onDestinationChange, onNewChat, onSettings)
         }
         item(key = "rail_divider") { RailDivider(expanded) }
         if (expanded) {
@@ -194,14 +189,14 @@ private fun RailDestinations(
     expanded: Boolean,
     onDestinationChange: (AssistantDestination) -> Unit,
     onNewChat: () -> Unit,
-    onSearch: () -> Unit,
     onSettings: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         RailNavItem(icon = Icons.Default.Add, label = stringResource(R.string.chat_new),
             selected = false, expanded = expanded, onClick = onNewChat)
         RailNavItem(icon = Icons.Default.Search, label = stringResource(R.string.chat_search_hint),
-            selected = false, expanded = expanded, onClick = onSearch)
+            selected = destination == AssistantDestination.SEARCH, expanded = expanded,
+            onClick = { onDestinationChange(AssistantDestination.SEARCH) })
         RailNavItem(icon = Icons.AutoMirrored.Filled.Chat, label = stringResource(R.string.nav_chats),
             selected = destination == AssistantDestination.CHAT, expanded = expanded,
             onClick = { onDestinationChange(AssistantDestination.CHAT) })

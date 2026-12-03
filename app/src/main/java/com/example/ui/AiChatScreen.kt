@@ -113,7 +113,6 @@ fun AiChatScreen(
     selectedText: String,
     onBack: () -> Unit,
     onInsert: ((String) -> Unit)?,
-    onNavigateToChatSearch: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     /**
      * Spec 050 (RF-409): asistente **embebido** en un panel anclado. Fuerza modo Compacto
@@ -325,6 +324,23 @@ fun AiChatScreen(
     }
 
     val showRailForInput = shouldShowAssistantRail(chatLayout)
+    @Composable
+    fun AssistantSearchContent(compact: Boolean, closeDrawer: (() -> Unit)?) {
+        ChatSearchScreen(
+            viewModel = chatHistoryViewModel,
+            compact = compact,
+            onClose = {
+                assistantDestination = AssistantDestination.CHAT
+                closeDrawer?.invoke()
+            },
+            onNavigateToChat = { sessionId ->
+                viewModel.loadSession(sessionId, 0)
+                assistantDestination = AssistantDestination.CHAT
+                closeDrawer?.invoke()
+            }
+        )
+    }
+
     @Composable
     fun ConversationPane(showHistoryNav: Boolean) {
         fun shareConversation() {
@@ -691,7 +707,6 @@ fun AiChatScreen(
                 onDestinationChange = { assistantDestination = it },
                 onToggleExpanded = { railExpanded = !railExpanded },
                 onNewChat = { chatHistoryViewModel.createSession(backend = backend) },
-                onSearch = onNavigateToChatSearch,
                 onSettings = onNavigateToSettings,
                 onNavigateToChat = { id -> viewModel.loadSession(id, 0) },
                 onTogglePin = { session -> chatHistoryViewModel.togglePin(session.id, session.isPinned) },
@@ -715,6 +730,7 @@ fun AiChatScreen(
                 ) { destination ->
                 when (destination) {
                     AssistantDestination.CHAT -> ConversationPane(showHistoryNav = false)
+                    AssistantDestination.SEARCH -> AssistantSearchContent(compact = false, closeDrawer = null)
                     AssistantDestination.MODELS -> {
                         if (infoModel != null) {
                             ModelInfoContent(infoModel!!)
@@ -757,16 +773,13 @@ fun AiChatScreen(
                             when (dest) {
                                 AssistantDestination.MODELS -> showModelPanel = true
                                 AssistantDestination.CHAT -> showModelPanel = false
+                                AssistantDestination.SEARCH -> assistantDestination = AssistantDestination.SEARCH
                             }
                             scope.launch { drawerState.close() }
                         },
                         onToggleExpanded = { scope.launch { drawerState.close() } },
                         onNewChat = {
                             chatHistoryViewModel.createSession(backend = backend)
-                            scope.launch { drawerState.close() }
-                        },
-                        onSearch = {
-                            onNavigateToChatSearch()
                             scope.launch { drawerState.close() }
                         },
                         onSettings = {
@@ -789,7 +802,11 @@ fun AiChatScreen(
                 }
             }
         ) {
-            ConversationPane(showHistoryNav = true)
+            if (assistantDestination == AssistantDestination.SEARCH) {
+                AssistantSearchContent(compact = true, closeDrawer = { scope.launch { drawerState.close() } })
+            } else {
+                ConversationPane(showHistoryNav = true)
+            }
         }
     }
 
