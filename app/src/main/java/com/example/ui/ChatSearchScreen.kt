@@ -1,4 +1,5 @@
 package com.example.ui
+import kotlinx.coroutines.launch
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,6 +39,14 @@ fun ChatSearchScreen(
     var query by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val configuration = LocalConfiguration.current
+    val shareScope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    fun shareSession(sessionId: Int) {
+        shareScope.launch {
+            startConversationShare(context, shareScope, viewModel.exportConversation(context, sessionId))
+        }
+    }
     val bottomPlacement = compact || !isLargeScreenWidth(configuration.screenWidthDp)
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -112,7 +121,8 @@ fun ChatSearchScreen(
                         onClick = { onNavigateToChat(session.id) },
                         onRename = {},
                         onDelete = {},
-                        onTogglePin = {}
+                        onTogglePin = {},
+                        onShare = { shareSession(session.id) }
                     )
                 }
             }

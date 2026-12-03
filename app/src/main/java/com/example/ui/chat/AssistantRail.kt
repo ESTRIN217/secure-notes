@@ -65,6 +65,7 @@ fun AssistantRail(
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
     onDeleteSession: (ChatSessionWithPreview) -> Unit,
+    onShareSession: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val widthDp = assistantRailWidthDp(expanded)
@@ -85,7 +86,8 @@ fun AssistantRail(
             onNavigateToChat = onNavigateToChat,
             onTogglePin = onTogglePin,
             onRenameSession = onRenameSession,
-            onDeleteSession = onDeleteSession
+            onDeleteSession = onDeleteSession,
+            onShareSession = onShareSession
         )
     }
 }
@@ -107,6 +109,7 @@ fun RailContent(
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
     onDeleteSession: (ChatSessionWithPreview) -> Unit,
+    onShareSession: (Int) -> Unit = {},
     toggleIcon: ImageVector = DockToRight,
     toggleContentDescription: String = stringResource(R.string.back),
     modifier: Modifier = Modifier
@@ -130,12 +133,14 @@ fun RailContent(
                 destination = destination,
                 expanded = expanded,
                 sessions = sessions,
+                activeSessionId = activeSessionId,
                 onDestinationChange = onDestinationChange,
                 onNewChat = onNewChat,
                 onNavigateToChat = onNavigateToChat,
                 onTogglePin = onTogglePin,
                 onRenameSession = onRenameSession,
                 onDeleteSession = onDeleteSession,
+                onShareSession = onShareSession,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -151,12 +156,14 @@ private fun RailScrollableContent(
     destination: AssistantDestination,
     expanded: Boolean,
     sessions: List<ChatSessionWithPreview>,
+    activeSessionId: Int,
     onDestinationChange: (AssistantDestination) -> Unit,
     onNewChat: () -> Unit,
     onNavigateToChat: (Int) -> Unit,
     onTogglePin: (ChatSessionWithPreview) -> Unit,
     onRenameSession: (ChatSessionWithPreview) -> Unit,
     onDeleteSession: (ChatSessionWithPreview) -> Unit,
+    onShareSession: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val pinned = sessions.filter { it.isPinned }
@@ -175,7 +182,9 @@ private fun RailScrollableContent(
                 onClick = { onNavigateToChat(session.id) },
                 onRename = { onRenameSession(session) },
                 onDelete = { onDeleteSession(session) },
-                onTogglePin = { onTogglePin(session) }
+                onTogglePin = { onTogglePin(session) },
+                onShare = { onShareSession(session.id) },
+                selected = session.id == activeSessionId
             )
         }
     }

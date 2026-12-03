@@ -119,4 +119,37 @@ class ChatHistoryViewModel(
             onResult(session)
         }
     }
+
+    /** Exporta la conversación a un fichero de texto en el almacenamiento externo (compartir). */
+    suspend fun exportConversation(context: android.content.Context, sessionId: Int): String? {
+        val app = getApplication<Application>()
+        val turns = withContext(Dispatchers.IO) { conversationDao.getConversations(sessionId) }
+        if (turns.isEmpty()) return null
+        val sessionTitle = withContext(Dispatchers.IO) { sessionDao.getSession(sessionId) }?.title ?: "chat"
+        val sb = StringBuilder()
+        sb.appendLine("=== $sessionTitle ===")
+        sb.appendLine(app.getString(
+            R.string.chat_export_header,
+            com.example.util.CachedDateFormatters.exportStamp(System.currentTimeMillis())
+        ))
+        sb.appendLine()
+        for (turn in turns) {
+            val time = SimpleDateFormat("dd/MM/yy, hh:mm a", Locale.getDefault()).format(Date(turn.timestamp))
+            val role = if (turn.role == "user") app.getString(R.string.chat_role_you) else app.getString(R.string.ai)
+            val model = turn.modelName?.let { " ($it)" } ?: ""
+            sb.appendLine("[$role$model · $time]")
+            sb.appendLine(turn.content)
+            sb.appendLine()
+        }
+        return try {
+            val fileName = "chat_${sessionTitle.take(30).replace(" ", "_")}_${System.currentTimeMillis()}.txt"
+            val file = java.io.File(context.getExternalFilesDir(null), fileName)
+            file.parentFile?.mkdirs()
+            file.writeText(sb.toString(), java.nio.charset.StandardCharsets.UTF_8)
+            file.absolutePath
+        } catch (e: Exception) {
+            android.util.Log.e("ChatHistoryViewModel", "Export failed", e)
+            null
+        }
+    }
 }

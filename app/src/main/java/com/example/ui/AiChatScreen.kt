@@ -361,22 +361,12 @@ fun AiChatScreen(
         )
     }
 
+    fun shareConversation(sessionId: Int) {
+        startConversationShare(context, scope, viewModel.exportConversation(context, sessionId))
+    }
+
     @Composable
     fun ConversationPane(showHistoryNav: Boolean) {
-        fun shareConversation() {
-            val path = viewModel.exportConversation(context, effectiveSessionId) ?: return
-            scope.launch {
-                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(
-                        android.content.Intent.EXTRA_STREAM,
-                        androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", java.io.File(path))
-                    )
-                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                context.startActivity(android.content.Intent.createChooser(sendIntent, context.getString(R.string.chat_export)))
-            }
-        }
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
               modifier = Modifier
@@ -390,7 +380,7 @@ fun AiChatScreen(
                         onClose = onBack,
                         onHistory = { scope.launch { drawerState.open() } },
                         historyEnabled = showHistoryNav,
-                        onShare = { shareConversation() },
+                        onShare = { shareConversation(effectiveSessionId) },
                         shareEnabled = effectiveSessionId > 0 && conversationHistory.isNotEmpty()
                     )
                 } else {
@@ -413,7 +403,7 @@ fun AiChatScreen(
                         },
                         actions = {
                             if (effectiveSessionId > 0 && conversationHistory.isNotEmpty()) {
-                                IconButton(onClick = { shareConversation() }) {
+                                IconButton(onClick = { shareConversation(effectiveSessionId) }) {
                                     Icon(Icons.Default.Share, contentDescription = stringResource(R.string.chat_export))
                                 }
                             }
@@ -733,7 +723,8 @@ fun AiChatScreen(
                     renameText = session.title
                     showRenameDialog = session
                 },
-                onDeleteSession = { session -> showDeleteDialog = session }
+                onDeleteSession = { session -> showDeleteDialog = session },
+                onShareSession = { sessionId -> shareConversation(sessionId) }
             )
             Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 AnimatedContent(

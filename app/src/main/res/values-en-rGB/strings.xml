@@ -1183,4 +1183,5 @@ What would you like to do?</string>
     <string name="update_status_update_available">An update is available</string>
     <string name="settings_changelog">Changelog</string>
     <string name="update_share_title">Share app</string>
+    <string name="chat_share_conversation">Share conversation</string>
 </resources>

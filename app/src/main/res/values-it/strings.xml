@@ -1120,4 +1120,5 @@ Cosa vuoi fare?</string>
     <string name="update_status_update_available">È disponibile un aggiornamento</string>
     <string name="settings_changelog">Registro delle modifiche</string>
     <string name="update_share_title">Condividi applicazione</string>
+    <string name="chat_share_conversation">Condividi conversazione</string>
 </resources>

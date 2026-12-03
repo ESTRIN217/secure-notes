@@ -1120,4 +1120,5 @@ Diferencia: %3$s
     <string name="update_status_update_available">Hay una actualización disponible</string>
     <string name="settings_changelog">Registro de cambios</string>
     <string name="update_share_title">Compartir aplicación</string>
+    <string name="chat_share_conversation">Compartir conversación</string>
 </resources>

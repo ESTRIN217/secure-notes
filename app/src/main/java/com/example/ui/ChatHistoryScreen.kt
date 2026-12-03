@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,8 +17,11 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -42,9 +46,17 @@ fun ChatHistoryScreen(
     onBack: () -> Unit
 ) {
     val sessions by viewModel.sessions.collectAsStateWithLifecycle()
+    val shareScope = rememberCoroutineScope()
     val latestSessionId by viewModel.latestSessionId.collectAsStateWithLifecycle()
   val aiBackend by aiViewModel.backend.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    fun shareSession(sessionId: Int) {
+        shareScope.launch {
+            startConversationShare(context, shareScope, viewModel.exportConversation(context, sessionId))
+        }
+    }
 
     var showDeleteDialog by remember { mutableStateOf<ChatSessionWithPreview?>(null) }
     var showRenameDialog by remember { mutableStateOf<ChatSessionWithPreview?>(null) }
@@ -169,7 +181,8 @@ Icons.AutoMirrored.Filled.Chat,
                                     showRenameDialog = session
                                 },
                                 onDelete = { showDeleteDialog = session },
-                                onTogglePin = { viewModel.togglePin(session.id, session.isPinned) }
+                                onTogglePin = { viewModel.togglePin(session.id, session.isPinned) },
+                                onShare = { shareSession(session.id) }
                             )
                         }
                     }
@@ -189,7 +202,8 @@ Icons.AutoMirrored.Filled.Chat,
                                     showRenameDialog = session
                                 },
                                 onDelete = { showDeleteDialog = session },
-                                onTogglePin = { viewModel.togglePin(session.id, session.isPinned) }
+                                onTogglePin = { viewModel.togglePin(session.id, session.isPinned) },
+                                onShare = { shareSession(session.id) }
                             )
                         }
                     }
@@ -242,27 +256,31 @@ Icons.AutoMirrored.Filled.Chat,
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ChatSessionCard(
     session: ChatSessionWithPreview,
     onClick: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
-    onTogglePin: () -> Unit
+    onTogglePin: () -> Unit,
+    onShare: () -> Unit = {},
+    selected: Boolean = false
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
-    // Estilo `SettingsComponents`: Surface `surfaceContainer`, `groupedCardShape`, padding 18/14, icono 22, spacing 16.
+    // Estilo `SettingsComponents` + resaltado de sesión activa (`selected`).
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = { showMenu = true }
-            ),
+            )
+            .semantics { this.selected = selected },
         shape = groupedCardShape(0, 1),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Row(
             modifier = Modifier
@@ -282,7 +300,7 @@ fun ChatSessionCard(
                     text = session.title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -339,51 +357,51 @@ fun ChatSessionCard(
                         modifier = Modifier.size(20.dp)
                     )
                 }
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(if (session.isPinned) R.string.chat_unpin else R.string.chat_pin)) },
-                        onClick = {
-                            showMenu = false
-                            onTogglePin()
-                        },
-                        leadingIcon = {
-                            Icon(
-                                if (session.isPinned) Icons.Default.PushPin else Icons.Default.PushPin,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.chat_rename)) },
-                        onClick = {
-                            showMenu = false
-                            onRename()
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.chat_delete), color = MaterialTheme.colorScheme.error) },
-                        onClick = {
-                            showMenu = false
-                            onDelete()
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    )
-                }
             }
+        }
+    }
+
+    // Menú "More" -> ModalBottomSheet (en vez de DropdownMenu).
+    if (showMenu) {
+        ModalBottomSheet(onDismissRequest = { showMenu = false }) {
+            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+                SheetAction(
+                    icon = if (session.isPinned) Icons.Default.PushPin else Icons.Default.PushPin,
+                    text = stringResource(if (session.isPinned) R.string.chat_unpin else R.string.chat_pin),
+                    onClick = { showMenu = false; onTogglePin() }
+                )
+                SheetAction(
+                    icon = Icons.Default.Share,
+                    text = stringResource(R.string.chat_share_conversation),
+                    onClick = { showMenu = false; onShare() }
+                )
+                SheetAction(
+                    icon = Icons.Default.Edit,
+                    text = stringResource(R.string.chat_rename),
+                    onClick = { showMenu = false; onRename() }
+                )
+                SheetAction(
+                    icon = Icons.Default.Delete,
+                    text = stringResource(R.string.chat_delete),
+                    error = true,
+                    onClick = { showMenu = false; onDelete() }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetAction(icon: ImageVector, text: String, error: Boolean = false, onClick: () -> Unit) {
+    val color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(text = text, color = color, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
