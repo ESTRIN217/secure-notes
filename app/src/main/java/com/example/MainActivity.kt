@@ -56,7 +56,6 @@ import android.content.Intent
 import android.net.Uri
 import android.Manifest
 import android.content.pm.PackageManager
-import coil3.compose.AsyncImage
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,7 +64,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -715,19 +713,7 @@ fun NavigationRailContent(
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Logo
-            AsyncImage(
-                model = R.mipmap.ic_launcher,
-                contentDescription = stringResource(id = R.string.cd_secure_notes_logo),
-                modifier = Modifier
-                    .size(if (isExtended) 84.dp else 44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
-                contentScale = ContentScale.Crop
-            )
-
             if (isExtended) {
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(id = R.string.app_name),
                     style = MaterialTheme.typography.titleMedium,
@@ -737,7 +723,7 @@ fun NavigationRailContent(
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Navigation Items
             val navItems = listOf(
@@ -765,20 +751,14 @@ fun NavigationRailContent(
                     // Un `Card` con containerColor transparente sigue dibujando su forma (overdraw
                     // puro en los 5 items no seleccionados). Se usa Box: solo pinta si hay algo
                     // que pintar, y el item seleccionado conserva el aspecto original.
+                    // Indicador activo MD3: `secondaryContainer` (sin borde propio).
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(16.dp))
                             .background(
-                                if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                if (isSelected) MaterialTheme.colorScheme.secondaryContainer
                                 else Color.Transparent
-                            )
-                            .then(
-                                if (isSelected) {
-                                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
-                                } else {
-                                    Modifier
-                                }
                             )
                             .clickable { onSectionSelected(section) }
                             .testTag("nav_rail_item_${section.name.lowercase()}"),
@@ -795,7 +775,7 @@ fun NavigationRailContent(
                                 imageVector = icon,
                                 contentDescription = label,
                                 tint = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
+                                    MaterialTheme.colorScheme.onSecondaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 }
@@ -808,7 +788,7 @@ fun NavigationRailContent(
                                     fontSize = 14.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) {
-                                        MaterialTheme.colorScheme.primary
+                                        MaterialTheme.colorScheme.onSecondaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurface
                                     }
@@ -821,7 +801,7 @@ fun NavigationRailContent(
                 if (aiEnabled) {
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
 
                     val (_, chatIcon, chatLabelRes) = chatNavItem
@@ -862,7 +842,7 @@ fun NavigationRailContent(
 
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                color = MaterialTheme.colorScheme.outlineVariant
             )
 
             if (isExtended) {

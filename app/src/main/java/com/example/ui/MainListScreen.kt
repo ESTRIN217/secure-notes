@@ -375,6 +375,11 @@ fun MainListScreen(
                     onNavigateToChatHistory = onNavigateToChatHistory,
                     aiEnabled = aiEnabled
                 )
+                // Tablet/PC: separador vertical entre el rail y el contenido.
+                VerticalDivider(
+                    modifier = Modifier.fillMaxHeight(),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
             }
 
             // Right side main contents pane
