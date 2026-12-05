@@ -3,7 +3,9 @@ package com.example.ui.settings
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,14 +17,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,8 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.LifecycleEventObserver
@@ -46,6 +56,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estrin217.markdown.MarkdownEngine
 import com.example.R
 import com.example.data.updates.GithubRelease
+import com.example.data.updates.InstallMethod
+import com.example.data.updates.UpdateStatus
+import com.example.data.updates.updateStatusOf
 import com.example.ui.markdown.markdownColors
 import com.example.ui.viewmodel.UpdaterViewModel
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +83,7 @@ fun UpdateOverviewScreen(
     val scope = rememberCoroutineScope()
     var selectedRelease by remember { mutableStateOf<GithubRelease?>(null) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf(false) }
+    var showInstallerSheet by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -136,10 +150,11 @@ fun UpdateOverviewScreen(
                 item(key = "detail", contentType = "row") {
                     SettingsSectionHeader(title = stringResource(R.string.settings_check_update))
                     Spacer(modifier = Modifier.height(8.dp))
-                    val status = if (uiState.hasUpdate) {
-                        stringResource(R.string.update_status_update_available)
-                    } else {
-                        stringResource(R.string.update_status_up_to_date)
+                    val status = when (updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)) {
+                        UpdateStatus.CHECKING -> stringResource(R.string.update_checking)
+                        UpdateStatus.CHECK_FAILED -> stringResource(R.string.update_status_check_failed)
+                        UpdateStatus.PENDING -> stringResource(R.string.update_status_pending)
+                        UpdateStatus.UP_TO_DATE -> stringResource(R.string.update_status_up_to_date)
                     }
                     SettingsActionRow(
                         title = stringResource(R.string.update_detail_title),
@@ -158,7 +173,7 @@ fun UpdateOverviewScreen(
                             icon = Icons.Default.Update,
                             checked = uiState.autoUpdate,
                             onCheckedChange = { viewModel.toggleAutoUpdate(it) },
-                            shape = groupedCardShape(0, 2)
+                            shape = groupedCardShape(0, 5)
                         )
                         SettingsSwitchRow(
                             title = stringResource(R.string.update_notifications),
@@ -169,7 +184,38 @@ fun UpdateOverviewScreen(
                             checked = uiState.notifications &&
                                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || uiState.notificationPermissionGranted),
                             onCheckedChange = { handleNotificationToggle(it) },
-                            shape = groupedCardShape(1, 2)
+                            shape = groupedCardShape(1, 5)
+                        )
+                        SettingsActionRow(
+                            title = stringResource(R.string.update_android_notification_settings),
+                            subtitle = stringResource(R.string.update_android_notification_settings_desc),
+                            icon = Icons.Default.Notifications,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    )
+                                }.onFailure { e -> Log.e(TAG, "failed to open Android notification settings", e) }
+                            },
+                            shape = groupedCardShape(2, 5)
+                        )
+                        SettingsActionRow(
+                            title = stringResource(R.string.update_install_with),
+                            subtitle = stringResource(installMethodLabel(uiState.installMethod)),
+                            icon = Icons.Default.Download,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { showInstallerSheet = true },
+                            shape = groupedCardShape(3, 5)
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.update_install_auto),
+                            subtitle = stringResource(R.string.update_install_auto_desc),
+                            icon = Icons.Default.Update,
+                            checked = uiState.autoInstall,
+                            onCheckedChange = { viewModel.toggleAutoInstall(it) },
+                            shape = groupedCardShape(4, 5)
                         )
                     }
                 }
@@ -207,24 +253,82 @@ fun UpdateOverviewScreen(
                             modifier = Modifier.padding(16.dp)
                         )
                     }
-                    else -> itemsIndexed(
-                        items = uiState.releases,
-                        key = { _, release -> release.version },
-                        contentType = { _, _ -> "release" }
-                    ) { index, release ->
-                        SettingsActionRow(
-                            title = stringResource(R.string.update_current_version_label, release.version),
-                            subtitle = release.date,
-                            icon = Icons.Default.History,
-                            shape = groupedCardShape(index, uiState.releases.size),
-                            onClick = { selectedRelease = release }
-                        )
+                    else -> item(key = "history-list", contentType = "releases") {
+                        Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
+                            uiState.releases.forEachIndexed { index, release ->
+                                SettingsActionRow(
+                                    title = stringResource(R.string.update_current_version_label, release.version),
+                                    subtitle = release.date,
+                                    icon = Icons.Default.History,
+                                    shape = groupedCardShape(index, uiState.releases.size),
+                                    onClick = { selectedRelease = release }
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
         selectedRelease?.let { release ->
             ReleaseNotesSheet(release = release, onDismiss = { selectedRelease = null })
+        }
+        if (showInstallerSheet) {
+            InstallerMethodSheet(
+                current = uiState.installMethod,
+                onSelect = { method ->
+                    viewModel.selectInstallMethod(method)
+                    showInstallerSheet = false
+                },
+                onDismiss = { showInstallerSheet = false }
+            )
+        }
+    }
+}
+
+private fun installMethodLabel(method: InstallMethod): Int = when (method) {
+    InstallMethod.ANDROID -> R.string.update_install_with_android
+    InstallMethod.ROOT -> R.string.update_installer_root
+    InstallMethod.SHIZUKU -> R.string.update_installer_shizuku
+}
+
+private fun installMethodDescription(method: InstallMethod): Int = when (method) {
+    InstallMethod.ANDROID -> R.string.update_installer_android_desc
+    InstallMethod.ROOT -> R.string.update_installer_root_desc
+    InstallMethod.SHIZUKU -> R.string.update_installer_shizuku_desc
+}
+
+/** Selector de instalador (enmienda 049): las tres opciones, con la actual marcada. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InstallerMethodSheet(
+    current: InstallMethod,
+    onSelect: (InstallMethod) -> Unit,
+    onDismiss: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.update_install_with),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            InstallMethod.entries.forEach { method ->
+                ListItem(
+                    supportingContent = { Text(stringResource(installMethodDescription(method))) },
+                    leadingContent = {
+                        RadioButton(selected = method == current, onClick = { onSelect(method) })
+                    },
+                    modifier = Modifier.clickable { onSelect(method) }
+                ) {
+                    Text(stringResource(installMethodLabel(method)))
+                }
+            }
         }
     }
 }

@@ -7,13 +7,13 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
@@ -32,17 +31,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.estrin217.markdown.MarkdownEngine
+import com.estrin217.markdown.MarkdownText
 import com.example.R
-import com.example.data.AppUpdateConfig
+import com.example.data.storage.StorageAnalyzer
+import com.example.data.updates.UpdateAction
+import com.example.data.updates.UpdateStatus
+import com.example.data.updates.updateActionOf
+import com.example.data.updates.updateStatusOf
+import com.example.ui.markdown.markdownColors
 import com.example.ui.viewmodel.UpdateDownloadState
 import com.example.ui.viewmodel.UpdaterViewModel
 import com.example.util.CachedDateFormatters
@@ -56,6 +62,15 @@ import com.example.util.CachedDateFormatters
 fun UpdateInfoScreen(
     viewModel: UpdaterViewModel
 ) {
+    MarkdownEngine.ProvidesMarkdownEngine(colores = markdownColors()) {
+        UpdateInfoContent(viewModel)
+    }
+}
+
+@Composable
+private fun UpdateInfoContent(
+    viewModel: UpdaterViewModel
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val installPermissionLauncher = rememberLauncherForActivityResult(
@@ -65,19 +80,60 @@ fun UpdateInfoScreen(
     }
     val unknownLabel = stringResource(R.string.platform_unknown)
     val deviceArch = rememberDeviceArch(unknownLabel)
-    val statusTitle = when {
-        uiState.isChecking -> stringResource(R.string.update_checking)
-        uiState.hasUpdate -> stringResource(R.string.update_status_update_available)
-        else -> stringResource(R.string.update_status_up_to_date)
+    val statusTitle = when (updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)) {
+        UpdateStatus.CHECKING -> stringResource(R.string.update_checking)
+        UpdateStatus.CHECK_FAILED -> stringResource(R.string.update_status_check_failed)
+        UpdateStatus.PENDING -> stringResource(R.string.update_status_pending)
+        UpdateStatus.UP_TO_DATE -> stringResource(R.string.update_status_up_to_date)
     }
     val lastCheck = lastCheckLabel(
         uiState.lastCheckTime,
         stringResource(R.string.update_never_checked)
     ) { CachedDateFormatters.timeOnly(it) }
 
+    // Instalación automática (enmienda 049): solo con la pantalla abierta, porque el instalador
+    // del sistema no puede lanzarse desde segundo plano.
+    LaunchedEffect(uiState.hasUpdate, uiState.autoInstall, uiState.downloadState, uiState.latestVersion) {
+        viewModel.maybeAutoInstall()
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        bottomBar = {
+            val action = updateActionOf(
+                isChecking = uiState.isChecking,
+                downloading = uiState.downloadState is UpdateDownloadState.Downloading,
+                preparing = uiState.downloadState is UpdateDownloadState.PreparingInstall,
+                hasUpdate = uiState.hasUpdate,
+                hasError = uiState.updateError
+            )
+            val label = when (action) {
+                UpdateAction.CHECKING -> R.string.update_checking
+                UpdateAction.CANCEL_DOWNLOAD -> R.string.update_cancel_download
+                UpdateAction.PREPARING -> R.string.update_preparing_install
+                UpdateAction.DOWNLOAD -> R.string.update_download_install
+                UpdateAction.RETRY -> R.string.update_retry_check
+                UpdateAction.CHECK -> R.string.update_check_now
+            }
+            Button(
+                onClick = {
+                    when (action) {
+                        UpdateAction.CANCEL_DOWNLOAD -> viewModel.cancelDownload()
+                        UpdateAction.DOWNLOAD -> viewModel.downloadAndInstall()
+                        UpdateAction.RETRY, UpdateAction.CHECK -> viewModel.checkForUpdates()
+                        UpdateAction.CHECKING, UpdateAction.PREPARING -> Unit
+                    }
+                },
+                enabled = action != UpdateAction.CHECKING && action != UpdateAction.PREPARING,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(stringResource(label))
+            }
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -97,8 +153,10 @@ fun UpdateInfoScreen(
                 }
             }
             item(key = "info", contentType = "info") {
+                val showSize = uiState.hasUpdate && uiState.latestSizeBytes > 0
+                val infoCount = if (showSize) 3 else 2
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsGroupedCard(index = 0, count = 2) {
+                    SettingsGroupedCard(index = 0, count = infoCount) {
                         Text(
                             text = stringResource(R.string.update_current_version),
                             style = MaterialTheme.typography.bodySmall,
@@ -114,7 +172,7 @@ fun UpdateInfoScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    SettingsGroupedCard(index = 1, count = 2) {
+                    SettingsGroupedCard(index = 1, count = infoCount) {
                         Text(
                             text = stringResource(R.string.update_last_check),
                             style = MaterialTheme.typography.bodySmall,
@@ -122,24 +180,41 @@ fun UpdateInfoScreen(
                         )
                         Text(text = lastCheck, style = MaterialTheme.typography.titleMedium)
                     }
+                    if (showSize) {
+                        SettingsGroupedCard(index = 2, count = infoCount) {
+                            Text(
+                                text = stringResource(R.string.update_size_title),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = StorageAnalyzer.formatSize(uiState.latestSizeBytes),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
                 }
             }
-            if (uiState.hasUpdate) {
+            if (uiState.hasUpdate && !uiState.latestChangelog.isNullOrBlank()) {
+                item(key = "changelog", contentType = "section") {
+                    SettingsSectionHeader(title = stringResource(R.string.settings_changelog))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    SettingsGroupedCard(index = 0, count = 1) {
+                        MarkdownText(
+                            markdown = uiState.latestChangelog.orEmpty(),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textStyle = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+            if (uiState.hasUpdate && uiState.downloadState !is UpdateDownloadState.Idle) {
                 item(key = "download", contentType = "section") {
                     SettingsSectionHeader(title = stringResource(R.string.update_download_title))
                     Spacer(modifier = Modifier.height(8.dp))
                     when (val state = uiState.downloadState) {
-                        UpdateDownloadState.Idle -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                SettingsActionRow(
-                                    title = stringResource(R.string.update_download_install),
-                                    subtitle = stringResource(R.string.update_download_subtitle, AppUpdateConfig.GITHUB_REPO),
-                                    icon = Icons.Default.Download,
-                                    trailingIcon = Icons.Default.ChevronRight,
-                                    onClick = { viewModel.downloadAndInstall() }
-                                )
-                            }
-                        }
+                        // La acción de descarga e instalación vive en el botón fijo del pie.
+                        UpdateDownloadState.Idle -> Unit
                         is UpdateDownloadState.Downloading -> {
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 SettingsActionRow(
@@ -220,25 +295,6 @@ fun UpdateInfoScreen(
                         )
                     }
                 }
-            }
-            item(key = "search") {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Button(
-                        onClick = {
-                            if (uiState.hasUpdate) {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateConfig.releasesWebUrl))
-                                context.startActivity(intent)
-                            } else {
-                                viewModel.checkForUpdates()
-                            }
-                        },
-                        enabled = !uiState.isChecking,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.update_check_now))
-                    }
-                }
-                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

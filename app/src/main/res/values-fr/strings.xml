@@ -304,8 +304,14 @@ Que souhaitez-vous faire ?</string>
     <string name="update_current_version_label">v%s</string>
     <string name="update_auto_check">Vérifier automatiquement les mises à jour</string>
     <string name="update_notifications">Activer les notifications de mise à jour</string>
+    <string name="update_android_notification_settings">Paramètres de notifications Android</string>
+    <string name="update_android_notification_settings_desc">Choisissez les notifications qu\'Android autorise pour Secure Notes</string>
+    <string name="update_status_pending">Mise à jour en attente</string>
+    <string name="update_status_check_failed">Impossible de vérifier les mises à jour</string>
     <string name="update_settings_title">Paramètres de mise à jour</string>
     <string name="update_check_now">Vérifier la mise à jour</string>
+    <string name="update_cancel_download">Annuler le téléchargement</string>
+    <string name="update_retry_check">Relancer la vérification</string>
     <string name="update_checking">Vérification des mises à jour…</string>
     <string name="update_latest_version">Dernière : %s</string>
     <string name="update_download_title">Télécharger et installer</string>
@@ -315,6 +321,15 @@ Que souhaitez-vous faire ?</string>
     <string name="update_preparing_install">Préparation de l\'installation…</string>
     <string name="update_download_failed">Échec du téléchargement</string>
     <string name="update_check_failed">Échec de la vérification — appuyez pour réessayer</string>
+    <string name="update_install_with">Installer les mises à jour avec</string>
+    <string name="update_install_with_android">Installateur de paquets Android</string>
+    <string name="update_installer_root">Root</string>
+    <string name="update_installer_shizuku">Shizuku</string>
+    <string name="update_installer_android_desc">Utilise l\'installateur de paquets du système</string>
+    <string name="update_installer_root_desc">Nécessite un accès root</string>
+    <string name="update_installer_shizuku_desc">Nécessite l\'application Shizuku en cours d\'exécution</string>
+    <string name="update_install_auto">Installer les mises à jour automatiquement</string>
+    <string name="update_install_auto_desc">Télécharge et installe les mises à jour dès qu\'une est disponible. Nécessite l\'autorisation d\'installer des applications.</string>
     <string name="update_install_permission_title">Autoriser l\'installation d\'applications depuis cette source</string>
     <string name="update_install_permission_subtitle">Accordez l\'autorisation « Installer des applications inconnues » pour installer la mise à jour</string>
 
@@ -1121,12 +1136,12 @@ Que souhaitez-vous faire ?</string>
     <string name="settings_update_summary">Notes de version et options de mise à jour</string>
     <string name="update_detail_title">Mise à jour de l\'application</string>
     <string name="update_last_check">Dernière recherche de mises à jour effectuée</string>
+    <string name="update_size_title">Taille de la mise à jour</string>
     <string name="update_never_checked">Jamais</string>
     <string name="update_release_notes_title">Nouveautés de %1$s %2$s</string>
     <string name="update_share_apk">Partager l\'APK de l\'application</string>
     <string name="update_share_apk_desc">Partagez le paquet de l\'application installée comme fichier</string>
     <string name="update_status_up_to_date">Secure Notes est à jour</string>
-    <string name="update_status_update_available">Une mise à jour est disponible</string>
     <string name="settings_changelog">Journal des modifications</string>
     <string name="update_share_title">Partager l\'application</string>
     <string name="chat_share_conversation">Partager la conversation</string>

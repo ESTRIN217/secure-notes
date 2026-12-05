@@ -76,3 +76,33 @@ Esta spec fusiona el changelog en el updater siguiendo ese flujo y retira la ent
 
 ## Dudas abiertas
 - Ninguna. Estructura, entrada del catálogo y vía SDD aprobadas el 2026-12-01.
+
+## Enmienda 2026-12-05
+
+Motivo: pulido de las pantallas de actualización pedido por el usuario con capturas de referencia.
+Reabre dos decisiones de la 049: el changelog vuelve al detalle (se había quedado solo en la hoja
+modal) y el botón de búsqueda se queda al final del detalle.
+
+- RF-473: EL SISTEMA muestra en «Actualización de la aplicación» un estado único por prioridad: buscando, «No se pudieron buscar actualizaciones», «Actualización pendiente» o al día, tanto en el resumen como en el detalle.
+- RF-474: EL SISTEMA ofrece «Ajustes de notificaciones de Android» justo debajo del interruptor de notificaciones de actualización y abre los ajustes de notificación de la app en el sistema.
+- RF-475: CUANDO hay una actualización pendiente, EL SISTEMA muestra su registro de cambios en Markdown en el detalle, antes de la descarga.
+- RF-476: EL SISTEMA deja el botón de buscar actualizaciones como última entrada del detalle.
+- RF-477: EL SISTEMA pinta el historial de versiones del resumen como una sola tarjeta agrupada con 2 dp entre filas, sin los 16 dp del resto de secciones.
+- RF-478: CUANDO se pulsa atrás, EL SISTEMA vuelve a la pantalla anterior de ajustes (móvil y dos paneles) y solo cierra ajustes desde la raíz.
+- RNF-263: la pila de navegación y la prioridad del estado son funciones puras con test JVM.
+- RNF-264: las cadenas nuevas existen en los 9 locales.
+
+### Ampliación: instalador y auto-instalación
+
+- RF-479: EL SISTEMA permite elegir entre el instalador de Android, Root y Shizuku para instalar la actualización descargada, y muestra el método activo en «Install updates with».
+- RF-480: CUANDO se elige Shizuku y falta su permiso, EL SISTEMA lo solicita a Shizuku.
+- RF-481: SI el instalador elegido no está disponible (sin root, Shizuku parado o permiso denegado), ENTONCES EL SISTEMA no instala y muestra el error.
+- RF-482: CUANDO el interruptor «Install updates automatically» está activo y hay una actualización pendiente con la pantalla abierta, EL SISTEMA descarga y lanza el instalador una sola vez por versión.
+- RNF-265: Root y Shizuku reciben el APK por stdin de `pm install`; nunca se les pasa una ruta del directorio privado.
+- RF-483: EL SISTEMA muestra «Actualización de la aplicación» como título de la barra del detalle de actualización.
+- RF-484: CUANDO hay una actualización pendiente, EL SISTEMA muestra el tamaño del APK en el detalle; si la release no lo publica, no muestra la fila.
+- RF-485: EL SISTEMA mantiene el botón de buscar actualizaciones fijo al pie del detalle, siempre visible.
+- RF-486: EL SISTEMA muestra en ese botón la acción del estado: buscar, reintentar, descargar, cancelar descarga o preparando instalación; se deshabilita mientras busca o prepara.
+
+Fuera de alcance de la enmienda: «Nightly builds» y cualquier método de instalación que no sea
+Android, Root o Shizuku.

@@ -30,6 +30,8 @@ object AppConstants {
     const val LANGUAGE_KEY = "language"
     const val AUTO_UPDATE_CHECK_KEY = "auto_update_check"
     const val UPDATE_NOTIFICATIONS_KEY = "update_notifications"
+    const val UPDATE_AUTO_INSTALL_KEY = "update_auto_install"
+    const val UPDATE_INSTALL_METHOD_KEY = "update_install_method"
     const val LAST_UPDATE_CHECK_KEY = "last_update_check"
     const val DRIVE_LINKED_KEY = "drive_linked"
     const val DRIVE_ACCESS_TOKEN_KEY = "drive_access_token"

@@ -23,3 +23,20 @@
 
 - [x] **T8. Validación y cierre.** RF-404.
   Hecho cuando: pruebas puras e invariantes en verde, ambos flavors compilan, `MEMORY.md` actualizado y spec marcada como implementada.
+
+## Enmienda 2026-12-05
+
+- [x] **E1. Estado del ítem de actualización (4 estados).** RF-473, RNF-263.
+  Hecho cuando: `UpdateStatusTest` en verde y resumen/detalle pintan el mismo estado.
+- [x] **E2. Fila «Ajustes de notificaciones de Android».** RF-474, RNF-264.
+  Hecho cuando: abre los ajustes de notificación del sistema y la cadena está en 9 locales.
+- [x] **E3. Changelog en el detalle y botón de búsqueda al final.** RF-475, RF-476.
+  Hecho cuando: con actualización pendiente se ve el Markdown de la release y el botón queda después.
+- [x] **E4. Historial de versiones en una tarjeta compacta.** RF-477.
+  Hecho cuando: las releases van en un único ítem con 2 dp entre filas.
+- [x] **E5. Atrás vuelve a la pantalla anterior.** RF-478, RNF-263.
+  Hecho cuando: `SettingsBackStackTest` en verde y `UPDATE_DETAIL → UPDATE → hub → cerrar` en móvil y dos paneles.
+- [x] **E6. Selector de instalador y auto-instalación.** RF-479…RF-482, RNF-265.
+  Hecho cuando: `UpdatePolicyTest` cubre el método guardado y la guarda de auto-instalación; Android compila y root/Shizuku (no verificables sin dispositivo) quedan documentados.
+- [x] **E7. Título del detalle, tamaño de la actualización y botón fijo.** RF-483…RF-485.
+  Hecho cuando: la barra dice «Actualización de la aplicación», el tamaño del asset se ve con actualización pendiente y el botón vive en la barra inferior.

@@ -14,7 +14,9 @@ import java.util.concurrent.TimeUnit
 
 data class GithubAsset(
     val name: String,
-    val url: String
+    val url: String,
+    /** Tamaño del asset en bytes según la API de GitHub; 0 si no viene. */
+    val sizeBytes: Long = 0
 )
 
 data class GithubRelease(
@@ -81,8 +83,9 @@ class UpdateFetcher {
                 val asset = arr.optJSONObject(i)
                 val name = asset?.optString("name", "") ?: ""
                 val url = asset?.optString("browser_download_url", "") ?: ""
+                val size = asset?.optLong("size", 0L) ?: 0L
                 if (name.isNotEmpty() && url.isNotEmpty()) {
-                    assets.add(GithubAsset(name, url))
+                    assets.add(GithubAsset(name, url, size))
                 }
             }
         }

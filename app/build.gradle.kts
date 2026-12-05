@@ -178,6 +178,8 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.okhttp)
+  implementation(libs.shizuku.api)
+  implementation(libs.shizuku.provider)
   // Google Drive / auth: solo flavor full.
   "fullImplementation"(libs.androidx.credentials)
   "fullImplementation"(libs.androidx.credentials.play.services.auth)

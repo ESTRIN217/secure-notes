@@ -114,6 +114,7 @@ fun SettingsApp(
             else null
         )
     }
+    var backStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     LaunchedEffect(initialDestination) {
         if (initialDestination != SettingsDestination.HUB) {
@@ -131,14 +132,25 @@ fun SettingsApp(
 
         if (isTwoPane) {
             BackHandler {
-                onClose()
+                val (rest, previous) = popBackStack(backStack)
+                if (previous != null) {
+                    backStack = rest
+                    selectedDestination = SettingsDestination.fromExtra(previous)
+                } else {
+                    onClose()
+                }
             }
 
             TwoPaneSettingsLayout(
                 selectedDestination = selectedDestination,
                 searchQuery = searchQuery,
                 onSearchQueryChange = { searchQuery = it },
-                onSelect = { selectedDestination = it },
+                onSelect = { destination ->
+                    if (destination != selectedDestination) {
+                        backStack = pushBackStack(backStack, selectedDestination.extraValue)
+                        selectedDestination = destination
+                    }
+                },
                 onClose = onClose,
                 notesViewModel = notesViewModel,
                 themeViewModel = themeViewModel,
@@ -149,10 +161,14 @@ fun SettingsApp(
             )
         } else {
             BackHandler {
-                if (activeDestination != null) {
-                    activeDestination = null
-                } else {
-                    onClose()
+                val (rest, previous) = popBackStack(backStack)
+                when {
+                    previous != null -> {
+                        backStack = rest
+                        activeDestination = SettingsDestination.fromExtra(previous)
+                    }
+                    activeDestination != null -> activeDestination = null
+                    else -> onClose()
                 }
             }
 
@@ -173,20 +189,30 @@ fun SettingsApp(
                     MobileSettingsOverview(
                         searchQuery = searchQuery,
                         onSearchQueryChange = { searchQuery = it },
-                        onSelect = { activeDestination = it },
+                        onSelect = {
+                            backStack = emptyList()
+                            activeDestination = it
+                        },
                         onClose = onClose
                     )
                 } else {
                     MobileSettingsDetail(
                         destination = destination,
-                        onBack = { activeDestination = null },
+                        onBack = {
+                            val (rest, previous) = popBackStack(backStack)
+                            backStack = rest
+                            activeDestination = previous?.let(SettingsDestination::fromExtra)
+                        },
                         notesViewModel = notesViewModel,
                         themeViewModel = themeViewModel,
                         aiViewModel = aiViewModel,
                         backupViewModel = backupViewModel,
                         storageViewModel = storageViewModel,
                         updaterViewModel = updaterViewModel,
-                        onNavigate = { activeDestination = it }
+                        onNavigate = { destination ->
+                            activeDestination?.let { backStack = pushBackStack(backStack, it.extraValue) }
+                            activeDestination = destination
+                        }
                     )
                 }
             }
@@ -696,8 +722,9 @@ internal fun categoryLabel(destination: SettingsDestination): String = when (des
     SettingsDestination.LEGAL_INFO -> stringResource(R.string.settings_terms_privacy)
     SettingsDestination.LICENSES -> stringResource(R.string.settings_licenses)
     SettingsDestination.INFORMATION -> stringResource(R.string.settings_information)
-    SettingsDestination.UPDATE, SettingsDestination.UPDATE_DETAIL, SettingsDestination.CHANGELOG ->
+    SettingsDestination.UPDATE, SettingsDestination.CHANGELOG ->
         stringResource(R.string.settings_check_update)
+    SettingsDestination.UPDATE_DETAIL -> stringResource(R.string.update_detail_title)
     SettingsDestination.ABOUT -> stringResource(R.string.settings_about)
     else -> stringResource(R.string.nav_settings)
 }

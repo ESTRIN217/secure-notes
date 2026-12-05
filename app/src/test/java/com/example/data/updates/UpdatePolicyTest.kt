@@ -1,0 +1,78 @@
+package com.example.data.updates
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+import com.example.data.updates.InstallMethod
+
+/** Enmienda a la spec 049: estado visible e instalación automática. JVM puro. */
+class UpdatePolicyTest {
+
+    @Test
+    fun `mientras se busca manda el estado de busqueda`() {
+        assertEquals(UpdateStatus.CHECKING, updateStatusOf(isChecking = true, updateError = true, hasUpdate = true))
+        assertEquals(UpdateStatus.CHECKING, updateStatusOf(isChecking = true, updateError = false, hasUpdate = false))
+    }
+
+    @Test
+    fun `el error manda sobre pendiente y al dia`() {
+        assertEquals(UpdateStatus.CHECK_FAILED, updateStatusOf(isChecking = false, updateError = true, hasUpdate = true))
+        assertEquals(UpdateStatus.CHECK_FAILED, updateStatusOf(isChecking = false, updateError = true, hasUpdate = false))
+    }
+
+    @Test
+    fun `con actualizacion y sin error el estado es pendiente`() {
+        assertEquals(UpdateStatus.PENDING, updateStatusOf(isChecking = false, updateError = false, hasUpdate = true))
+    }
+
+    @Test
+    fun `sin nada pendiente esta al dia`() {
+        assertEquals(UpdateStatus.UP_TO_DATE, updateStatusOf(isChecking = false, updateError = false, hasUpdate = false))
+    }
+
+    @Test
+    fun `la instalacion automatica solo se lanza una vez por version`() {
+        fun should(
+            hasUpdate: Boolean = true,
+            autoInstall: Boolean = true,
+            downloadIdle: Boolean = true,
+            latestVersion: String? = "14.1.0",
+            attemptedVersion: String? = null
+        ) = shouldAutoInstall(hasUpdate, autoInstall, downloadIdle, latestVersion, attemptedVersion)
+
+        assertTrue(should())
+        assertTrue(!should(attemptedVersion = "14.1.0"))
+        assertTrue(!should(autoInstall = false))
+        assertTrue(!should(hasUpdate = false))
+        assertTrue(!should(downloadIdle = false))
+        assertTrue(!should(latestVersion = null))
+        assertTrue(should(latestVersion = "14.2.0"))
+    }
+
+    @Test
+    fun `el metodo de instalacion guardado se lee y cae al instalador del sistema`() {
+        assertEquals(InstallMethod.ROOT, InstallMethod.from("ROOT"))
+        assertEquals(InstallMethod.SHIZUKU, InstallMethod.from("shizuku"))
+        assertEquals(InstallMethod.ANDROID, InstallMethod.from(null))
+        assertEquals(InstallMethod.ANDROID, InstallMethod.from("desconocido"))
+    }
+
+    @Test
+    fun `la accion del boton fijo respeta la prioridad`() {
+        fun action(
+            isChecking: Boolean = false,
+            downloading: Boolean = false,
+            preparing: Boolean = false,
+            hasUpdate: Boolean = false,
+            hasError: Boolean = false
+        ) = updateActionOf(isChecking, downloading, preparing, hasUpdate, hasError)
+
+        assertEquals(UpdateAction.CHECKING, action(isChecking = true, downloading = true, hasUpdate = true))
+        assertEquals(UpdateAction.CANCEL_DOWNLOAD, action(downloading = true, preparing = true, hasUpdate = true))
+        assertEquals(UpdateAction.PREPARING, action(preparing = true, hasUpdate = true))
+        assertEquals(UpdateAction.DOWNLOAD, action(hasUpdate = true, hasError = true))
+        assertEquals(UpdateAction.RETRY, action(hasError = true))
+        assertEquals(UpdateAction.CHECK, action())
+    }
+}

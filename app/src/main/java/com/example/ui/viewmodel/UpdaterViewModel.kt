@@ -20,9 +20,13 @@ import com.example.AppConstants
 import com.example.BuildConfig
 import com.example.MainActivity
 import com.example.R
+import com.example.data.updates.AppInstaller
 import com.example.data.updates.GithubAsset
 import com.example.data.updates.GithubRelease
+import com.example.data.updates.InstallMethod
+import com.example.data.updates.InstallOutcome
 import com.example.data.updates.UpdateFetcher
+import com.example.data.updates.shouldAutoInstall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,12 +44,16 @@ data class UpdaterUiState(
     val currentVersion: String = BuildConfig.VERSION_NAME,
     val autoUpdate: Boolean = true,
     val notifications: Boolean = true,
+    val autoInstall: Boolean = false,
+    val installMethod: InstallMethod = InstallMethod.ANDROID,
     val notificationPermissionGranted: Boolean = true,
     val lastCheckTime: Long = 0L,
     val isChecking: Boolean = false,
     val hasUpdate: Boolean = false,
     val latestVersion: String? = null,
     val latestChangelog: String? = null,
+    /** Tamaño del APK de la versión pendiente en bytes; 0 si la release no lo publica. */
+    val latestSizeBytes: Long = 0,
     val downloadUrl: String? = null,
     val checksum: String? = null,
     val updateError: Boolean = false,
@@ -68,7 +76,8 @@ private data class CheckResult(
     val changelog: String?,
     val downloadUrl: String?,
     val checksum: String?,
-    val isNewer: Boolean
+    val isNewer: Boolean,
+    val sizeBytes: Long? = null
 )
 
 class UpdaterViewModel(application: Application) : AndroidViewModel(application) {
@@ -78,6 +87,8 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     private val sharedPrefs = application.getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
 
     private val fetcher = UpdateFetcher()
+
+    private val installer = AppInstaller(appContext)
 
     private val downloadClient = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -89,10 +100,15 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     private var downloadCancelled = false
     private var currentCall: okhttp3.Call? = null
 
+    /** Última versión para la que ya se lanzó la instalación automática (no se repite al reabrir). */
+    private var autoInstallAttemptedVersion: String? = null
+
     private val _uiState = MutableStateFlow(
         UpdaterUiState(
             autoUpdate = sharedPrefs.getBoolean(AppConstants.AUTO_UPDATE_CHECK_KEY, true),
             notifications = sharedPrefs.getBoolean(AppConstants.UPDATE_NOTIFICATIONS_KEY, true),
+            autoInstall = sharedPrefs.getBoolean(AppConstants.UPDATE_AUTO_INSTALL_KEY, false),
+            installMethod = InstallMethod.from(sharedPrefs.getString(AppConstants.UPDATE_INSTALL_METHOD_KEY, null)),
             notificationPermissionGranted = canPostNotifications(),
             lastCheckTime = sharedPrefs.getLong(AppConstants.LAST_UPDATE_CHECK_KEY, 0L)
         )
@@ -122,6 +138,41 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     fun toggleNotifications(enabled: Boolean) {
         _uiState.update { it.copy(notifications = enabled) }
         sharedPrefs.edit().putBoolean(AppConstants.UPDATE_NOTIFICATIONS_KEY, enabled).apply()
+    }
+
+    fun toggleAutoInstall(enabled: Boolean) {
+        _uiState.update { it.copy(autoInstall = enabled) }
+        sharedPrefs.edit().putBoolean(AppConstants.UPDATE_AUTO_INSTALL_KEY, enabled).apply()
+    }
+
+    /**
+     * Elige el instalador (enmienda 049). Con Shizuku se pide permiso en el acto si falta;
+     * debe llamarse desde el hilo principal.
+     */
+    fun selectInstallMethod(method: InstallMethod) {
+        _uiState.update { it.copy(installMethod = method) }
+        sharedPrefs.edit().putString(AppConstants.UPDATE_INSTALL_METHOD_KEY, method.name).apply()
+        if (method == InstallMethod.SHIZUKU && !installer.hasShizukuPermission()) {
+            installer.requestShizukuPermission(SHIZUKU_PERMISSION_REQUEST) { /* se comprueba al instalar */ }
+        }
+    }
+
+    /**
+     * Descarga y lanza el instalador una sola vez por versión cuando la instalación automática
+     * está activa (enmienda a la spec 049). La decisión vive en [shouldAutoInstall].
+     */
+    fun maybeAutoInstall() {
+        val state = _uiState.value
+        if (!shouldAutoInstall(
+                hasUpdate = state.hasUpdate,
+                autoInstall = state.autoInstall,
+                downloadIdle = state.downloadState is UpdateDownloadState.Idle,
+                latestVersion = state.latestVersion,
+                attemptedVersion = autoInstallAttemptedVersion
+            )
+        ) return
+        autoInstallAttemptedVersion = state.latestVersion
+        downloadAndInstall()
     }
 
     fun refreshNotificationPermission() {
@@ -189,7 +240,8 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
             changelog = release.body,
             downloadUrl = apk?.url,
             checksum = if (isNewer) resolveChecksum(release, apk) else null,
-            isNewer = isNewer
+            isNewer = isNewer,
+            sizeBytes = apk?.sizeBytes?.takeIf { it > 0 }
         )
     }
 
@@ -218,7 +270,8 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 latestVersion = result.latestVersion,
                 latestChangelog = result.changelog,
                 downloadUrl = result.downloadUrl,
-                checksum = result.checksum
+                checksum = result.checksum,
+                latestSizeBytes = result.sizeBytes ?: 0
             )
         } else {
             state.copy(
@@ -228,7 +281,8 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 latestVersion = null,
                 latestChangelog = null,
                 downloadUrl = null,
-                checksum = null
+                checksum = null,
+                latestSizeBytes = 0
             )
         }
     }
@@ -329,22 +383,26 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun installApk(file: File) {
-        if (!canRequestPackageInstalls()) {
-            _uiState.update { it.copy(needsInstallPermission = true, downloadState = UpdateDownloadState.Idle) }
-            return
-        }
         _uiState.update { it.copy(needsInstallPermission = false) }
-        val uri: Uri = FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val method = _uiState.value.installMethod
+        viewModelScope.launch(Dispatchers.Main) {
+            installer.install(file, method) { outcome -> handleInstallOutcome(outcome, file) }
         }
-        try {
-            appContext.startActivity(intent)
-        } catch (e: Exception) {
-            Log.e(TAG, "install intent failed", e)
-                    _uiState.update { it.copy(downloadState = UpdateDownloadState.DownloadFailed(e.message ?: getApplication<Application>().getString(R.string.update_err_install))) }
+    }
+
+    private fun handleInstallOutcome(outcome: InstallOutcome, file: File) {
+        when (outcome) {
+            InstallOutcome.SystemInstallerOpened ->
+                _uiState.update { it.copy(downloadState = UpdateDownloadState.PreparingInstall) }
+            InstallOutcome.NeedsInstallPermission ->
+                _uiState.update { it.copy(needsInstallPermission = true, downloadState = UpdateDownloadState.Idle) }
+            InstallOutcome.Installed -> {
+                file.delete()
+                _uiState.update { it.copy(downloadState = UpdateDownloadState.Idle, hasUpdate = false) }
+            }
+            is InstallOutcome.Failed -> _uiState.update {
+                it.copy(downloadState = UpdateDownloadState.DownloadFailed(outcome.message))
+            }
         }
     }
 
@@ -422,6 +480,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         const val NOTIFICATION_ID = 1001
         const val EXTRA_OPEN_UPDATE = "extra_open_update"
         const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+        const val SHIZUKU_PERMISSION_REQUEST = 4201
 
         private val SHA256_REGEX = Regex("[0-9a-fA-F]{64}")
 
