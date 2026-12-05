@@ -91,17 +91,20 @@ fun AboutScreen(
                     platformLabel = platformLabel,
                     archLabel = archLabel
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                // Marca llama.cpp: glifo claro para temas oscuros, glifo oscuro para temas claros
-                HeaderCard(
-                    image = llamaIcon,
-                    appName = "Llama.cpp",
-                    imageContentDescription = null,
-                    version = BuildConfig.LLAMA_CPP_VERSION,
-                    platformLabel = platformLabel,
-                    archLabel = archLabel,
-                    onClick = { openUrl("https://github.com/ggml-org/llama.cpp") }
-                )
+                // La tarjeta de llama.cpp solo tiene sentido con IA on-device (flavor full).
+                if (BuildConfig.HAS_ON_DEVICE_AI) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    // Marca llama.cpp: glifo claro para temas oscuros, glifo oscuro para temas claros
+                    HeaderCard(
+                        image = llamaIcon,
+                        appName = "Llama.cpp",
+                        imageContentDescription = null,
+                        version = BuildConfig.LLAMA_CPP_VERSION,
+                        platformLabel = platformLabel,
+                        archLabel = archLabel,
+                        onClick = { openUrl("https://github.com/ggml-org/llama.cpp") }
+                    )
+                }
             }
 
             item {
