@@ -37,7 +37,7 @@ private fun String.toQuantLabel(): String {
 }
 
 val MODEL_CATALOG = listOf(
-    // ── < 500 MB ──────────────────────────────────────
+    // ── SmolLM ────────────────────────────────────────
     OnDeviceModel(
         id = "smollm2-360m",
         displayName = "SmolLM2 360M",
@@ -48,6 +48,27 @@ val MODEL_CATALOG = listOf(
         huggingFaceRepo = "hugging-quants/SmolLM2-360M-Instruct-Q4_K_M-GGUF",
         ggufFileName = "smollm2-360m-instruct-q4_k_m.gguf"
     ),
+    OnDeviceModel(
+        id = "smollm2-1.7b",
+        displayName = "SmolLM2 1.7B",
+        paramsLabel = "1.7B",
+        minRamMb = 1536,
+        recommendedRamMb = 3072,
+        fileSizeMb = 1007,
+        huggingFaceRepo = "hugging-quants/SmolLM2-1.7B-Instruct-Q4_K_M-GGUF",
+        ggufFileName = "smollm2-1.7b-instruct-q4_k_m.gguf"
+    ),
+    OnDeviceModel(
+        id = "smollm3-3b",
+        displayName = "SmolLM3 3B",
+        paramsLabel = "3B",
+        minRamMb = 3072,
+        recommendedRamMb = 6144,
+        fileSizeMb = 1827,
+        huggingFaceRepo = "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
+        ggufFileName = "HuggingFaceTB_SmolLM3-3B-Q4_K_M.gguf"
+    ),
+    // ── Qwen ─────────────────────────────────────────
     OnDeviceModel(
         id = "qwen2.5-0.5b",
         displayName = "Qwen 2.5 0.5B",
@@ -68,38 +89,16 @@ val MODEL_CATALOG = listOf(
         huggingFaceRepo = "bartowski/Qwen_Qwen3-0.6B-GGUF",
         ggufFileName = "Qwen_Qwen3-0.6B-Q4_K_M.gguf"
     ),
-    // ── 500 MB – 1 GB ─────────────────────────────────
     OnDeviceModel(
-        id = "gemma3-1b",
-        displayName = "Gemma 3 1B",
-        paramsLabel = "1B",
+        id = "qwen3.5-0.8b",
+        displayName = "Qwen3.5 0.8B",
+        paramsLabel = "0.8B",
         minRamMb = 1024,
         recommendedRamMb = 2048,
-        fileSizeMb = 769,
-        huggingFaceRepo = "unsloth/gemma-3-1b-it-GGUF",
-        ggufFileName = "gemma-3-1b-it-Q4_K_M.gguf"
+        fileSizeMb = 508,
+        huggingFaceRepo = "unsloth/Qwen3.5-0.8B-GGUF",
+        ggufFileName = "Qwen3.5-0.8B-Q4_K_M.gguf"
     ),
-    OnDeviceModel(
-        id = "llama3.2-1b",
-        displayName = "Llama 3.2 1B",
-        paramsLabel = "1B",
-        minRamMb = 1536,
-        recommendedRamMb = 3072,
-        fileSizeMb = 770,
-        huggingFaceRepo = "hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF",
-        ggufFileName = "llama-3.2-1b-instruct-q4_k_m.gguf"
-    ),
-    OnDeviceModel(
-        id = "smollm2-1.7b",
-        displayName = "SmolLM2 1.7B",
-        paramsLabel = "1.7B",
-        minRamMb = 1536,
-        recommendedRamMb = 3072,
-        fileSizeMb = 1007,
-        huggingFaceRepo = "hugging-quants/SmolLM2-1.7B-Instruct-Q4_K_M-GGUF",
-        ggufFileName = "smollm2-1.7b-instruct-q4_k_m.gguf"
-    ),
-    // ── 1 GB – 1.5 GB ─────────────────────────────────
     OnDeviceModel(
         id = "qwen2.5-1.5b",
         displayName = "Qwen 2.5 1.5B",
@@ -111,14 +110,14 @@ val MODEL_CATALOG = listOf(
         ggufFileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
     ),
     OnDeviceModel(
-        id = "deepseek-r1-distill-qwen-1.5b",
-        displayName = "DeepSeek-R1-Distill-Qwen-1.5B",
-        paramsLabel = "1.5B",
+        id = "qwen3.5-2b",
+        displayName = "Qwen3.5 2B",
+        paramsLabel = "2B",
         minRamMb = 1536,
         recommendedRamMb = 3072,
-        fileSizeMb = 1040,
-        huggingFaceRepo = "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
-        ggufFileName = "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+        fileSizeMb = 1222,
+        huggingFaceRepo = "unsloth/Qwen3.5-2B-GGUF",
+        ggufFileName = "Qwen3.5-2B-Q4_K_M.gguf"
     ),
     OnDeviceModel(
         id = "qwen3-1.7b",
@@ -130,7 +129,27 @@ val MODEL_CATALOG = listOf(
         huggingFaceRepo = "bartowski/Qwen_Qwen3-1.7B-GGUF",
         ggufFileName = "Qwen_Qwen3-1.7B-Q4_K_M.gguf"
     ),
-    // ── 1.5 GB – 2 GB ─────────────────────────────────
+    OnDeviceModel(
+        id = "qwen3.5-4b",
+        displayName = "Qwen3.5 4B",
+        paramsLabel = "4B",
+        minRamMb = 3072,
+        recommendedRamMb = 6144,
+        fileSizeMb = 2614,
+        huggingFaceRepo = "unsloth/Qwen3.5-4B-GGUF",
+        ggufFileName = "Qwen3.5-4B-Q4_K_M.gguf"
+    ),
+    // ── Gemma ────────────────────────────────────────
+    OnDeviceModel(
+        id = "gemma3-1b",
+        displayName = "Gemma 3 1B",
+        paramsLabel = "1B",
+        minRamMb = 1024,
+        recommendedRamMb = 2048,
+        fileSizeMb = 769,
+        huggingFaceRepo = "unsloth/gemma-3-1b-it-GGUF",
+        ggufFileName = "gemma-3-1b-it-Q4_K_M.gguf"
+    ),
     OnDeviceModel(
         id = "gemma3-2b",
         displayName = "Gemma 3 2B",
@@ -162,7 +181,27 @@ val MODEL_CATALOG = listOf(
         ggufFileName = "gemma-2-2b-it-Q4_K_M.gguf",
         minApiLevel = 26
     ),
-    // ── 2 GB – 3 GB ───────────────────────────────────
+    OnDeviceModel(
+        id = "gemma4-e4b",
+        displayName = "Gemma 4 E4B",
+        paramsLabel = "E4B",
+        minRamMb = 6144,
+        recommendedRamMb = 8192,
+        fileSizeMb = 5088,
+        huggingFaceRepo = "lmstudio-community/gemma-4-E4B-it-GGUF",
+        ggufFileName = "gemma-4-E4B-it-Q4_K_M.gguf"
+    ),
+    // ── Llama ────────────────────────────────────────
+    OnDeviceModel(
+        id = "llama3.2-1b",
+        displayName = "Llama 3.2 1B",
+        paramsLabel = "1B",
+        minRamMb = 1536,
+        recommendedRamMb = 3072,
+        fileSizeMb = 770,
+        huggingFaceRepo = "hugging-quants/Llama-3.2-1B-Instruct-Q4_K_M-GGUF",
+        ggufFileName = "llama-3.2-1b-instruct-q4_k_m.gguf"
+    ),
     OnDeviceModel(
         id = "llama3.2-3b",
         displayName = "Llama 3.2 3B",
@@ -174,6 +213,18 @@ val MODEL_CATALOG = listOf(
         ggufFileName = "llama-3.2-3b-instruct-q4_k_m.gguf",
         minApiLevel = 26
     ),
+    // ── DeepSeek ─────────────────────────────────────
+    OnDeviceModel(
+        id = "deepseek-r1-distill-qwen-1.5b",
+        displayName = "DeepSeek-R1-Distill-Qwen-1.5B",
+        paramsLabel = "1.5B",
+        minRamMb = 1536,
+        recommendedRamMb = 3072,
+        fileSizeMb = 1040,
+        huggingFaceRepo = "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+        ggufFileName = "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+    ),
+    // ── Phi ──────────────────────────────────────────
     OnDeviceModel(
         id = "phi3-mini",
         displayName = "Phi-3 Mini",
@@ -193,6 +244,16 @@ val MODEL_CATALOG = listOf(
         fileSizeMb = 2283,
         huggingFaceRepo = "microsoft/Phi-3.5-mini-instruct-gguf",
         ggufFileName = "phi-3.5-mini-instruct-q4.gguf"
+    ),
+    OnDeviceModel(
+        id = "phi4-mini",
+        displayName = "Phi-4 Mini",
+        paramsLabel = "3.8B",
+        minRamMb = 2560,
+        recommendedRamMb = 4096,
+        fileSizeMb = 2376,
+        huggingFaceRepo = "unsloth/Phi-4-mini-instruct-GGUF",
+        ggufFileName = "Phi-4-mini-instruct-Q4_K_M.gguf"
     )
 )
 
