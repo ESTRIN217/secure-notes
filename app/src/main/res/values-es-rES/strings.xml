@@ -568,6 +568,14 @@ Diferencia: %3$s
     <string name="ai_ondevice_ram">RAM</string>
         <string name="ai_ondevice_recommended">Recomendado</string>
     <string name="ai_ondevice_models">Modelos</string>
+    <string name="ai_import_model">Importar modelo</string>
+    <string name="ai_import_progress">%1$d / %2$d MB</string>
+    <string name="ai_import_cancel">Cancelar importación</string>
+    <string name="ai_import_failed">No se pudo importar el modelo</string>
+    <string name="ai_import_invalid_gguf">El archivo no es un modelo GGUF válido</string>
+    <string name="ai_import_no_space">No hay espacio libre suficiente para importar el modelo</string>
+    <string name="ai_import_open_failed">No se pudo leer el archivo seleccionado</string>
+    <string name="ai_imported_local">Importado desde el almacenamiento compartido</string>
     <string name="ai_ondevice_delete">Eliminar</string>
     <string name="ai_model_source">Fuente</string>
     <string name="ai_model_format">Formato: %1$s</string>

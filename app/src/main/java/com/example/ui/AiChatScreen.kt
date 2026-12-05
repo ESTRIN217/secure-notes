@@ -158,6 +158,8 @@ fun AiChatScreen(
     val reasoningEffort by viewModel.reasoningEffort.collectAsStateWithLifecycle()
     val connectionState by viewModel.connectionState.collectAsStateWithLifecycle()
     val downloadedModelIds by viewModel.downloadedModelIds.collectAsStateWithLifecycle()
+    val onDeviceModels by viewModel.onDeviceModels.collectAsStateWithLifecycle()
+    val importState by viewModel.importState.collectAsStateWithLifecycle()
     val favoriteModels by viewModel.favoriteModels.collectAsStateWithLifecycle()
     val downloadingModelId by viewModel.downloadingModelId.collectAsStateWithLifecycle()
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
@@ -492,7 +494,7 @@ fun AiChatScreen(
                         backend = backend,
                         selectedOnDeviceId = selectedOnDeviceModel?.id,
                         downloadedIds = downloadedModelIds,
-                        catalogModels = MODEL_CATALOG,
+                        catalogModels = onDeviceModels,
                         modelName = displayModelName,
                         ollamaModels = ollamaModels,
                         isTesting = connectionState is ConnectionState.Testing,
@@ -674,7 +676,7 @@ fun AiChatScreen(
                 backend = backend,
                 selectedOnDeviceId = selectedOnDeviceModel?.id,
                 downloadedIds = downloadedModelIds,
-                catalogModels = MODEL_CATALOG,
+                catalogModels = onDeviceModels,
                 modelName = displayModelName,
                 ollamaModels = ollamaModels,
                 isTesting = connectionState is ConnectionState.Testing,
@@ -702,7 +704,10 @@ fun AiChatScreen(
             onDeleteModel = viewModel::deleteOnDeviceModel,
             onToggleFavorite = viewModel::toggleFavoriteModel,
             onToggleHidden = viewModel::toggleHiddenModel,
-            onShowInfo = onShowInfo
+            onShowInfo = onShowInfo,
+            importState = importState,
+            onImportModel = viewModel::importOnDeviceModel,
+            onCancelImport = viewModel::cancelImport
         )
     }
 

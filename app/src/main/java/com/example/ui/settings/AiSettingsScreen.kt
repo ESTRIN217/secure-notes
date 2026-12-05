@@ -7,6 +7,8 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -49,6 +51,10 @@ fun AiSettingsScreen(aiViewModel: AiViewModel, hideModelsList: Boolean = false) 
     val deviceInfo = aiViewModel.deviceInfo
     val recommendedModels = aiViewModel.recommendedModels
     val bestModel = aiViewModel.bestModel
+    val importedModels by aiViewModel.importedModels.collectAsStateWithLifecycle()
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(aiViewModel::importOnDeviceModel)
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -102,10 +108,11 @@ fun AiSettingsScreen(aiViewModel: AiViewModel, hideModelsList: Boolean = false) 
                     onDeviceDeviceInfoSection(deviceInfo)
                     onDeviceModelsSection(
                         aiViewModel = aiViewModel,
-                        models = recommendedModels,
+                        models = recommendedModels + importedModels,
                         bestModelId = bestModel?.id,
                         deviceInfo = deviceInfo,
-                        hideModelsList = hideModelsList
+                        hideModelsList = hideModelsList,
+                        onImportModel = { importLauncher.launch(arrayOf("*/*")) }
                     )
                 }
 
@@ -438,7 +445,8 @@ private fun LazyListScope.onDeviceModelsSection(
     models: List<OnDeviceModel>,
     bestModelId: String?,
     deviceInfo: DeviceInfo,
-    hideModelsList: Boolean = false
+    hideModelsList: Boolean = false,
+    onImportModel: () -> Unit = {}
 ) {
     item {
         val selected by aiViewModel.selectedOnDeviceModel.collectAsStateWithLifecycle()
@@ -447,8 +455,14 @@ private fun LazyListScope.onDeviceModelsSection(
         val loadedInfo by aiViewModel.onDeviceLoadedModelInfo.collectAsStateWithLifecycle()
         // Estado descargado reactivo: evita `File.exists()` por modelo y por recomposición.
         val downloadedIds by aiViewModel.downloadedModelIds.collectAsStateWithLifecycle()
+        val importState by aiViewModel.importState.collectAsStateWithLifecycle()
 
         SettingsSectionHeader(title = stringResource(R.string.ai_ondevice_models))
+        ImportModelAction(
+            importState = importState,
+            onImport = onImportModel,
+            onCancel = aiViewModel::cancelImport
+        )
         val panelCount = if (selected != null) 1 else 0
         // Lista de modelos oculta SOLO si `hideModelsList` (abierto desde el asistente IA); se conserva `SelectedModelPanel`.
         val totalCount = panelCount + if (hideModelsList) 0 else models.size
@@ -664,6 +678,10 @@ private fun ModelHeader(model: OnDeviceModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModelSourceRow(model: OnDeviceModel) {
+    if (model.huggingFaceRepo.isBlank()) {
+        LocalModelSourceRow()
+        return
+    }
     val context = LocalContext.current
     Surface(
         onClick = { openExternalUrl(context, model.sourcePageUrl) },
@@ -708,6 +726,69 @@ private fun ModelSourceRow(model: OnDeviceModel) {
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** Origen de un modelo importado (spec 052, RF-471): no hay página de Hugging Face que abrir. */
+@Composable
+private fun LocalModelSourceRow() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Folder,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = stringResource(R.string.ai_imported_local),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Importación desde el almacenamiento compartido (spec 052): acción, progreso y cancelación. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ImportModelAction(importState: ImportState, onImport: () -> Unit, onCancel: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.ai_import_model))
+        }
+        when (importState) {
+            is ImportState.Copying -> Row(verticalAlignment = Alignment.CenterVertically) {
+                LinearWavyProgressIndicator(
+                    progress = { importState.progress },
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (importState.totalMb > 0) {
+                        stringResource(R.string.ai_import_progress, importState.importedMb, importState.totalMb)
+                    } else {
+                        "${importState.importedMb} MB"
+                    },
+                    style = MaterialTheme.typography.labelSmall
+                )
+                IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ai_import_cancel))
+                }
+            }
+            is ImportState.Failed -> Text(
+                text = importState.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+            else -> Unit
         }
     }
 }

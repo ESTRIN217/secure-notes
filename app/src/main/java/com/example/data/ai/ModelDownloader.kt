@@ -21,8 +21,6 @@ sealed class DownloadState {
     data class Failed(val error: String) : DownloadState()
 }
 
-private val GGUF_MAGIC = byteArrayOf(0x47.toByte(), 0x47.toByte(), 0x55.toByte(), 0x46.toByte()) // "GGUF"
-
 class ModelDownloader(private val context: Context) {
 
     private val _state = MutableStateFlow<DownloadState>(DownloadState.Idle)
@@ -41,36 +39,48 @@ class ModelDownloader(private val context: Context) {
             File(it, ".nomedia").createNewFile()
         }
 
+    /** Directorio privado de modelos; la importación (spec 052) escribe en el mismo sitio. */
+    val modelsDirectory: File get() = modelsDir
+
+    /** Nombres ya ocupados en disco, para resolver colisiones al importar (RF-466). */
+    fun existingFileNames(): Set<String> =
+        modelsDir.listFiles().orEmpty().filter { it.isFile }.mapTo(HashSet()) { it.name }
+
+    /** Espacio libre en el directorio de modelos, en bytes. */
+    fun freeSpaceBytes(): Long = modelsDir.usableSpace
+
+    /**
+     * `.gguf` locales que no pertenecen al catálogo (spec 052): el registro de importados se
+     * deriva del disco, así un borrado externo se auto-sana (RF-472). Debe llamarse fuera del
+     * hilo principal.
+     */
+    fun importedModels(catalog: List<OnDeviceModel>): List<OnDeviceModel> {
+        val catalogNames = catalog.mapTo(HashSet()) { it.ggufFileName }
+        return modelsDir.listFiles().orEmpty()
+            .filter { it.isFile && it.name.endsWith(GGUF_EXTENSION, ignoreCase = true) }
+            .filter { it.name !in catalogNames && isGgufFile(it) }
+            .map { importedModelFrom(it.name, it.length()) }
+            .sortedBy { it.fileSizeMb }
+    }
+
     private var currentCall: okhttp3.Call? = null
     private var currentFile: File? = null
 
     fun getModelFile(model: OnDeviceModel): File? {
         val file = File(modelsDir, model.ggufFileName)
-        return file.takeIf { it.exists() && it.length() > 0 && isValidGGUF(file) }
+        return file.takeIf { isGgufFile(it) }
     }
 
-    fun isDownloaded(model: OnDeviceModel): Boolean {
-        val file = File(modelsDir, model.ggufFileName)
-        return file.exists() && file.length() > 0 && isValidGGUF(file)
-    }
+    fun isDownloaded(model: OnDeviceModel): Boolean = isGgufFile(File(modelsDir, model.ggufFileName))
 
     fun getModelPath(model: OnDeviceModel): String? {
         return getModelFile(model)?.absolutePath
     }
 
-    private fun isValidGGUF(file: File): Boolean {
-        try {
-            val magic = file.inputStream().use { it.readNBytes(4) }
-            return magic.contentEquals(GGUF_MAGIC)
-        } catch (e: Exception) {
-            return false
-        }
-    }
-
     suspend fun download(model: OnDeviceModel) = withContext(Dispatchers.IO) {
         val file = File(modelsDir, model.ggufFileName)
         currentFile = file
-        if (file.exists() && file.length() > 0 && isValidGGUF(file)) {
+        if (isGgufFile(file)) {
             _state.value = DownloadState.Completed(file)
             return@withContext
         }
@@ -123,7 +133,7 @@ class ModelDownloader(private val context: Context) {
                 }
             }
 
-            if (file.exists() && file.length() > 0 && isValidGGUF(file)) {
+            if (isGgufFile(file)) {
                 _state.value = DownloadState.Completed(file)
                 Log.i(TAG, "Model downloaded: ${file.absolutePath} (${file.length() / (1024*1024)}MB)")
             } else if (file.exists() && file.length() > 0) {

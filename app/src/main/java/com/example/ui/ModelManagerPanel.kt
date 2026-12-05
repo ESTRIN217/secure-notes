@@ -1,6 +1,9 @@
 package com.example.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -22,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
@@ -68,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiBackend
 import com.example.data.ai.DownloadState
+import com.example.data.ai.ImportState
 import com.example.data.ai.ModelState
 import com.example.data.ai.OnDeviceModel
 import com.example.ui.chat.LLAMA_CPP_CONTEXT_TOKENS
@@ -112,9 +117,15 @@ fun ModelManagerPanel(
     onToggleFavorite: (String) -> Unit,
     onToggleHidden: (String) -> Unit,
     onShowInfo: (OnDeviceModel) -> Unit,
+    importState: ImportState,
+    onImportModel: (Uri) -> Unit,
+    onCancelImport: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BackHandler { onClose() }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(onImportModel)
+    }
     val configuration = LocalConfiguration.current
     val formatLocale = configuration.locales[0] ?: java.util.Locale.getDefault()
     var query by remember { mutableStateOf("") }
@@ -142,7 +153,10 @@ fun ModelManagerPanel(
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            PanelTopBar(onClose = onClose)
+            PanelTopBar(
+                onClose = onClose,
+                onImportClick = { importLauncher.launch(arrayOf("*/*")) }
+            )
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 PanelHeader()
                 OutlinedTextField(
@@ -153,6 +167,7 @@ fun ModelManagerPanel(
                     placeholder = { Text(stringResource(R.string.chat_model_search_hint)) },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                 )
+                ImportProgressRow(importState = importState, onCancel = onCancelImport)
                 TableHeaderRow()
                 HorizontalDivider()
                 val localTitle = stringResource(R.string.models_local_models, visibleLocal.size)
@@ -263,7 +278,7 @@ fun ModelManagerPanel(
 }
 
 @Composable
-private fun PanelTopBar(onClose: () -> Unit) {
+private fun PanelTopBar(onClose: () -> Unit, onImportClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -272,9 +287,52 @@ private fun PanelTopBar(onClose: () -> Unit) {
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        IconButton(onClick = onImportClick) {
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ai_import_model), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         IconButton(onClick = onClose) {
             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** Progreso y cancelación de la importación (spec 052, RF-462); el fallo se queda visible hasta reintentar. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ImportProgressRow(importState: ImportState, onCancel: () -> Unit) {
+    when (importState) {
+        is ImportState.Copying -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+        ) {
+            LinearWavyProgressIndicator(
+                progress = { importState.progress },
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = if (importState.totalMb > 0) {
+                    stringResource(R.string.ai_import_progress, importState.importedMb, importState.totalMb)
+                } else {
+                    "${importState.importedMb} MB"
+                },
+                style = MaterialTheme.typography.labelSmall
+            )
+            IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.ai_import_cancel),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        is ImportState.Failed -> Text(
+            text = importState.message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
+        else -> Unit
     }
 }
 

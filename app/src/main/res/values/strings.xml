@@ -755,6 +755,14 @@
     <string name="ai_ondevice_device_info">Device Info</string>
     <string name="ai_ondevice_recommended">Recommended</string>
     <string name="ai_ondevice_models">Models</string>
+    <string name="ai_import_model">Import model</string>
+    <string name="ai_import_progress">%1$d / %2$d MB</string>
+    <string name="ai_import_cancel">Cancel import</string>
+    <string name="ai_import_failed">Could not import the model</string>
+    <string name="ai_import_invalid_gguf">The file is not a valid GGUF model</string>
+    <string name="ai_import_no_space">Not enough free space to import the model</string>
+    <string name="ai_import_open_failed">Could not read the selected file</string>
+    <string name="ai_imported_local">Imported from shared storage</string>
     <string name="ai_ondevice_delete">Delete</string>
     <string name="ai_model_source">Source</string>
     <string name="ai_model_format">Format: %1$s</string>

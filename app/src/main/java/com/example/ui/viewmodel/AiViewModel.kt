@@ -258,6 +258,17 @@ class AiViewModel(
     private val _selectedOnDeviceModel = MutableStateFlow<OnDeviceModel?>(null)
     val selectedOnDeviceModel: StateFlow<OnDeviceModel?> = _selectedOnDeviceModel.asStateFlow()
 
+    /** Catálogo + importados del almacenamiento (spec 052); lo leen selector, panel y ajustes. */
+    private val _onDeviceModels = MutableStateFlow(MODEL_CATALOG)
+    val onDeviceModels: StateFlow<List<OnDeviceModel>> = _onDeviceModels.asStateFlow()
+
+    private val _importedModels = MutableStateFlow<List<OnDeviceModel>>(emptyList())
+    val importedModels: StateFlow<List<OnDeviceModel>> = _importedModels.asStateFlow()
+
+    private val modelImporter by lazy { ModelImporter(getApplication<Application>(), modelDownloader.modelsDirectory) }
+    val importState: StateFlow<ImportState> get() = modelImporter.state
+    private var importJob: Job? = null
+
     private val _systemPrompt = MutableStateFlow(prefsRepository.getAiSystemPrompt())
     val systemPrompt: StateFlow<String> = _systemPrompt.asStateFlow()
 
@@ -399,11 +410,11 @@ class AiViewModel(
         refreshDownloadedModels()
     }
 
-    /** Resuelve el modelo elegido desde prefs. NO toca el disco ni carga pesos. */
+    /** Resuelve el modelo elegido desde prefs contra catálogo + importados. NO toca el disco ni carga pesos. */
     private fun restoreSelectedOnDeviceModel() {
         val savedPath = prefsRepository.getAiOnDeviceModelPath()
         if (savedPath.isBlank()) return
-        val matching = MODEL_CATALOG.firstOrNull { model -> savedPath.endsWith(model.ggufFileName) }
+        val matching = resolveModelByPath(_onDeviceModels.value, savedPath)
         if (matching != null) _selectedOnDeviceModel.value = matching
     }
 
@@ -432,7 +443,7 @@ class AiViewModel(
         }
         val loaded = withContext(Dispatchers.IO) {
             missing.mapNotNull { id ->
-                val model = MODEL_CATALOG.firstOrNull { it.id == id } ?: return@mapNotNull null
+                val model = _onDeviceModels.value.firstOrNull { it.id == id } ?: return@mapNotNull null
                 val path = modelDownloader.getModelPath(model) ?: return@mapNotNull null
                 val context = GgufModelMetadata.readContextLength(path)
                 if (context != null) id to context else null
@@ -445,10 +456,14 @@ class AiViewModel(
 
     fun refreshDownloadedModels() {
         viewModelScope.launch {
+            val imported = withContext(Dispatchers.IO) { modelDownloader.importedModels(MODEL_CATALOG) }
+            _importedModels.value = imported
+            _onDeviceModels.value = mergeOnDeviceModels(MODEL_CATALOG, imported)
             val ids = withContext(Dispatchers.IO) {
-                MODEL_CATALOG.filter { modelDownloader.isDownloaded(it) }.map { it.id }.toSet()
+                _onDeviceModels.value.filter { modelDownloader.isDownloaded(it) }.map { it.id }.toSet()
             }
             _downloadedModelIds.value = ids
+            restoreSelectedOnDeviceModel()
             syncOnDeviceContextLengths(ids)
         }
     }
@@ -764,8 +779,9 @@ class AiViewModel(
         return deleted
     }
 
-    /** Descarga un modelo del catálogo sin cambiar el seleccionado (RF-230/RF-232). */
+    /** Descarga un modelo del catálogo sin cambiar el seleccionado (RF-230/RF-232). Los importados ya están en disco. */
     fun downloadOnDeviceModel(model: OnDeviceModel) {
+        if (isImportedModel(model)) return
         if (_downloadingModelId.value != null) return
         viewModelScope.launch {
             _downloadingModelId.value = model.id
@@ -791,6 +807,29 @@ class AiViewModel(
 
     fun cancelDownload() {
         modelDownloader.cancel()
+    }
+
+    /**
+     * Importa un `.gguf` elegido con el selector del sistema (spec 052). La copia corre en IO;
+     * al terminar (o fallar) se refresca la lista derivada del disco.
+     */
+    fun importOnDeviceModel(uri: android.net.Uri) {
+        if (importJob?.isActive == true) return
+        modelImporter.reset()
+        importJob = viewModelScope.launch {
+            val taken = withContext(Dispatchers.IO) { modelDownloader.existingFileNames() }
+            modelImporter.import(uri, taken)
+            refreshDownloadedModels()
+        }
+    }
+
+    fun cancelImport() {
+        importJob?.cancel()
+        importJob = null
+    }
+
+    fun resetImportState() {
+        modelImporter.reset()
     }
 
     fun deleteDownloadedModel() {
@@ -862,7 +901,7 @@ class AiViewModel(
                 session.modelName?.let { name ->
                     val savedBackendEnum = if (session.backend == "ondevice" && com.example.BuildConfig.HAS_ON_DEVICE_AI) AiBackend.ON_DEVICE else AiBackend.OLLAMA
                     if (savedBackendEnum == AiBackend.ON_DEVICE) {
-                        val matching = MODEL_CATALOG.firstOrNull { it.displayName == name || it.id == name }
+                        val matching = _onDeviceModels.value.firstOrNull { it.displayName == name || it.id == name }
                         if (matching != null) _selectedOnDeviceModel.value = matching
                     } else {
                         if (name != _modelName.value) {

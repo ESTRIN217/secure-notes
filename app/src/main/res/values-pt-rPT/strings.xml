@@ -633,6 +633,14 @@ O que deseja fazer?</string>
     <string name="ai_ondevice_ram">RAM</string>
         <string name="ai_ondevice_recommended">Recomendado</string>
     <string name="ai_ondevice_models">Modelos</string>
+    <string name="ai_import_model">Importar modelo</string>
+    <string name="ai_import_progress">%1$d / %2$d MB</string>
+    <string name="ai_import_cancel">Cancelar importação</string>
+    <string name="ai_import_failed">Não foi possível importar o modelo</string>
+    <string name="ai_import_invalid_gguf">O ficheiro não é um modelo GGUF válido</string>
+    <string name="ai_import_no_space">Sem espaço livre suficiente para importar o modelo</string>
+    <string name="ai_import_open_failed">Não foi possível ler o ficheiro selecionado</string>
+    <string name="ai_imported_local">Importado do armazenamento partilhado</string>
     <string name="ai_ondevice_delete">Eliminar</string>
     <string name="ai_model_source">Origem</string>
     <string name="ai_model_format">Formato: %1$s</string>
