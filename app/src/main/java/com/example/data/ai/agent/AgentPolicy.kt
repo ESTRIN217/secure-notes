@@ -54,21 +54,26 @@ private val HORA = Regex("\\b(hora|horas|tiempo|time|datetime)\\b", RegexOption.
 private val FECHA = Regex("\\b(fecha|d[ií]a|calendario|date|day)\\b", RegexOption.IGNORE_CASE)
 private val ENTORNO = Regex("\\b(sistema|entorno|informaci[oó]n|info|os)\\b", RegexOption.IGNORE_CASE)
 private val CREAR = Regex("\\b(crea[r]?|guarda[r]?|anota[r]?|create|save|new)\\b", RegexOption.IGNORE_CASE)
-private val BUSCAR = Regex("\\b(busca[r]?|find|search|muestra|lista|list)\\b", RegexOption.IGNORE_CASE)
-private val LEER = Regex("\\b(lee[r]?| abre[r]?|open|read|contenido|content)\\b", RegexOption.IGNORE_CASE)
+private val BUSCAR = Regex("\\b(busca[r]?|find|search|muestra|lista|list)", RegexOption.IGNORE_CASE)
+// Sin cierre de palabra: «leela», «leerla» y «léela» también son leer.
+private val LEER = Regex("\\b(lee|leer|abre|abrir|open|read|contenido|content)", RegexOption.IGNORE_CASE)
+// «1», «[1]» o «la 1» se refieren a una nota ya listada: la herramienta es get_note.
+private val NUMERO_REFERENCIA = Regex("^\\s*\\[?(?:la\\s+)?\\d+\\]?\\s*$", RegexOption.IGNORE_CASE)
 
 /**
  * Un modelo pequeño no debe elegir entre cinco herramientas para una pregunta puntual: se le
  * anuncian solo las que corresponden a la intención detectada (RF-449).
  */
 fun toolsForIntent(prompt: String, registered: List<String>): List<String> {
+    // Un número suelto responde a una lista previa: el usuario quiere leer esa nota.
+    if (NUMERO_REFERENCIA.matches(prompt)) return registered.filter { it == "get_note" }
     if (!needsToolAnnouncement(prompt)) return emptyList()
     val permitidas = when {
+        LEER.containsMatchIn(prompt) -> listOf("get_note")
         HORA.containsMatchIn(prompt) || FECHA.containsMatchIn(prompt) -> listOf("get_datetime")
         ENTORNO.containsMatchIn(prompt) -> listOf("get_info")
         CREAR.containsMatchIn(prompt) -> listOf("create_note")
         BUSCAR.containsMatchIn(prompt) -> listOf("search_notes")
-        LEER.containsMatchIn(prompt) -> listOf("get_note")
         else -> listOf("search_notes")
     }
     return registered.filter { it in permitidas }

@@ -1,7 +1,7 @@
 # Spec 051 — Agente IA local con herramientas, traza y recuperación semántica
 
-Estado: **implementada y verificada en dispositivo** (2026-12-04) **salvo `get_note` y
-`search_notes`**, que siguen pendientes de más verificación. 152 tests de `data/ai` en verde y ambos
+Estado: **implementada y verificada en dispositivo** (2026-12-05), herramientas incluidas
+(`search_notes` y `get_note` confirmadas por el usuario). 160 tests de `data/ai` en verde y ambos
 flavors compilan; el binding nativo compila con GBNF. La suite completa con Roborazzi se verifica en
 CI x86_64.
 
@@ -184,6 +184,14 @@ no cambian.
   fecha larga capitalizada y la hora de 12 horas sin puntos en el meridiano, unidas por una raya:
   «Viernes, 4 de diciembre de 2026 — 4:38 PM.». Verificable: con el ISO
   `2026-12-04T16:38:00-04:00` y locale `es-VE`, la burbuja lee exactamente esa cadena.
+- **RF-457**: CUANDO el modelo invoca `search_notes`, EL SISTEMA compara por **tokens normalizados**
+  (sin acentos, minúsculas, sin palabras vacías ni plural) contra **título y contenido ya
+  descifrados** en memoria, con más peso para el título, y devuelve `[id] título: extracto` en orden
+  de relevancia. SI no hay coincidencia, ENTONCES devuelve los títulos disponibles (id y título) en
+  vez de «no encontrado», para que el modelo elija. Sin contraseña maestra, una nota cifrada se
+  muestra como «[Encrypted]» y nunca con su texto cifrado. Verificable: «busca la nota de
+  bienvenida» encuentra la nota titular «¡Te damos la bienvenida…» incluso si la consulta llega
+  traducida al inglés, y `max_results` acota la salida.
 - **RF-456**: CUANDO el mensaje del usuario pide **buscar** notas, EL SISTEMA anuncia solo
   `search_notes`; cuando pide **leer** una nota concreta, solo `get_note`. SI el modelo invoca
   `get_note` sin id ni título, EL SISTEMA no responde «null»: ejecuta la búsqueda con el último

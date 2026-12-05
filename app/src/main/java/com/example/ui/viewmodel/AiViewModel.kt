@@ -155,7 +155,7 @@ class AiViewModel(
             { args ->
                 val query = args["query"]?.toString() ?: return@register ""
                 val maxResults = (args["max_results"] as? Number)?.toInt() ?: 5
-                buscarNotas(query).lines().take(maxResults).joinToString("\n")
+                buscarNotas(query, maxResults)
             }
         )
         register(
@@ -935,19 +935,34 @@ class AiViewModel(
         }
     }
 
-    /** Misma búsqueda para `search_notes` y para el rescate de `get_note` sin argumentos (RF-456). */
-    private fun buscarNotas(query: String): String {
+    /**
+     * Misma búsqueda para `search_notes` y para el rescate de `get_note` sin argumentos (RF-456,
+     * RF-457). Descifra solo en memoria: el título y el contenido cifrados se buscan ya legibles, y
+     * sin contraseña maestra se marca «[Encrypted]» en vez de exponer el texto cifrado al modelo.
+     */
+    private fun buscarNotas(query: String, maxResults: Int = 5): String {
+        val password = _masterPassword.value
         val notas = kotlinx.coroutines.runBlocking {
             withContext(Dispatchers.IO) { noteDao.getAllNotes() }
-        }.filter { !it.isDeleted }
-        return notas.filter {
-            it.title.contains(query, ignoreCase = true) ||
-                com.example.util.RichTextConverter.contentToPlainText(it.content).contains(query, ignoreCase = true)
-        }.take(5).joinToString("\n") { nota ->
-            val contenido = if (nota.isEncrypted) "[Encrypted]" else
-                com.example.util.RichTextConverter.contentToPlainText(nota.content).take(200)
-            "[${nota.id}] ${nota.title}: $contenido"
-        }.ifEmpty { "No notes found for: $query" }
+        }.filter { !it.isDeleted }.map { nota ->
+            if (!nota.isEncrypted) {
+                SearchableNote(
+                    nota.id, nota.title,
+                    com.example.util.RichTextConverter.contentToPlainText(nota.content),
+                    nota.lastModified
+                )
+            } else if (password.isNullOrBlank()) {
+                SearchableNote(nota.id, "[Encrypted]", "", nota.lastModified)
+            } else {
+                val titulo = cipherService.decrypt(nota.title, password, nota.salt, nota.iv)
+                    .getOrDefault("[Encrypted]")
+                val contenido = cipherService.decrypt(nota.content, password, nota.salt, nota.iv)
+                    .map { com.example.util.RichTextConverter.contentToPlainText(it) }
+                    .getOrDefault("")
+                SearchableNote(nota.id, titulo, contenido, nota.lastModified)
+            }
+        }
+        return searchNotesMessage(query, notas, maxResults)
     }
 
     fun setMasterPassword(password: String?) {

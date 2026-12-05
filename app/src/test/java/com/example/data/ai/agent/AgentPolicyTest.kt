@@ -88,6 +88,8 @@ class AgentPolicyTest {
         assertEquals(listOf("create_note"), toolsForIntent("crea una nota", registradas))
         assertEquals(listOf("search_notes"), toolsForIntent("busca la nota de bienvenida", registradas))
         assertEquals(listOf("get_note"), toolsForIntent("lee la nota de bienvenida", registradas))
+        assertEquals(listOf("get_note"), toolsForIntent("leela la nota 1", registradas))
+        assertEquals(listOf("get_note"), toolsForIntent("1", registradas))
         assertTrue(toolsForIntent("hola", registradas).isEmpty())
     }
 
