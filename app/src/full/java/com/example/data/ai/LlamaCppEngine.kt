@@ -44,6 +44,18 @@ class LlamaCppEngine(
     /** Spec 039: limpia el CSV antes de cada petición (una cancelación nunca heredaría métricas). */
     override fun clearRequestMetrics() = engine.clearRequestMetrics()
 
+    /** Spec 051: gramática GBNF por paso; el motor ya expone el sampler de gramática. */
+    override suspend fun setGrammar(gbnf: String) {
+        if (_loadedInfo == null) return
+        withContext(Dispatchers.IO) { engine.setGrammar(gbnf) }
+    }
+
+    override fun clearGrammar() {
+        if (_loadedInfo != null) engine.clearGrammar()
+    }
+
+    override fun llamaVersion(): String = engine.llamaVersion()
+
     override suspend fun load(filePath: String, model: OnDeviceModel): Result<Unit> =
         withContext(Dispatchers.IO) {
             try {

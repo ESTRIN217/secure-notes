@@ -1121,4 +1121,16 @@ Diferencia: %3$s
     <string name="settings_changelog">Registro de cambios</string>
     <string name="update_share_title">Compartir aplicación</string>
     <string name="chat_share_conversation">Compartir conversación</string>
+    <string name="agent_thinking">Pensando</string>
+    <string name="agent_tool_call">Herramienta: %1$s</string>
+    <string name="agent_observation">Resultado</string>
+    <string name="agent_rejected">Acción rechazada</string>
+    <string name="agent_limit_reached">Límite de pasos alcanzado</string>
+    <string name="agent_confirm_title">Confirmar creación de nota</string>
+    <string name="agent_confirm_approve">Aprobar</string>
+    <string name="agent_confirm_reject">Rechazar</string>
+    <string name="agent_empty_answer">No pude generar una respuesta con el modelo actual.</string>
+    <string name="agent_date_pattern">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="agent_time_template">son las %1$s</string>
+    <string name="agent_datetime_template">%1$s — %2$s.</string>
 </resources>

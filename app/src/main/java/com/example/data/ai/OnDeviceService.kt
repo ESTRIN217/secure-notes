@@ -37,6 +37,12 @@ interface InferenceEngine : AIService {
     fun clearRequestMetrics()
     /** Spec 041: posición de entrada en la KV-cache al comenzar el último turno de usuario; `-1` sin modelo cargado o sin posición. */
     fun lastPromptEntryPosition(): Int
+    /** Spec 051: activa la gramática GBNF del paso del agente; solo con modelo listo. */
+    suspend fun setGrammar(gbnf: String)
+    /** Spec 051: retira la gramática al terminar el turno o al cancelar. */
+    fun clearGrammar()
+    /** Spec 051: versión de llama.cpp para `get_info`; `""` si no hay motor. */
+    fun llamaVersion(): String
 }
 
 class OnDeviceService(
@@ -56,6 +62,13 @@ class OnDeviceService(
 
     /** Spec 041: posición de entrada en la KV-cache al comenzar el último turno de usuario (`null` si no hay modelo cargado o sin posición). */
     fun currentPromptEntryPosition(): Int? = engine.lastPromptEntryPosition().takeIf { it >= 0 }
+
+    /** Spec 051: la gramática se activa por paso y se retira al terminar o cancelar. */
+    suspend fun setGrammar(gbnf: String) = engine.setGrammar(gbnf)
+
+    fun clearGrammar() = engine.clearGrammar()
+
+    fun llamaVersion(): String = engine.llamaVersion()
 
     private val _loadedModelInfo = MutableStateFlow<LoadedModelInfo?>(null)
     val loadedModelInfo: StateFlow<LoadedModelInfo?> = _loadedModelInfo.asStateFlow()

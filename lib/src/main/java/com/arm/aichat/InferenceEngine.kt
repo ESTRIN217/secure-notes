@@ -26,6 +26,15 @@ interface InferenceEngine {
     suspend fun setSystemPrompt(systemPrompt: String)
 
     /**
+     * Spec 051: activates a GBNF grammar for the next generation. Requires a ready model; the
+     * grammar is per step and must be cleared afterwards.
+     */
+    suspend fun setGrammar(gbnf: String)
+
+    /** Spec 051: removes the active grammar, restoring unconstrained generation. */
+    fun clearGrammar()
+
+    /**
      * Sends a user prompt to the loaded model and returns a Flow of generated tokens.
      */
     fun sendUserPrompt(message: String, predictLength: Int = DEFAULT_PREDICT_LENGTH): Flow<String>
@@ -50,6 +59,9 @@ interface InferenceEngine {
      * Spec 041: posición de entrada en la KV-cache al comenzar el último turno de usuario, o `-1` sin modelo cargado o sin posición.
      */
     fun lastPromptEntryPosition(): Int
+
+    /** Spec 051: versión de llama.cpp, disponible sin modelo cargado. */
+    fun llamaVersion(): String
 
     /**
      * Runs a benchmark with the specified parameters.

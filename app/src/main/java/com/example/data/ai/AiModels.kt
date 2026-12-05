@@ -19,7 +19,11 @@ data class FileAttachment(
 
 data class ChatMessage(
     val role: String,
-    val content: String
+    val content: String,
+    /** Spec 051: mensaje `tool` nativo de Ollama, asociado a la invocación que lo produjo. */
+    val toolCallId: String? = null,
+    /** Spec 051: mensaje `assistant` con tool calls nativas (id del modelo, no sintético). */
+    val toolCalls: List<com.example.data.ai.agent.AgentInvocation>? = null
 )
 
 data class AiRequest(

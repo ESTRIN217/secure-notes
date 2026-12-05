@@ -19,9 +19,24 @@ fun getDatetimeResult(instant: Instant, zoneId: ZoneId): String =
 private fun localIso(instant: Instant, zoneId: ZoneId): String =
     DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx").format(instant.atZone(zoneId))
 
-/** Contenido de `get_info`: solo `note` y `os`, sin cwd ni identificadores del dispositivo. */
-fun getInfoResult(os: String, api: Int, note: String): String =
-    """{"note":${jsonString(note)},"os":${jsonString("Android $os (API $api)")}}"""
+/**
+ * Contenido de `get_info` (spec 051 enmienda de 043): texto legible, no JSON, con app, versión de
+ * la app, SO y versiones de llama.cpp y Ollama cuando están disponibles. Los valores ausentes se
+ * omiten, nunca se inventan. Sin cwd, rutas ni identificadores del dispositivo.
+ */
+fun getInfoResult(
+    appName: String,
+    appVersion: String,
+    osVersion: String,
+    api: Int,
+    llamaCppVersion: String? = null,
+    ollamaVersion: String? = null
+): String = buildList {
+    add("$appName $appVersion")
+    add("Android $osVersion (API $api)")
+    llamaCppVersion?.takeIf { it.isNotBlank() }?.let { add("llama.cpp $it") }
+    ollamaVersion?.takeIf { it.isNotBlank() }?.let { add("Ollama $it") }
+}.joinToString(", ")
 
 /** Escapa comillas, contrabarra y controles a mano: la app no declara un serializador JSON. */
 private fun jsonString(value: String): String = buildString {

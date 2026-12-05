@@ -51,20 +51,34 @@ class ToolFormatTest {
     }
 
     @Test
-    fun `get_info lleva solo note y os`() {
-        val nota = "This app only exposes note tools. There is no shell or local file system access."
-        val resultado = getInfoResult("14", 34, nota)
-        assertEquals("""{"note":"$nota","os":"Android 14 (API 34)"}""", resultado)
+    fun `get_info lleva app version os y motores disponibles`() {
+        val resultado = getInfoResult(
+            appName = "Secure Notes",
+            appVersion = "4.1.0",
+            osVersion = "14",
+            api = 34,
+            llamaCppVersion = "b5000",
+            ollamaVersion = "0.5.7"
+        )
+        assertEquals(
+            "Secure Notes 4.1.0, Android 14 (API 34), llama.cpp b5000, Ollama 0.5.7",
+            resultado
+        )
         assertFalse(resultado.contains("cwd"))
-        assertFalse(resultado.contains("model"))
         assertFalse(resultado.contains("imei"))
     }
 
     @Test
-    fun `get_info escapa comillas y contrabarras de la nota`() {
-        val resultado = getInfoResult("14", 34, """Dice "hola" \ adiós""")
+    fun `get_info omite las versiones no disponibles`() {
+        val resultado = getInfoResult("Secure Notes", "4.1.0", "14", 34)
+        assertEquals("Secure Notes 4.1.0, Android 14 (API 34)", resultado)
+    }
+
+    @Test
+    fun `get_info escapa comillas y contrabarras`() {
+        val resultado = getInfoResult("Secure \"Notes\"", "4.1.0", "14", 34, llamaCppVersion = """b5\6""")
         assertEquals(
-            """{"note":"Dice \"hola\" \\ adiós","os":"Android 14 (API 34)"}""",
+            "Secure \"Notes\" 4.1.0, Android 14 (API 34), llama.cpp b5\\6",
             resultado
         )
     }

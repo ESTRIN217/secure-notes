@@ -7,6 +7,22 @@ import androidx.lifecycle.viewModelScope
 import com.example.R
 import com.example.data.PreferencesRepository
 import com.example.data.ai.*
+import com.example.data.ai.agent.AgentConfirmation
+import com.example.data.ai.agent.AgentEvent
+import com.example.data.ai.agent.AgentLoop
+import com.example.data.ai.agent.AgentOutcome
+import com.example.data.ai.agent.AgentOutput
+import com.example.data.ai.agent.AgentStepInput
+import com.example.data.ai.agent.RetrievalDocument
+import com.example.data.ai.agent.agentToolCatalog
+import com.example.data.ai.agent.asksForDate
+import com.example.data.ai.agent.asksForTime
+import com.example.data.ai.agent.filterSpecsByName
+import com.example.data.ai.agent.buildAgentGrammar
+import com.example.data.ai.agent.buildTfidfIndex
+import com.example.data.ai.agent.confirmationSummary
+import com.example.data.ai.agent.toolsForIntent
+import com.example.data.ai.agent.query
 import com.example.perf.DevicePerformanceProfile
 import com.example.util.CachedTextFormat
 import com.example.data.local.ChatSessionDao
@@ -21,6 +37,8 @@ import com.example.data.security.EncryptionServiceImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +85,9 @@ data class ConversationTurn(
     val evalCount: Int? = null,
     val evalDurationMs: Long? = null,
     /** Spec 041: tokens residentes en la KV-cache al entrar el turno; null = sin dato. */
-    val promptCachedTokens: Int? = null
+    val promptCachedTokens: Int? = null,
+    /** Spec 051: pasos del agente de este turno; se restauran desde Room al abrir la sesión. */
+    val steps: List<com.example.data.ai.agent.AgentEvent> = emptyList()
 ) {
     // Antes cada mensaje pintaba su hora con un `SimpleDateFormat` NUEVO por fila y por
     // recomposición (y `"%.1fs".format()` allocaba un Formatter). Ahora hay cache por hilo.
@@ -135,20 +155,34 @@ class AiViewModel(
             { args ->
                 val query = args["query"]?.toString() ?: return@register ""
                 val maxResults = (args["max_results"] as? Number)?.toInt() ?: 5
-                val allNotes = kotlinx.coroutines.runBlocking {
-                    withContext(Dispatchers.IO) { noteDao.getAllNotes() }
-                }
-                val matching = allNotes.filter { !it.isDeleted && (it.title.contains(query, ignoreCase = true) || com.example.util.RichTextConverter.contentToPlainText(it.content).contains(query, ignoreCase = true)) }
-                matching.take(maxResults).joinToString("\n") { note ->
-                    val content = if (note.isEncrypted) "[Encrypted]" else com.example.util.RichTextConverter.contentToPlainText(note.content).take(200)
-                    "[${note.id}] ${note.title}: $content"
-                }.ifEmpty { "No notes found for: $query" }
+                buscarNotas(query).lines().take(maxResults).joinToString("\n")
             }
         )
         register(
             com.example.data.ai.tools.GetNoteTool.spec,
             { args ->
-                val noteId = (args["note_id"] as? Number)?.toInt() ?: return@register "Invalid note_id"
+                // RF-455: el modelo puede pasar el id numérico o el título que devolvió search_notes.
+                val referencia = args["note_id"] ?: args["title"]
+                if (referencia == null || referencia.toString().isBlank()) {
+                    // RF-456: el modelo pequeño a veces elige get_note sin argumentos; se rescata
+                    // buscando con el último mensaje del usuario en vez de devolver "null".
+                    val consulta = _conversationHistory.value[_currentSessionId.value]
+                        ?.lastOrNull { it.role == "user" }?.content.orEmpty()
+                    if (consulta.isBlank()) return@register "get_note needs an ID or title. Use search_notes first."
+                    return@register "get_note needs an ID or title. Matching notes for '$consulta':\n" +
+                        buscarNotas(consulta)
+                }
+                val password = _masterPassword.value
+                val referencias = kotlinx.coroutines.runBlocking {
+                    withContext(Dispatchers.IO) { noteDao.getAllNotes() }
+                }.filter { !it.isDeleted }.map { nota ->
+                    val titulo = if (nota.isEncrypted && !password.isNullOrBlank()) {
+                        cipherService.decrypt(nota.title, password, nota.salt, nota.iv).getOrDefault(nota.title)
+                    } else nota.title
+                    NoteRef(nota.id, titulo)
+                }
+                val noteId = findNoteId(referencia, referencias)
+                    ?: return@register "Note not found: '$referencia'. Use search_notes to get its ID or title."
                 val note = kotlinx.coroutines.runBlocking {
                     withContext(Dispatchers.IO) { noteDao.getNoteById(noteId) }
                 }
@@ -188,10 +222,15 @@ class AiViewModel(
         register(
             com.example.data.ai.tools.GetInfoTool.spec,
             {
+                val llama = aiModelHost.serviceOrNull()?.llamaVersion()?.takeIf { it.isNotBlank() }
+                val ollama = if (_backend.value == AiBackend.OLLAMA) ollamaService.fetchVersion() else null
                 getInfoResult(
-                    Build.VERSION.RELEASE,
-                    Build.VERSION.SDK_INT,
-                    application.getString(R.string.get_info_note)
+                    appName = application.getString(R.string.app_name),
+                    appVersion = com.example.BuildConfig.VERSION_NAME,
+                    osVersion = Build.VERSION.RELEASE,
+                    api = Build.VERSION.SDK_INT,
+                    llamaCppVersion = llama,
+                    ollamaVersion = ollama
                 )
             }
         )
@@ -268,6 +307,18 @@ class AiViewModel(
 
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    /** Spec 051: pasos del turno del agente; viven en memoria, no en Room (RF-434, RF-442). */
+    private val _agentTrace = MutableStateFlow<List<AgentEvent>>(emptyList())
+    val agentTrace: StateFlow<List<AgentEvent>> = _agentTrace.asStateFlow()
+
+    private val _pendingConfirmation = MutableStateFlow<AgentConfirmation?>(null)
+    val pendingConfirmation: StateFlow<AgentConfirmation?> = _pendingConfirmation.asStateFlow()
+
+    private val _agentLimited = MutableStateFlow(false)
+    val agentLimited: StateFlow<Boolean> = _agentLimited.asStateFlow()
+
+    private var pendingDecision: CompletableDeferred<Boolean>? = null
 
     private val _pendingInsert = MutableStateFlow<String?>(null)
     val pendingInsert: StateFlow<String?> = _pendingInsert.asStateFlow()
@@ -884,6 +935,21 @@ class AiViewModel(
         }
     }
 
+    /** Misma búsqueda para `search_notes` y para el rescate de `get_note` sin argumentos (RF-456). */
+    private fun buscarNotas(query: String): String {
+        val notas = kotlinx.coroutines.runBlocking {
+            withContext(Dispatchers.IO) { noteDao.getAllNotes() }
+        }.filter { !it.isDeleted }
+        return notas.filter {
+            it.title.contains(query, ignoreCase = true) ||
+                com.example.util.RichTextConverter.contentToPlainText(it.content).contains(query, ignoreCase = true)
+        }.take(5).joinToString("\n") { nota ->
+            val contenido = if (nota.isEncrypted) "[Encrypted]" else
+                com.example.util.RichTextConverter.contentToPlainText(nota.content).take(200)
+            "[${nota.id}] ${nota.title}: $contenido"
+        }.ifEmpty { "No notes found for: $query" }
+    }
+
     fun setMasterPassword(password: String?) {
         _masterPassword.value = password
     }
@@ -945,7 +1011,8 @@ class AiViewModel(
                             promptEvalDurationMs = entity.promptEvalDurationMs,
                             evalCount = entity.evalCount,
                             evalDurationMs = entity.evalDurationMs,
-                            promptCachedTokens = entity.promptCachedTokens
+                            promptCachedTokens = entity.promptCachedTokens,
+                            steps = com.example.data.ai.agent.decodeAgentEvents(entity.agentStepsJson)
                         )
                     })
                 }
@@ -996,6 +1063,9 @@ class AiViewModel(
         _isProcessing.value = true
         _streamingText.value = ""
         _processingTimeMs.value = null
+        _agentTrace.value = emptyList()
+        _agentLimited.value = false
+        _pendingConfirmation.value = null
 
         if (sessionId <= 0) {
             viewModelScope.launch {
@@ -1050,9 +1120,11 @@ class AiViewModel(
             _activeMemories.value = memTexts
             if (memTexts.isEmpty()) "" else "Relevant memories from previous conversations:\n" + memTexts.joinToString("\n") + "\n\n"
         } else ""
-        val toolSpecs = if (toolRegistry.isNotEmpty() && _backend.value == AiBackend.OLLAMA) {
-            toolRegistry.getSpecsForApi(_disabledTools.value)
-        } else emptyList<Map<String, Any>>()
+        // RF-446/449: solo se anuncian las herramientas que pide la intención del mensaje; un saludo
+        // no anuncia ninguna y «qué hora es» no ofrece create_note a un modelo pequeño.
+        val activeNamesTurno = toolsForIntent(userPrompt, toolRegistry.names().filter { it !in _disabledTools.value })
+        val soloRespuesta = activeNamesTurno.isEmpty()
+        val toolSpecs = filterSpecsByName(toolRegistry.getSpecsForApi(_disabledTools.value), activeNamesTurno)
 
         enrichedRequest = enrichedRequest.copy(
             attachments = pendingFiles,
@@ -1110,10 +1182,24 @@ class AiViewModel(
                 return@launch
             }
             try {
+                val esOnDevice = _backend.value == AiBackend.ON_DEVICE
+                val activeNames = activeNamesTurno
+                val catalog = agentToolCatalog(toolSpecs)
+                val gramatica = buildAgentGrammar(activeNames)
+                // Solo longitudes: ni el prompt ni el contenido de notas van a logs (spec 051, RNF-248).
+                Log.i(TAG_AGENTE, "agent start: onDevice=$esOnDevice tools=${activeNames.size} catalog=${catalog.length} grammar=${gramatica.length}")
+                val retrieved = withContext(Dispatchers.Default) {
+                    val documentos = _availableNotes.value.filter { it.isDecryptionSuccessful }
+                        .map { RetrievalDocument(it.note.id.toString(), "${it.title}\n${it.summary}") }
+                    query(buildTfidfIndex(documentos), userPrompt, maxResults = 3)
+                }
+                val contextoLocal = if (retrieved.isEmpty()) "" else
+                    "Relevant notes from this device:\n" +
+                        retrieved.joinToString("\n") { "[${it.documentId}] ${it.text}" } + "\n\n"
                 var firstToken = true
-                val fullText = StringBuilder()
                 val pacer = TokenPacer(performanceProfile.frameBudgetMs)
-                currentService.executeStreaming(enrichedRequest).collect { token ->
+                val streaming = StringBuilder()
+                val publicarToken: (String) -> Unit = { token ->
                     if (firstToken) {
                         _conversationHistory.update { current ->
                             val updated = (current[sessionId]?.toMutableList() ?: mutableListOf()).apply {
@@ -1124,43 +1210,77 @@ class AiViewModel(
                         }
                         firstToken = false
                     }
-                    fullText.append(token)
-                    if (pacer.shouldPublish()) _streamingText.value = fullText.toString()
+                    streaming.append(token)
+                    if (pacer.shouldPublish()) _streamingText.value = streaming.toString()
                 }
-                // Último volcado: el throttler pudo tragarse el fragmento final.
-                _streamingText.value = fullText.toString()
-                var finalResult = fullText.toString()
-                val toolCallPrefix = "TOOL_CALLS:"
-                if (finalResult.startsWith(toolCallPrefix) && toolRegistry.isNotEmpty()) {
-                    val toolCallData = finalResult.removePrefix(toolCallPrefix)
-                    val toolResults = toolCallData.split("|||").mapNotNull { tcStr ->
-                        val parts = tcStr.split(":::", limit = 3)
-                        if (parts.size < 3) return@mapNotNull null
-                        val (tcId, name, argsStr) = parts
-                        val args = try {
-                            org.json.JSONObject(argsStr).keys().asSequence().associateWith { key ->
-                                org.json.JSONObject(argsStr).get(key) as Any
-                            }
-                        } catch (_: Exception) { emptyMap<String, Any>() }
-                        val result = toolRegistry.execute(name, args)
-                        ToolResult(tcId, name, result)
-                    }
-                    if (toolResults.isNotEmpty()) {
-                        val toolRequest = enrichedRequest.copy(
-                            messages = enrichedRequest.messages + listOf(
-                                ChatMessage("assistant", finalResult)
-                            ) + toolResults.map { ChatMessage("tool", it.result) },
-                            toolResults = toolResults,
-                            tools = emptyList()
+                val onDeviceAdapter = if (esOnDevice) OnDeviceAgentAdapter(
+                    generate = { texto, tokens ->
+                        val flujo = currentService.executeStreaming(
+                            enrichedRequest.copy(
+                                prompt = texto,
+                                context = "$contextoLocal$texto",
+                                maxTokens = tokens
+                            )
                         )
-                        val secondResult = withContext(Dispatchers.IO) {
-                            currentService.execute(toolRequest).getOrDefault("")
-                        }
-                        if (secondResult.isNotBlank()) {
-                            finalResult = secondResult
-                        }
-                    }
+                        // ensureReady puede haber reconstruido el sampler: la gramática se reaplica
+                        // después, ya con el modelo listo y antes de empezar a muestrear.
+                        val servicio = aiModelHost.serviceOrNull()
+                        if (servicio != null) servicio.setGrammar(gramatica)
+                        Log.i(TAG_AGENTE, "grammar reapplied before sampling (${gramatica.length} chars)")
+                        flujo
+                    },
+                    setGrammar = { gbnf ->
+                        val servicio = aiModelHost.serviceOrNull()
+                        if (servicio != null) servicio.setGrammar(gbnf)
+                    },
+                    clearGrammar = {
+                        val servicio = aiModelHost.serviceOrNull()
+                        if (servicio != null) servicio.clearGrammar()
+                    },
+                    activeNames = activeNames,
+                    onToken = publicarToken
+                ) else null
+                val ollamaAdapter = OllamaAgentAdapter(
+                    streamStep = { peticion -> ollamaService.streamAgentStep(peticion) },
+                    toolSpecs = toolSpecs,
+                    onToken = publicarToken
+                )
+                val paso: suspend (AgentStepInput) -> AgentOutput = { entrada ->
+                    val texto = if (entrada.observation == null) "${entrada.userText}\n\n$contextoLocal"
+                                else entrada.userText
+                    val enriquecida = entrada.copy(userText = texto)
+                    if (esOnDevice) onDeviceAdapter!!.step(enriquecida) else ollamaAdapter.step(enriquecida)
                 }
+                val turno = AgentLoop().run(
+                    AgentStepInput(userPrompt, catalog, onlyFinal = soloRespuesta),
+                    step = paso,
+                    execute = { llamada ->
+                        withContext(Dispatchers.IO) { toolRegistry.execute(llamada.name, llamada.args) }
+                    },
+                    confirm = { llamada ->
+                        _pendingConfirmation.value =
+                            AgentConfirmation(llamada.id, llamada.name, confirmationSummary(llamada.args))
+                        val espera = CompletableDeferred<Boolean>()
+                        pendingDecision = espera
+                        espera.await()
+                    },
+                    onEvent = { evento -> _agentTrace.update { traza -> traza + evento } },
+                    isCancelled = { currentJob?.isCancelled == true },
+                    datePattern = app.getString(R.string.agent_date_pattern),
+                    timeTemplate = app.getString(R.string.agent_time_template),
+                    timeOnly = asksForTime(userPrompt) && !asksForDate(userPrompt),
+                    dateTimeTemplate = app.getString(R.string.agent_datetime_template),
+                    combined = asksForTime(userPrompt) && asksForDate(userPrompt),
+                    locale = Locale.getDefault()
+                )
+                val finalResult = turno.answer.ifBlank {
+                    getApplication<Application>().getString(R.string.agent_empty_answer)
+                }
+                _agentLimited.value = turno.outcome == AgentOutcome.LIMITED
+                _pendingConfirmation.value = null
+                pendingDecision = null
+                onDeviceAdapter?.cleanup()
+                _streamingText.value = finalResult
 
                 val elapsed = System.currentTimeMillis() - startTime
                 _processingTimeMs.value = elapsed
@@ -1198,7 +1318,8 @@ class AiViewModel(
                         add(ConversationTurn(
                             "assistant", finalResult, asstMs, modelName = currentModelName(),
                             status = MessageStatus.COMPLETED,
-                            evalCount = asstTokens, evalDurationMs = asstMs
+                            evalCount = asstTokens, evalDurationMs = asstMs,
+                            steps = turno.events
                         ))
                     }
                     current + (sessionId to updated)
@@ -1213,7 +1334,7 @@ class AiViewModel(
                             conversationDao.updatePromptCachedMetrics(userTurnId, userTokens, promptMs, persistedCachedTokens)
                         }
                         conversationDao.insert(
-                            ConversationEntity(sessionId = sessionId, noteId = _currentNoteId.value, role = "assistant", content = finalResult, processingTimeMs = asstMs, modelName = currentModelName(), evalCount = asstTokens, evalDurationMs = asstMs)
+                            ConversationEntity(sessionId = sessionId, noteId = _currentNoteId.value, role = "assistant", content = finalResult, processingTimeMs = asstMs, modelName = currentModelName(), evalCount = asstTokens, evalDurationMs = asstMs, agentStepsJson = com.example.data.ai.agent.encodeAgentEvents(turno.events))
                         )
                         val count = conversationDao.countBySessionId(sessionId)
                         chatSessionDao.updateMetadata(sessionId, System.currentTimeMillis(), count)
@@ -1245,9 +1366,14 @@ class AiViewModel(
                 _isProcessing.value = false
                 // El exacto acaba de escribirlo el servicio antes de que el colector volviera (spec 034, RF-250/252).
                 refreshContextUsage(justServed = true)
+            } catch (e: CancellationException) {
+                // El usuario canceló: no es un error y no debe dejar una burbuja roja (RF-444).
+                return@launch
             } catch (e: IOException) {
+                if (currentJob?.isCancelled == true) return@launch
                 addErrorTurn(sessionId, e.message ?: getApplication<android.app.Application>().getString(com.example.R.string.ai_error_connection))
             } catch (e: Throwable) {
+                if (currentJob?.isCancelled == true) return@launch
                 addErrorTurn(sessionId, e.message ?: getApplication<android.app.Application>().getString(com.example.R.string.ai_error_unexpected))
             }
         }
@@ -1266,11 +1392,24 @@ class AiViewModel(
         }
     }
 
+    /** Spec 051 (RF-431): el usuario autoriza la escritura pendiente. */
+    fun approvePending() = resolverConfirmacion(true)
+
+    fun rejectPending() = resolverConfirmacion(false)
+
+    private fun resolverConfirmacion(aprobado: Boolean) {
+        pendingDecision?.complete(aprobado)
+        pendingDecision = null
+        _pendingConfirmation.value = null
+    }
+
     fun cancelGeneration() {
+        resolverConfirmacion(false)
         currentJob?.cancel()
         _isProcessing.value = false
         _streamingText.value = null
         _errorMessage.value = null
+        aiModelHost.serviceOrNull()?.clearGrammar()
     }
 
     fun savePinnedMemory(sessionId: Int, content: String) {
@@ -1324,6 +1463,7 @@ class AiViewModel(
     private companion object {
         /** Rebote antes de soltar los pesos: una rotación no debe tirar el modelo. */
         const val BACKGROUND_RELEASE_DELAY_MS = 1_500L
+        const val TAG_AGENTE = "AiViewModelAgent"
     }
 }
 

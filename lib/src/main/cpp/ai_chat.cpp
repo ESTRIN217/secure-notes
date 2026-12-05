@@ -2,6 +2,7 @@
 #include <jni.h>
 #include <iomanip>
 #include <cmath>
+#include <exception>
 #include <string>
 #include <unistd.h>
 #include <cstdint>
@@ -106,9 +107,12 @@ static llama_context *init_context(llama_model *model, const int n_ctx = DEFAULT
     return context;
 }
 
-static common_sampler *new_sampler(float temp) {
+static common_sampler *new_sampler(float temp, const std::string &grammar) {
     common_params_sampling sparams;
     sparams.temp = temp;
+    if (!grammar.empty()) {
+        sparams.grammar = common_grammar(COMMON_GRAMMAR_TYPE_USER, grammar);
+    }
     return common_sampler_init(g_model, sparams);
 }
 
@@ -120,7 +124,7 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_prepare(JNIEnv * /*env*/, jobje
     g_context = context;
     g_batch = common_batch(context);
     g_chat_templates = common_chat_templates_init(g_model, "");
-    g_sampler = new_sampler(DEFAULT_SAMPLER_TEMP);
+    g_sampler = new_sampler(DEFAULT_SAMPLER_TEMP, "");
     return 0;
 }
 
@@ -140,6 +144,14 @@ extern "C"
 JNIEXPORT jstring JNICALL
 Java_com_arm_aichat_internal_InferenceEngineImpl_systemInfo(JNIEnv *env, jobject /*unused*/) {
     return env->NewStringUTF(llama_print_system_info());
+}
+
+// Spec 051: versión de llama.cpp para la herramienta get_info (llama_version existe en el motor).
+extern "C"
+JNIEXPORT jstring JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_nativeLlamaVersion(JNIEnv *env, jobject /*unused*/) {
+    const char *version = llama_version();
+    return env->NewStringUTF(version == nullptr ? "" : version);
 }
 
 extern "C"
@@ -592,6 +604,7 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_unload(JNIEnv * /*unused*/, job
 
     // Free up resources
     common_sampler_free(g_sampler);
+    g_sampler = nullptr;
     g_chat_templates.reset();
     g_batch = common_batch();
     llama_free(g_context);
@@ -631,4 +644,33 @@ extern "C"
 JNIEXPORT void JNICALL
 Java_com_arm_aichat_internal_InferenceEngineImpl_nativeClearRequestMetrics(JNIEnv * /*env*/, jobject /*unused*/) {
     last_metrics_csv.clear();
+}
+
+// Spec 051: la gramática GBNF se cambia por paso reconstruyendo el sampler; si la GBNF es inválida,
+// common_sampler_init lanza y el proceso no debe abortar: se vuelve al sampler sin gramática.
+extern "C"
+JNIEXPORT jint JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_nativeSetGrammar(
+        JNIEnv *env, jobject /*unused*/, jstring jgrammar) {
+    if (g_model == nullptr || g_context == nullptr) return 1;
+    const auto *chars = env->GetStringUTFChars(jgrammar, nullptr);
+    const std::string gbnf(chars == nullptr ? "" : chars);
+    env->ReleaseStringUTFChars(jgrammar, chars);
+    try {
+        common_sampler_free(g_sampler);
+        g_sampler = new_sampler(DEFAULT_SAMPLER_TEMP, gbnf);
+        return g_sampler == nullptr ? 2 : 0;
+    } catch (const std::exception &e) {
+        LOGe("%s: invalid grammar: %s", __func__, e.what());
+        g_sampler = new_sampler(DEFAULT_SAMPLER_TEMP, "");
+        return 3;
+    }
+}
+
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_arm_aichat_internal_InferenceEngineImpl_nativeClearGrammar(JNIEnv * /*env*/, jobject /*unused*/) {
+    if (g_model == nullptr) return;
+    common_sampler_free(g_sampler);
+    g_sampler = new_sampler(DEFAULT_SAMPLER_TEMP, "");
 }

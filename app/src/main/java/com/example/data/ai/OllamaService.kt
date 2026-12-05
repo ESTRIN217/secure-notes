@@ -3,6 +3,7 @@ package com.example.data.ai
 import android.content.Context
 import android.util.Log
 import com.example.R
+import com.example.data.ai.agent.AgentStreamEvent
 import com.example.util.OpaqueTrace
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -45,6 +46,20 @@ class OllamaService(
     /** Ocupación exacta del contexto de la última respuesta (spec 034, RF-250); `null` si no hay dato. */
     private val _lastContextUsage = MutableStateFlow<OllamaContextUsage?>(null)
     val lastContextUsage: StateFlow<OllamaContextUsage?> = _lastContextUsage.asStateFlow()
+
+    /** Versión del servidor Ollama local, o `null` si no responde. Solo `localhost` (RF-454). */
+    suspend fun fetchVersion(): String? = withContext(Dispatchers.IO) {
+        try {
+            val peticion = Request.Builder().url("$endpointUrl/api/version").get().build()
+            client.newCall(peticion).execute().use { respuesta ->
+                if (!respuesta.isSuccessful) return@withContext null
+                parseOllamaVersion(respuesta.body.string())
+            }
+        } catch (_: Exception) {
+            Log.w(TAG, "Ollama version unavailable")
+            null
+        }
+    }
 
     fun updateConfig(url: String, model: String) {
         endpointUrl = url.trimEnd('/')
@@ -198,88 +213,66 @@ class OllamaService(
         }
     }.flowOn(Dispatchers.IO)
 
-    private fun buildChatRequest(request: AiRequest, stream: Boolean): okhttp3.Request {
-        val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt)
-        val userPrompt = AiPromptBuilder.buildUserPrompt(request)
-
-        val messages = JSONArray()
-        if (systemPrompt.isNotBlank()) {
-            messages.put(JSONObject().apply {
-                put("role", "system")
-                put("content", systemPrompt)
-            })
-        }
-        for (msg in request.messages) {
-            messages.put(JSONObject().apply {
-                put("role", msg.role)
-                put("content", msg.content)
-            })
-        }
-        messages.put(JSONObject().apply {
-            put("role", "user")
-            put("content", userPrompt)
-        })
-
-        val jsonBody = JSONObject().apply {
-            put("model", modelName)
-            put("messages", messages)
-            put("stream", stream)
-            put("options", JSONObject().apply {
-                put("temperature", request.temperature)
-                put("top_k", request.topK)
-                put("top_p", request.topP)
-                put("repeat_penalty", request.repetitionPenalty)
-                put("num_predict", request.maxTokens)
-            })
-            // `think` es top-level en /api/chat (RF-219): dentro de `options` Ollama lo
-            // ignoraría en silencio. `null` = campo ausente (default del modelo).
-            if (request.think != null) put("think", request.think)
-        }
-
-        if (request.tools.isNotEmpty()) {
-            val toolsArray = JSONArray()
-            request.tools.forEach { toolMap ->
-                toolsArray.put(JSONObject(toolMap))
+    /**
+     * Paso del bucle agente (spec 051, RF-428, RF-438): el mismo NDJSON del streaming, pero con
+     * tool calls nativas acumuladas por índice y ids del modelo, no sintéticos.
+     */
+    fun streamAgentStep(request: AiRequest): Flow<AgentStreamEvent> = flow {
+        _lastContextUsage.value = null
+        val httpRequest = buildChatRequest(request, stream = true)
+        val response = client.newCall(httpRequest).execute()
+        if (!response.isSuccessful) throw agentStreamError(response)
+        val acumulador = OllamaToolCallAccumulator()
+        val source = response.body.source()
+        try {
+            while (!source.exhausted()) {
+                val linea = source.readUtf8Line() ?: break
+                if (linea.isBlank()) continue
+                val json = JSONObject(linea)
+                val done = json.optBoolean("done", false)
+                if (done) _lastContextUsage.value = parseOllamaContextUsage(linea)
+                agentStreamEvents(json, acumulador).forEach { emit(it) }
+                if (done) break
             }
-            jsonBody.put("tools", toolsArray)
+        } finally {
+            response.close()
         }
+    }.flowOn(Dispatchers.IO)
 
-        if (request.toolResults.isNotEmpty()) {
-            request.toolResults.forEach { result ->
-                messages.put(JSONObject().apply {
-                    put("role", "tool")
-                    put("content", result.result)
-                })
-            }
+    private fun agentStreamError(response: okhttp3.Response): IOException {
+        val detalle = try {
+            response.body.string().let { JSONObject(it).optString("error", response.message) }
+        } catch (_: Exception) {
+            response.message
         }
+        response.close()
+        return IOException(detalle)
+    }
 
-        val body = jsonBody.toString().toRequestBody(JSON_MEDIA_TYPE)
+    private fun agentStreamEvents(
+        json: JSONObject,
+        acumulador: OllamaToolCallAccumulator
+    ): List<AgentStreamEvent> {
+        val mensaje = json.optJSONObject("message")
+        val texto = mensaje?.optString("content", "") ?: ""
+        val eventos = mutableListOf<AgentStreamEvent>()
+        if (texto.isNotEmpty()) eventos.add(AgentStreamEvent.Text(texto))
+        acumulador.add(mensaje)
+        if (json.optBoolean("done", false)) {
+            val llamadas = acumulador.finish()
+            if (llamadas.isNotEmpty()) eventos.add(AgentStreamEvent.Calls(llamadas))
+            eventos.add(AgentStreamEvent.Done)
+        }
+        return eventos
+    }
 
-        return Request.Builder()
+    private fun buildChatRequest(request: AiRequest, stream: Boolean): okhttp3.Request =
+        Request.Builder()
             .url("$endpointUrl/api/chat")
-            .post(body)
+            .post(buildOllamaChatBody(request, stream, modelName).toRequestBody(JSON_MEDIA_TYPE))
             .build()
-    }
 
-    private fun parseToolCalls(message: JSONObject?): List<Triple<String, String, Map<String, Any>>> {
-        val result = mutableListOf<Triple<String, String, Map<String, Any>>>()
-        if (message == null) return result
-        val toolCalls = message.optJSONArray("tool_calls") ?: return result
-        for (i in 0 until toolCalls.length()) {
-            val tc = toolCalls.optJSONObject(i) ?: continue
-            val fn = tc.optJSONObject("function") ?: continue
-            val name = fn.optString("name", "")
-            val rawArgs = fn.optString("arguments", "{}")
-            val args = try {
-                val jsonArgs = JSONObject(rawArgs)
-                jsonArgs.keys().asSequence().associateWith { key ->
-                    jsonArgs.get(key)
-                }
-            } catch (_: Exception) { emptyMap() }
-            result.add(Triple("tc_${i}", name, args))
-        }
-        return result
-    }
+    private fun parseToolCalls(message: JSONObject?) = parseOllamaToolCalls(message)
 
     companion object {
         private const val TAG = "OllamaService"

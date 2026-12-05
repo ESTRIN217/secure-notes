@@ -1221,4 +1221,16 @@
     <string name="settings_changelog">Changelog</string>
     <string name="update_share_title">Share app</string>
     <string name="chat_share_conversation">Share conversation</string>
+    <string name="agent_thinking">Thinking</string>
+    <string name="agent_tool_call">Tool: %1$s</string>
+    <string name="agent_observation">Result</string>
+    <string name="agent_rejected">Action rejected</string>
+    <string name="agent_limit_reached">Step limit reached</string>
+    <string name="agent_confirm_title">Confirm note creation</string>
+    <string name="agent_confirm_approve">Approve</string>
+    <string name="agent_confirm_reject">Reject</string>
+    <string name="agent_empty_answer">I couldn\'t generate a response with the current model.</string>
+    <string name="agent_date_pattern">EEEE, d MMMM yyyy</string>
+    <string name="agent_time_template">it is %1$s</string>
+    <string name="agent_datetime_template">%1$s — %2$s.</string>
 </resources>

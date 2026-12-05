@@ -61,6 +61,8 @@ import com.example.R
 import com.example.data.ai.*
 import com.example.data.local.ChatSessionWithPreview
 import com.example.data.model.DecryptedNote
+import com.example.ui.chat.AgentConfirmationDialog
+import com.example.ui.chat.AgentTraceTimeline
 import com.example.ui.chat.BubbleAction
 import com.example.ui.chat.adoptPendingEditing
 import com.example.ui.chat.bubbleActions
@@ -147,6 +149,8 @@ fun AiChatScreen(
     val streamingText by viewModel.streamingText.collectAsStateWithLifecycle()
     val processingTimeMs by viewModel.processingTimeMs.collectAsStateWithLifecycle()
     val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val agentTrace by viewModel.agentTrace.collectAsStateWithLifecycle()
+    val pendingConfirmation by viewModel.pendingConfirmation.collectAsStateWithLifecycle()
     val backend by viewModel.backend.collectAsStateWithLifecycle()
     val modelNameSetting by viewModel.modelName.collectAsStateWithLifecycle()
     val selectedOnDeviceModel by viewModel.selectedOnDeviceModel.collectAsStateWithLifecycle()
@@ -581,6 +585,7 @@ fun AiChatScreen(
                                 isStreamingEmpty = isStreamingEmpty,
                                 hasStreamingContent = hasStreamingContent,
                                 streamingText = streamingText,
+                                agentTrace = agentTrace,
                                 displayModelName = displayModelName,
                                 listState = listState,
                                 clipboard = clipboard,
@@ -961,6 +966,15 @@ fun AiChatScreen(
         )
     }
 
+    // Spec 051 (RF-431): la escritura del agente no ocurre hasta que el usuario aprueba.
+    pendingConfirmation?.let { confirmacion ->
+        AgentConfirmationDialog(
+            confirmation = confirmacion,
+            onApprove = viewModel::approvePending,
+            onReject = viewModel::rejectPending
+        )
+    }
+
     // Panel de gestión de modelos a pantalla completa (spec 033, RF-238…RF-247): hermano de
     // Scaffold, animado después — se pinta por encima; el atrás también lo cierra (RF-238).
     // Modelos como overlay solo en Compacto; en Media+ es destino del área principal (RF-372/RF-374).
@@ -999,7 +1013,8 @@ fun MessageBubble(
     onRetry: () -> Unit,
     onEdit: (String) -> Unit,
     onPinToMemory: (String) -> Unit,
-    modelName: String
+    modelName: String,
+    steps: List<com.example.data.ai.agent.AgentEvent> = emptyList()
 ) {
     val isUser = turn.role == "user"
     val isError = turn.status == MessageStatus.ERROR
@@ -1115,6 +1130,10 @@ fun MessageBubble(
                                 }
                             }
                         }
+                    }
+                    if (!isUser && steps.isNotEmpty()) {
+                        AgentTraceTimeline(trace = steps, limited = false, compact = true)
+                        Spacer(modifier = Modifier.height(6.dp))
                     }
                     ChatMarkdownText(
                         crudo = turn.content,
@@ -1298,7 +1317,11 @@ fun MessageStatusIcon(status: MessageStatus, tint: Color) {
 }
 
 @Composable
-fun StreamingBubble(text: String, modelName: String) {
+fun StreamingBubble(
+    text: String,
+    modelName: String,
+    steps: List<com.example.data.ai.agent.AgentEvent> = emptyList()
+) {
     Column(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxWidth()
@@ -1320,6 +1343,10 @@ fun StreamingBubble(text: String, modelName: String) {
             modifier = Modifier.widthIn(max = 480.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
+                if (steps.isNotEmpty()) {
+                    AgentTraceTimeline(trace = steps, limited = false, compact = true)
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
                 Text(
                     text = RichTextParser.parse(text, hideTags = true),
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1417,6 +1444,7 @@ fun ChatMessageList(
     isStreamingEmpty: Boolean,
     hasStreamingContent: Boolean,
     streamingText: String?,
+    agentTrace: List<com.example.data.ai.agent.AgentEvent>,
     displayModelName: String,
     listState: androidx.compose.foundation.lazy.LazyListState,
     clipboard: Clipboard,
@@ -1477,7 +1505,8 @@ fun ChatMessageList(
                     },
                     onEdit = onEdit,
                     onPinToMemory = { content -> viewModel.savePinnedMemory(effectiveSessionId, content) },
-                    modelName = turn.modelName ?: displayModelName
+                    modelName = turn.modelName ?: displayModelName,
+                    steps = turn.steps
                 )
             }
         }
@@ -1496,7 +1525,8 @@ fun ChatMessageList(
                 // que la inconsistencia entre la burbuja en curso y la ya guardada.
                 StreamingBubble(
                     text = streamingText!!,
-                    modelName = displayModelName
+                    modelName = displayModelName,
+                    steps = agentTrace
                 )
             }
         }

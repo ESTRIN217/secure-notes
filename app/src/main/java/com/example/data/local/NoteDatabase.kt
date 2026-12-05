@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.model.Note
 import com.example.data.model.Tag
 
-@Database(entities = [Note::class, Tag::class, ConversationEntity::class, ChatSessionEntity::class, MemoryEntity::class], version = 11, exportSchema = false)
+@Database(entities = [Note::class, Tag::class, ConversationEntity::class, ChatSessionEntity::class, MemoryEntity::class], version = 12, exportSchema = false)
 abstract class NoteDatabase : RoomDatabase() {
     abstract val noteDao: NoteDao
     abstract val tagDao: TagDao
@@ -118,6 +118,14 @@ abstract class NoteDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Spec 051: traza del agente en el turno del asistente. ALTER aditivo; el histórico
+                // queda con null y la burbuja no pinta pasos donde no los hay.
+                db.execSQL("ALTER TABLE conversations ADD COLUMN agentStepsJson TEXT")
+            }
+        }
+
         fun getDatabase(context: Context): NoteDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -125,7 +133,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     NoteDatabase::class.java,
                     "secure_notes_database"
                 )
-                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                    .addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                     .fallbackToDestructiveMigration(true)
                     .build()
                 INSTANCE = instance

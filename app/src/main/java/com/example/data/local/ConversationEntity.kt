@@ -25,5 +25,7 @@ data class ConversationEntity(
     val evalCount: Int? = null,
     val evalDurationMs: Long? = null,
     /** Spec 041: tokens residentes en el KV cache al entrar el turno; null = sin dato. */
-    val promptCachedTokens: Int? = null
+    val promptCachedTokens: Int? = null,
+    /** Spec 051: traza del agente del turno del asistente, serializada; null en turnos antiguos. */
+    val agentStepsJson: String? = null
 )

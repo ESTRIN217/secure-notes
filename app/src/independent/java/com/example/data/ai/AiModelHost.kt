@@ -27,6 +27,9 @@ class AiModelHost(private val appContext: Context) {
         override fun lastRequestMetrics(): String = ""
         override fun clearRequestMetrics() = Unit
         override fun lastPromptEntryPosition(): Int = -1
+        override suspend fun setGrammar(gbnf: String) = Unit
+        override fun clearGrammar() = Unit
+        override fun llamaVersion(): String = ""
         override suspend fun execute(request: AiRequest): Result<String> =
             Result.failure(UnsupportedOperationException("On-device AI not available in this variant"))
         override val isAvailable: Boolean = false

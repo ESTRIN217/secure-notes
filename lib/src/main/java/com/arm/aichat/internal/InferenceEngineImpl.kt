@@ -104,6 +104,12 @@ internal class InferenceEngineImpl private constructor(
     private external fun generateNextToken(): String?
 
     @FastNative
+    private external fun nativeSetGrammar(grammar: String): Int
+
+    @FastNative
+    private external fun nativeClearGrammar()
+
+    @FastNative
     private external fun unload()
 
     @FastNative
@@ -120,6 +126,9 @@ internal class InferenceEngineImpl private constructor(
 
     @FastNative
     private external fun nativeLastPromptEntryPosition(): Int
+
+    @FastNative
+    private external fun nativeLlamaVersion(): String
 
     private val _state =
         MutableStateFlow<InferenceEngine.State>(InferenceEngine.State.Uninitialized)
@@ -224,6 +233,18 @@ internal class InferenceEngineImpl private constructor(
         }
 
     /**
+     * Spec 051: GBNF is installed by rebuilding the sampler. An invalid grammar is reported as a
+     * Kotlin exception; the native side falls back to a sampler without grammar.
+     */
+    override suspend fun setGrammar(gbnf: String) = withContext(llamaDispatcher) {
+        check(_state.value is InferenceEngine.State.ModelReady) { "Grammar requires a ready model" }
+        val result = nativeSetGrammar(gbnf)
+        if (result != 0) throw IllegalArgumentException("Invalid agent grammar: $result")
+    }
+
+    override fun clearGrammar() = runBlocking(llamaDispatcher) { nativeClearGrammar() }
+
+    /**
      * Send plain text user prompt to LLM, which starts generating tokens in a [Flow]
      */
     override fun sendUserPrompt(
@@ -309,6 +330,8 @@ internal class InferenceEngineImpl private constructor(
      * Spec 041: posición de entrada en la KV-cache al comenzar el último turno de usuario (`-1` sin modelo cargado o sin posición).
      */
     override fun lastPromptEntryPosition(): Int = nativeLastPromptEntryPosition()
+
+    override fun llamaVersion(): String = nativeLlamaVersion()
 
     override fun cleanUp() {
         _cancelGeneration = true

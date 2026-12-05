@@ -1121,4 +1121,16 @@ Cosa vuoi fare?</string>
     <string name="settings_changelog">Registro delle modifiche</string>
     <string name="update_share_title">Condividi applicazione</string>
     <string name="chat_share_conversation">Condividi conversazione</string>
+    <string name="agent_thinking">Pensiero</string>
+    <string name="agent_tool_call">Strumento: %1$s</string>
+    <string name="agent_observation">Risultato</string>
+    <string name="agent_rejected">Azione rifiutata</string>
+    <string name="agent_limit_reached">Limite di passaggi raggiunto</string>
+    <string name="agent_confirm_title">Conferma creazione nota</string>
+    <string name="agent_confirm_approve">Approva</string>
+    <string name="agent_confirm_reject">Rifiuta</string>
+    <string name="agent_empty_answer">Impossibile generare una risposta con il modello attuale.</string>
+    <string name="agent_date_pattern">EEEE d MMMM yyyy</string>
+    <string name="agent_time_template">sono le %1$s</string>
+    <string name="agent_datetime_template">%1$s — %2$s.</string>
 </resources>
