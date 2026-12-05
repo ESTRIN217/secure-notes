@@ -38,10 +38,11 @@ fun AgentTraceTimeline(
                 if (texto != null) {
                     Text(texto, style = MaterialTheme.typography.bodySmall)
                 }
+                val detalle = evento.detail
                 if (evento.kind == AgentEventKind.OBSERVATION && evento.isError &&
-                    !evento.detail.isNullOrBlank()
+                    !detalle.isNullOrBlank()
                 ) {
-                    Text(evento.detail!!.take(160), style = MaterialTheme.typography.bodySmall)
+                    Text(detalle.take(160), style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (limited) {

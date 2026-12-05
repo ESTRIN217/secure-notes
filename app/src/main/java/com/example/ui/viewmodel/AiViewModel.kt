@@ -1087,7 +1087,7 @@ class AiViewModel(
                 val window = contextWindowTokens()
                 val backend = _backend.value
                 val used = if (backend == AiBackend.ON_DEVICE) {
-                    (aiModelHost.serviceOrNull() as? OnDeviceService)?.currentNkvSize()
+                    aiModelHost.serviceOrNull()?.currentNkvSize()
                 } else if (justServed) {
                     ollamaService.lastContextUsage.value
                         ?.also { lastExactContextUsageBySession[sessionId] = it }?.sum
@@ -1342,7 +1342,7 @@ class AiViewModel(
                 // Spec 039 (RF-278): métricas del turno — exactos del trozo `done` (Ollama) o del
                 // CSV del motor (on-device). Nada estimado: si falta el dato, falta.
                 val onDevice = _backend.value == AiBackend.ON_DEVICE
-                val onDeviceService = (aiModelHost.serviceOrNull() as? OnDeviceService)
+                val onDeviceService = aiModelHost.serviceOrNull()
                 val exactUsage = if (onDevice) onDeviceService?.lastContextUsage?.value
                     else ollamaService.lastContextUsage.value
                 // Spec 041: entrada en la KV-cache al abrir el turno; Ollama no la produce (null).

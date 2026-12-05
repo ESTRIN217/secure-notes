@@ -61,13 +61,9 @@ fun parseOllamaContextUsage(doneLineJson: String): OllamaContextUsage? = try {
 }
 
 /** Solo acepta `Number`: ni strings numéricos ni booleanos ni ausencia. Negativos tampoco valen. */
-private fun org.json.JSONObject.count(key: String): Int? = when (val value = opt(key)) {
-    is Number -> value.toInt().takeIf { it >= 0 }
-    else -> null
-}
+private fun org.json.JSONObject.count(key: String): Int? =
+    (opt(key) as? Number)?.toInt()?.takeIf { it >= 0 }
 
 /** Duración opcional: solo vale un `Number` estrictamente positivo; cualquier otra cosa o ausencia → null. */
-private fun org.json.JSONObject.positiveLong(key: String): Long? = when (val value = opt(key)) {
-    is Number -> value.toLong().takeIf { it > 0 }
-    else -> null
-}
+private fun org.json.JSONObject.positiveLong(key: String): Long? =
+    (opt(key) as? Number)?.toLong()?.takeIf { it > 0 }

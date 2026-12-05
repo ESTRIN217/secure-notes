@@ -65,7 +65,6 @@ fun DriveCloudSection(
                         .createFrom(credential.data)
                     val accountEmail = googleIdTokenCredential.email
                         ?: googleIdTokenCredential.uniqueId
-                        ?: ""
                     val pictureUri = googleIdTokenCredential.profilePictureUri?.toString() ?: ""
                     withContext(Dispatchers.IO) {
                         val token = GoogleAuthUtil.getToken(
