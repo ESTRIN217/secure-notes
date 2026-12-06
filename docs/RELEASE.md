@@ -146,9 +146,9 @@ firma con su clave, se aplica el mismo conflicto que en F-Droid.
 
 ## 5. Checklist de la 4.2.0
 
-- [ ] Commitear `public/` (web) y la metadata de `fastlane/`.
-- [ ] Tag `v4.2.0` y GitHub Release con los APK y sus `.sha256`.
+- [x] Commitear `public/` (web) y la metadata de `fastlane/`.
+- [x] Tag `v4.2.0` y GitHub Release con los APK y sus `.sha256`.
 - [ ] Merge request en `fdroiddata`.
 - [ ] Solicitud en IzzyOnDroid.
-- [ ] Actualizar `docs/ROADMAP.md` al publicar.
+- [x] Actualizar `docs/ROADMAP.md` al publicar.
 - [ ] `firebase deploy` si cambia la web.
