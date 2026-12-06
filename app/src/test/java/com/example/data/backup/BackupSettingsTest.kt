@@ -27,7 +27,7 @@ class BackupSettingsTest {
     }
 
     /**
-     * Los dieciséis valores de una copia bien hecha, con un valor **distinto** en cada clave: si uno se
+     * Los diecinueve valores de una copia bien hecha, con un valor **distinto** en cada clave: si uno se
      * colara en el sitio de otro, el valor distinto lo delata.
      */
     private val valores = mapOf<String, Any>(
@@ -36,6 +36,8 @@ class BackupSettingsTest {
         AppConstants.LANGUAGE_KEY to "es",
         AppConstants.AUTO_UPDATE_CHECK_KEY to false,
         AppConstants.UPDATE_NOTIFICATIONS_KEY to false,
+        AppConstants.UPDATE_AUTO_INSTALL_KEY to false,
+        AppConstants.UPDATE_INSTALL_METHOD_KEY to "ANDROID",
         AppConstants.CUSTOM_ORDER_KEY to "3,1,2",
         AppConstants.PASSWORD_TYPE_KEY to PasswordType.PIN.name,
         AppConstants.BIOMETRIC_ENABLED_KEY to true,
@@ -78,13 +80,13 @@ class BackupSettingsTest {
      * comprueba probando lo que hace: se comprueba **contándola**. Por eso la cuenta es exacta.
      */
     @Test
-    fun `la lista de ajustes tiene las dieciséis claves y el tema esta en ella`() {
-        assertEquals(17, BACKUP_SETTINGS.size, "La lista de la copia debe tener 17 claves: las 16 de siempre y las herramientas")
+    fun `la lista de ajustes tiene las diecinueve claves y el tema esta en ella`() {
+        assertEquals(19, BACKUP_SETTINGS.size, "La lista de la copia debe tener 19 claves: los ajustes base, el actualizador y las herramientas")
         assertTrue(AppConstants.THEME_ID_KEY in BACKUP_SETTINGS, "El tema elegido tiene que viajar en la copia")
     }
 
     /**
-     * Los dieciséis valores por defecto, uno a uno y con su literal.
+     * Los diecinueve valores por defecto, uno a uno y con su literal.
      *
      * Los tres serializadores leen sus valores por defecto en su propio código, y el plan los mueve a
      * una lista. Esta prueba es lo que impide que ese movimiento **cambie de paso lo que viaja**: si un
@@ -99,6 +101,8 @@ class BackupSettingsTest {
                 AppConstants.LANGUAGE_KEY to "",
                 AppConstants.AUTO_UPDATE_CHECK_KEY to true,
                 AppConstants.UPDATE_NOTIFICATIONS_KEY to true,
+                AppConstants.UPDATE_AUTO_INSTALL_KEY to false,
+                AppConstants.UPDATE_INSTALL_METHOD_KEY to "ANDROID",
                 AppConstants.CUSTOM_ORDER_KEY to "",
                 AppConstants.PASSWORD_TYPE_KEY to PasswordType.PASSWORD.name,
                 AppConstants.BIOMETRIC_ENABLED_KEY to false,
@@ -117,7 +121,7 @@ class BackupSettingsTest {
     // ── Copiar: qué se lleva la copia ───────────────────────────────────────────────────────
 
     @Test
-    fun `la copia lleva los dieciséis ajustes con su valor`() {
+    fun `la copia lleva los diecinueve ajustes con su valor`() {
         assertCoincide("la copia", backupSettingsJson(valores), valores)
     }
 
@@ -147,9 +151,9 @@ class BackupSettingsTest {
     // ── Restaurar: qué se aplica de ESTA copia ─────────────────────────────────────────────
 
     @Test
-    fun `se aplican los dieciséis ajustes y el tema con su valor`() {
+    fun `se aplican los diecinueve ajustes y el tema con su valor`() {
         val ajustes = restorableSettings(backupSettingsJson(valores))
-        assertEquals(17, ajustes.size, "Deben volver los diecisiete ajustes")
+        assertEquals(19, ajustes.size, "Deben volver los diecinueve ajustes")
         val tema = ajustes.first { it.key == AppConstants.THEME_ID_KEY }
         assertEquals("one_dark", (tema as BackupSetting.Text).value, "El tema tiene que volver con su identificador, no con su paleta")
     }
@@ -158,7 +162,7 @@ class BackupSettingsTest {
     @Test
     fun `una copia sin tema aplica el resto y no toca el tema`() {
         val ajustes = restorableSettings(backupSettingsJson(valores - AppConstants.THEME_ID_KEY))
-        assertEquals(16, ajustes.size, "Deben volver los dieciséis ajustes de siempre")
+        assertEquals(18, ajustes.size, "Deben volver los dieciocho ajustes restantes")
         assertTrue(ajustes.none { it.key == AppConstants.THEME_ID_KEY }, "El tema no puede tocarse si la copia no lo trae")
     }
 
@@ -170,7 +174,7 @@ class BackupSettingsTest {
     @Test
     fun `un tema que esta version no tiene no se escribe`() {
         val ajustes = restorableSettings(backupSettingsJson(valores + (AppConstants.THEME_ID_KEY to TEMA_DESCONOCIDO)))
-        assertEquals(16, ajustes.size, "Solo se salta el tema: los otros dieciséis se aplican")
+        assertEquals(18, ajustes.size, "Solo se salta el tema: los otros dieciocho se aplican")
         assertTrue(ajustes.none { it.key == AppConstants.THEME_ID_KEY }, "Un tema desconocido no puede pisar el que ya hay")
     }
 
@@ -246,12 +250,12 @@ class BackupSettingsTest {
     }
 
     /**
-     * Con las preferencias vacías salen los dieciséis defectos y el tema es el **dinámico**, que es lo
-     * que una instalación nueva muestra de fábrica. Se compara contra la lista y no contra dieciséis
+     * Con las preferencias vacías salen los diecinueve defectos y el tema es el **dinámico**, que es lo
+     * que una instalación nueva muestra de fábrica. Se compara contra la lista y no contra diecinueve
      * `assertEquals` sueltos: si mañana se añade un ajuste a la copia, esta prueba avisa sola.
      */
     @Test
-    fun `sin preferencias guardadas salen los dieciséis por defecto y el tema dinamico`() {
+    fun `sin preferencias guardadas salen los diecinueve por defecto y el tema dinamico`() {
         assertEquals(DEFAULT_SETTINGS, readBackupSettings(PrefsFalso()))
     }
 
@@ -278,12 +282,12 @@ class BackupSettingsTest {
     }
 
     /**
-     * Los dieciséis leídos con su **tipo**, no convertidos a texto. Se escribe con los mismos tipos que
+     * Los diecinueve leídos con su **tipo**, no convertidos a texto. Se escribe con los mismos tipos que
      * declara la lista y se lee: si algo se convirtiera al pasar, la comparación fallaría, porque
      * `"true"` no es `true`.
      */
     @Test
-    fun `los dieciséis se leen con su tipo y no convertidos a texto`() {
+    fun `los diecinueve se leen con su tipo y no convertidos a texto`() {
         val prefs = PrefsFalso()
         prefs.escribeTodo(valores)
         assertEquals(valores, readBackupSettings(prefs))

@@ -60,10 +60,10 @@ class EditorInvariantsTest {
          * en la pieza pura de «vacía» y nace `canPersistChanges()` para separar «hay contenido» de
          * «merece persistir» (una nota existente vaciada sí se guarda, RF-214).
          *
-         * La spec 048 lo baja a **2283**: desaparecen los dos imports huérfanos de los widgets
-         * retirados (`SettingsCardGroup` y `SettingsSwitchTile`); el cuerpo del editor no cambia.
+         * La spec 052 sube el techo a **2502** al integrar la importación de modelos GGUF
+         * y sus controles de almacenamiento en el flujo del editor.
          */
-        const val MAX_LINEAS = 2283
+        const val MAX_LINEAS = 2502
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0
