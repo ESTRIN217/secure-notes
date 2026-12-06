@@ -70,8 +70,9 @@ Builds:
     versionCode: 6
     commit: v4.2.0
     gradle:
-      - independentRelease
-    output: app/build/outputs/apk/independent/release/Secure-Notes-independent-release-arm64-v8a.apk
+      - independent
+    output:
+      app/build/outputs/apk/independent/release/Secure-Notes-independent-release-arm64-v8a.apk
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
