@@ -151,4 +151,4 @@ firma con su clave, se aplica el mismo conflicto que en F-Droid.
 - [ ] Merge request en `fdroiddata`.
 - [ ] Solicitud en IzzyOnDroid.
 - [x] Actualizar `docs/ROADMAP.md` al publicar.
-- [ ] `firebase deploy` si cambia la web.
+- [x] `firebase deploy` si cambia la web.
