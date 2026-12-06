@@ -148,7 +148,7 @@ firma con su clave, se aplica el mismo conflicto que en F-Droid.
 
 - [x] Commitear `public/` (web) y la metadata de `fastlane/`.
 - [x] Tag `v4.2.0` y GitHub Release con los APK y sus `.sha256`.
-- [ ] Merge request en `fdroiddata`.
+- [x] Merge request en `fdroiddata`: [!60929](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60929) (abierto).
 - [ ] Solicitud en IzzyOnDroid.
 - [x] Actualizar `docs/ROADMAP.md` al publicar.
 - [x] `firebase deploy` si cambia la web.
