@@ -4,6 +4,58 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y
 [SemVer](https://semver.org/lang/es/). Migra y reemplaza los antiguos
 `v2.0.md`, `v3.0.md` y `v4.0.md` sueltos de la raíz.
 
+## [4.2.0] — 2026-12-06
+
+Versión del agente local: el asistente IA pasa de responder a **actuar** con un
+bucle de herramientas, se ancla al editor en tablet/PC, acepta modelos GGUF
+importados del almacenamiento y unifica ajustes y actualizaciones en pantallas
+más coherentes.
+
+### Añadido
+
+- **Agente IA local con herramientas** (spec 051): bucle percibir → razonar →
+  actuar → observar, con tope de pasos, aprobación de escrituras y cancelación;
+  traza persistida y RAG sobre tus notas. En on-device, salida estructurada
+  mediante gramática GBNF.
+- Búsqueda de notas del asistente por tokens descifrados (sin acentos,
+  minúsculas, sin plurales), con más peso al título y referencias numéricas
+  («1», «la 1») para leer la nota encontrada.
+- **Asistente IA anclado al editor en tablet/PC** (spec 050): en ventanas
+  ≥600 dp se abre en un panel compacto a la derecha del editor; en móvil no
+  cambia nada.
+- **Importar modelos GGUF del almacenamiento compartido** (spec 052): selector
+  del sistema, progreso, cancelación y borrado, junto a los modelos
+  descargados.
+- Catálogo on-device por familias, con Qwen3.5, SmolLM3, Gemma 4 E4B y
+  Phi-4 Mini.
+- **Actualizaciones con historial integrado** (spec 049): changelog fusionado
+  en el updater, notas Markdown de cada release en hoja modal, compartir APK y
+  estados del botón con tamaño de descarga e instaladores Android/Root/Shizuku.
+- Drawer principal MD3 Expressive sin logo, con indicador secundario y
+  `VerticalDivider` en tablet/PC.
+- Nuevo icono «candado de bloques»; retirada de los antiguos.
+- Widgets: espaciado de lista mejorado, nota única a pantalla completa y quick
+  widget adaptativo.
+
+### Cambiado
+
+- **Ajustes unificados** (spec 048): todas las sub-pantallas usan las mismas
+  filas y tarjetas de `SettingsComponents`, sin dos formas de pintar lo mismo.
+- Asistente IA: drawer y rail unificados, búsqueda como destino propio,
+  `ChatSessionCard` estilo ajustes, menú en `ModalBottomSheet` y compartir
+  conversación desde las tres pantallas; los chats nuevos vacíos se descartan.
+- Editor: barra de herramientas arriba en pantallas grandes, barras sin
+  `Outlined`, título con placeholder y tipografía de título.
+- Gradle, dependencias y SDK actualizados a 37; tests migrados a JUnit 6
+  (Jupiter).
+
+### Corregido
+
+- Altura de la barra flotante acotada en modo búsqueda del editor.
+- Avisos de Kotlin de la compilación `full` eliminados.
+- La tarjeta de llama.cpp se oculta en el flavor `independent` (sin IA
+  on-device).
+
 ## [4.1.0] — 2026-11-22
 
 Versión de consolidación: ajustes rediseñados, asistente IA más accesible y
@@ -174,6 +226,7 @@ local, sincronización con Google Drive y temas para toda la app.
   TTS, lienzo de dibujo, grabación de voz y adjuntos.
 - Localización EN/ES-VE/PT-BR del editor.
 
+[4.2.0]: https://github.com/ESTRIN217/secure-notes/releases/tag/v4.2.0
 [4.1.0]: https://github.com/ESTRIN217/secure-notes/releases/tag/v4.1.0
 [4.0.0]: https://github.com/ESTRIN217/secure-notes/releases/tag/v4.0.0
 [3.0.0]: https://github.com/ESTRIN217/secure-notes/releases/tag/v3.0.0
