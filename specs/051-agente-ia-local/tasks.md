@@ -57,14 +57,14 @@ Este host (`aarch64`) solo verifica pruebas JVM puras y `compileIndependentDebug
     `:lib:externalNativeBuildDebug` ✅; `libai-chat.so` exporta **16** JNI (antes 14, ahora
     `nativeSetGrammar`/`nativeClearGrammar`). Queda pendiente la prueba en dispositivo.
 
-- [ ] **T7. Tool calls nativas en `OllamaService`.** `streamAgentStep` sobre NDJSON con fuses de
+- [x] **T7. Tool calls nativas en `OllamaService`.** `streamAgentStep` sobre NDJSON con fuses de
   fragmentos, ids nativos preservados, mensajes `assistant.tool_calls` y `tool` con `tool_call_id`,
   catálogo reenviado en cada paso; `execute`/`executeStreaming` intactos. RF-428, RF-438, RF-445.
   - `OllamaAgentStepTest` (rojo→verde): NDJSON falso con varias tool calls parciales, id distinto
     por invocación y cuerpo JSON con `tools` en la segunda petición. Sin red.
   - Hecho cuando: el test pasa y el protocolo `TOOL_CALLS:` ya no es la ruta del chat.
 
-- [ ] **T8. Adaptadores de backend.** `OllamaAgentAdapter` y `OnDeviceAgentAdapter` implementan
+- [x] **T8. Adaptadores de backend.** `OllamaAgentAdapter` y `OnDeviceAgentAdapter` implementan
   `step`: catálogo en el primer prompt on-device, observaciones solas en los pasos siguientes,
   gramática activa por paso y retirada en `finally`; respuesta final transmitida o decodificada según backend.
   RF-435…439, RF-444, RF-445.
