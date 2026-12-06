@@ -59,8 +59,8 @@ android {
     applicationId = "com.estrin217.securenotes"
     minSdk = 33
     targetSdk = 37
-    versionCode = 5
-    versionName = "4.1.0"
+    versionCode = 6
+    versionName = "4.2.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -81,10 +81,16 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      // En el buildserver de F-Droid (y en CI) no existe key.properties: el APK se construye
+      // sin firmar y la tienda lo firma después con su clave. En este host sí se firma.
+      if (keystorePropertiesFile.exists()) {
+        signingConfig = signingConfigs.getByName("release")
+      }
     }
     debug {
-      signingConfig = signingConfigs.getByName("release")
+      if (keystorePropertiesFile.exists()) {
+        signingConfig = signingConfigs.getByName("release")
+      }
       versionNameSuffix = "-Beta.${LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyyyy"))}"
     }
   }
