@@ -71,7 +71,7 @@ Builds:
     commit: v4.2.0
     gradle:
       - independent
-    output:
+    output: 
       app/build/outputs/apk/independent/release/Secure-Notes-independent-release-arm64-v8a.apk
 
 AutoUpdateMode: Version
@@ -79,6 +79,9 @@ UpdateCheckMode: Tags
 CurrentVersion: 4.2.0
 CurrentVersionCode: 6
 ```
+
+> `fdroid rewritemeta` normaliza `output:` a dos líneas y deja un espacio final tras los dos
+> puntos; si se copia el YAML hay que conservarlo o el job de rewritemeta fallará.
 
 ### Firma: el punto crítico
 
