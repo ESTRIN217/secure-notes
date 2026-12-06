@@ -62,6 +62,9 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .brand:hover { text-decoration: none; }
 .brand__mark { width: 34px; height: 34px; flex: none; }
 .brand__name { font-weight: 700; letter-spacing: .2px; }
+.brand-icon {
+    border-radius: 9px;
+}
 
 .nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .nav a { color: var(--muted); font-size: .95rem; }
@@ -154,6 +157,19 @@ h1 em { font-style: normal; color: var(--gold); }
 
 .section { padding: 68px 0; }
 .section--alt { background: var(--bg-alt); border-block: 1px solid var(--border); }
+.section-head {
+    max-width: 60ch;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.section-head h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+
+.section-head p {
+    color: var(--muted);
+    margin: 0;
+}
 
 h2 {
   margin: 0 0 12px;
@@ -230,6 +246,73 @@ h2 {
 }
 
 .features strong { color: var(--text); }
+/* ---------- Grid de enlaces y pie reorganizado ---------- */
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.footer-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-heading {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.15s ease, transform 0.15s ease;
+    display: inline-block;
+}
+
+.footer-links a:hover {
+    color: var(--text);
+    transform: translateX(2px);
+}
+
+.link-featured {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+}
+
+.link-featured span {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.link-featured small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+}
+
+.link-featured:hover {
+    border-color: var(--accent);
+    background: rgba(61, 66, 216, 0.12);
+}
 
 /* ---------- Nota y pie ---------- */
 
@@ -258,7 +341,37 @@ code {
 .footer__inner p { margin: 0; color: var(--muted); font-size: .9rem; }
 .footer__links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
 .footer__links a { font-size: .9rem; }
-.footer__legal { font-size: .82rem; opacity: .8; }
+.footer__brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.footer__credits {
+    font-size: 0.95rem;
+    color: var(--text);
+    margin: 0;
+}
+
+.footer__meta {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.footer__bottom {
+    margin-top: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    width: 100%;
+}
+
+.footer__legal {
+    font-size: 0.8rem;
+    color: var(--muted);
+    opacity: 0.75;
+    margin: 0;
+}
 
 /* ---------- Móvil ---------- */
 
