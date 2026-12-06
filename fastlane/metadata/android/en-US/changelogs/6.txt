@@ -1,0 +1,1 @@
+4.2.0: local AI agent with tools, trace and semantic note search; AI assistant docked to the editor on tablets/PC; import GGUF models from shared storage; on-device model catalog by families; unified settings and updater with release history; redesigned MD3 drawer and new app icon; improved widgets; Gradle/SDK 37 and JUnit 6.

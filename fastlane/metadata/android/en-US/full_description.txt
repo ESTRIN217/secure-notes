@@ -1,0 +1,31 @@
+Secure Notes is a private notes app for Android. Every note is encrypted on your device with AES-256-GCM and a key derived from your master password (PBKDF2-HMAC-SHA256, 200,000 iterations). Encryption is on by default and can be toggled per note.
+
+WRITE HOW YOU THINK
+- Notion-style block editor: paragraphs, H1-H4, bullet, numbered and checklist lists, quotes, callouts, code blocks, collapsibles, dividers, page links and tables.
+- Rich inline formatting: bold, italic, underline, strikethrough, code, text and background colors, font family and size, sub/superscript and LaTeX equations.
+- Media blocks: images, video, audio, voice recordings, files, drawings, web bookmarks and an integrated PDF viewer.
+- Tabs for notes, media and documents, plus Markdown support.
+
+ORGANIZE
+- Tags, favorites, archived notes, colors, grid drag and drop and real-time search, including encrypted notes while the session is unlocked.
+
+LOCAL AI, OPTIONAL AND OFF BY DEFAULT
+- Chat with streaming, persistent history and note/file attachments.
+- On-device models via llama.cpp (full variant) or Ollama / LM Studio on your LAN.
+- Actions to summarize, rewrite, translate or correct text, with a preview before inserting.
+
+BACKUP AND SYNC
+- Local backup and restore (SAF) including settings, theme and attachments.
+- Optional Google Drive sync in the "full" variant (appDataFolder, encrypted before upload).
+- Export to TXT, Markdown, PDF, HTML and JSON with attachments.
+
+TWO VARIANTS, SAME DATA
+- full: on-device AI and Google Drive.
+- independent: no Drive and no on-device engine; keeps Ollama / LM Studio, local backup, export and encryption. This is the variant distributed by F-Droid.
+
+PRIVACY
+- No telemetry, no analytics, no ads, no trackers.
+- Crash reports stay on the device until you decide to share them.
+- Network access is only used for the services you configure.
+
+Requires Android 13 or later. 9 languages, light/dark/dynamic themes, home screen widgets and a floating quick-note bubble.
