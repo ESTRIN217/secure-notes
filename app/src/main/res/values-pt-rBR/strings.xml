@@ -340,8 +340,8 @@ O que deseja fazer?</string>
     <string name="update_latest_version">Última: %s</string>
     <string name="update_download_title">Baixar e Instalar</string>
     <string name="update_download_install">Baixar e Instalar APK</string>
-    <string name="update_download_subtitle">Das versões do GitHub de %s</string>
     <string name="update_downloading">Baixando… toque para cancelar</string>
+    <string name="update_downloading_progress">Baixando atualização… %1$d%%</string>
     <string name="update_preparing_install">Preparando instalação…</string>
     <string name="update_download_failed">Falha no download</string>
     <string name="update_check_failed">Falha ao verificar — toque para tentar novamente</string>

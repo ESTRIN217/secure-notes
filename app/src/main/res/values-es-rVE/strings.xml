@@ -459,8 +459,8 @@ Diferencia: %3$s
     <string name="update_latest_version">Última: %s</string>
     <string name="update_download_title">Descargar e instalar</string>
     <string name="update_download_install">Descargar e instalar APK</string>
-    <string name="update_download_subtitle">Desde las publicaciones de GitHub (%s)</string>
     <string name="update_downloading">Descargando… toca si quieres cancelar</string>
+    <string name="update_downloading_progress">Descargando actualización… %1$d%%</string>
     <string name="update_preparing_install">Preparando instalación…</string>
     <string name="update_download_failed">Hubo un rollo en la descarga</string>
     <string name="update_check_failed">Hubo un rollo al buscar — toca para reintentar</string>

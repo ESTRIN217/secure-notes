@@ -104,5 +104,13 @@ modal) y el botón de búsqueda se queda al final del detalle.
 - RF-485: EL SISTEMA mantiene el botón de buscar actualizaciones fijo al pie del detalle, siempre visible.
 - RF-486: EL SISTEMA muestra en ese botón la acción del estado: buscar, reintentar, descargar, cancelar descarga o preparando instalación; se deshabilita mientras busca o prepara.
 
+### Ampliación 2026-12-09: flavor, descarga visible y estado persistido
+
+- RF-487: EL SISTEMA elige el APK del flavor en uso (`full`/`independent`) según `BuildConfig.HAS_ON_DEVICE_AI` antes de aplicar la preferencia por ABI.
+- RF-488: MIENTRAS se descarga una actualización, EL SISTEMA muestra el estado y el progreso de la descarga en el detalle.
+- RF-489: EL SISTEMA coloca el tamaño de la actualización y la última búsqueda en una misma fila.
+- RF-490: EL SISTEMA restaura al abrir Ajustes la última actualización detectada, aunque la comprobación se hiciera de fondo y solo dejara una notificación.
+- RNF-266: el APK del flavor no se sirve en ABI equivocada si existe el del flavor correcto; sin coincidencia de flavor se conserva la release completa.
+
 Fuera de alcance de la enmienda: «Nightly builds» y cualquier método de instalación que no sea
 Android, Root o Shizuku.

@@ -115,6 +115,10 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     )
     val uiState: StateFlow<UpdaterUiState> = _uiState.asStateFlow()
 
+    init {
+        restorePendingUpdate()
+    }
+
     /** Spec 049, RF-397: el historial se pide una vez; fallar no tira la pantalla de ajustes. */
     fun loadReleases(force: Boolean = false) {
         if (_uiState.value.releases.isNotEmpty() && !force) return
@@ -200,6 +204,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.update { it.copy(isChecking = false, hasUpdate = false, updateError = true, checksum = null) }
             } else {
                 _uiState.update { applyCheckResult(it, result) }
+                persistPendingUpdate(_uiState.value)
             }
         }
     }
@@ -219,6 +224,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
             result?.let { r ->
                 if (r.isNewer) {
                     _uiState.update { applyCheckResult(it, r) }
+                    persistPendingUpdate(_uiState.value)
                     if (_uiState.value.notifications && canPostNotifications()) {
                         notifyUpdateAvailable(r.latestVersion ?: "", r.changelog)
                     }
@@ -234,7 +240,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         }
         val currentVersion = _uiState.value.currentVersion
         val isNewer = compareVersionsInternal(release.version, currentVersion) > 0
-        val apk = if (isNewer) selectApkAsset(release.assets, preferredAbi()) else null
+        val apk = if (isNewer) selectApkAsset(release.assets, preferredAbi(), BuildConfig.HAS_ON_DEVICE_AI) else null
         return CheckResult(
             latestVersion = release.version,
             changelog = release.body,
@@ -473,6 +479,56 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(lastCheckTime = now) }
     }
 
+    /**
+     * La comprobación de fondo solo dejaba la notificación: al abrir Ajustes, un ViewModel nuevo no
+     * sabía nada de la actualización. El último resultado se guarda y se restaura al arrancar.
+     */
+    private fun persistPendingUpdate(state: UpdaterUiState) {
+        if (!state.hasUpdate) {
+            clearPendingUpdate()
+            return
+        }
+        val json = JSONObject()
+            .put("version", state.latestVersion)
+            .put("changelog", state.latestChangelog)
+            .put("url", state.downloadUrl)
+            .put("checksum", state.checksum)
+            .put("size", state.latestSizeBytes)
+        sharedPrefs.edit().putString(AppConstants.PENDING_UPDATE_KEY, json.toString()).apply()
+    }
+
+    private fun restorePendingUpdate() {
+        val raw = sharedPrefs.getString(AppConstants.PENDING_UPDATE_KEY, "") ?: return
+        if (raw.isBlank()) return
+        try {
+            val json = JSONObject(raw)
+            val version = json.optString("version", "")
+            if (version.isEmpty() ||
+                compareVersionsInternal(version, _uiState.value.currentVersion) <= 0
+            ) {
+                clearPendingUpdate()
+                return
+            }
+            _uiState.update {
+                it.copy(
+                    hasUpdate = true,
+                    latestVersion = version,
+                    latestChangelog = json.optString("changelog", "").ifBlank { null },
+                    downloadUrl = json.optString("url", "").ifBlank { null },
+                    checksum = json.optString("checksum", "").ifBlank { null },
+                    latestSizeBytes = json.optLong("size", 0L)
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "failed to restore pending update", e)
+            clearPendingUpdate()
+        }
+    }
+
+    private fun clearPendingUpdate() {
+        sharedPrefs.edit().putString(AppConstants.PENDING_UPDATE_KEY, "").apply()
+    }
+
     internal companion object {
         const val TAG = "UpdaterViewModel"
         const val APK_FILE_NAME = "secure-notes.apk"
@@ -525,21 +581,31 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
             }
         }
 
-        fun selectApkAsset(assets: List<GithubAsset>, abi: String?): GithubAsset? {
+        /**
+         * Elige el APK del flavor en uso (`full`/`independent`, según `BuildConfig.HAS_ON_DEVICE_AI`),
+         * y dentro de él por ABI, universal y el primero. Sin coincidencia de flavor se mantiene la
+         * lista completa (releases antiguas con un solo APK o nombres sin flavor).
+         */
+        fun selectApkAsset(assets: List<GithubAsset>, abi: String?, preferFull: Boolean? = null): GithubAsset? {
             val apks = assets.filter { it.name.endsWith(".apk") }
             if (apks.isEmpty()) return null
+            val flavor = preferFull?.let { full ->
+                val wanted = if (full) "full" else "independent"
+                apks.filter { it.name.contains(wanted, ignoreCase = true) }
+            }.orEmpty()
+            val candidates = flavor.ifEmpty { apks }
             abi?.let { preferred ->
-                apks.firstOrNull { it.name.contains(preferred, ignoreCase = true) }?.let { return it }
+                candidates.firstOrNull { it.name.contains(preferred, ignoreCase = true) }?.let { return it }
             }
-            apks.firstOrNull { it.name.contains("universal", ignoreCase = true) }?.let { return it }
-            return apks.firstOrNull()
+            candidates.firstOrNull { it.name.contains("universal", ignoreCase = true) }?.let { return it }
+            return candidates.firstOrNull()
         }
 
         fun parseApkUrlInternal(json: JSONObject): String? {
             return parseApkUrlForAbiInternal(json, null)
         }
 
-        fun parseApkUrlForAbiInternal(json: JSONObject, abi: String?): String? {
+        fun parseApkUrlForAbiInternal(json: JSONObject, abi: String?, preferFull: Boolean? = null): String? {
             val assets = mutableListOf<GithubAsset>()
             json.optJSONArray("assets")?.let { arr ->
                 for (i in 0 until arr.length()) {
@@ -549,7 +615,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                     assets.add(GithubAsset(name, url))
                 }
             }
-            return selectApkAsset(assets, abi)?.url
+            return selectApkAsset(assets, abi, preferFull)?.url
         }
     }
 }

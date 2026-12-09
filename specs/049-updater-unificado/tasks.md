@@ -40,3 +40,5 @@
   Hecho cuando: `UpdatePolicyTest` cubre el método guardado y la guarda de auto-instalación; Android compila y root/Shizuku (no verificables sin dispositivo) quedan documentados.
 - [x] **E7. Título del detalle, tamaño de la actualización y botón fijo.** RF-483…RF-485.
   Hecho cuando: la barra dice «Actualización de la aplicación», el tamaño del asset se ve con actualización pendiente y el botón vive en la barra inferior.
+- [x] **E8. Estado del botón, flavor, descarga visible y estado persistido.** RF-486…RF-490, RNF-266.
+  Hecho cuando: `UpdatePolicyTest` y `UpdaterViewModelTest` cubren acción, flavor y guarda de auto-instalación; Ajustes restaura la actualización detectada de fondo.

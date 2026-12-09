@@ -125,6 +125,20 @@ class UpdaterViewModelTest {
     }
 
     @Test
+    fun selectApkAssetPrefersCurrentFlavor() {
+        val both = listOf(
+            GithubAsset("SecureNotes-independent-release-arm64-v8a.apk", "https://example.com/ind-arm64.apk"),
+            GithubAsset("SecureNotes-full-release-arm64-v8a.apk", "https://example.com/full-arm64.apk")
+        )
+        assertEquals("https://example.com/full-arm64.apk", UpdaterViewModel.selectApkAsset(both, "arm64-v8a", preferFull = true)?.url)
+        assertEquals("https://example.com/ind-arm64.apk", UpdaterViewModel.selectApkAsset(both, "arm64-v8a", preferFull = false)?.url)
+        assertEquals("https://example.com/ind-arm64.apk", UpdaterViewModel.selectApkAsset(both, "arm64-v8a")?.url)
+
+        val onlyFull = listOf(GithubAsset("SecureNotes-full-release-arm64-v8a.apk", "https://example.com/full-arm64.apk"))
+        assertEquals("https://example.com/full-arm64.apk", UpdaterViewModel.selectApkAsset(onlyFull, "arm64-v8a", preferFull = false)?.url)
+    }
+
+    @Test
     fun parseApkUrlForAbiPicksArm64Asset() {
         val arm64 = JSONObject()
             .put("name", "secure-notes-arm64-v8a.apk")

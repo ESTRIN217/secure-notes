@@ -339,8 +339,8 @@ O que deseja fazer?</string>
     <string name="update_latest_version">Última: %s</string>
     <string name="update_download_title">Transferir e instalar</string>
     <string name="update_download_install">Transferir e instalar APK</string>
-    <string name="update_download_subtitle">Das versões do GitHub de %s</string>
     <string name="update_downloading">A transferir… toque para cancelar</string>
+    <string name="update_downloading_progress">A transferir atualização… %1$d%%</string>
     <string name="update_preparing_install">A preparar instalação…</string>
     <string name="update_download_failed">Falha na transferência</string>
     <string name="update_check_failed">Falha ao verificar — toque para tentar novamente</string>

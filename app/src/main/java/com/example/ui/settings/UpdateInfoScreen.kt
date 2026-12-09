@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,7 +81,10 @@ private fun UpdateInfoContent(
     }
     val unknownLabel = stringResource(R.string.platform_unknown)
     val deviceArch = rememberDeviceArch(unknownLabel)
-    val statusTitle = when (updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)) {
+    val downloading = uiState.downloadState as? UpdateDownloadState.Downloading
+    val statusTitle = if (downloading != null) {
+        stringResource(R.string.update_downloading_progress, (downloading.progress * 100).toInt())
+    } else when (updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)) {
         UpdateStatus.CHECKING -> stringResource(R.string.update_checking)
         UpdateStatus.CHECK_FAILED -> stringResource(R.string.update_status_check_failed)
         UpdateStatus.PENDING -> stringResource(R.string.update_status_pending)
@@ -147,16 +151,21 @@ private fun UpdateInfoContent(
                     text = statusTitle,
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                 )
-                if (uiState.isChecking) {
+                if (downloading != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { downloading.progress },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else if (uiState.isChecking) {
                     Spacer(modifier = Modifier.height(8.dp))
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
             }
             item(key = "info", contentType = "info") {
                 val showSize = uiState.hasUpdate && uiState.latestSizeBytes > 0
-                val infoCount = if (showSize) 3 else 2
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsGroupedCard(index = 0, count = infoCount) {
+                    SettingsGroupedCard(index = 0, count = 1) {
                         Text(
                             text = stringResource(R.string.update_current_version),
                             style = MaterialTheme.typography.bodySmall,
@@ -172,25 +181,27 @@ private fun UpdateInfoContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    SettingsGroupedCard(index = 1, count = infoCount) {
-                        Text(
-                            text = stringResource(R.string.update_last_check),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(text = lastCheck, style = MaterialTheme.typography.titleMedium)
-                    }
-                    if (showSize) {
-                        SettingsGroupedCard(index = 2, count = infoCount) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        if (showSize) {
+                            SettingsGroupedCard(index = 0, count = 1, modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.update_size_title),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = StorageAnalyzer.formatSize(uiState.latestSizeBytes),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        }
+                        SettingsGroupedCard(index = 0, count = 1, modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.update_size_title),
+                                text = stringResource(R.string.update_last_check),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            Text(
-                                text = StorageAnalyzer.formatSize(uiState.latestSizeBytes),
-                                style = MaterialTheme.typography.titleMedium
-                            )
+                            Text(text = lastCheck, style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
