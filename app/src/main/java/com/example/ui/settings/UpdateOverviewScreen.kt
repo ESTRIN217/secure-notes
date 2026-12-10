@@ -20,15 +20,22 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -47,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,6 +73,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
 
 private const val TAG = "UpdateOverview"
 
@@ -73,6 +82,7 @@ private const val TAG = "UpdateOverview"
  * compartir APK e historial de versiones. Una sola `LazyColumn`; el motor Markdown se provee una
  * vez para la pantalla y la hoja de notas comparte ese provider.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UpdateOverviewScreen(
     viewModel: UpdaterViewModel,
@@ -84,6 +94,8 @@ fun UpdateOverviewScreen(
     var selectedRelease by remember { mutableStateOf<GithubRelease?>(null) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf(false) }
     var showInstallerSheet by remember { mutableStateOf(false) }
+    var canInstallPackages by remember { mutableStateOf(context.packageManager.canRequestPackageInstalls()) }
+    val canAutoInstall = uiState.installMethod != InstallMethod.ANDROID || canInstallPackages
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -113,6 +125,7 @@ fun UpdateOverviewScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshNotificationPermission()
+                canInstallPackages = context.packageManager.canRequestPackageInstalls()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -148,9 +161,8 @@ fun UpdateOverviewScreen(
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)
             ) {
                 item(key = "detail", contentType = "row") {
-                    SettingsSectionHeader(title = stringResource(R.string.settings_check_update))
-                    Spacer(modifier = Modifier.height(8.dp))
-                    val status = when (updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)) {
+                    val status = updateStatusOf(uiState.isChecking, uiState.updateError, uiState.hasUpdate)
+                    val statusLabel = when (status) {
                         UpdateStatus.CHECKING -> stringResource(R.string.update_checking)
                         UpdateStatus.CHECK_FAILED -> stringResource(R.string.update_status_check_failed)
                         UpdateStatus.PENDING -> stringResource(R.string.update_status_pending)
@@ -158,8 +170,22 @@ fun UpdateOverviewScreen(
                     }
                     SettingsActionRow(
                         title = stringResource(R.string.update_detail_title),
-                        subtitle = "${stringResource(R.string.settings_update_summary)} · $status",
-                        icon = Icons.Default.Update,
+                        subtitle = "${stringResource(R.string.settings_update_summary)} · $statusLabel",
+                        icon = when (status) {
+                            UpdateStatus.CHECKING -> Icons.Default.Sync
+                            UpdateStatus.CHECK_FAILED -> Icons.Default.Error
+                            UpdateStatus.PENDING -> Icons.Default.Update
+                            UpdateStatus.UP_TO_DATE -> Icons.Default.CheckCircle
+                        },
+                        iconTint = when (status) {
+                            UpdateStatus.CHECKING -> MaterialTheme.colorScheme.onSurfaceVariant
+                            UpdateStatus.CHECK_FAILED -> MaterialTheme.colorScheme.error
+                            UpdateStatus.PENDING -> MaterialTheme.colorScheme.tertiary
+                            UpdateStatus.UP_TO_DATE -> MaterialTheme.colorScheme.primary
+                        },
+                        trailingBadge = uiState.latestVersion
+                            ?.takeIf { uiState.hasUpdate }
+                            ?.let { stringResource(R.string.update_current_version_label, it) },
                         shape = groupedCardShape(0, 1),
                         onClick = onOpenDetail
                     )
@@ -170,26 +196,43 @@ fun UpdateOverviewScreen(
                     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
                         SettingsSwitchRow(
                             title = stringResource(R.string.update_auto_check),
-                            icon = Icons.Default.Update,
+                            icon = Icons.Default.Refresh,
                             checked = uiState.autoUpdate,
                             onCheckedChange = { viewModel.toggleAutoUpdate(it) },
                             shape = groupedCardShape(0, 5)
                         )
+                        SettingsActionRow(
+                            title = stringResource(R.string.update_install_with),
+                            subtitle = stringResource(installMethodLabel(uiState.installMethod)),
+                            icon = Icons.Default.Download,
+                            trailingIcon = Icons.Default.ChevronRight,
+                            onClick = { showInstallerSheet = true },
+                            shape = groupedCardShape(1, 5)
+                        )
+                        SettingsSwitchRow(
+                            title = stringResource(R.string.update_install_auto),
+                            subtitle = stringResource(R.string.update_install_auto_desc),
+                            icon = Icons.Default.SystemUpdate,
+                            checked = uiState.autoInstall,
+                            enabled = canAutoInstall,
+                            onCheckedChange = { viewModel.toggleAutoInstall(it) },
+                            shape = groupedCardShape(2, 5)
+                        )
                         SettingsSwitchRow(
                             title = stringResource(R.string.update_notifications),
-                            icon = Icons.Default.Share,
+                            icon = Icons.Default.Notifications,
                             subtitle = if (uiState.notifications && !uiState.notificationPermissionGranted) {
                                 stringResource(R.string.update_notifications_permission_missing)
                             } else null,
                             checked = uiState.notifications &&
                                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || uiState.notificationPermissionGranted),
                             onCheckedChange = { handleNotificationToggle(it) },
-                            shape = groupedCardShape(1, 5)
+                            shape = groupedCardShape(3, 5)
                         )
                         SettingsActionRow(
                             title = stringResource(R.string.update_android_notification_settings),
                             subtitle = stringResource(R.string.update_android_notification_settings_desc),
-                            icon = Icons.Default.Notifications,
+                            icon = Icons.Default.Settings,
                             trailingIcon = Icons.Default.ChevronRight,
                             onClick = {
                                 runCatching {
@@ -199,22 +242,6 @@ fun UpdateOverviewScreen(
                                     )
                                 }.onFailure { e -> Log.e(TAG, "failed to open Android notification settings", e) }
                             },
-                            shape = groupedCardShape(2, 5)
-                        )
-                        SettingsActionRow(
-                            title = stringResource(R.string.update_install_with),
-                            subtitle = stringResource(installMethodLabel(uiState.installMethod)),
-                            icon = Icons.Default.Download,
-                            trailingIcon = Icons.Default.ChevronRight,
-                            onClick = { showInstallerSheet = true },
-                            shape = groupedCardShape(3, 5)
-                        )
-                        SettingsSwitchRow(
-                            title = stringResource(R.string.update_install_auto),
-                            subtitle = stringResource(R.string.update_install_auto_desc),
-                            icon = Icons.Default.Update,
-                            checked = uiState.autoInstall,
-                            onCheckedChange = { viewModel.toggleAutoInstall(it) },
                             shape = groupedCardShape(4, 5)
                         )
                     }
@@ -236,7 +263,7 @@ fun UpdateOverviewScreen(
                 when {
                     uiState.isLoadingReleases -> item(key = "history-loading", contentType = "status") {
                         Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
+                            LoadingIndicator()
                         }
                     }
                     uiState.releasesError -> item(key = "history-error", contentType = "status") {
@@ -254,11 +281,16 @@ fun UpdateOverviewScreen(
                         )
                     }
                     else -> item(key = "history-list", contentType = "releases") {
+                        val today = remember { LocalDate.now() }
                         Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)) {
                             uiState.releases.forEachIndexed { index, release ->
+                                val ageDays = releaseAgeDays(release.date, today)
+                                val ageLabel = ageDays?.let {
+                                    pluralStringResource(R.plurals.update_release_age_days, it.toInt(), it)
+                                }
                                 SettingsActionRow(
                                     title = stringResource(R.string.update_current_version_label, release.version),
-                                    subtitle = release.date,
+                                    subtitle = releaseSubtitle(release.date, ageLabel),
                                     icon = Icons.Default.History,
                                     shape = groupedCardShape(index, uiState.releases.size),
                                     onClick = { selectedRelease = release }

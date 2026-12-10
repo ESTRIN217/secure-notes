@@ -314,12 +314,11 @@ Diferencia: %3$s
     <string name="update_retry_check">Reintentar búsqueda</string>
     <string name="update_checking">Buscando actualizaciones…</string>
     <string name="update_latest_version">Última: %s</string>
-    <string name="update_download_title">Download &amp; Install</string>
     <string name="update_download_install">Download &amp; Install APK</string>
-    <string name="update_downloading">Downloading… tap to cancel</string>
     <string name="update_downloading_progress">Descargando actualización… %1$d%%</string>
     <string name="update_preparing_install">Preparing install…</string>
     <string name="update_download_failed">Download failed</string>
+    <string name="update_retry_download">Reintentar descarga</string>
     <string name="update_check_failed">Check failed — tap to retry</string>
     <string name="update_install_with">Instalar actualizaciones con</string>
     <string name="update_install_with_android">Instalador de paquetes de Android</string>
@@ -1156,4 +1155,10 @@ Diferencia: %3$s
     <string name="agent_date_pattern">EEEE, d \'de\' MMMM \'de\' yyyy</string>
     <string name="agent_time_template">son las %1$s</string>
     <string name="agent_datetime_template">%1$s — %2$s.</string>
+
+    <!-- Relative age of a release in the changelog history -->
+    <plurals name="update_release_age_days">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
 </resources>

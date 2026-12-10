@@ -42,3 +42,22 @@
   Hecho cuando: la barra dice «Actualización de la aplicación», el tamaño del asset se ve con actualización pendiente y el botón vive en la barra inferior.
 - [x] **E8. Estado del botón, flavor, descarga visible y estado persistido.** RF-486…RF-490, RNF-266.
   Hecho cuando: `UpdatePolicyTest` y `UpdaterViewModelTest` cubren acción, flavor y guarda de auto-instalación; Ajustes restaura la actualización detectada de fondo.
+
+## Enmienda 2026-12-09b: revisión de diseño
+
+- [x] **E9. Función pura de antigüedad de release + tests.** RF-494, RNF-267.
+  Hecho cuando: `UpdatePresentationTest` cubre misma fecha, ayer, N días y fecha inválida en verde.
+- [x] **E10. Entrada de estado visual y orden/iconos de ajustes.** RF-491, RF-492.
+  Hecho cuando: el resumen tinta la entrada según estado, muestra la versión pendiente como insignia y cada fila tiene su icono.
+- [x] **E11. Auto-instalación deshabilitada sin permiso.** RF-493.
+  Hecho cuando: con instalador Android y sin permiso el interruptor no responde y se explica el motivo; vuelve a activarse al concederlo.
+- [x] **E12. Historial con antigüedad y carga expresiva.** RF-494.
+  Hecho cuando: cada release muestra fecha + «hace N días» y la carga usa `LoadingIndicator`.
+- [x] **E13. Detalle: versión pendiente, progreso único y tarjeta.** RF-495…RF-497.
+  Hecho cuando: se ve la versión a instalar, una sola barra expresiva y versión/tamaño/última búsqueda en una tarjeta con insignia de ABI.
+- [x] **E14. Detalle: pie, pull-to-refresh y reintento de descarga.** RF-498…RF-501.
+  Hecho cuando: cancelar es de contorno, no hay doble inset, tirar hacia abajo rebusca y un fallo de descarga reintenta la descarga.
+- [x] **E15. Cadenas y plurales en 9 locales.** RNF-268.
+  Hecho cuando: `update_retry_download` y `update_release_age_days` existen en los 9 `strings.xml` y compilan.
+- [x] **E16. Validación y cierre.** RF-491…RF-501.
+  Hecho cuando: tests puros en verde, `:app:compileIndependentDebugKotlin` compila y `MEMORY.md` está actualizado.

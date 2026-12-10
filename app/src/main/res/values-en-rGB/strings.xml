@@ -338,12 +338,11 @@ What would you like to do?</string>
     <string name="update_retry_check">Retry update check</string>
     <string name="update_checking">Checking for updates…</string>
     <string name="update_latest_version">Latest: %s</string>
-    <string name="update_download_title">Download &amp; Install</string>
     <string name="update_download_install">Download &amp; Install APK</string>
-    <string name="update_downloading">Downloading… tap to cancel</string>
     <string name="update_downloading_progress">Downloading update… %1$d%%</string>
     <string name="update_preparing_install">Preparing install…</string>
     <string name="update_download_failed">Download failed</string>
+    <string name="update_retry_download">Retry download</string>
     <string name="update_check_failed">Check failed — tap to retry</string>
     <string name="update_install_with">Install updates with</string>
     <string name="update_install_with_android">Android package installer</string>
@@ -1219,4 +1218,10 @@ What would you like to do?</string>
     <string name="agent_date_pattern">EEEE, d MMMM yyyy</string>
     <string name="agent_time_template">it is %1$s</string>
     <string name="agent_datetime_template">%1$s — %2$s.</string>
+
+    <!-- Relative age of a release in the changelog history -->
+    <plurals name="update_release_age_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

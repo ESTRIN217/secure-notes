@@ -114,3 +114,38 @@ modal) y el botón de búsqueda se queda al final del detalle.
 
 Fuera de alcance de la enmienda: «Nightly builds» y cualquier método de instalación que no sea
 Android, Root o Shizuku.
+
+### Enmienda 2026-12-09b: revisión de diseño del updater
+
+Motivo: revisión de diseño UI de las dos pantallas del updater usando las de Metrolist como
+referencia. No cambia la lógica de comprobación, descarga ni instalación.
+
+- RF-491: EL SISTEMA muestra la entrada de actualización del resumen con icono y color según su
+  estado (pendiente, error, buscando o al día) y, si hay versión pendiente, su número como insignia.
+- RF-492: EL SISTEMA ordena los ajustes del resumen como comprobar, instalar y notificar, y cada
+  fila lleva un icono distinto y acorde con su función.
+- RF-493: SI el instalador elegido es el de Android y falta el permiso de instalar apps
+  desconocidas, ENTONCES EL SISTEMA deshabilita el interruptor de instalación automática.
+- RF-494: EL SISTEMA muestra en el historial de versiones, junto a la fecha, la antigüedad relativa
+  de la release («hace N días»), omitida cuando es de hoy o la fecha no se puede interpretar.
+- RF-495: EL SISTEMA muestra en el detalle la versión pendiente cuando hay actualización, sin
+  dejar de mostrar la versión actual.
+- RF-496: EL SISTEMA usa un único indicador de progreso expresivo en el detalle: búsqueda
+  indeterminada o porcentaje de descarga, con el estado en texto.
+- RF-497: EL SISTEMA presenta versión, tamaño y última búsqueda como filas de una sola tarjeta,
+  con la arquitectura como insignia.
+- RF-498: EL SISTEMA ofrece cancelar la descarga como acción de contorno en el pie y el resto de
+  acciones como botón relleno.
+- RF-499: EL SISTEMA permite lanzar una nueva búsqueda con el gesto de tirar hacia abajo en el
+  detalle.
+- RF-500: EL SISTEMA no duplica el inset de la barra de navegación en el pie del detalle.
+- RF-501: SI falla una descarga, ENTONCES EL SISTEMA ofrece reintentar la descarga, no una nueva
+  búsqueda.
+- RNF-267: la antigüedad relativa de una release es una función pura con test JVM que recibe la
+  fecha de hoy como parámetro.
+- RNF-268: las cadenas y plurales nuevos existen en los 9 locales.
+
+Fuera de alcance de la enmienda: cambiar la agrupación del historial (RF-477), el selector de
+instalador en hoja modal y la lógica de descarga/instalación.
+
+Estado de la enmienda: implementada y verificada (2026-12-10).

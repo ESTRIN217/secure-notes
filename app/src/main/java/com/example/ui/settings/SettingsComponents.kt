@@ -35,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -370,10 +371,12 @@ fun SettingsSwitchRow(
     shape: RoundedCornerShape = groupedCardShape(0, 1),
     subtitle: String? = null,
     icon: ImageVector? = null,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = { onCheckedChange(!checked) },
+        enabled = enabled,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth()
@@ -389,15 +392,24 @@ fun SettingsSwitchRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier
+                        .size(22.dp)
+                        .alpha(if (enabled) 1f else 0.38f)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
             }
-            SettingsRowLabels(title, subtitle, Modifier.weight(1f))
+            SettingsRowLabels(
+                title,
+                subtitle,
+                Modifier
+                    .weight(1f)
+                    .alpha(if (enabled) 1f else 0.38f)
+            )
             Spacer(modifier = Modifier.width(14.dp))
             Switch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
+                enabled = enabled,
                 thumbContent = if (checked) {
                     {
                         Icon(

@@ -14,27 +14,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -68,6 +67,7 @@ fun UpdateInfoScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun UpdateInfoContent(
     viewModel: UpdaterViewModel
@@ -94,6 +94,14 @@ private fun UpdateInfoContent(
         uiState.lastCheckTime,
         stringResource(R.string.update_never_checked)
     ) { CachedDateFormatters.timeOnly(it) }
+    val action = updateActionOf(
+        isChecking = uiState.isChecking,
+        downloading = uiState.downloadState is UpdateDownloadState.Downloading,
+        preparing = uiState.downloadState is UpdateDownloadState.PreparingInstall,
+        hasUpdate = uiState.hasUpdate,
+        hasError = uiState.updateError
+    )
+    val downloadFailed = uiState.downloadState as? UpdateDownloadState.DownloadFailed
 
     // Instalación automática (enmienda 049): solo con la pantalla abierta, porque el instalador
     // del sistema no puede lanzarse desde segundo plano.
@@ -101,184 +109,118 @@ private fun UpdateInfoContent(
         viewModel.maybeAutoInstall()
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.surface,
-        bottomBar = {
-            val action = updateActionOf(
-                isChecking = uiState.isChecking,
-                downloading = uiState.downloadState is UpdateDownloadState.Downloading,
-                preparing = uiState.downloadState is UpdateDownloadState.PreparingInstall,
-                hasUpdate = uiState.hasUpdate,
-                hasError = uiState.updateError
-            )
-            val label = when (action) {
-                UpdateAction.CHECKING -> R.string.update_checking
-                UpdateAction.CANCEL_DOWNLOAD -> R.string.update_cancel_download
-                UpdateAction.PREPARING -> R.string.update_preparing_install
-                UpdateAction.DOWNLOAD -> R.string.update_download_install
-                UpdateAction.RETRY -> R.string.update_retry_check
-                UpdateAction.CHECK -> R.string.update_check_now
-            }
-            Button(
-                onClick = {
-                    when (action) {
-                        UpdateAction.CANCEL_DOWNLOAD -> viewModel.cancelDownload()
-                        UpdateAction.DOWNLOAD -> viewModel.downloadAndInstall()
-                        UpdateAction.RETRY, UpdateAction.CHECK -> viewModel.checkForUpdates()
-                        UpdateAction.CHECKING, UpdateAction.PREPARING -> Unit
-                    }
-                },
-                enabled = action != UpdateAction.CHECKING && action != UpdateAction.PREPARING,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(stringResource(label))
-            }
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+    Column(modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(
+            isRefreshing = uiState.isChecking,
+            onRefresh = { viewModel.checkForUpdates() },
+            indicator = {},
+            modifier = Modifier.weight(1f)
         ) {
-            item(key = "status") {
-                Text(
-                    text = statusTitle,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-                if (downloading != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { downloading.progress },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                } else if (uiState.isChecking) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                }
-            }
-            item(key = "info", contentType = "info") {
-                val showSize = uiState.hasUpdate && uiState.latestSizeBytes > 0
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SettingsGroupedCard(index = 0, count = 1) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item(key = "status") {
+                    Column {
                         Text(
-                            text = stringResource(R.string.update_current_version),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = statusTitle,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
                         )
-                        Text(
-                            text = stringResource(R.string.update_current_version_label, uiState.currentVersion),
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = stringResource(R.string.update_device_arch_foss, deviceArch),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        if (showSize) {
-                            SettingsGroupedCard(index = 0, count = 1, modifier = Modifier.weight(1f)) {
+                        if (uiState.hasUpdate && uiState.latestVersion != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = stringResource(
+                                    R.string.update_latest_version,
+                                    "v${uiState.latestVersion.orEmpty()}"
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (downloading != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LinearWavyProgressIndicator(
+                                progress = { downloading.progress },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (downloading.totalMb > 0) {
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = stringResource(R.string.update_size_title),
+                                    text = stringResource(
+                                        R.string.update_download_progress,
+                                        downloading.progress,
+                                        downloading.downloadedMb,
+                                        downloading.totalMb
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else if (uiState.isChecking) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                item(key = "info", contentType = "info") {
+                    val showSize = uiState.hasUpdate && uiState.latestSizeBytes > 0
+                    SettingsGroupedCard(index = 0, count = 1) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.update_current_version),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = StorageAnalyzer.formatSize(uiState.latestSizeBytes),
+                                    text = stringResource(R.string.update_current_version_label, uiState.currentVersion),
                                     style = MaterialTheme.typography.titleMedium
                                 )
                             }
+                            SettingsBadge(text = deviceArch)
                         }
-                        SettingsGroupedCard(index = 0, count = 1, modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.update_last_check),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        if (showSize) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            InfoValue(
+                                label = stringResource(R.string.update_size_title),
+                                value = StorageAnalyzer.formatSize(uiState.latestSizeBytes)
                             )
-                            Text(text = lastCheck, style = MaterialTheme.typography.titleMedium)
                         }
-                    }
-                }
-            }
-            if (uiState.hasUpdate && !uiState.latestChangelog.isNullOrBlank()) {
-                item(key = "changelog", contentType = "section") {
-                    SettingsSectionHeader(title = stringResource(R.string.settings_changelog))
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SettingsGroupedCard(index = 0, count = 1) {
-                        MarkdownText(
-                            markdown = uiState.latestChangelog.orEmpty(),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textStyle = MaterialTheme.typography.bodyMedium
+                        Spacer(modifier = Modifier.height(12.dp))
+                        InfoValue(
+                            label = stringResource(R.string.update_last_check),
+                            value = lastCheck
                         )
                     }
                 }
-            }
-            if (uiState.hasUpdate && uiState.downloadState !is UpdateDownloadState.Idle) {
-                item(key = "download", contentType = "section") {
-                    SettingsSectionHeader(title = stringResource(R.string.update_download_title))
-                    Spacer(modifier = Modifier.height(8.dp))
-                    when (val state = uiState.downloadState) {
-                        // La acción de descarga e instalación vive en el botón fijo del pie.
-                        UpdateDownloadState.Idle -> Unit
-                        is UpdateDownloadState.Downloading -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                SettingsActionRow(
-                                    title = stringResource(R.string.update_downloading),
-                                    subtitle = if (state.totalMb > 0) {
-                                        stringResource(
-                                            R.string.update_download_progress,
-                                            state.progress,
-                                            state.downloadedMb,
-                                            state.totalMb
-                                        )
-                                    } else {
-                                        unknownLabel
-                                    },
-                                    icon = Icons.Default.Sync,
-                                    trailingIcon = Icons.Default.Close,
-                                    onClick = { viewModel.cancelDownload() },
-                                    shape = groupedCardShape(0, 2)
-                                )
-                                SettingsGroupedCard(index = 1, count = 2) {
-                                    LinearProgressIndicator(
-                                        progress = { state.progress },
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-                        }
-                        UpdateDownloadState.PreparingInstall -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                SettingsActionRow(
-                                    title = stringResource(R.string.update_preparing_install),
-                                    icon = Icons.Default.CheckCircle,
-                                    onClick = {}
-                                )
-                            }
-                        }
-                        is UpdateDownloadState.DownloadFailed -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                SettingsActionRow(
-                                    title = stringResource(R.string.update_download_failed),
-                                    subtitle = state.error,
-                                    icon = Icons.Default.Error,
-                                    trailingIcon = Icons.Default.Refresh,
-                                    onClick = { viewModel.checkForUpdates() }
-                                )
-                            }
+                if (uiState.hasUpdate && !uiState.latestChangelog.isNullOrBlank()) {
+                    item(key = "changelog", contentType = "section") {
+                        SettingsSectionHeader(title = stringResource(R.string.settings_changelog))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        SettingsGroupedCard(index = 0, count = 1) {
+                            MarkdownText(
+                                markdown = uiState.latestChangelog.orEmpty(),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textStyle = MaterialTheme.typography.bodyMedium
+                            )
                         }
                     }
                 }
-            }
-            if (uiState.needsInstallPermission) {
-                item(key = "install-permission") {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (downloadFailed != null) {
+                    item(key = "download-error", contentType = "section") {
+                        SettingsActionRow(
+                            title = stringResource(R.string.update_download_failed),
+                            subtitle = downloadFailed.error,
+                            icon = Icons.Default.Error,
+                            trailingIcon = Icons.Default.Refresh,
+                            onClick = { viewModel.downloadAndInstall() },
+                            shape = groupedCardShape(0, 1)
+                        )
+                    }
+                }
+                if (uiState.needsInstallPermission) {
+                    item(key = "install-permission") {
                         SettingsActionRow(
                             title = stringResource(R.string.update_install_permission_title),
                             subtitle = stringResource(R.string.update_install_permission_subtitle),
@@ -294,10 +236,8 @@ private fun UpdateInfoContent(
                         )
                     }
                 }
-            }
-            if (uiState.updateError) {
-                item(key = "error") {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (uiState.updateError) {
+                    item(key = "error") {
                         SettingsActionRow(
                             title = stringResource(R.string.update_check_failed),
                             icon = Icons.Default.Error,
@@ -307,6 +247,65 @@ private fun UpdateInfoContent(
                     }
                 }
             }
+        }
+        UpdateActionBar(
+            action = action,
+            onAction = { current ->
+                when (current) {
+                    UpdateAction.CANCEL_DOWNLOAD -> viewModel.cancelDownload()
+                    UpdateAction.DOWNLOAD -> viewModel.downloadAndInstall()
+                    UpdateAction.RETRY, UpdateAction.CHECK -> viewModel.checkForUpdates()
+                    UpdateAction.CHECKING, UpdateAction.PREPARING -> Unit
+                }
+            }
+        )
+    }
+}
+
+/** Fila clave-valor de la tarjeta de información (RF-497). */
+@Composable
+private fun InfoValue(label: String, value: String) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Text(text = value, style = MaterialTheme.typography.titleMedium)
+}
+
+/** Acción fija del pie; el contorno distingue cancelar del resto (RF-498). */
+@Composable
+private fun UpdateActionBar(action: UpdateAction, onAction: (UpdateAction) -> Unit) {
+    val label = when (action) {
+        UpdateAction.CHECKING -> R.string.update_checking
+        UpdateAction.CANCEL_DOWNLOAD -> R.string.update_cancel_download
+        UpdateAction.PREPARING -> R.string.update_preparing_install
+        UpdateAction.DOWNLOAD -> R.string.update_download_install
+        UpdateAction.RETRY -> R.string.update_retry_check
+        UpdateAction.CHECK -> R.string.update_check_now
+    }
+    val modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 8.dp)
+    when (action) {
+        UpdateAction.CANCEL_DOWNLOAD -> OutlinedButton(
+            onClick = { onAction(action) },
+            modifier = modifier
+        ) {
+            Text(stringResource(label))
+        }
+        UpdateAction.CHECKING, UpdateAction.PREPARING -> Button(
+            onClick = {},
+            enabled = false,
+            modifier = modifier
+        ) {
+            Text(stringResource(label))
+        }
+        else -> Button(
+            onClick = { onAction(action) },
+            modifier = modifier
+        ) {
+            Text(stringResource(label))
         }
     }
 }

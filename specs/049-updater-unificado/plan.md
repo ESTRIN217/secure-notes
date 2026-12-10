@@ -70,3 +70,31 @@ UPDATE_DETAIL -> UpdateInfoScreen(updater)
 | Detalle y progreso | 398, 399, 403 |
 | ViewModel de releases | 397, 403 |
 | Funciones puras y tests | 404 |
+
+## Enmienda 2026-12-09b: revisión de diseño
+
+- `ui/settings/UpdatePresentation.kt`: `releaseAgeDays(date, today)` (pura, `today` como parámetro) y
+  `releaseSubtitle(date, ageDays, ageLabel)` con la etiqueta inyectada. RF-494, RNF-267.
+- `ui/settings/SettingsComponents.kt`: `SettingsSwitchRow` gana `enabled` (por defecto `true`).
+  RF-493.
+- `ui/settings/UpdateOverviewScreen.kt`: icono y tinte por estado + insignia de versión pendiente;
+  orden comprobar → instalar → notificar con iconos distintos; auto-instalación deshabilitada sin
+  permiso; antigüedad en el historial; `LoadingIndicator` expresivo en la carga. RF-491…RF-494.
+- `ui/settings/UpdateInfoScreen.kt`: versión pendiente visible; una sola barra expresiva; tarjeta
+  única de versión/tamaño/última búsqueda con insignia de arquitectura; pie con variante de
+  contorno al cancelar y sin `navigationBarsPadding` duplicado; `PullToRefreshBox`; reintento de
+  descarga. RF-495…RF-501.
+- `res/values*/strings.xml`: `update_retry_download` y el plural `update_release_age_days` en 9
+  locales. RNF-268.
+- `app/src/test/.../UpdatePresentationTest.kt`: casos de edad relativa (misma fecha, ayer, N días,
+  fecha inválida). RNF-267.
+
+## Cobertura de RF de la enmienda
+| Parte del plan | RF |
+|---|---|
+| Entrada de estado y orden de ajustes | 491, 492 |
+| Interruptor deshabilitado sin permiso | 493 |
+| Antigüedad del historial | 494, RNF-267 |
+| Detalle: versión, progreso, pie, pull-to-refresh, tarjeta | 495…500 |
+| Reintento de descarga | 501 |
+| Cadenas en 9 locales | RNF-268 |

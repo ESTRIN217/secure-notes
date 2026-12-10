@@ -1,12 +1,18 @@
 package com.example
 
 import com.example.ui.settings.lastCheckLabel
+import com.example.ui.settings.releaseAgeDays
 import com.example.ui.settings.releaseNotesTitle
+import com.example.ui.settings.releaseSubtitle
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
 
 /** Spec 049, RF-404. Etiquetas de presentación puras: sin Context ni Robolectric. */
 class UpdatePresentationTest {
+
+    private val today: LocalDate = LocalDate.of(2026, 12, 9)
 
     @Test
     fun `last check label falls back when there is no check`() {
@@ -24,5 +30,29 @@ class UpdatePresentationTest {
             "Novedades de Secure Notes 14.0.1",
             releaseNotesTitle("Novedades de %s %s", "Secure Notes", "14.0.1")
         )
+    }
+
+    @Test
+    fun `release age is omitted for today`() {
+        assertNull(releaseAgeDays("2026-12-09", today))
+    }
+
+    @Test
+    fun `release age counts yesterday and older days`() {
+        assertEquals(1L, releaseAgeDays("2026-12-08", today))
+        assertEquals(8L, releaseAgeDays("2026-12-01", today))
+    }
+
+    @Test
+    fun `release age ignores invalid or future dates`() {
+        assertNull(releaseAgeDays("", today))
+        assertNull(releaseAgeDays("no-es-fecha", today))
+        assertNull(releaseAgeDays("2027-01-01", today))
+    }
+
+    @Test
+    fun `release subtitle joins date and age only when there is age`() {
+        assertEquals("2026-12-01 · hace 8 días", releaseSubtitle("2026-12-01", "hace 8 días"))
+        assertEquals("2026-12-09", releaseSubtitle("2026-12-09", null))
     }
 }

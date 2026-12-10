@@ -45,6 +45,11 @@ fun ReleaseNotesSheet(
                 ),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
             )
+            Text(
+                text = release.date,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(12.dp))
             SettingsGroupedCard(index = 0, count = 1) {
                 MarkdownText(
