@@ -1,0 +1,90 @@
+# Spec 053 — Lenguaje visual de ajustes en las hojas modales
+
+Estado: implementada y verificada en dispositivo (2026-12-11)
+
+## Contexto y objetivo
+
+Las pantallas de ajustes y varias hojas de la app ya comparten un mismo lenguaje visual:
+tarjetas de superficie agrupadas (las filas contiguas comparten grupo y las esquinas se
+redondean en los extremos), filas con icono, título y subtítulo, y estados claros de selección
+(check), interruptor y peligro. Otras cuatro hojas de uso frecuente siguen con el patrón
+anterior: tarjetas con borde, filas sueltas o divisores entre opciones.
+
+El objetivo es que esas cuatro hojas hablen el mismo idioma visual que los ajustes, sin cambiar
+lo que hacen: la hoja de ordenar notas, la de opciones de un bloque, el menú de insertar bloque
+y la de añadir archivo del editor.
+
+## Usuarios
+
+- Quien usa la app en teléfono o tablet y espera la misma forma de fila y tarjeta en cualquier
+  hoja, sin saltos de estilo al pasar de una a otra.
+- El mantenedor que añade una opción a una hoja y debe tener un único patrón que copiar.
+- Una persona con necesidades de accesibilidad: toda la fila sigue siendo el objetivo de
+  pulsación y todos los textos siguen saliendo de los recursos localizados.
+
+## Historias de usuario
+
+- HU-1. Como usuario, quiero que las hojas de ordenar, de bloques, de insertar bloque y de añadir archivo se vean como los ajustes, para no percibir cambios de diseño entre pantallas.
+- HU-2. Como mantenedor, quiero un patrón único de fila, tarjeta y grupo, para añadir opciones sin inventar un estilo nuevo.
+- HU-3. Como usuario con necesidades de accesibilidad, quiero que las filas sigan siendo objetivos de pulsación completos y con textos localizados.
+
+## Definiciones
+
+- **Lenguaje de ajustes**: filas de superficie agrupadas con la forma compartida (exterior
+  redondeada, unión sutil), separadas 2 dp, sin bordes ni divisores; título y subtítulo
+  tipográficos del tema; icono de 22 dp; estados de selección, interruptor, peligro y
+  deshabilitado.
+- **Hoja de selección**: la de ordenar notas.
+- **Hoja de acciones**: la de opciones de un bloque (la que se abre desde el botón de más opciones del bloque).
+- **Menú de comandos**: el de insertar bloque (la cuadrícula que se abre desde el botón de añadir bloque).
+- **Hoja de adjuntos del editor**: la de añadir archivo (imagen, vídeo, voz y archivo externo).
+- **Contenido especial**: lo que no es una fila de opción (por ejemplo, el grabador de voz); se aloja en una tarjeta agrupada.
+
+## Requisitos funcionales
+
+- RF-473. CUANDO se abre la hoja de ordenar notas, EL SISTEMA muestra sus opciones como filas agrupadas de superficie, separadas 2 dp y sin bordes.
+- RF-474. MIENTRAS una opción de ordenación está activa, EL SISTEMA la marca con un check en el color primario y pinta su icono con el color primario; las no activas usan el color de texto secundario.
+- RF-475. CUANDO se abre la hoja de acciones de un bloque, EL SISTEMA presenta sus acciones como tarjetas agrupadas por grupos, sin divisor entre las filas de un mismo grupo.
+- RF-476. EL SISTEMA conserva en cada acción de bloque si está habilitada, si lleva interruptor y si es peligrosa; una acción deshabilitada se ve atenuada y no responde.
+- RF-477. CUANDO una acción de bloque es peligrosa, EL SISTEMA la pinta con el color de error; el resto de acciones pinta su icono con el color primario.
+- RF-478. CUANDO se abre el menú de insertar bloque, EL SISTEMA usa la cabecera de sección compartida y tarjetas de comando sin borde con la superficie del lenguaje de ajustes, agrupadas por fila y por columna: las tarjetas contiguas comparten la unión sutil en horizontal y en vertical, y solo los extremos de la cuadrícula conservan la forma exterior redondeada.
+- RF-479. CUANDO se abre la hoja de añadir archivo, EL SISTEMA muestra imagen, vídeo y archivo como filas de acción agrupadas con título y descripción.
+- RF-480. EL SISTEMA aloja el grabador de voz de la hoja de añadir archivo en una tarjeta agrupada de contenido especial, conservando sus estados (grabar, detener, reproducir, adjuntar y descartar).
+- RF-481. EL SISTEMA usa en las cuatro hojas el mismo estilo de título de hoja que las hojas de ajustes ya migradas.
+- RF-482. EL SISTEMA conserva el orden, los textos, los eventos, los identificadores de prueba y el cierre de cada hoja; el cambio es solo visual.
+
+## Requisitos no funcionales
+
+- RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
+- RNF-264. Sin dependencias nuevas.
+- RNF-265. Ningún color literal: todos los colores salen del tema.
+- RNF-266. Las formas agrupadas usan el mismo cálculo compartido que los ajustes, también cuando el grupo tiene una sola fila o la fila es la última de un grupo impar.
+- RNF-267. Una prueba de invariantes de fuentes impide que las hojas migradas vuelvan a las tarjetas con borde o a los divisores entre filas del mismo grupo.
+- RNF-268. La compilación del flavor independent y las pruebas puras quedan en verde; la suite completa con capturas sigue siendo de CI x86_64.
+
+## Casos límite
+
+- Grupo de una sola acción: conserva las cuatro esquinas exteriores.
+- Acción marcada para empezar grupo pero primera de la lista: no genera un grupo vacío.
+- Hoja larga (opciones de una tabla): el contenido sigue desplazándose.
+- Interruptor usado como selección única (velocidad de reproducción): sigue habiendo un solo valor activo.
+- Grabación en curso: el cambio de estilo no reinicia el grabador ni el reproductor.
+- Acción deshabilitada dentro de un grupo: el resto del grupo no cambia de forma.
+- Cuadrícula de comandos con un número impar de elementos en la última fila: la tarjeta sobrante conserva su forma exterior completa.
+
+## Fuera de alcance
+
+- Cambiar la estructura, el orden o el comportamiento de las hojas.
+- Las hojas que ya usan el lenguaje de ajustes (adjuntos del chat, compartir, idioma, backend, notas de release, etc.).
+- Rediseñar la navegación o los flujos que abren estas hojas.
+- Añadir o quitar opciones, iconos o textos.
+
+## Criterios de finalización
+
+- Las cuatro hojas se ven con el lenguaje de ajustes en un dispositivo.
+- Ningún callback, texto, identificador de prueba ni orden de opción cambió.
+- La invariante de fuentes y las pruebas puras están en verde.
+
+## Dudas abiertas
+
+- Ninguna. En la cuadrícula de insertar bloque, las tarjetas se agrupan por fila y por columna: las contiguas comparten la unión sutil en ambos sentidos y solo los extremos conservan la forma exterior.

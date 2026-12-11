@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,7 +40,6 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +66,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.R
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.groupedCardShape
 import com.example.util.getNoteBackgroundColor
 import java.io.File
 
@@ -323,145 +326,100 @@ fun NoteEditorVoiceFileSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 32.dp)
                 .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
                 text = stringResource(R.string.add_attachment),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 2.dp)
             )
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-            AttachmentOptionCard(
-                icon = Icons.Default.Image,
-                title = stringResource(id = R.string.rich_insert_image),
-                description = stringResource(id = R.string.desc_insert_image),
-                onClick = onInsertImage
-            )
-
-            AttachmentOptionCard(
-                icon = Icons.Default.Videocam,
-                title = stringResource(id = R.string.rich_insert_video),
-                description = stringResource(id = R.string.desc_insert_video),
-                onClick = onInsertVideo
-            )
-
-            VoiceRecorderPanel(
-                isRecording = isRecording,
-                recordedFile = recordedFile,
-                isPlaying = isPlayingRecording,
-                onRequestPermission = {
-                    recordAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                },
-                onStopRecording = {
-                    try {
-                        mediaRecorder?.apply {
-                            stop()
-                            release()
-                        }
-                        mediaRecorder = null
-                        isRecording = false
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                },
-                onTogglePlayback = {
-                    if (isPlayingRecording) {
-                        draftPlayer?.stop()
-                        draftPlayer?.release()
-                        draftPlayer = null
-                        isPlayingRecording = false
-                    } else {
-                        try {
-                            val player = MediaPlayer().apply {
-                                setDataSource(recordedFile!!.absolutePath)
-                                prepare()
-                                start()
-                                setOnCompletionListener {
-                                    isPlayingRecording = false
-                                    release()
-                                }
-                            }
-                            draftPlayer = player
-                            isPlayingRecording = true
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            Toast.makeText(context, context.getString(R.string.toast_audio_preview_error), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                },
-                onAttach = {
-                    onAttachRecording(recordedFile!!.absolutePath)
-                    Toast.makeText(context, context.getString(R.string.toast_voice_note_attached), Toast.LENGTH_SHORT).show()
-                },
-                onDiscard = {
-                    recordedFile?.delete()
-                    recordedFile = null
-                }
-            )
-
-            AttachmentOptionCard(
-                icon = Icons.Default.FolderOpen,
-                title = stringResource(R.string.select_external_file),
-                description = stringResource(R.string.select_file_desc),
-                onClick = onPickFile,
-                centerContent = true
-            )
-        }
-    }
-}
-
-/**
- * Una de las tarjetas de «insertar imagen» / «insertar vídeo» / «elegir archivo» de la hoja.
- *
- * Las tres tenían el mismo esqueleto y solo cambiaban icono, título y descripción. La de archivo
- * además centraba el contenido, y [centerContent] lo deja como estaba.
- */
-@Composable
-private fun AttachmentOptionCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    description: String,
-    onClick: () -> Unit,
-    centerContent: Boolean = false
-) {
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (centerContent) Arrangement.Center else Arrangement.Start
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = title,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SettingsActionRow(
+                    title = stringResource(id = R.string.rich_insert_image),
+                    subtitle = stringResource(id = R.string.desc_insert_image),
+                    icon = Icons.Default.Image,
+                    shape = groupedCardShape(0, 2),
+                    onClick = onInsertImage
                 )
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                SettingsActionRow(
+                    title = stringResource(id = R.string.rich_insert_video),
+                    subtitle = stringResource(id = R.string.desc_insert_video),
+                    icon = Icons.Default.Videocam,
+                    shape = groupedCardShape(1, 2),
+                    onClick = onInsertVideo
                 )
             }
+
+            SettingsGroupedCard(index = 0, count = 1) {
+                VoiceRecorderPanel(
+                    isRecording = isRecording,
+                    recordedFile = recordedFile,
+                    isPlaying = isPlayingRecording,
+                    onRequestPermission = {
+                        recordAudioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    onStopRecording = {
+                        try {
+                            mediaRecorder?.apply {
+                                stop()
+                                release()
+                            }
+                            mediaRecorder = null
+                            isRecording = false
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    },
+                    onTogglePlayback = {
+                        if (isPlayingRecording) {
+                            draftPlayer?.stop()
+                            draftPlayer?.release()
+                            draftPlayer = null
+                            isPlayingRecording = false
+                        } else {
+                            try {
+                                val player = MediaPlayer().apply {
+                                    setDataSource(recordedFile!!.absolutePath)
+                                    prepare()
+                                    start()
+                                    setOnCompletionListener {
+                                        isPlayingRecording = false
+                                        release()
+                                    }
+                                }
+                                draftPlayer = player
+                                isPlayingRecording = true
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                                Toast.makeText(context, context.getString(R.string.toast_audio_preview_error), Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                    onAttach = {
+                        onAttachRecording(recordedFile!!.absolutePath)
+                        Toast.makeText(context, context.getString(R.string.toast_voice_note_attached), Toast.LENGTH_SHORT).show()
+                    },
+                    onDiscard = {
+                        recordedFile?.delete()
+                        recordedFile = null
+                    }
+                )
+            }
+
+            SettingsActionRow(
+                title = stringResource(R.string.select_external_file),
+                subtitle = stringResource(R.string.select_file_desc),
+                icon = Icons.Default.FolderOpen,
+                shape = groupedCardShape(0, 1),
+                onClick = onPickFile
+            )
         }
     }
 }
@@ -470,6 +428,8 @@ private fun AttachmentOptionCard(
  * El panel de grabación: tres estados excluyentes —nada grabado, grabando, y la grabación a la
  * espera de adjuntarse— porque el `if/else if` que los separaba era la parte ilegible. Lo son por
  * construcción: el cuerpo solo pinta el que le toca.
+ *
+ * La tarjeta la pone quien lo llama (`SettingsGroupedCard`): es contenido especial, no una fila.
  */
 @Composable
 private fun VoiceRecorderPanel(
@@ -482,33 +442,26 @@ private fun VoiceRecorderPanel(
     onAttach: () -> Unit,
     onDiscard: () -> Unit
 ) {
-    OutlinedCard(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.voice_note_recorder),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
-            )
+        Text(
+            text = stringResource(R.string.voice_note_recorder),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold
+        )
 
-            when {
-                !isRecording && recordedFile == null -> RecordButton(onClick = onRequestPermission)
-                isRecording -> StopButton(onClick = onStopRecording)
-                else -> RecordedDraftRow(
-                    isPlaying = isPlaying,
-                    onTogglePlayback = onTogglePlayback,
-                    onAttach = onAttach,
-                    onDiscard = onDiscard
-                )
-            }
+        when {
+            !isRecording && recordedFile == null -> RecordButton(onClick = onRequestPermission)
+            isRecording -> StopButton(onClick = onStopRecording)
+            else -> RecordedDraftRow(
+                isPlaying = isPlaying,
+                onTogglePlayback = onTogglePlayback,
+                onAttach = onAttach,
+                onDiscard = onDiscard
+            )
         }
     }
 }

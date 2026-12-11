@@ -56,8 +56,7 @@ class SettingsComponentsInvariantsTest {
     private companion object {
         const val widgetsPath = "src/main/java/com/example/ui/settings/SettingsWidgets.kt"
         val filesWithoutRows = setOf(
-            "src/main/java/com/example/ui/NoteEditorScreen.kt",
-            "src/main/java/com/example/ui/MoreFormattingSheet.kt"
+            "src/main/java/com/example/ui/NoteEditorScreen.kt"
         )
 
         val listsWithCardsAtScreenEdge = listOf(

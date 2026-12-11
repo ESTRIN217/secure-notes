@@ -1,6 +1,5 @@
 package com.example.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,15 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,8 +28,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.settings.SettingsSectionHeader
+import com.example.ui.settings.groupedInnerRadius
+import com.example.ui.settings.groupedOuterRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,83 +52,76 @@ fun MoreFormattingSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                GridSectionTitle(
+                SettingsSectionHeader(
                     title = stringResource(
                         if (convertBlockMode) R.string.block_convert_title else R.string.block_section_basic
                     )
                 )
             }
 
-            items(
-                items = BLOCK_COMMANDS.filter { it.section == BlockSection.BASIC },
-                key = { it.labelRes }
-            ) { cmd ->
-                MoreFormattingGridItem(command = cmd) { onCommandSelected(cmd) }
-            }
+            commandItems(
+                commands = BLOCK_COMMANDS.filter { it.section == BlockSection.BASIC },
+                onCommandSelected = onCommandSelected
+            )
 
             val blocks = BLOCK_COMMANDS.filter { it.section == BlockSection.BLOCKS }
             if (blocks.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    GridSectionTitle(title = stringResource(R.string.block_section_blocks))
+                    SettingsSectionHeader(title = stringResource(R.string.block_section_blocks))
                 }
-                items(items = blocks, key = { it.labelRes }) { cmd ->
-                    MoreFormattingGridItem(command = cmd) { onCommandSelected(cmd) }
-                }
+                commandItems(commands = blocks, onCommandSelected = onCommandSelected)
             }
 
             val links = BLOCK_COMMANDS.filter { it.section == BlockSection.LINK }
             if (links.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    GridSectionTitle(title = stringResource(R.string.block_section_link))
+                    SettingsSectionHeader(title = stringResource(R.string.block_section_link))
                 }
-                items(items = links, key = { it.labelRes }) { cmd ->
-                    MoreFormattingGridItem(command = cmd) { onCommandSelected(cmd) }
-                }
+                commandItems(commands = links, onCommandSelected = onCommandSelected)
             }
 
             val media = BLOCK_COMMANDS.filter { it.section == BlockSection.MEDIA }
             if (media.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    GridSectionTitle(title = stringResource(R.string.block_section_media))
+                    SettingsSectionHeader(title = stringResource(R.string.block_section_media))
                 }
-                items(items = media, key = { it.labelRes }) { cmd ->
-                    MoreFormattingGridItem(command = cmd) { onCommandSelected(cmd) }
-                }
+                commandItems(commands = media, onCommandSelected = onCommandSelected)
             }
         }
     }
 }
 
-@Composable
-private fun GridSectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall.copy(
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        ),
-        modifier = Modifier.padding(top = 8.dp)
-    )
+/** Fila a fila: las tarjetas de una misma fila comparten grupo (RF-478). */
+private fun LazyGridScope.commandItems(
+    commands: List<BlockCommand>,
+    onCommandSelected: (BlockCommand) -> Unit
+) {
+    itemsIndexed(items = commands, key = { _, command -> command.labelRes }) { index, command ->
+        MoreFormattingGridItem(
+            command = command,
+            shape = gridCardShape(index, commands.size),
+            onClick = { onCommandSelected(command) }
+        )
+    }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MoreFormattingGridItem(
     command: BlockCommand,
+    shape: RoundedCornerShape,
     onClick: () -> Unit
 ) {
-    OutlinedCard(
+    Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
@@ -136,7 +132,7 @@ private fun MoreFormattingGridItem(
             Icon(
                 imageVector = command.icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -153,3 +149,26 @@ private fun MoreFormattingGridItem(
         }
     }
 }
+
+/**
+ * Spec 053, RF-478. Forma de una tarjeta de la cuadrícula de [columns] columnas: se agrupa por
+ * fila y por columna, así que una esquina solo es exterior si lo es en los dos ejes. La última
+ * fila con menos elementos trata su última tarjeta como si fuera también la última columna.
+ */
+internal fun gridCardShape(index: Int, total: Int, columns: Int = 2): RoundedCornerShape {
+    if (total <= 1) return RoundedCornerShape(groupedOuterRadius)
+    val rows = (total + columns - 1) / columns
+    val row = index / columns
+    val column = index % columns
+    val lastRowSize = total - (rows - 1) * columns
+    val lastColumn = if (row == rows - 1) lastRowSize - 1 else columns - 1
+    return RoundedCornerShape(
+        topStart = gridCorner(atVerticalEdge = row == 0, atHorizontalEdge = column == 0),
+        topEnd = gridCorner(atVerticalEdge = row == 0, atHorizontalEdge = column == lastColumn),
+        bottomStart = gridCorner(atVerticalEdge = row == rows - 1, atHorizontalEdge = column == 0),
+        bottomEnd = gridCorner(atVerticalEdge = row == rows - 1, atHorizontalEdge = column == lastColumn)
+    )
+}
+
+private fun gridCorner(atVerticalEdge: Boolean, atHorizontalEdge: Boolean): Dp =
+    if (atVerticalEdge && atHorizontalEdge) groupedOuterRadius else groupedInnerRadius

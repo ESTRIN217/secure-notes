@@ -1,0 +1,59 @@
+# Tareas 053 — Lenguaje visual de ajustes en las hojas modales
+
+Orden de dependencia. Cada tarea se hace de una en una: primero el test en rojo, después el
+código, después la prueba en verde, y se marca aquí.
+
+- [x] **T1. Agrupación pura de acciones.** RF-475
+  - `groupByDivider(items, startsGroup)` en `app/src/main/java/com/example/ui/BlockSheetGrouping.kt`.
+  - Hecho cuando: `BlockSheetGroupingTest` está en verde con lista vacía, sin divisores, divisor
+    inicial ignorado, divisores consecutivos, varios grupos y grupos de uno.
+
+- [x] **T2. Forma por fila de la cuadrícula.** RF-478
+  - `gridCardShape(index, total)` en `MoreFormattingSheet.kt`.
+  - Hecho cuando: los casos de `GroupedShapeTest` (fila de 2 izquierda/derecha, última fila impar,
+    fila de un solo elemento) están en verde.
+
+- [x] **T3. Hoja de ordenar notas.** RF-473, RF-474, RF-481, RF-482
+  - Título `titleLarge`, tres filas agrupadas 2 dp y `SortOptionRow` con `Surface` +
+    `groupedCardShape`, icono y check en `primary` solo en la activa.
+  - Se conservan `testTag`, `onClick` y la persistencia.
+  - Hecho cuando: compila y la revisión visual muestra las tres opciones agrupadas sin bordes.
+
+- [x] **T4. Hoja de opciones de bloque.** RF-475, RF-476, RF-477, RF-482
+  - `BlockOptionsSheet` agrupa con `groupByDivider` y pinta cada grupo con
+    `groupedCardShape`; fila `Surface(onClick, enabled, shape)` con icono `primary`/`error`,
+    alpha si deshabilitada e interruptor cuando toca.
+  - `BlockOptionsSheetDivider` sigue público y `contentAfterActions` intacto.
+  - Hecho cuando: compila y una acción deshabilitada, una peligrosa y una con interruptor se
+    comportan como antes.
+
+- [x] **T5. Menú de insertar bloque.** RF-478, RF-481
+  - `SettingsSectionHeader` para las secciones; tarjetas `surfaceContainer` sin borde con
+    `gridCardShape` por fila; iconos en `primary`.
+  - Hecho cuando: compila y la cuadrícula muestra filas unidas y la última tarjeta impar con su
+    forma exterior completa.
+
+- [x] **T6. Hoja de añadir archivo.** RF-479, RF-480, RF-481
+  - `SettingsActionRow` para imagen/vídeo/archivo (grupo 2 + grupo 1) y
+    `SettingsGroupedCard` para el grabador; fuera `AttachmentOptionCard` y el divisor.
+  - Se conservan los `testTag` del grabador y del reproductor.
+  - Hecho cuando: compila y grabar, detener, reproducir, adjuntar y descartar siguen funcionando.
+
+- [x] **T7. Invariante de fuentes.** RNF-267
+  - `SheetsSettingsLanguageInvariantsTest` vigila `SortOptionRow`, `BlockOptionsSheet`,
+    `MoreFormattingSheet` y `NoteEditorVoiceFileSheet`.
+  - Retirar `MoreFormattingSheet.kt` de `filesWithoutRows` en `SettingsComponentsInvariantsTest`.
+  - Hecho cuando: la invariante falla si se reintroduce `OutlinedCard` en esas filas y pasa con
+    el código de T3…T6.
+
+- [x] **T8. (Enmienda) Cuadrícula agrupada por fila y columna.** RF-478
+  - `gridCardShape` combina índice de fila y de columna (solo los extremos exteriores), 2 dp en
+    ambos ejes y radios compartidos con ajustes.
+  - Hecho cuando: `GroupedShapeTest` cubre la cuadrícula 2×2, la fila intermedia totalmente
+    interna, la fila impar final y la de uno; la invariante vigila la llamada `shape = gridCardShape(`.
+
+- [x] **T9. Verificación y cierre.** RNF-268
+  - `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.BlockSheetGroupingTest" --tests "com.example.GroupedShapeTest" --tests "com.example.SheetsSettingsLanguageInvariantsTest"`
+  - `./gradlew :app:compileIndependentDebugKotlin`
+  - Hecho cuando: ambas órdenes terminan en verde, el usuario revisa las hojas en dispositivo y
+    `MEMORY.md` queda actualizado.

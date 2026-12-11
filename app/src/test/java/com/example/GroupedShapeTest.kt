@@ -2,6 +2,7 @@ package com.example
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
+import com.example.ui.gridCardShape
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.settings.groupedRowShape
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -43,5 +44,46 @@ class GroupedShapeTest {
             RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 22.dp, bottomEnd = 22.dp),
             groupedRowShape(1, 2)
         )
+    }
+
+    @Test
+    fun `grid corners are outer only at the grid boundary`() {
+        val outer = 22.dp
+        val inner = 6.dp
+        assertEquals(
+            RoundedCornerShape(topStart = outer, topEnd = inner, bottomStart = inner, bottomEnd = inner),
+            gridCardShape(0, 4)
+        )
+        assertEquals(
+            RoundedCornerShape(topStart = inner, topEnd = outer, bottomStart = inner, bottomEnd = inner),
+            gridCardShape(1, 4)
+        )
+        assertEquals(
+            RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = inner),
+            gridCardShape(2, 4)
+        )
+        assertEquals(
+            RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = inner, bottomEnd = outer),
+            gridCardShape(3, 4)
+        )
+    }
+
+    @Test
+    fun `grid middle rows are fully inner`() {
+        assertEquals(RoundedCornerShape(6.dp), gridCardShape(2, 6))
+        assertEquals(RoundedCornerShape(6.dp), gridCardShape(3, 6))
+    }
+
+    @Test
+    fun `an odd last row keeps the full outer shape`() {
+        assertEquals(
+            RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 22.dp, bottomEnd = 22.dp),
+            gridCardShape(4, 5)
+        )
+    }
+
+    @Test
+    fun `a single grid card is fully rounded`() {
+        assertEquals(RoundedCornerShape(22.dp), gridCardShape(0, 1))
     }
 }

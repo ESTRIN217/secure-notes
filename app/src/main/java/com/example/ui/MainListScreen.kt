@@ -77,6 +77,7 @@ import com.example.data.model.DecryptedNote
 import com.example.data.model.NavigationSection
 import com.example.data.model.parseTags
 import com.example.ui.viewmodel.NotesViewModel
+import com.example.ui.settings.groupedCardShape
 import com.example.util.CachedDateFormatters
 import com.example.util.MoveDirection
 import com.example.util.RichTextParser
@@ -1316,60 +1317,56 @@ fun MainListScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 16.dp)
                     .padding(top = 8.dp, bottom = 48.dp)
             ) {
-                // Header
                 Text(
                     text = stringResource(id = R.string.bottom_sheet_sort_title),
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp)
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(start = 2.dp, bottom = 16.dp)
                 )
 
-                // 1. Alphabetical sorting option item
-                SortOptionRow(
-                    label = stringResource(id = R.string.sort_alphabetical),
-                    selected = sortOption == SortOption.ALPHABETICAL,
-                    onClick = {
-                        sortOption = SortOption.ALPHABETICAL
-                        prefs.edit().putString("sort_option", SortOption.ALPHABETICAL.name).apply()
-                        showSortBottomSheet = false
-                    },
-                    icon = Icons.Default.SortByAlpha,
-                    testTag = "sort_alphabetical_opt"
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SortOptionRow(
+                        label = stringResource(id = R.string.sort_alphabetical),
+                        selected = sortOption == SortOption.ALPHABETICAL,
+                        onClick = {
+                            sortOption = SortOption.ALPHABETICAL
+                            prefs.edit().putString("sort_option", SortOption.ALPHABETICAL.name).apply()
+                            showSortBottomSheet = false
+                        },
+                        icon = Icons.Default.SortByAlpha,
+                        testTag = "sort_alphabetical_opt",
+                        shape = groupedCardShape(0, 3)
+                    )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                    SortOptionRow(
+                        label = stringResource(id = R.string.sort_last_modified),
+                        selected = sortOption == SortOption.LAST_MODIFIED,
+                        onClick = {
+                            sortOption = SortOption.LAST_MODIFIED
+                            prefs.edit().putString("sort_option", SortOption.LAST_MODIFIED.name).apply()
+                            showSortBottomSheet = false
+                        },
+                        icon = Icons.Default.DateRange,
+                        testTag = "sort_last_modified_opt",
+                        shape = groupedCardShape(1, 3)
+                    )
 
-                // 2. Mod Date sorting option item
-                SortOptionRow(
-                    label = stringResource(id = R.string.sort_last_modified),
-                    selected = sortOption == SortOption.LAST_MODIFIED,
-                    onClick = {
-                        sortOption = SortOption.LAST_MODIFIED
-                        prefs.edit().putString("sort_option", SortOption.LAST_MODIFIED.name).apply()
-                        showSortBottomSheet = false
-                    },
-                    icon = Icons.Default.DateRange,
-                    testTag = "sort_last_modified_opt"
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // 3. Custom sorting option item
-                SortOptionRow(
-                    label = stringResource(id = R.string.sort_custom),
-                    selected = sortOption == SortOption.CUSTOM,
-                    onClick = {
-                        sortOption = SortOption.CUSTOM
-                        prefs.edit().putString("sort_option", SortOption.CUSTOM.name).apply()
-                        showSortBottomSheet = false
-                    },
-                    icon = Icons.Default.DragHandle,
-                    testTag = "sort_custom_opt"
-                )
+                    SortOptionRow(
+                        label = stringResource(id = R.string.sort_custom),
+                        selected = sortOption == SortOption.CUSTOM,
+                        onClick = {
+                            sortOption = SortOption.CUSTOM
+                            prefs.edit().putString("sort_option", SortOption.CUSTOM.name).apply()
+                            showSortBottomSheet = false
+                        },
+                        icon = Icons.Default.DragHandle,
+                        testTag = "sort_custom_opt",
+                        shape = groupedCardShape(2, 3)
+                    )
+                }
             }
         }
     }
@@ -1617,57 +1614,51 @@ private fun noteCardContentType(note: com.example.data.model.DecryptedNote): Int
 
 private const val NOTE_CARD_BASE_TYPE = 1_000
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SortOptionRow(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
-    testTag: String
+    testTag: String,
+    shape: RoundedCornerShape
 ) {
-    OutlinedCard(
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag(testTag)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(12.dp)
-            ),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else MaterialTheme.colorScheme.surface
-        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.primary
+                       else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
+            )
             if (selected) {
+                Spacer(modifier = Modifier.width(12.dp))
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(R.string.selected_label),
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }

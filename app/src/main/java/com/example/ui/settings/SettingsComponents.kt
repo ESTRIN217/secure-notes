@@ -47,14 +47,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 
+/** Radio de una esquina exterior de un grupo (spec 048). */
+internal val groupedOuterRadius = 22.dp
+
+/** Radio de la unión entre dos tarjetas del mismo grupo (spec 048). */
+internal val groupedInnerRadius = 6.dp
+
 /**
  * Forma de tarjeta agrupada para listas M3 Expressive.
  * Los elementos en los extremos reciben esquinas más redondeadas (22.dp)
  * mientras que las uniones intermedias son sutiles (6.dp).
  */
 fun groupedCardShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = 22.dp
-    val inner = 6.dp
+    val outer = groupedOuterRadius
+    val inner = groupedInnerRadius
     return when {
         count <= 1 -> RoundedCornerShape(outer)
         index == 0 -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
@@ -68,8 +74,8 @@ fun groupedCardShape(index: Int, count: Int): RoundedCornerShape {
  * 22.dp y la unión interior se queda en 6.dp.
  */
 fun groupedRowShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = 22.dp
-    val inner = 6.dp
+    val outer = groupedOuterRadius
+    val inner = groupedInnerRadius
     return when {
         count <= 1 -> RoundedCornerShape(outer)
         index == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)

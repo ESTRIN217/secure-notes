@@ -1,0 +1,156 @@
+# Plan 053 — Lenguaje visual de ajustes en las hojas modales
+
+Spec: `specs/053-lenguaje-ajustes-en-hojas/spec.md` (aprobada 2026-12-11).
+Solo cambio visual: no se toca ningún callback, texto, `testTag`, orden de opción ni cierre de hoja
+(RF-482).
+
+## Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/MainListScreen.kt` | Hoja de ordenar: título `titleLarge`, tres filas agrupadas 2 dp y `SortOptionRow` con `Surface` + check primario. | RF-473, RF-474, RF-481, RF-482 |
+| `app/src/main/java/com/example/ui/BlockSheetGrouping.kt` (nuevo) | Regla pura de agrupación por `dividerBefore`, genérica y sin Compose. | RF-475 |
+| `app/src/main/java/com/example/ui/BlockOptionsSheet.kt` | Agrupa acciones y pinta filas agrupadas conservando habilitado, interruptor y peligro. `BlockOptionsSheetDivider` sigue público. | RF-475, RF-476, RF-477, RF-481, RF-482 |
+| `app/src/main/java/com/example/ui/MoreFormattingSheet.kt` | Cabeceras con `SettingsSectionHeader` y tarjetas de comando agrupadas por fila y columna con `gridCardShape`. | RF-478, RF-481 |
+| `app/src/main/java/com/example/ui/NoteEditorSheets.kt` | Hoja de añadir archivo: `SettingsActionRow` para imagen/vídeo/archivo y `SettingsGroupedCard` para el grabador. | RF-479, RF-480, RF-481 |
+| `app/src/main/java/com/example/ui/settings/SettingsComponents.kt` | Sin cambios: se reutilizan `SettingsActionRow`, `SettingsGroupedCard`, `SettingsSectionHeader`, `groupedCardShape` y `groupedRowShape`. | RNF-266 |
+| `app/src/test/java/com/example/BlockSheetGroupingTest.kt` (nuevo) | Casos de la agrupación pura. | RF-475 |
+| `app/src/test/java/com/example/GroupedShapeTest.kt` | Añadir la forma de fila de la cuadrícula (2 columnas, fila impar, fila de uno). | RF-478 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` (nuevo) | Invariante de fuentes: las hojas migradas usan el lenguaje compartido y no vuelven a `OutlinedCard`/divisores entre filas. | RNF-267 |
+| `app/src/test/java/com/example/SettingsComponentsInvariantsTest.kt` | Retirar `MoreFormattingSheet.kt` de `filesWithoutRows` (ahora sí usa componentes compartidos). | RNF-267 |
+| `MEMORY.md` | Estado al cerrar la spec. | — |
+
+## Funciones puras
+
+1. `groupByDivider(items: List<T>, startsGroup: (T) -> Boolean): List<List<T>>` en
+   `BlockSheetGrouping.kt`. Genérica a propósito: el test la ejercita con cadenas y no arrastra
+   `ImageVector` ni Compose a la prueba.
+2. `gridCardShape(index: Int, total: Int, columns: Int = 2): RoundedCornerShape` en
+   `MoreFormattingSheet.kt` (`internal`, para poder probarla). Combina el índice de fila y de
+   columna: una esquina solo es exterior si lo es en los dos ejes. `RoundedCornerShape` es Compose
+   UI, no Android: se prueba sin Robolectric, igual que `groupedCardShape` en `GroupedShapeTest`.
+3. Se reutilizan `groupedCardShape(index, count)` y `groupedRowShape(index, count)` existentes;
+   sus radios exterior/interior pasan a constantes compartidas para que `gridCardShape` no los
+   repita.
+
+## Algoritmo en pseudocódigo
+
+```
+groupByDivider(items, startsGroup):
+    grupos = []
+    actual = []
+    para item en items:
+        si startsGroup(item) y actual no está vacío:
+            grupos += actual
+            actual = []
+        actual += item
+    si actual no está vacío:
+        grupos += actual
+    devolver grupos
+```
+
+- Un `dividerBefore` en la primera acción se ignora: no crea un grupo vacío (caso límite de la spec).
+- Cada grupo se pinta con `groupedCardShape(indexDentroDelGrupo, tamañoDelGrupo)` y 2 dp entre filas.
+- Entre grupos: 8 dp. Sin `HorizontalDivider` entre filas del mismo grupo.
+
+```
+gridCardShape(index, total, columns = 2):
+    si total <= 1: devolver forma exterior completa
+    filas = techo(total / columns)
+    fila = index / columns
+    columna = index % columns
+    tamañoÚltimaFila = total - (filas - 1) * columns
+    últimaColumna = si fila == filas - 1: tamañoÚltimaFila - 1 si no columns - 1
+    esquina(extremoVertical, extremoHorizontal):
+        devolver exterior si los dos son extremo; si no, unión
+    devolver forma(
+        arribaIzquierda = esquina(fila == 0, columna == 0),
+        arribaDerecha = esquina(fila == 0, columna == últimaColumna),
+        abajoIzquierda = esquina(fila == filas - 1, columna == 0),
+        abajoDerecha = esquina(fila == filas - 1, columna == últimaColumna)
+    )
+```
+
+- Solo los cuatro extremos de la cuadrícula tienen esquina exterior; las uniones entre tarjetas
+  (horizontal y vertical) son de 6 dp.
+- La última fila con un solo elemento lo trata como si fuera a la vez primera y última columna, así
+  que conserva sus dos esquinas exteriores.
+- Separación de 2 dp en los dos ejes para que las uniones se lean como un solo grupo.
+
+## Interfaz visible
+
+- **Ordenar notas**: título `titleLarge`; tres tarjetas `surfaceContainer` agrupadas (0/3, 1/3, 2/3)
+  separadas 2 dp; icono 22 dp y check en `primary` solo en la opción activa.
+- **Opciones de bloque**: título `titleLarge`; grupos de tarjetas `surfaceContainer`; icono
+  `primary` (o `error` si peligro, atenuado si deshabilitado); interruptor a la derecha cuando
+  la acción lo lleva.
+- **Insertar bloque**: cabecera de sección compartida; cuadrícula de 2 columnas con tarjetas
+  `surfaceContainer` sin borde, unidas por fila y por columna.
+- **Añadir archivo**: título `titleLarge`; grupo de 2 (imagen, vídeo), tarjeta especial con el
+  grabador de voz, grupo de 1 (archivo externo).
+
+## Decisiones justificadas
+
+- **D1. Filas locales en ordenar y bloques; componentes compartidos solo donde encajan.**
+  `SettingsActionRow` no tiene interruptor, deshabilitado ni peligro, y la fila de selección no es
+  una fila de acción. Ampliar la API compartida obligaría a tocar ajustes por un cambio visual.
+  Alternativa descartada: añadir `enabled`, `trailingContent` y color de título a
+  `SettingsActionRow`; se descarta por riesgo en las pantallas de ajustes ya verificadas.
+- **D2. Agrupación genérica en su propio archivo.** Alternativa descartada:
+  `List<BlockSheetAction>` como parámetro; arrastraría `ImageVector`/Compose al test puro.
+- **D3. Forma de la cuadrícula como función pura.** Combina fila y columna: la esquina solo es
+  exterior si lo es en los dos ejes. Alternativa descartada: calcularla dentro del lambda de
+  `itemsIndexed`; no se podría probar sin UI y un número impar se rompería sin aviso. Alternativa
+  descartada para el agrupado: unir solo por fila (dejaría cortes verticales entre filas).
+- **D4. `SettingsSectionHeader` en la cuadrícula.** Es la cabecera del lenguaje compartido;
+  alternativa descartada: conservar `GridSectionTitle` (sería otro estilo más en la misma hoja).
+- **D5. Sin cadenas nuevas.** Se reutilizan las existentes en los 9 locales (RNF-263).
+- **D6. `BlockOptionsSheetDivider` se conserva.** Lo usan `EditableAudioBlock` y
+  `EditableTableBlock` dentro de `contentAfterActions`; retirarlo rompería esos contenidos.
+- **D7. Iconos de acción en `primary`.** Decidido por el usuario; `error` para peligro y alpha 0.38
+  para deshabilitado.
+
+## Detalles de implementación
+
+- `MainListScreen.kt`: `SortOptionRow` gana `shape: RoundedCornerShape`; se retira `OutlinedCard`,
+  el borde y `CardDefaults` solo de esa fila (el resto del archivo conserva sus tarjetas).
+- `BlockOptionsSheet.kt`: `BlockSheetActionRow(action, shape)` pasa a
+  `Surface(onClick, enabled, shape, surfaceContainer)` con padding 18/14; el clic de fila y el del
+  interruptor llaman a `onClick()` como hoy.
+- `MoreFormattingSheet.kt`: `items(...)` → `itemsIndexed(...)`; separación de 2 dp en los dos ejes;
+  iconos de comando en `primary`. `SettingsComponents.kt` expone los radios exterior/interior del
+  grupo como constantes para que `gridCardShape` no repita `22.dp`/`6.dp`.
+- `NoteEditorSheets.kt`: se elimina `AttachmentOptionCard`; `VoiceRecorderPanel` deja de tener
+  tarjeta propia y su contenido va dentro de `SettingsGroupedCard(0, 1)`; fuera
+  `HorizontalDivider` (el `OutlinedCard` de la vista previa del fondo de la paleta se queda).
+
+## Estrategia de tests
+
+- Rojos primero (JVM puros, sin Robolectric):
+  - `BlockSheetGroupingTest`: lista vacía, sin divisores, divisor inicial ignorado, divisores
+    consecutivos, varios grupos, grupos de uno.
+  - `GroupedShapeTest`: cuadrícula 2×2 (cada esquina exterior en su tarjeta), fila intermedia
+    totalmente interna, fila impar final, fila de uno.
+  - `SheetsSettingsLanguageInvariantsTest`: recorta el cuerpo de cada función y falla si:
+    - `SortOptionRow` no usa `groupedCardShape` o vuelve a `OutlinedCard`;
+    - `BlockOptionsSheet` no usa la agrupación y la forma agrupada;
+    - `MoreFormattingSheet` no usa `SettingsSectionHeader`/`groupedRowShape` o vuelve a `OutlinedCard`;
+    - `NoteEditorVoiceFileSheet` no usa `SettingsActionRow`/`SettingsGroupedCard`.
+- Comandos:
+  - `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.BlockSheetGroupingTest" --tests "com.example.GroupedShapeTest" --tests "com.example.SheetsSettingsLanguageInvariantsTest"`
+  - `./gradlew :app:compileIndependentDebugKotlin`
+- La suite completa con capturas sigue siendo de CI x86_64 (RNF-268); aquí se corren las pruebas
+  puras dirigidas.
+- Revisión visual en dispositivo por el usuario antes de cerrar.
+
+## Cobertura de RF
+
+| RF | Dónde |
+|---|---|
+| RF-473, RF-474 | `MainListScreen.kt` |
+| RF-475, RF-476, RF-477 | `BlockOptionsSheet.kt` + `BlockSheetGrouping.kt` |
+| RF-478 | `MoreFormattingSheet.kt` |
+| RF-479, RF-480 | `NoteEditorSheets.kt` |
+| RF-481 | Las cuatro hojas |
+| RF-482 | Sin cambios de comportamiento; lo vigilan las pruebas existentes y la revisión visual |
+| RNF-263…268 | Sin cadenas/deps/colores nuevos; forma compartida; invariante; independent en verde |
