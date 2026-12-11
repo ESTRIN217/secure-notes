@@ -17,13 +17,14 @@ private const val TRANSACTION_LAST_OUTPUT = IBinder.FIRST_CALL_TRANSACTION + 1
 internal class ShellInstallerClient(private val remote: IBinder) {
 
     /** Instala el APK del descriptor; devuelve el código de salida de `pm install` (0 = éxito). */
-    fun install(apk: ParcelFileDescriptor, size: Long): Int {
+    fun install(apk: ParcelFileDescriptor, size: Long, packageName: String): Int {
         val data = Parcel.obtain()
         val reply = Parcel.obtain()
         return try {
             data.writeInterfaceToken(SHELL_INSTALLER_DESCRIPTOR)
             apk.writeToParcel(data, 0)
             data.writeLong(size)
+            data.writeString(packageName)
             remote.transact(TRANSACTION_INSTALL, data, reply, 0)
             reply.readException()
             reply.readInt()
@@ -63,7 +64,8 @@ class ShellInstaller : Binder() {
                 data.enforceInterface(SHELL_INSTALLER_DESCRIPTOR)
                 val apk = ParcelFileDescriptor.CREATOR.createFromParcel(data)
                 val size = data.readLong()
-                val exit = install(apk, size)
+                val packageName = data.readString().orEmpty()
+                val exit = install(apk, size, packageName)
                 reply?.writeNoException()
                 reply?.writeInt(exit)
                 return true
@@ -78,8 +80,13 @@ class ShellInstaller : Binder() {
         return super.onTransact(code, data, reply, flags)
     }
 
-    private fun install(apk: ParcelFileDescriptor, size: Long): Int = try {
-        val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", "pm install -r -S $size"))
+    private fun install(apk: ParcelFileDescriptor, size: Long, packageName: String): Int = try {
+        require(PACKAGE_NAME.matches(packageName)) { "invalid package name" }
+        // Reclama la autoría de la actualización y la instala como propia (RF-507); los errores del
+        // reclamo no deben ocultar la salida real de `pm install`.
+        val command = "pm set-installer $packageName $packageName >/dev/null 2>&1; " +
+            "pm install -r -i $packageName -S $size"
+        val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
         ParcelFileDescriptor.AutoCloseInputStream(apk).use { input ->
             process.outputStream.use { input.copyTo(it) }
         }
@@ -90,5 +97,9 @@ class ShellInstaller : Binder() {
     } catch (e: Exception) {
         output = e.message ?: e.toString()
         -1
+    }
+
+    private companion object {
+        val PACKAGE_NAME = Regex("[A-Za-z0-9._]+")
     }
 }

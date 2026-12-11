@@ -491,6 +491,17 @@
     <string name="update_install_auto_desc">Download and install updates when one is available. Needs permission to install apps.</string>
     <string name="update_install_permission_title">Allow installing apps from this source</string>
     <string name="update_install_permission_subtitle">Grant the "install unknown apps" permission to install the update</string>
+    <string name="update_installer_root_denied">Root access denied</string>
+    <string name="update_installer_shizuku_unavailable">Shizuku is not running</string>
+    <string name="update_installer_shizuku_denied">Shizuku permission denied</string>
+    <string name="update_install_failed_aborted">Install cancelled</string>
+    <string name="update_install_failed_blocked">Android blocked the install</string>
+    <string name="update_install_failed_conflict">The update conflicts with the installed app</string>
+    <string name="update_install_failed_incompatible">The update is not compatible with this device</string>
+    <string name="update_install_failed_invalid">The update file is invalid</string>
+    <string name="update_install_failed_storage">Not enough storage to install the update</string>
+    <string name="update_install_failed_timeout">The install took too long</string>
+    <string name="update_install_failed_generic">Install failed</string>
     <string name="update_channel_name">App updates</string>
     <string name="update_channel_description">Notifications for new versions of Secure Notes</string>
     <string name="update_notification_title">Secure Notes %s is available</string>

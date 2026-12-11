@@ -98,3 +98,29 @@ UPDATE_DETAIL -> UpdateInfoScreen(updater)
 | Detalle: versión, progreso, pie, pull-to-refresh, tarjeta | 495…500 |
 | Reintento de descarga | 501 |
 | Cadenas en 9 locales | RNF-268 |
+
+## Enmienda 2026-12-10b: instaladores verificados
+
+- `data/updates/UpdatePolicy.kt`: `InstallFailure` (motivo común), `installFailureFromOutput(salida)`
+  (pura) y `canInstallWithoutPrompt(método, permisoAndroid, shizukuConcedido)` (pura). RF-506,
+  RF-509, RNF-269.
+- `data/updates/AppInstaller.kt`: Root y Shizuku instalan con `-i <paquete>` y `pm set-installer`;
+  el sistema pasa a sesión de `PackageInstaller` con `IntentSender` a un receptor; watchdog de
+  Shizuku. RF-504, RF-507, RF-508.
+- `data/updates/UpdateInstallReceiver.kt` (nuevo, declarado en el manifest): lanza la confirmación
+  pendiente, guarda el fallo en preferencias y limpia al cancelar. RF-505, RF-506.
+- `ui/viewmodel/UpdaterViewModel.kt`: sondeo de root/Shizuku al elegir método, mensaje de error,
+  `installReady` y recogida del resultado de la sesión. RF-502, RF-503, RF-505, RF-509.
+- `ui/settings/UpdateOverviewScreen.kt` y `UpdateInfoScreen.kt`: toast del mensaje, interruptor
+  según `installReady`, recogida del resultado al reanudar y títulos de fallo traducidos. RF-502,
+  RF-503, RF-506, RF-509.
+- `res/values*/strings.xml`: motivos de fallo y mensajes de disponibilidad en 9 locales. RNF-269.
+
+| Parte del plan | RF |
+|---|---|
+| Sondeo al elegir método | 502, 503 |
+| Sesión del sistema y receptor | 504, 505 |
+| Motivos de fallo traducidos | 506, RNF-269 |
+| `-i`/`set-installer` | 507 |
+| Watchdog de Shizuku | 508 |
+| Guarda de auto-instalación | 509 |

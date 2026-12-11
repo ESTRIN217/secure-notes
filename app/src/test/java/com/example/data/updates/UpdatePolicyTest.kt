@@ -75,4 +75,44 @@ class UpdatePolicyTest {
         assertEquals(UpdateAction.RETRY, action(hasError = true))
         assertEquals(UpdateAction.CHECK, action())
     }
+
+    @Test
+    fun `la salida del instalador se traduce a un motivo`() {
+        assertEquals(
+            InstallFailure.CONFLICT,
+            installFailureFromOutput("Failure [INSTALL_FAILED_VERSION_DOWNGRADE]")
+        )
+        assertEquals(
+            InstallFailure.CONFLICT,
+            installFailureFromOutput("Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE]")
+        )
+        assertEquals(
+            InstallFailure.INCOMPATIBLE,
+            installFailureFromOutput("Failure [INSTALL_FAILED_NO_MATCHING_ABIS]")
+        )
+        assertEquals(
+            InstallFailure.STORAGE,
+            installFailureFromOutput("Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]")
+        )
+        assertEquals(
+            InstallFailure.INVALID,
+            installFailureFromOutput("Failure [INSTALL_FAILED_INVALID_APK]")
+        )
+        assertEquals(
+            InstallFailure.BLOCKED,
+            installFailureFromOutput("Failure [INSTALL_FAILED_USER_RESTRICTED]")
+        )
+        assertEquals(InstallFailure.ABORTED, installFailureFromOutput("install aborted"))
+        assertEquals(InstallFailure.GENERIC, installFailureFromOutput("algo raro"))
+    }
+
+    @Test
+    fun `sin dialogo depende del metodo y de sus permisos`() {
+        assertTrue(!canInstallWithoutPrompt(InstallMethod.ANDROID, canRequestPackageInstalls = false, ownsUpdates = true, shizukuGranted = true))
+        assertTrue(!canInstallWithoutPrompt(InstallMethod.ANDROID, canRequestPackageInstalls = true, ownsUpdates = false, shizukuGranted = true))
+        assertTrue(canInstallWithoutPrompt(InstallMethod.ANDROID, canRequestPackageInstalls = true, ownsUpdates = true, shizukuGranted = false))
+        assertTrue(canInstallWithoutPrompt(InstallMethod.ROOT, canRequestPackageInstalls = false, ownsUpdates = false, shizukuGranted = false))
+        assertTrue(!canInstallWithoutPrompt(InstallMethod.SHIZUKU, canRequestPackageInstalls = true, ownsUpdates = true, shizukuGranted = false))
+        assertTrue(canInstallWithoutPrompt(InstallMethod.SHIZUKU, canRequestPackageInstalls = false, ownsUpdates = false, shizukuGranted = true))
+    }
 }

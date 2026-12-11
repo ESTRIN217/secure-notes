@@ -331,6 +331,17 @@ Que souhaitez-vous faire ?</string>
     <string name="update_install_auto_desc">Télécharge et installe les mises à jour dès qu\'une est disponible. Nécessite l\'autorisation d\'installer des applications.</string>
     <string name="update_install_permission_title">Autoriser l\'installation d\'applications depuis cette source</string>
     <string name="update_install_permission_subtitle">Accordez l\'autorisation « Installer des applications inconnues » pour installer la mise à jour</string>
+    <string name="update_installer_root_denied">Accès root refusé</string>
+    <string name="update_installer_shizuku_unavailable">Shizuku n\'est pas en cours d\'exécution</string>
+    <string name="update_installer_shizuku_denied">Autorisation Shizuku refusée</string>
+    <string name="update_install_failed_aborted">Installation annulée</string>
+    <string name="update_install_failed_blocked">Android a bloqué l\'installation</string>
+    <string name="update_install_failed_conflict">La mise à jour est en conflit avec l\'application installée</string>
+    <string name="update_install_failed_incompatible">La mise à jour n\'est pas compatible avec cet appareil</string>
+    <string name="update_install_failed_invalid">Le fichier de mise à jour est invalide</string>
+    <string name="update_install_failed_storage">Espace insuffisant pour installer la mise à jour</string>
+    <string name="update_install_failed_timeout">L\'installation a pris trop de temps</string>
+    <string name="update_install_failed_generic">Échec de l\'installation</string>
 
     <string name="update_channel_name">App updates</string>
     <string name="update_channel_description">Notifications for new versions of Secure Notes</string>

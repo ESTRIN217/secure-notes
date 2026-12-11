@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -94,8 +95,6 @@ fun UpdateOverviewScreen(
     var selectedRelease by remember { mutableStateOf<GithubRelease?>(null) }
     var pendingNotificationEnable by rememberSaveable { mutableStateOf(false) }
     var showInstallerSheet by remember { mutableStateOf(false) }
-    var canInstallPackages by remember { mutableStateOf(context.packageManager.canRequestPackageInstalls()) }
-    val canAutoInstall = uiState.installMethod != InstallMethod.ANDROID || canInstallPackages
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -125,13 +124,20 @@ fun UpdateOverviewScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 viewModel.refreshNotificationPermission()
-                canInstallPackages = context.packageManager.canRequestPackageInstalls()
+                viewModel.refreshInstallAvailability()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(Unit) { viewModel.loadReleases() }
+    val installMessage = uiState.installMethodMessage?.let { stringResource(it) }
+    LaunchedEffect(installMessage) {
+        if (installMessage != null) {
+            Toast.makeText(context, installMessage, Toast.LENGTH_SHORT).show()
+            viewModel.clearInstallMethodMessage()
+        }
+    }
 
     val shareApk: () -> Unit = {
         scope.launch(Dispatchers.IO) {
@@ -214,7 +220,7 @@ fun UpdateOverviewScreen(
                             subtitle = stringResource(R.string.update_install_auto_desc),
                             icon = Icons.Default.SystemUpdate,
                             checked = uiState.autoInstall,
-                            enabled = canAutoInstall,
+                            enabled = uiState.installReady,
                             onCheckedChange = { viewModel.toggleAutoInstall(it) },
                             shape = groupedCardShape(2, 5)
                         )

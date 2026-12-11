@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.estrin217.markdown.MarkdownEngine
 import com.estrin217.markdown.MarkdownText
@@ -107,6 +111,16 @@ private fun UpdateInfoContent(
     // del sistema no puede lanzarse desde segundo plano.
     LaunchedEffect(uiState.hasUpdate, uiState.autoInstall, uiState.downloadState, uiState.latestVersion) {
         viewModel.maybeAutoInstall()
+    }
+
+    // Al volver del diálogo del instalador: permisos y resultado de la sesión del sistema.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.onUpdateScreenResumed()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -210,8 +224,11 @@ private fun UpdateInfoContent(
                 if (downloadFailed != null) {
                     item(key = "download-error", contentType = "section") {
                         SettingsActionRow(
-                            title = stringResource(R.string.update_download_failed),
-                            subtitle = downloadFailed.error,
+                            title = stringResource(
+                                downloadFailed.failure?.let { installFailureLabel(it) }
+                                    ?: R.string.update_download_failed
+                            ),
+                            subtitle = downloadFailed.error.ifBlank { null },
                             icon = Icons.Default.Error,
                             trailingIcon = Icons.Default.Refresh,
                             onClick = { viewModel.downloadAndInstall() },

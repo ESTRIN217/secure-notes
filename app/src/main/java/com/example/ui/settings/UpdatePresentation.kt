@@ -1,5 +1,7 @@
 package com.example.ui.settings
 
+import com.example.R
+import com.example.data.updates.InstallFailure
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
@@ -34,3 +36,15 @@ fun releaseAgeDays(date: String, today: LocalDate): Long? {
 /** Fecha de la release con su antigüedad, o sola si no hay antigüedad que enseñar. */
 fun releaseSubtitle(date: String, ageLabel: String?): String =
     if (ageLabel.isNullOrBlank()) date else "$date · $ageLabel"
+
+/** Cadena visible de un motivo de fallo de instalación (RF-506). */
+fun installFailureLabel(failure: InstallFailure): Int = when (failure) {
+    InstallFailure.ABORTED -> R.string.update_install_failed_aborted
+    InstallFailure.BLOCKED -> R.string.update_install_failed_blocked
+    InstallFailure.CONFLICT -> R.string.update_install_failed_conflict
+    InstallFailure.INCOMPATIBLE -> R.string.update_install_failed_incompatible
+    InstallFailure.INVALID -> R.string.update_install_failed_invalid
+    InstallFailure.STORAGE -> R.string.update_install_failed_storage
+    InstallFailure.TIMEOUT -> R.string.update_install_failed_timeout
+    InstallFailure.GENERIC -> R.string.update_install_failed_generic
+}

@@ -61,3 +61,22 @@
   Hecho cuando: `update_retry_download` y `update_release_age_days` existen en los 9 `strings.xml` y compilan.
 - [x] **E16. Validación y cierre.** RF-491…RF-501.
   Hecho cuando: tests puros en verde, `:app:compileIndependentDebugKotlin` compila y `MEMORY.md` está actualizado.
+
+## Enmienda 2026-12-10b: instaladores verificados
+
+- [x] **E17. Motivo de fallo puro + tests.** RF-506, RNF-269.
+  Hecho cuando: `UpdatePolicyTest` cubre la salida de `pm` (conflicto, almacenamiento, inválida, bloqueada, cancelada, genérica) y `canInstallWithoutPrompt`.
+- [x] **E18. Etiqueta traducida del motivo + tests.** RF-506.
+  Hecho cuando: `UpdatePresentationTest` comprueba el mapeo de cada motivo a su cadena.
+- [x] **E19. `-i` y `set-installer` en Root y Shizuku.** RF-507, RNF-265.
+  Hecho cuando: ambos comandos pasan el paquete propio como instalador y el servicio de Shizuku valida el nombre antes de usarlo.
+- [x] **E20. Sesión de `PackageInstaller` y receptor.** RF-504, RF-505.
+  Hecho cuando: instalar con el sistema crea sesión con `USER_ACTION_NOT_REQUIRED`, lanza la confirmación pendiente y el resultado llega al ViewModel al reanudar.
+- [x] **E21. Sondeo de disponibilidad al elegir instalador.** RF-502, RF-503.
+  Hecho cuando: root se prueba con `id -u`, Shizuku con ping/permiso, y un fallo conserva el método anterior con mensaje.
+- [x] **E22. Watchdog de Shizuku de 5 minutos.** RF-508.
+  Hecho cuando: sin conexión del servicio el callback devuelve tiempo agotado y se desenlaza.
+- [x] **E23. Guarda de auto-instalación y UI.** RF-509.
+  Hecho cuando: el interruptor sigue a `installReady` y se refresca al reanudar y al cambiar método.
+- [x] **E24. Cadenas en 9 locales y cierre.** RNF-269.
+  Hecho cuando: los 11 textos nuevos existen en los 9 locales, los tests puros están en verde, `:app:compileIndependentDebugKotlin` compila y `MEMORY.md` está actualizado.

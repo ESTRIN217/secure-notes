@@ -149,3 +149,36 @@ Fuera de alcance de la enmienda: cambiar la agrupación del historial (RF-477), 
 instalador en hoja modal y la lógica de descarga/instalación.
 
 Estado de la enmienda: implementada y verificada (2026-12-10).
+
+### Enmienda 2026-12-10b: instaladores verificados y sistema con sesión
+
+Motivo: comparación del flujo «Install updates with» con Metrolist. La elección no comprobaba
+disponibilidad, el instalador del sistema no devolvía resultado y root/Shizuku no reclamaban la
+autoría de la instalación. No cambia la comprobación ni la descarga.
+
+- RF-502: CUANDO se elige Root, EL SISTEMA comprueba el acceso ejecutando `id -u` y solo guarda el
+  método si devuelve 0; si no, conserva el anterior e informa.
+- RF-503: CUANDO se elige Shizuku, EL SISTEMA comprueba que corre y pide su permiso si falta, y
+  solo guarda el método con el permiso concedido; si no, conserva el anterior e informa.
+- RF-504: EL SISTEMA instala con el instalador del sistema mediante una sesión de
+  `PackageInstaller` con `USER_ACTION_NOT_REQUIRED` cuando la plataforma lo permite, y recibe el
+  resultado de la sesión.
+- RF-505: CUANDO se cancela el diálogo del instalador, EL SISTEMA vuelve al estado de descarga
+  disponible y no deja «preparando instalación» colgado.
+- RF-506: SI la instalación falla, ENTONCES EL SISTEMA muestra un motivo traducido (cancelada,
+  bloqueada, conflicto, incompatible, inválida, almacenamiento, tiempo agotado o genérica) con el
+  detalle del sistema.
+- RF-507: EL SISTEMA instala con Root o Shizuku pasando su propio paquete como instalador (`-i`) y
+  reclamando la autoría de la actualización (`pm set-installer`) antes de instalar.
+- RF-508: SI el servicio de Shizuku no responde, ENTONCES EL SISTEMA abandona a los 5 minutos con
+  error de tiempo agotado.
+- RF-509: EL SISTEMA deshabilita la instalación automática salvo que el método elegido pueda
+  instalar sin diálogo.
+- RNF-269: el mapeo de la salida del instalador a un motivo y el de motivo a cadena son funciones
+  puras con test JVM.
+
+Fuera de alcance: notificaciones del resultado de la instalación (el resultado se recoge al volver
+a la app) y el diálogo de confirmación cuando el paquete no es dueño de sus actualizaciones.
+
+Estado de la enmienda 2026-12-10b: implementada (2026-12-11); verificación en dispositivo pendiente
+(root, Shizuku y sesión del sistema no se pueden probar sin dispositivo).

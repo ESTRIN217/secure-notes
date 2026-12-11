@@ -273,6 +273,10 @@
                 android:resource="@xml/widget_quick_info" />
         </receiver>
 
+        <receiver
+            android:name=".data.updates.UpdateInstallReceiver"
+            android:exported="false" />
+
         <service
             android:name=".service.FloatingBubbleService"
             android:exported="false"

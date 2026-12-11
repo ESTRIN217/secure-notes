@@ -1,9 +1,11 @@
 package com.example
 
 import com.example.ui.settings.lastCheckLabel
+import com.example.ui.settings.installFailureLabel
 import com.example.ui.settings.releaseAgeDays
 import com.example.ui.settings.releaseNotesTitle
 import com.example.ui.settings.releaseSubtitle
+import com.example.data.updates.InstallFailure
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -54,5 +56,17 @@ class UpdatePresentationTest {
     fun `release subtitle joins date and age only when there is age`() {
         assertEquals("2026-12-01 · hace 8 días", releaseSubtitle("2026-12-01", "hace 8 días"))
         assertEquals("2026-12-09", releaseSubtitle("2026-12-09", null))
+    }
+
+    @Test
+    fun `each install failure has its own label`() {
+        assertEquals(R.string.update_install_failed_aborted, installFailureLabel(InstallFailure.ABORTED))
+        assertEquals(R.string.update_install_failed_blocked, installFailureLabel(InstallFailure.BLOCKED))
+        assertEquals(R.string.update_install_failed_conflict, installFailureLabel(InstallFailure.CONFLICT))
+        assertEquals(R.string.update_install_failed_incompatible, installFailureLabel(InstallFailure.INCOMPATIBLE))
+        assertEquals(R.string.update_install_failed_invalid, installFailureLabel(InstallFailure.INVALID))
+        assertEquals(R.string.update_install_failed_storage, installFailureLabel(InstallFailure.STORAGE))
+        assertEquals(R.string.update_install_failed_timeout, installFailureLabel(InstallFailure.TIMEOUT))
+        assertEquals(R.string.update_install_failed_generic, installFailureLabel(InstallFailure.GENERIC))
     }
 }

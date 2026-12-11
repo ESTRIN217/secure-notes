@@ -64,3 +64,49 @@ fun shouldAutoInstall(
     downloadIdle &&
     latestVersion != null &&
     latestVersion != attemptedVersion
+
+/** Motivo de fallo de instalación, común a la sesión del sistema y a root/Shizuku (RF-506). */
+enum class InstallFailure {
+    ABORTED,
+    BLOCKED,
+    CONFLICT,
+    INCOMPATIBLE,
+    INVALID,
+    STORAGE,
+    TIMEOUT,
+    GENERIC
+}
+
+/**
+ * Traduce la salida de `pm install` a un motivo. El texto crudo se conserva aparte como detalle.
+ * El orden importa: `INSTALL_FAILED_UPDATE_INCOMPATIBLE` es un conflicto, no una incompatibilidad.
+ */
+fun installFailureFromOutput(output: String): InstallFailure {
+    val text = output.uppercase()
+    return when {
+        "ABORTED" in text || "CANCEL" in text -> InstallFailure.ABORTED
+        "VERSION_DOWNGRADE" in text || "UPDATE_INCOMPATIBLE" in text ||
+            "ALREADY_EXISTS" in text || "SIGNATURE" in text -> InstallFailure.CONFLICT
+        "INCOMPATIBLE" in text || "NO_MATCHING_ABIS" in text -> InstallFailure.INCOMPATIBLE
+        "INSUFFICIENT_STORAGE" in text -> InstallFailure.STORAGE
+        "INVALID_APK" in text || "PARSE_FAILED" in text -> InstallFailure.INVALID
+        "USER_RESTRICTED" in text || "BLOCKED" in text || "PERMISSION" in text -> InstallFailure.BLOCKED
+        else -> InstallFailure.GENERIC
+    }
+}
+
+/**
+ * ¿Puede el método elegido instalar sin diálogo? Root se da por concedido tras el sondeo de
+ * selección (RF-502); Shizuku depende de su permiso; el sistema, del permiso de fuentes
+ * desconocidas y de ser dueño de sus actualizaciones (RF-509).
+ */
+fun canInstallWithoutPrompt(
+    method: InstallMethod,
+    canRequestPackageInstalls: Boolean,
+    ownsUpdates: Boolean,
+    shizukuGranted: Boolean
+): Boolean = when (method) {
+    InstallMethod.ANDROID -> canRequestPackageInstalls && ownsUpdates
+    InstallMethod.ROOT -> true
+    InstallMethod.SHIZUKU -> shizukuGranted
+}

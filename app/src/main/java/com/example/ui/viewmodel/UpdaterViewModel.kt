@@ -23,9 +23,11 @@ import com.example.R
 import com.example.data.updates.AppInstaller
 import com.example.data.updates.GithubAsset
 import com.example.data.updates.GithubRelease
+import com.example.data.updates.InstallFailure
 import com.example.data.updates.InstallMethod
 import com.example.data.updates.InstallOutcome
 import com.example.data.updates.UpdateFetcher
+import com.example.data.updates.canInstallWithoutPrompt
 import com.example.data.updates.shouldAutoInstall
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,6 +60,10 @@ data class UpdaterUiState(
     val checksum: String? = null,
     val updateError: Boolean = false,
     val needsInstallPermission: Boolean = false,
+    /** El método elegido puede instalar sin diálogo (RF-509). */
+    val installReady: Boolean = false,
+    /** Mensaje puntual de la elección de instalador (R.string), que la pantalla consume. */
+    val installMethodMessage: Int? = null,
     val downloadState: UpdateDownloadState = UpdateDownloadState.Idle,
     val releases: List<GithubRelease> = emptyList(),
     val isLoadingReleases: Boolean = false,
@@ -68,7 +74,10 @@ sealed class UpdateDownloadState {
     data object Idle : UpdateDownloadState()
     data class Downloading(val progress: Float, val downloadedMb: Long, val totalMb: Long) : UpdateDownloadState()
     data object PreparingInstall : UpdateDownloadState()
-    data class DownloadFailed(val error: String) : UpdateDownloadState()
+    data class DownloadFailed(
+        val error: String,
+        val failure: InstallFailure? = null
+    ) : UpdateDownloadState()
 }
 
 private data class CheckResult(
@@ -117,6 +126,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         restorePendingUpdate()
+        refreshInstallAvailability()
     }
 
     /** Spec 049, RF-397: el historial se pide una vez; fallar no tira la pantalla de ajustes. */
@@ -150,15 +160,107 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
-     * Elige el instalador (enmienda 049). Con Shizuku se pide permiso en el acto si falta;
-     * debe llamarse desde el hilo principal.
+     * Elige el instalador (enmienda 049 y 2026-12-10b). Root se prueba con `id -u` y Shizuku con
+     * ping/permiso: si no hay acceso, se conserva el método anterior y se informa (RF-502, RF-503).
+     * Debe llamarse desde el hilo principal.
      */
     fun selectInstallMethod(method: InstallMethod) {
-        _uiState.update { it.copy(installMethod = method) }
-        sharedPrefs.edit().putString(AppConstants.UPDATE_INSTALL_METHOD_KEY, method.name).apply()
-        if (method == InstallMethod.SHIZUKU && !installer.hasShizukuPermission()) {
-            installer.requestShizukuPermission(SHIZUKU_PERMISSION_REQUEST) { /* se comprueba al instalar */ }
+        when (method) {
+            InstallMethod.ANDROID -> saveInstallMethod(method)
+            InstallMethod.ROOT -> probeRootThenSave()
+            InstallMethod.SHIZUKU -> probeShizukuThenSave()
         }
+    }
+
+    private fun saveInstallMethod(method: InstallMethod) {
+        _uiState.update { it.copy(installMethod = method, installMethodMessage = null) }
+        sharedPrefs.edit().putString(AppConstants.UPDATE_INSTALL_METHOD_KEY, method.name).apply()
+        refreshInstallAvailability()
+    }
+
+    private fun probeRootThenSave() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (installer.hasRootAccess()) {
+                saveInstallMethod(InstallMethod.ROOT)
+            } else {
+                _uiState.update { it.copy(installMethodMessage = R.string.update_installer_root_denied) }
+            }
+        }
+    }
+
+    private fun probeShizukuThenSave() {
+        if (!installer.isShizukuAvailable()) {
+            _uiState.update { it.copy(installMethodMessage = R.string.update_installer_shizuku_unavailable) }
+            return
+        }
+        if (installer.hasShizukuPermission()) {
+            saveInstallMethod(InstallMethod.SHIZUKU)
+            return
+        }
+        installer.requestShizukuPermission(SHIZUKU_PERMISSION_REQUEST) { granted ->
+            if (granted) {
+                saveInstallMethod(InstallMethod.SHIZUKU)
+            } else {
+                _uiState.update { it.copy(installMethodMessage = R.string.update_installer_shizuku_denied) }
+            }
+        }
+    }
+
+    /** La pantalla muestra el mensaje una vez y lo limpia. */
+    fun clearInstallMethodMessage() {
+        _uiState.update { it.copy(installMethodMessage = null) }
+    }
+
+    /** Recalcula si el método elegido puede instalar sin diálogo (RF-509). */
+    fun refreshInstallAvailability() {
+        val method = _uiState.value.installMethod
+        _uiState.update {
+            it.copy(
+                installReady = canInstallWithoutPrompt(
+                    method = method,
+                    canRequestPackageInstalls = canRequestPackageInstalls(),
+                    ownsUpdates = ownsUpdates(),
+                    shizukuGranted = installer.hasShizukuPermission()
+                )
+            )
+        }
+    }
+
+    /** Android 14+ puede dar la propiedad de las actualizaciones a otra tienda. */
+    private fun ownsUpdates(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+            runCatching {
+                val owner = appContext.packageManager
+                    .getInstallSourceInfo(appContext.packageName)
+                    .updateOwnerPackageName
+                owner == null || owner == appContext.packageName
+            }.getOrDefault(false)
+
+    /**
+     * Recoge el fallo que dejó el receptor de la sesión del sistema (RF-505, RF-506). Al
+     * cancelar se vuelve a la descarga disponible; con otro fallo se muestra el motivo.
+     */
+    fun consumeInstallResult() {
+        val stored = sharedPrefs.getString(AppConstants.UPDATE_INSTALL_RESULT_KEY, null) ?: return
+        sharedPrefs.edit().remove(AppConstants.UPDATE_INSTALL_RESULT_KEY).apply()
+        val parts = stored.split('|', limit = 2)
+        val failure = InstallFailure.entries.firstOrNull { it.name == parts[0] } ?: InstallFailure.GENERIC
+        val detail = parts.getOrNull(1).orEmpty()
+        _uiState.update {
+            it.copy(
+                downloadState = if (failure == InstallFailure.ABORTED) {
+                    UpdateDownloadState.Idle
+                } else {
+                    UpdateDownloadState.DownloadFailed(detail, failure)
+                }
+            )
+        }
+    }
+
+    /** Se llama al reanudar las pantallas de actualizaciones: permisos y resultado pendiente. */
+    fun onUpdateScreenResumed() {
+        refreshInstallAvailability()
+        consumeInstallResult()
     }
 
     /**
@@ -398,7 +500,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
 
     private fun handleInstallOutcome(outcome: InstallOutcome, file: File) {
         when (outcome) {
-            InstallOutcome.SystemInstallerOpened ->
+            InstallOutcome.SessionCommitted ->
                 _uiState.update { it.copy(downloadState = UpdateDownloadState.PreparingInstall) }
             InstallOutcome.NeedsInstallPermission ->
                 _uiState.update { it.copy(needsInstallPermission = true, downloadState = UpdateDownloadState.Idle) }
@@ -407,7 +509,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.update { it.copy(downloadState = UpdateDownloadState.Idle, hasUpdate = false) }
             }
             is InstallOutcome.Failed -> _uiState.update {
-                it.copy(downloadState = UpdateDownloadState.DownloadFailed(outcome.message))
+                it.copy(downloadState = UpdateDownloadState.DownloadFailed(outcome.detail.orEmpty(), outcome.failure))
             }
         }
     }
