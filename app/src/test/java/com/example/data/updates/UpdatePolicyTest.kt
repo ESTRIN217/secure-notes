@@ -64,13 +64,15 @@ class UpdatePolicyTest {
             isChecking: Boolean = false,
             downloading: Boolean = false,
             preparing: Boolean = false,
+            downloaded: Boolean = false,
             hasUpdate: Boolean = false,
             hasError: Boolean = false
-        ) = updateActionOf(isChecking, downloading, preparing, hasUpdate, hasError)
+        ) = updateActionOf(isChecking, downloading, preparing, downloaded, hasUpdate, hasError)
 
         assertEquals(UpdateAction.CHECKING, action(isChecking = true, downloading = true, hasUpdate = true))
         assertEquals(UpdateAction.CANCEL_DOWNLOAD, action(downloading = true, preparing = true, hasUpdate = true))
-        assertEquals(UpdateAction.PREPARING, action(preparing = true, hasUpdate = true))
+        assertEquals(UpdateAction.PREPARING, action(preparing = true, downloaded = true, hasUpdate = true))
+        assertEquals(UpdateAction.INSTALL, action(downloaded = true, hasUpdate = true, hasError = true))
         assertEquals(UpdateAction.DOWNLOAD, action(hasUpdate = true, hasError = true))
         assertEquals(UpdateAction.RETRY, action(hasError = true))
         assertEquals(UpdateAction.CHECK, action())

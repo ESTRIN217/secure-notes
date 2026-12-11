@@ -2,7 +2,9 @@ package com.example.ui.settings
 
 import com.example.R
 import com.example.data.updates.InstallFailure
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
@@ -12,9 +14,23 @@ import java.time.temporal.ChronoUnit
  * Robolectric (RNF-238).
  */
 
-/** Etiqueta de la última búsqueda; `timestamp <= 0` significa «nunca se buscó». */
-fun lastCheckLabel(timestamp: Long, neverLabel: String, format: (Long) -> String): String =
-    if (timestamp <= 0L) neverLabel else format(timestamp)
+/**
+ * Etiqueta de la última búsqueda; `timestamp <= 0` significa «nunca se buscó». Solo se enseña la
+ * hora si la búsqueda fue hoy: en otro día se da la fecha completa para no confundirla con la de
+ * ahora mismo.
+ */
+fun lastCheckLabel(
+    timestamp: Long,
+    neverLabel: String,
+    today: LocalDate,
+    zone: ZoneId,
+    timeFormat: (Long) -> String,
+    dateTimeFormat: (Long) -> String
+): String {
+    if (timestamp <= 0L) return neverLabel
+    val day = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate()
+    return if (day == today) timeFormat(timestamp) else dateTimeFormat(timestamp)
+}
 
 /** Título de la hoja de notas de una release, con la plantilla traducida inyectada. */
 fun releaseNotesTitle(template: String, appName: String, version: String): String =

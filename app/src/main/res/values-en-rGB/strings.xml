@@ -326,6 +326,7 @@ What would you like to do?</string>
     <string name="backup_download">Download from Drive</string>
     <string name="update_current_version">Current Version</string>
     <string name="update_current_version_label">v%s</string>
+    <string name="update_installed_badge">Installed</string>
     <string name="update_auto_check">Auto-check for updates</string>
     <string name="update_notifications">Enable update notifications</string>
     <string name="update_android_notification_settings">Android notification settings</string>
@@ -337,13 +338,11 @@ What would you like to do?</string>
     <string name="update_cancel_download">Cancel download</string>
     <string name="update_retry_check">Retry update check</string>
     <string name="update_checking">Checking for updates…</string>
-    <string name="update_latest_version">Latest: %s</string>
     <string name="update_download_install">Download &amp; Install APK</string>
     <string name="update_downloading_progress">Downloading update… %1$d%%</string>
     <string name="update_preparing_install">Preparing install…</string>
     <string name="update_download_failed">Download failed</string>
     <string name="update_retry_download">Retry download</string>
-    <string name="update_check_failed">Check failed — tap to retry</string>
     <string name="update_install_with">Install updates with</string>
     <string name="update_install_with_android">Android package installer</string>
     <string name="update_installer_root">Root</string>
@@ -366,6 +365,8 @@ What would you like to do?</string>
     <string name="update_install_failed_storage">Not enough storage to install the update</string>
     <string name="update_install_failed_timeout">The install took too long</string>
     <string name="update_install_failed_generic">Install failed</string>
+    <string name="update_install_now">Install update</string>
+    <string name="update_waiting_installer">Waiting for the installer…</string>
     <string name="update_channel_name">App updates</string>
     <string name="update_channel_description">Notifications for new versions of Secure Notes</string>
     <string name="update_notification_title">Secure Notes %s is available</string>
@@ -415,7 +416,6 @@ What would you like to do?</string>
     <string name="platform_unknown">UNKNOWN</string>
     <string name="about_repo_subtitle">ESTRIN217/secure-notes</string>
     <string name="about_developer_name">ESTRIN217</string>
-    <string name="update_device_arch_foss">%s - FOSS</string>
 
     <!-- v4.0 Export / Share chooser titles -->
     <string name="export_title_markdown">Export Markdown</string>
@@ -1209,6 +1209,8 @@ What would you like to do?</string>
     <string name="update_detail_title">App update</string>
     <string name="update_last_check">Last update check completed</string>
     <string name="update_size_title">Update size</string>
+    <string name="update_latest_version_title">Latest Version</string>
+    <string name="update_release_date">Date</string>
     <string name="update_never_checked">Never</string>
     <string name="update_release_notes_title">What\'s new in %1$s %2$s</string>
     <string name="update_share_apk">Share app APK</string>

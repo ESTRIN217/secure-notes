@@ -298,6 +298,8 @@ fun UpdateOverviewScreen(
                                     title = stringResource(R.string.update_current_version_label, release.version),
                                     subtitle = releaseSubtitle(release.date, ageLabel),
                                     icon = Icons.Default.History,
+                                    trailingBadge = stringResource(R.string.update_installed_badge)
+                                        .takeIf { release.version == uiState.currentVersion },
                                     shape = groupedCardShape(index, uiState.releases.size),
                                     onClick = { selectedRelease = release }
                                 )
@@ -308,7 +310,11 @@ fun UpdateOverviewScreen(
             }
         }
         selectedRelease?.let { release ->
-            ReleaseNotesSheet(release = release, onDismiss = { selectedRelease = null })
+            ReleaseNotesSheet(
+                release = release,
+                installed = release.version == uiState.currentVersion,
+                onDismiss = { selectedRelease = null }
+            )
         }
         if (showInstallerSheet) {
             InstallerMethodSheet(

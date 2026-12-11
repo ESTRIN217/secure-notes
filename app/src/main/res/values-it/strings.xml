@@ -304,6 +304,7 @@ Cosa vuoi fare?</string>
     <string name="backup_download">Scarica da Drive</string>
     <string name="update_current_version">Versione corrente</string>
     <string name="update_current_version_label">v%s</string>
+    <string name="update_installed_badge">Installata</string>
     <string name="update_auto_check">Controlla automaticamente gli aggiornamenti</string>
     <string name="update_notifications">Abilita notifiche di aggiornamento</string>
     <string name="update_android_notification_settings">Impostazioni notifiche Android</string>
@@ -315,13 +316,11 @@ Cosa vuoi fare?</string>
     <string name="update_cancel_download">Annulla download</string>
     <string name="update_retry_check">Riprova la verifica</string>
     <string name="update_checking">Controllo aggiornamenti…</string>
-    <string name="update_latest_version">Ultima: %s</string>
     <string name="update_download_install">Scarica e installa APK</string>
     <string name="update_downloading_progress">Download dell\'aggiornamento… %1$d%%</string>
     <string name="update_preparing_install">Preparazione all\'installazione…</string>
     <string name="update_download_failed">Download non riuscito</string>
     <string name="update_retry_download">Riprova il download</string>
-    <string name="update_check_failed">Controllo non riuscito — tocca per riprovare</string>
     <string name="update_install_with">Installa aggiornamenti con</string>
     <string name="update_install_with_android">Programma di installazione pacchetti Android</string>
     <string name="update_installer_root">Root</string>
@@ -344,6 +343,8 @@ Cosa vuoi fare?</string>
     <string name="update_install_failed_storage">Spazio insufficiente per installare l\'aggiornamento</string>
     <string name="update_install_failed_timeout">L\'installazione ha impiegato troppo tempo</string>
     <string name="update_install_failed_generic">Installazione non riuscita</string>
+    <string name="update_install_now">Installa aggiornamento</string>
+    <string name="update_waiting_installer">In attesa dell\'installer…</string>
     <string name="update_channel_name">Aggiornamenti app</string>
     <string name="update_channel_description">Notifiche per le nuove versioni di Secure Notes</string>
     <string name="update_notification_title">È disponibile Secure Notes %s</string>
@@ -389,7 +390,6 @@ Cosa vuoi fare?</string>
     <string name="platform_unknown">SCONOSCIUTO</string>
     <string name="about_repo_subtitle">ESTRIN217/secure-notes</string>
     <string name="about_developer_name">ESTRIN217</string>
-    <string name="update_device_arch_foss">%s - FOSS</string>
     <string name="export_title_markdown">Esporta Markdown</string>
     <string name="share_title_text">Condividi note come testo</string>
     <string name="share_title_html">Condividi note come HTML</string>
@@ -1146,6 +1146,8 @@ Cosa vuoi fare?</string>
     <string name="update_detail_title">Aggiornamento dell\'applicazione</string>
     <string name="update_last_check">Ultima ricerca di aggiornamenti completata</string>
     <string name="update_size_title">Dimensione dell\'aggiornamento</string>
+    <string name="update_latest_version_title">Ultima versione</string>
+    <string name="update_release_date">Data</string>
     <string name="update_never_checked">Mai</string>
     <string name="update_release_notes_title">Novità di %1$s %2$s</string>
     <string name="update_share_apk">Condividi APK dell\'applicazione</string>

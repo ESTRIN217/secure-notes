@@ -80,3 +80,31 @@
   Hecho cuando: el interruptor sigue a `installReady` y se refresca al reanudar y al cambiar método.
 - [x] **E24. Cadenas en 9 locales y cierre.** RNF-269.
   Hecho cuando: los 11 textos nuevos existen en los 9 locales, los tests puros están en verde, `:app:compileIndependentDebugKotlin` compila y `MEMORY.md` está actualizado.
+
+## Ampliación 2026-12-11: insignia de instalada
+
+- [x] **E25. Insignia «Instalada» en el historial y en la hoja de notas.** RF-510.
+  Hecho cuando: la release cuya versión coincide con `currentVersion` muestra la insignia en ambos sitios y la cadena existe en los 9 locales.
+
+## Ampliación 2026-12-11b: detalle
+
+- [x] **E26. Acción INSTALL y prioridad + tests.** RF-512, RNF-270.
+  Hecho cuando: `UpdatePolicyTest` cubre que «instalar» gana a «descargar» y que el resto mantiene la prioridad.
+- [x] **E27. Estado Downloaded y reutilización del APK.** RF-512.
+  Hecho cuando: cancelar deja el APK y el pie instala desde caché; un fallo de instalación reintenta instalar y uno de descarga vuelve a descargar.
+- [x] **E28. Héroe con el fallo y aviso de instalación.** RF-511, RF-513, RF-514.
+  Hecho cuando: el motivo es el título con detalle en error, se ve progreso indeterminado al preparar y el porcentaje en MB coincide.
+- [x] **E29. Cadenas y cierre.** RF-511…RF-514.
+  Hecho cuando: «Install update» y «Waiting for the installer…» están en 9 locales y compila en verde.
+
+## Ampliación 2026-12-11c: tarjetas del detalle al día
+
+- [x] **E30. Tarjetas separadas, error sin duplicar y última búsqueda con fecha.** RF-515, RF-516.
+  Hecho cuando: versión y última búsqueda van en tarjetas distintas, no queda fila de error de búsqueda y `lastCheckLabel` elige hora o fecha+hora con test JVM.
+
+## Ampliación 2026-12-11d: detalle con pendiente
+
+- [x] **E31. Versión disponible, tamaño/fecha y pie desde caché.** RF-517…RF-519.
+  Hecho cuando: con pendiente la tarjeta principal dice la versión disponible, tamaño y fecha van en la fila, no se ve última búsqueda, y el pie instala si el APK está en caché.
+- [x] **E32. Esquinas agrupadas del detalle.** RF-520, RNF-271.
+  Hecho cuando: `GroupedShapeTest` e invariante en verde y el detalle no apila grupos de uno.

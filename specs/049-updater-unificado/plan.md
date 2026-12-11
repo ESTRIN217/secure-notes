@@ -124,3 +124,68 @@ UPDATE_DETAIL -> UpdateInfoScreen(updater)
 | `-i`/`set-installer` | 507 |
 | Watchdog de Shizuku | 508 |
 | Guarda de auto-instalación | 509 |
+
+## Ampliación 2026-12-11: insignia de instalada
+
+- `ui/settings/UpdateOverviewScreen.kt`: la fila del historial cuya versión es la instalada lleva
+  `trailingBadge` con la cadena nueva y pasa `installed` a la hoja.
+- `ui/settings/ChangelogSheet.kt`: la hoja recibe `installed` y pinta `SettingsBadge` junto al título.
+- `res/values*/strings.xml`: `update_installed_badge` en 9 locales.
+
+| Parte del plan | RF |
+|---|---|
+| Insignia en historial y hoja | 510 |
+
+## Ampliación 2026-12-11b: detalle
+
+- `data/updates/UpdatePolicy.kt`: `UpdateAction.INSTALL` y estado `downloaded` con prioridad tras
+  preparar. RF-512, RNF-270.
+- `ui/viewmodel/UpdaterViewModel.kt`: `UpdateDownloadState.Downloaded`, `installFromCache()`,
+  `retryInstallOrDownload()` y conservación del APK al cancelar o fallar. RF-512.
+- `ui/settings/UpdateInfoScreen.kt`: héroe con el fallo real y detalle en error, progreso y aviso al
+  preparar la instalación, porcentaje corregido y fila de reintento según el tipo de fallo.
+  RF-511…RF-514.
+- `res/values*/strings.xml`: «Install update» y «Waiting for the installer…» en 9 locales.
+
+| Parte del plan | RF |
+|---|---|
+| Acción INSTALL y prioridad | 512, RNF-270 |
+| Estado principal de fallo | 511 |
+| Preparando instalación | 513 |
+| Porcentaje de descarga | 514 |
+
+### Tarjetas del detalle al día
+
+- `ui/settings/UpdateInfoScreen.kt`: dos `SettingsGroupedCard` (versión + ABI; última búsqueda) y
+  sin fila de error de búsqueda.
+- `ui/settings/UpdatePresentation.kt`: `lastCheckLabel` recibe `today` y `zone` y elige hora o
+  fecha+hora con formateadores inyectados.
+
+| Parte del plan | RF |
+|---|---|
+| Tarjetas separadas | 515 |
+| Última búsqueda con fecha | 516 |
+
+### Detalle con pendiente
+
+- `ui/viewmodel/UpdaterViewModel.kt`: `latestDate` en el estado, en `CheckResult` y en la persistencia del pendiente.
+- `ui/settings/UpdateInfoScreen.kt`: tarjeta principal con la versión disponible, fila tamaño + fecha, sin última búsqueda si hay pendiente, y pie que instala desde caché.
+- `res/values*/strings.xml`: etiquetas «Latest Version» y «Date» en 9 locales; se retira «Latest: %s».
+
+| Parte del plan | RF |
+|---|---|
+| Tarjeta principal y fila tamaño/fecha | 517 |
+| Última búsqueda solo sin pendiente | 518 |
+| Pie instala desde caché | 519 |
+
+### Esquinas agrupadas del detalle
+
+- `ui/settings/SettingsComponents.kt`: `groupedRowShape(index, count)` y sobrecarga de
+  `SettingsGroupedCard(shape = …)`.
+- `ui/settings/UpdateInfoScreen.kt`: la columna usa un `count` común y la fila usa la forma horizontal.
+- `app/src/test/...`: `GroupedShapeTest` (puro) e invariante en `SettingsComponentsInvariantsTest`.
+
+| Parte del plan | RF |
+|---|---|
+| Formas en vertical y horizontal | 520 |
+| Invariante y test puro | 520, RNF-271 |

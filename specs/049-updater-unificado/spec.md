@@ -182,3 +182,44 @@ a la app) y el diálogo de confirmación cuando el paquete no es dueño de sus a
 
 Estado de la enmienda 2026-12-10b: implementada (2026-12-11); verificación en dispositivo pendiente
 (root, Shizuku y sesión del sistema no se pueden probar sin dispositivo).
+
+### Ampliación 2026-12-11: insignia de versión instalada
+
+- RF-510: EL SISTEMA marca con la insignia «Instalada» la release del historial de versiones cuya
+  versión coincide con la instalada, tanto en la fila del historial como en la hoja de notas.
+
+### Ampliación 2026-12-11b: detalle tras la comparación con Metrolist
+
+- RF-511: SI falla la descarga o la instalación, ENTONCES EL SISTEMA muestra el motivo como estado
+  principal del detalle con su detalle técnico en color de error.
+- RF-512: CUANDO se cancela o falla una instalación, EL SISTEMA conserva el APK descargado y el pie
+  ofrece instalarlo sin volver a descargarlo.
+- RF-513: MIENTRAS se prepara la instalación, EL SISTEMA muestra un progreso indeterminado y el aviso
+  de que se espera al instalador.
+- RF-514: EL SISTEMA muestra el porcentaje en MB de la descarga con el mismo valor que el
+  porcentaje del estado.
+- RNF-270: la acción del pie «instalar» y su prioridad sobre el resto de acciones es una función
+  pura con test JVM.
+
+### Ampliación 2026-12-11c: tarjetas del detalle al día
+
+- RF-515: EL SISTEMA muestra la versión actual y la última búsqueda en tarjetas separadas, con la
+  arquitectura como insignia solo en la de versión.
+- RF-516: SI la última búsqueda no fue hoy, ENTONCES EL SISTEMA muestra fecha y hora en lugar de
+  solo la hora.
+- La fila de error de búsqueda se retira: RF-511 ya la deja como estado principal y RF-486 da el
+  reintento en el pie.
+
+### Ampliación 2026-12-11d: detalle con pendiente
+
+- RF-517: CUANDO hay actualización pendiente, EL SISTEMA muestra la versión disponible como tarjeta
+  principal del detalle, con el tamaño y la fecha de la release en tarjetas separadas.
+- RF-518: MIENTRAS hay actualización pendiente, EL SISTEMA no muestra la tarjeta de última búsqueda.
+- RF-519: CUANDO el APK ya está descargado, EL SISTEMA muestra «Instalar actualización» en el pie y
+  lo instala sin volver a descargarlo.
+- RF-520: EL SISTEMA pinta las tarjetas apiladas del detalle como un solo grupo (22.dp por fuera y
+  6.dp en las uniones) y las tarjetas laterales con la misma regla en horizontal.
+- RNF-271: una invariante de fuentes impide volver a apilar grupos de uno en el detalle, y las
+  formas agrupadas tienen test puro en JVM.
+
+Estado de las ampliaciones del 2026-12-11: implementadas y verificadas.

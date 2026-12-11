@@ -22,13 +22,14 @@ fun updateStatusOf(isChecking: Boolean, updateError: Boolean, hasUpdate: Boolean
 }
 
 /**
- * Acción del botón fijo del detalle (enmienda 049). Prioridad: buscando > descargando >
- * preparando instalación > actualización pendiente > error > buscar.
+ * Acción del botón fijo del detalle (enmienda 049 y 2026-12-11b). Prioridad: buscando >
+ * descargando > preparando instalación > instalable > actualización pendiente > error > buscar.
  */
 enum class UpdateAction {
     CHECKING,
     CANCEL_DOWNLOAD,
     PREPARING,
+    INSTALL,
     DOWNLOAD,
     RETRY,
     CHECK
@@ -38,12 +39,14 @@ fun updateActionOf(
     isChecking: Boolean,
     downloading: Boolean,
     preparing: Boolean,
+    downloaded: Boolean,
     hasUpdate: Boolean,
     hasError: Boolean
 ): UpdateAction = when {
     isChecking -> UpdateAction.CHECKING
     downloading -> UpdateAction.CANCEL_DOWNLOAD
     preparing -> UpdateAction.PREPARING
+    downloaded -> UpdateAction.INSTALL
     hasUpdate -> UpdateAction.DOWNLOAD
     hasError -> UpdateAction.RETRY
     else -> UpdateAction.CHECK

@@ -44,6 +44,15 @@ class SettingsComponentsInvariantsTest {
         }
     }
 
+    @Test
+    fun `the update detail stacks its cards as one group`() {
+        val source = File("src/main/java/com/example/ui/settings/UpdateInfoScreen.kt").readText()
+        val info = source.substringAfter("item(key = \"info\"").substringBefore("item(key = \"changelog\"")
+        assertTrue(info.isNotBlank(), "no se encontró el bloque de info")
+        assertFalse(info.contains("count = 1"), "el detalle volvió a apilar tarjetas como grupos de uno")
+        assertTrue(info.contains("groupedRowShape"), "la fila tamaño/fecha no usa la forma horizontal")
+    }
+
     private companion object {
         const val widgetsPath = "src/main/java/com/example/ui/settings/SettingsWidgets.kt"
         val filesWithoutRows = setOf(

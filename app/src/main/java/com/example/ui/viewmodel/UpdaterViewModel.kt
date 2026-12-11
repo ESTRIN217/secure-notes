@@ -54,6 +54,8 @@ data class UpdaterUiState(
     val hasUpdate: Boolean = false,
     val latestVersion: String? = null,
     val latestChangelog: String? = null,
+    /** Fecha (yyyy-MM-dd) de la release pendiente, si GitHub la publica. */
+    val latestDate: String? = null,
     /** Tamaño del APK de la versión pendiente en bytes; 0 si la release no lo publica. */
     val latestSizeBytes: Long = 0,
     val downloadUrl: String? = null,
@@ -73,6 +75,9 @@ data class UpdaterUiState(
 sealed class UpdateDownloadState {
     data object Idle : UpdateDownloadState()
     data class Downloading(val progress: Float, val downloadedMb: Long, val totalMb: Long) : UpdateDownloadState()
+
+    /** APK descargado y verificado, listo para instalar sin volver a descargarlo (RF-512). */
+    data object Downloaded : UpdateDownloadState()
     data object PreparingInstall : UpdateDownloadState()
     data class DownloadFailed(
         val error: String,
@@ -86,7 +91,8 @@ private data class CheckResult(
     val downloadUrl: String?,
     val checksum: String?,
     val isNewer: Boolean,
-    val sizeBytes: Long? = null
+    val sizeBytes: Long? = null,
+    val date: String? = null
 )
 
 class UpdaterViewModel(application: Application) : AndroidViewModel(application) {
@@ -246,12 +252,13 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         val parts = stored.split('|', limit = 2)
         val failure = InstallFailure.entries.firstOrNull { it.name == parts[0] } ?: InstallFailure.GENERIC
         val detail = parts.getOrNull(1).orEmpty()
+        val cached = File(appContext.cacheDir, APK_FILE_NAME).exists()
         _uiState.update {
             it.copy(
-                downloadState = if (failure == InstallFailure.ABORTED) {
-                    UpdateDownloadState.Idle
-                } else {
-                    UpdateDownloadState.DownloadFailed(detail, failure)
+                downloadState = when {
+                    failure != InstallFailure.ABORTED -> UpdateDownloadState.DownloadFailed(detail, failure)
+                    cached -> UpdateDownloadState.Downloaded
+                    else -> UpdateDownloadState.Idle
                 }
             )
         }
@@ -349,7 +356,8 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
             downloadUrl = apk?.url,
             checksum = if (isNewer) resolveChecksum(release, apk) else null,
             isNewer = isNewer,
-            sizeBytes = apk?.sizeBytes?.takeIf { it > 0 }
+            sizeBytes = apk?.sizeBytes?.takeIf { it > 0 },
+            date = release.date.ifBlank { null }
         )
     }
 
@@ -377,6 +385,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 updateError = false,
                 latestVersion = result.latestVersion,
                 latestChangelog = result.changelog,
+                latestDate = result.date,
                 downloadUrl = result.downloadUrl,
                 checksum = result.checksum,
                 latestSizeBytes = result.sizeBytes ?: 0
@@ -388,6 +397,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 updateError = false,
                 latestVersion = null,
                 latestChangelog = null,
+                latestDate = null,
                 downloadUrl = null,
                 checksum = null,
                 latestSizeBytes = 0
@@ -453,7 +463,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                 } else {
                     Log.w(TAG, "No checksum available; skipping integrity verification")
                 }
-                _uiState.update { it.copy(downloadState = UpdateDownloadState.PreparingInstall) }
+                _uiState.update { it.copy(downloadState = UpdateDownloadState.Downloaded) }
                 installApk(targetFile)
             } catch (e: Exception) {
                 currentCall = null
@@ -491,11 +501,23 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun installApk(file: File) {
-        _uiState.update { it.copy(needsInstallPermission = false) }
+        if (_uiState.value.downloadState is UpdateDownloadState.PreparingInstall) return
+        _uiState.update {
+            it.copy(needsInstallPermission = false, downloadState = UpdateDownloadState.PreparingInstall)
+        }
         val method = _uiState.value.installMethod
         viewModelScope.launch(Dispatchers.Main) {
             installer.install(file, method) { outcome -> handleInstallOutcome(outcome, file) }
         }
+    }
+
+    /**
+     * Reintenta instalar el APK en caché y solo descarga si ya no está (RF-512): un fallo de
+     * instalación no debe repetir la descarga.
+     */
+    fun retryInstallOrDownload() {
+        val file = File(appContext.cacheDir, APK_FILE_NAME)
+        if (file.exists()) installApk(file) else downloadAndInstall()
     }
 
     private fun handleInstallOutcome(outcome: InstallOutcome, file: File) {
@@ -503,7 +525,9 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
             InstallOutcome.SessionCommitted ->
                 _uiState.update { it.copy(downloadState = UpdateDownloadState.PreparingInstall) }
             InstallOutcome.NeedsInstallPermission ->
-                _uiState.update { it.copy(needsInstallPermission = true, downloadState = UpdateDownloadState.Idle) }
+                _uiState.update {
+                    it.copy(needsInstallPermission = true, downloadState = UpdateDownloadState.Downloaded)
+                }
             InstallOutcome.Installed -> {
                 file.delete()
                 _uiState.update { it.copy(downloadState = UpdateDownloadState.Idle, hasUpdate = false) }
@@ -593,6 +617,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
         val json = JSONObject()
             .put("version", state.latestVersion)
             .put("changelog", state.latestChangelog)
+            .put("date", state.latestDate)
             .put("url", state.downloadUrl)
             .put("checksum", state.checksum)
             .put("size", state.latestSizeBytes)
@@ -616,6 +641,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
                     hasUpdate = true,
                     latestVersion = version,
                     latestChangelog = json.optString("changelog", "").ifBlank { null },
+                    latestDate = json.optString("date", "").ifBlank { null },
                     downloadUrl = json.optString("url", "").ifBlank { null },
                     checksum = json.optString("checksum", "").ifBlank { null },
                     latestSizeBytes = json.optLong("size", 0L)

@@ -63,6 +63,21 @@ fun groupedCardShape(index: Int, count: Int): RoundedCornerShape {
     }
 }
 
+/**
+ * Igual que [groupedCardShape] pero para tarjetas lado a lado: el borde exterior conserva
+ * 22.dp y la unión interior se queda en 6.dp.
+ */
+fun groupedRowShape(index: Int, count: Int): RoundedCornerShape {
+    val outer = 22.dp
+    val inner = 6.dp
+    return when {
+        count <= 1 -> RoundedCornerShape(outer)
+        index == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
+        index == count - 1 -> RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+        else -> RoundedCornerShape(inner)
+    }
+}
+
 /** Small badge used for compact values (platform, version, ABI). */
 @Composable
 fun SettingsBadge(
@@ -499,8 +514,18 @@ fun SettingsGroupedCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    SettingsGroupedCard(shape = groupedCardShape(index, count), modifier = modifier, content = content)
+}
+
+/** Variante con forma explícita, para grupos horizontales ([groupedRowShape]). */
+@Composable
+fun SettingsGroupedCard(
+    shape: RoundedCornerShape,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
-        shape = groupedCardShape(index, count),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {

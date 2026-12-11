@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** Spec 049, RF-404. Etiquetas de presentación puras: sin Context ni Robolectric. */
 class UpdatePresentationTest {
@@ -18,12 +19,28 @@ class UpdatePresentationTest {
 
     @Test
     fun `last check label falls back when there is no check`() {
-        assertEquals("nunca", lastCheckLabel(0L, "nunca") { "no debería llamarse" })
+        assertEquals(
+            "nunca",
+            lastCheckLabel(0L, "nunca", today, ZoneOffset.UTC, { "no debería llamarse" }, { "no debería llamarse" })
+        )
     }
 
     @Test
-    fun `last check label uses the injected formatter`() {
-        assertEquals("7:10 p. m.", lastCheckLabel(1_000L, "nunca") { "7:10 p. m." })
+    fun `last check shows the time only when it was today`() {
+        val todayAtOneSecond = today.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() + 1_000
+        assertEquals(
+            "7:10 p. m.",
+            lastCheckLabel(todayAtOneSecond, "nunca", today, ZoneOffset.UTC, { "7:10 p. m." }, { "no debería llamarse" })
+        )
+    }
+
+    @Test
+    fun `last check shows the full date on another day`() {
+        val yesterdayAtOneSecond = today.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() + 1_000
+        assertEquals(
+            "dic 08, 2026 12:00",
+            lastCheckLabel(yesterdayAtOneSecond, "nunca", today, ZoneOffset.UTC, { "no debería llamarse" }, { "dic 08, 2026 12:00" })
+        )
     }
 
     @Test
