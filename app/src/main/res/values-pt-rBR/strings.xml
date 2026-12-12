@@ -1230,6 +1230,7 @@ O que deseja fazer?</string>
     <string name="agent_rejected">Ação rejeitada</string>
     <string name="agent_limit_reached">Limite de etapas atingido</string>
     <string name="agent_confirm_title">Confirmar criação de nota</string>
+    <string name="agent_confirm_title_edit">Confirmar edição da nota</string>
     <string name="agent_confirm_approve">Aprovar</string>
     <string name="agent_confirm_reject">Rejeitar</string>
     <string name="agent_empty_answer">Não foi possível gerar uma resposta com o modelo atual.</string>

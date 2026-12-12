@@ -1167,6 +1167,7 @@ Que souhaitez-vous faire ?</string>
     <string name="agent_rejected">Action refusée</string>
     <string name="agent_limit_reached">Limite d\'étapes atteinte</string>
     <string name="agent_confirm_title">Confirmer la création de la note</string>
+    <string name="agent_confirm_title_edit">Confirmer la modification de la note</string>
     <string name="agent_confirm_approve">Approuver</string>
     <string name="agent_confirm_reject">Refuser</string>
     <string name="agent_empty_answer">Impossible de générer une réponse avec le modèle actuel.</string>

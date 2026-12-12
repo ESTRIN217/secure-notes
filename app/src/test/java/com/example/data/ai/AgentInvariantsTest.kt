@@ -19,6 +19,7 @@ class AgentInvariantsTest {
         val CLAVES = listOf(
             "agent_thinking", "agent_tool_call", "agent_observation",
             "agent_rejected", "agent_limit_reached", "agent_confirm_title",
+            "agent_confirm_title_edit",
             "agent_confirm_approve", "agent_confirm_reject", "agent_empty_answer", "agent_date_pattern", "agent_time_template", "agent_datetime_template"
         )
         val LOCALES = listOf(
@@ -28,9 +29,9 @@ class AgentInvariantsTest {
     }
 
     @Test
-    fun `siguen siendo cinco herramientas registradas`() {
+    fun `siguen siendo seis herramientas registradas`() {
         val fuente = viewModel.readText()
-        assertEquals(5, fuente.lineSequence().count { it.trimStart().startsWith("register(") })
+        assertEquals(6, fuente.lineSequence().count { it.trimStart().startsWith("register(") })
     }
 
     @Test
@@ -128,7 +129,7 @@ class AgentInvariantsTest {
     }
 
     @Test
-    fun `las diez claves nuevas estan en los nueve locales`() {
+    fun `las claves del agente estan en los nueve locales`() {
         LOCALES.forEach { locale ->
             val ruta = "src/main/res/$locale/strings.xml"
             val fuente = File(ruta)

@@ -15,8 +15,10 @@ const val AGENT_MAX_CALLS_PER_STEP = 3
 /** Tope de caracteres de una observación inyectada al modelo (RF-440). */
 const val AGENT_MAX_OBSERVATION_CHARS = 2000
 
-/** Única herramienta que escribe en los datos del usuario y por eso pide aprobación (RF-431). */
-const val AGENT_CONFIRMATION_TOOL = "create_note"
+/** Herramientas que escriben en los datos del usuario y por eso piden aprobación (RF-431, spec 055). */
+const val AGENT_CREATE_TOOL = "create_note"
+const val AGENT_EDIT_TOOL = "edit_note"
+private val AGENT_CONFIRMATION_TOOLS = setOf(AGENT_CREATE_TOOL, AGENT_EDIT_TOOL)
 
 /** Aviso que se añade al recortar; la traza visible conserva el resultado completo. */
 const val TRUNCATION_SUFFIX = "...[truncated]"
@@ -25,7 +27,7 @@ fun limitReached(step: Int, maxSteps: Int = AGENT_MAX_STEPS): Boolean = step > m
 
 fun maxCallsPerStep(maxCalls: Int = AGENT_MAX_CALLS_PER_STEP): Int = maxCalls.coerceAtLeast(0)
 
-fun requiresConfirmation(name: String): Boolean = name == AGENT_CONFIRMATION_TOOL
+fun requiresConfirmation(name: String): Boolean = name in AGENT_CONFIRMATION_TOOLS
 
 fun capObservation(text: String, maxChars: Int = AGENT_MAX_OBSERVATION_CHARS): String {
     if (text.length <= maxChars) return text
@@ -40,7 +42,7 @@ fun capObservation(text: String, maxChars: Int = AGENT_MAX_OBSERVATION_CHARS): S
  * decisión pura sobre el texto, no una inferencia del modelo.
  */
 private val INTENCION_HERRAMIENTA = Regex(
-    "\\b(busca[r]?|crea[r]?|guarda[r]?|anota[r]?|lee[r]?|obt[eé]n|nota[s]?|fecha|hora|d[ií]a|sistema|informaci[oó]n|search|find|create|save|note[s]?|date|time|info|datetime)\\b",
+    "\\b(busca[r]?|crea[r]?|guarda[r]?|anota[r]?|lee[r]?|obt[eé]n|nota[s]?|fecha|hora|d[ií]a|sistema|informaci[oó]n|search|find|create|save|note[s]?|date|time|info|datetime|edita[r]?|modifica[r]?|actualiza[r]?|cambia[r]?|renombra[r]?|corrige|reemplaza[r]?|a[nñ]ade[r]?|agrega[r]?|edit|update|rename|append)\\b",
     RegexOption.IGNORE_CASE
 )
 
@@ -54,6 +56,11 @@ private val HORA = Regex("\\b(hora|horas|tiempo|time|datetime)\\b", RegexOption.
 private val FECHA = Regex("\\b(fecha|d[ií]a|calendario|date|day)\\b", RegexOption.IGNORE_CASE)
 private val ENTORNO = Regex("\\b(sistema|entorno|informaci[oó]n|info|os)\\b", RegexOption.IGNORE_CASE)
 private val CREAR = Regex("\\b(crea[r]?|guarda[r]?|anota[r]?|create|save|new)\\b", RegexOption.IGNORE_CASE)
+// Editar incluye añadir al final: la herramienta decide el modo con `append`.
+private val EDITAR = Regex(
+    "\\b(edita[r]?|modifica[r]?|actualiza[r]?|cambia[r]?|renombra[r]?|corrige|reemplaza[r]?|a[nñ]ade[r]?|agrega[r]?|append|edit|update|rename)\\b",
+    RegexOption.IGNORE_CASE
+)
 private val BUSCAR = Regex("\\b(busca[r]?|find|search|muestra|lista|list)", RegexOption.IGNORE_CASE)
 // Sin cierre de palabra: «leela», «leerla» y «léela» también son leer.
 private val LEER = Regex("\\b(lee|leer|abre|abrir|open|read|contenido|content)", RegexOption.IGNORE_CASE)
@@ -69,6 +76,7 @@ fun toolsForIntent(prompt: String, registered: List<String>): List<String> {
     if (NUMERO_REFERENCIA.matches(prompt)) return registered.filter { it == "get_note" }
     if (!needsToolAnnouncement(prompt)) return emptyList()
     val permitidas = when {
+        EDITAR.containsMatchIn(prompt) -> listOf("search_notes", "get_note", "edit_note")
         LEER.containsMatchIn(prompt) -> listOf("get_note")
         HORA.containsMatchIn(prompt) || FECHA.containsMatchIn(prompt) -> listOf("get_datetime")
         ENTORNO.containsMatchIn(prompt) -> listOf("get_info")
@@ -81,7 +89,8 @@ fun toolsForIntent(prompt: String, registered: List<String>): List<String> {
 
 /** Resumen acotado de lo que se va a escribir; la tarjeta no muestra el contenido completo. */
 fun confirmationSummary(args: Map<String, Any>): String {
+    val referencia = args["note_id"]?.toString()?.take(80).orEmpty()
     val titulo = args["title"]?.toString()?.take(80).orEmpty()
     val contenido = args["content"]?.toString()?.take(200).orEmpty()
-    return listOf(titulo, contenido).filter { it.isNotBlank() }.joinToString(" - ")
+    return listOf(referencia, titulo, contenido).filter { it.isNotBlank() }.joinToString(" - ")
 }

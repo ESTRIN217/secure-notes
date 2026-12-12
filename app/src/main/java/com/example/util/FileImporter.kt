@@ -83,8 +83,11 @@ object FileImporter {
  */
 fun markdownToBlockContent(raw: String): String {
     if (raw.isBlank()) return DataBlock.serialize(emptyList())
-    return DataBlock.serialize(DataBlock.migrateLegacyContent(raw))
+    return DataBlock.serialize(markdownToBlocks(raw))
 }
+
+/** Los bloques de un Markdown, con la misma conversión que [markdownToBlockContent] (spec 055). */
+fun markdownToBlocks(raw: String): List<DataBlock> = DataBlock.migrateLegacyContent(raw)
 
 /**
  * El título de la nota a partir del nombre del archivo: sin directorios y sin extensión.

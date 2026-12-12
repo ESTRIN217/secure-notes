@@ -29,8 +29,9 @@ class AgentPolicyTest {
     }
 
     @Test
-    fun `solo crear nota exige confirmacion`() {
+    fun `solo escribir notas exige confirmacion`() {
         assertTrue(requiresConfirmation("create_note"))
+        assertTrue(requiresConfirmation("edit_note"))
         assertFalse(requiresConfirmation("search_notes"))
         assertFalse(requiresConfirmation("get_note"))
         assertFalse(requiresConfirmation("get_datetime"))
@@ -83,13 +84,21 @@ class AgentPolicyTest {
 
     @Test
     fun `la intencion limita las herramientas anunciadas`() {
-        val registradas = listOf("search_notes", "get_note", "create_note", "get_datetime", "get_info")
+        val registradas = listOf("search_notes", "get_note", "create_note", "get_datetime", "get_info", "edit_note")
         assertEquals(listOf("get_datetime"), toolsForIntent("¿qué hora es?", registradas))
         assertEquals(listOf("create_note"), toolsForIntent("crea una nota", registradas))
         assertEquals(listOf("search_notes"), toolsForIntent("busca la nota de bienvenida", registradas))
         assertEquals(listOf("get_note"), toolsForIntent("lee la nota de bienvenida", registradas))
         assertEquals(listOf("get_note"), toolsForIntent("leela la nota 1", registradas))
         assertEquals(listOf("get_note"), toolsForIntent("1", registradas))
+        assertEquals(
+            listOf("search_notes", "get_note", "edit_note"),
+            toolsForIntent("edita la nota de bienvenida", registradas)
+        )
+        assertEquals(
+            listOf("search_notes", "get_note", "edit_note"),
+            toolsForIntent("añade un resumen al final de la nota", registradas)
+        )
         assertTrue(toolsForIntent("hola", registradas).isEmpty())
     }
 
@@ -101,6 +110,12 @@ class AgentPolicyTest {
         assertTrue(resumen.startsWith("Compras - "))
         assertTrue(resumen.length <= 290)
         assertEquals("", confirmationSummary(emptyMap()))
+    }
+
+    @Test
+    fun `el resumen de edicion empieza por la nota afectada`() {
+        val resumen = confirmationSummary(mapOf("note_id" to "12", "title" to "Mercado"))
+        assertTrue(resumen.startsWith("12 - Mercado"))
     }
 
     @Test

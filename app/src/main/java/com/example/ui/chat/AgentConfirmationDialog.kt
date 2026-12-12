@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.ai.agent.AGENT_EDIT_TOOL
 import com.example.data.ai.agent.AgentConfirmation
 
 /**
@@ -38,7 +39,13 @@ fun AgentConfirmationDialog(
         },
         title = {
             Text(
-                stringResource(R.string.agent_confirm_title),
+                stringResource(
+                    if (confirmation.name == AGENT_EDIT_TOOL) {
+                        R.string.agent_confirm_title_edit
+                    } else {
+                        R.string.agent_confirm_title
+                    }
+                ),
                 style = MaterialTheme.typography.titleMedium
             )
         },

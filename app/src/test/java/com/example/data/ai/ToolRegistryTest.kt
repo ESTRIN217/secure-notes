@@ -93,10 +93,11 @@ class ToolRegistryTest {
     }
 
     @Test
-    fun `el ViewModel registra cinco herramientas y no tres`() {
+    fun `el ViewModel registra seis herramientas y no tres`() {
         val fuente = File("src/main/java/com/example/ui/viewmodel/AiViewModel.kt").readText()
-        assertEquals(5, fuente.lineSequence().count { it.trimStart().startsWith("register(") })
+        assertEquals(6, fuente.lineSequence().count { it.trimStart().startsWith("register(") })
         assertTrue(fuente.contains("GetDatetimeTool.spec"))
         assertTrue(fuente.contains("GetInfoTool.spec"))
+        assertTrue(fuente.contains("EditNoteTool.spec"))
     }
 }

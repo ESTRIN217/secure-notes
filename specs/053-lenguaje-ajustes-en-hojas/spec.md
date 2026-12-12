@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada y verificada en dispositivo; enmiendas 053a y 053b incluidas (2026-12-12)
+Estado: implementada; enmienda 053a verificada en dispositivo (2026-12-11) y enmienda 053b implementada (2026-12-12), pendiente de verificación visual
 
 ## Contexto y objetivo
 

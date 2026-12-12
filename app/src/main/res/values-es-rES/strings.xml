@@ -1165,6 +1165,7 @@ Diferencia: %3$s
     <string name="agent_rejected">Acción rechazada</string>
     <string name="agent_limit_reached">Límite de pasos alcanzado</string>
     <string name="agent_confirm_title">Confirmar creación de nota</string>
+    <string name="agent_confirm_title_edit">Confirmar edición de nota</string>
     <string name="agent_confirm_approve">Aprobar</string>
     <string name="agent_confirm_reject">Rechazar</string>
     <string name="agent_empty_answer">No pude generar una respuesta con el modelo actual.</string>

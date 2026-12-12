@@ -177,24 +177,11 @@ class AiViewModel(
                     return@register "get_note needs an ID or title. Matching notes for '$consulta':\n" +
                         buscarNotas(consulta)
                 }
-                val password = _masterPassword.value
-                val referencias = kotlinx.coroutines.runBlocking {
-                    withContext(Dispatchers.IO) { noteDao.getAllNotes() }
-                }.filter { !it.isDeleted }.map { nota ->
-                    val titulo = if (nota.isEncrypted && !password.isNullOrBlank()) {
-                        cipherService.decrypt(nota.title, password, nota.salt, nota.iv).getOrDefault(nota.title)
-                    } else nota.title
-                    NoteRef(nota.id, titulo)
-                }
-                val noteId = findNoteId(referencia, referencias)
+                val note = notaPorReferencia(referencia)
                     ?: return@register "Note not found: '$referencia'. Use search_notes to get its ID or title."
-                val note = kotlinx.coroutines.runBlocking {
-                    withContext(Dispatchers.IO) { noteDao.getNoteById(noteId) }
-                }
-                if (note == null) return@register "Note #$noteId not found"
                 if (note.isEncrypted) {
                     val password = _masterPassword.value ?: ""
-                    if (password.isEmpty()) return@register "Note #$noteId is encrypted. Unlock to read."
+                    if (password.isEmpty()) return@register "Note #${note.id} is encrypted. Unlock to read."
                     val decTitle = cipherService.decrypt(note.title, password, note.salt, note.iv).getOrDefault("")
                     val decContent = com.example.util.RichTextConverter.contentToMarkdown(
                         cipherService.decrypt(note.content, password, note.salt, note.iv).getOrDefault("")
@@ -218,6 +205,10 @@ class AiViewModel(
                 "Note '$title' created successfully."
             }
         )
+        register(
+            com.example.data.ai.tools.EditNoteTool.spec,
+            { args -> editarNota(args) }
+        )
         // Spec 043 (RF-310/RF-311, RF-312): dos herramientas nuevas, manejadores delgados que solo
         // recogen reloj/zona/Build/string y delegan en los formateadores puros de DateTimeToolFormat.
         register(
@@ -240,6 +231,74 @@ class AiViewModel(
             }
         )
     }
+
+    /** Localiza una nota por id o título como `get_note` (spec 055, RF-536): solo notas no borradas. */
+    private suspend fun notaPorReferencia(referencia: Any): Note? {
+        val password = _masterPassword.value
+        val referencias = withContext(Dispatchers.IO) { noteDao.getAllNotes() }
+            .filter { !it.isDeleted }
+            .map { nota ->
+                val titulo = if (nota.isEncrypted && !password.isNullOrBlank()) {
+                    cipherService.decrypt(nota.title, password, nota.salt, nota.iv).getOrDefault(nota.title)
+                } else nota.title
+                NoteRef(nota.id, titulo)
+            }
+        val noteId = findNoteId(referencia, referencias) ?: return null
+        return withContext(Dispatchers.IO) { noteDao.getNoteById(noteId) }
+    }
+
+    /** Manejador de `edit_note` (spec 055): resuelve, descifra, decide y escribe. */
+    private suspend fun editarNota(args: Map<String, Any>): String {
+        val referencia = args["note_id"] ?: args["title"]
+        if (referencia == null || referencia.toString().isBlank()) {
+            return "edit_note needs a note ID or title. Use search_notes first."
+        }
+        val nota = notaPorReferencia(referencia)
+            ?: return "Note not found: '$referencia'. Use search_notes to get its ID or title."
+        val password = _masterPassword.value.orEmpty()
+        if (nota.isEncrypted && password.isEmpty()) return "Note #${nota.id} is encrypted. Unlock to edit."
+        val (tituloActual, contenidoActual) = textoPlano(nota, password)
+            ?: return "Could not unlock note #${nota.id}."
+        val cambio = proposedNoteEdit(
+            currentTitle = tituloActual,
+            currentContent = contenidoActual,
+            newTitle = args["title"]?.toString(),
+            newMarkdown = args["content"]?.toString(),
+            append = args["append"]?.toString()?.toBooleanStrictOrNull() ?: false
+        ) ?: return "Nothing to change in note #${nota.id}."
+        return guardarEdicion(nota, cambio.first, cambio.second, password)
+    }
+
+    private fun textoPlano(nota: Note, password: String): Pair<String, String>? {
+        if (!nota.isEncrypted) return nota.title to nota.content
+        val titulo = cipherService.decrypt(nota.title, password, nota.salt, nota.iv).getOrNull() ?: return null
+        val contenido = cipherService.decrypt(nota.content, password, nota.salt, nota.iv).getOrNull() ?: return null
+        return titulo to contenido
+    }
+
+    private suspend fun guardarEdicion(nota: Note, titulo: String, contenido: String, password: String): String {
+        val salt = nota.salt.ifEmpty { if (nota.isEncrypted) cipherService.generateSalt() else "" }
+        val iv = nota.iv.ifEmpty { if (nota.isEncrypted) cipherService.generateIv() else "" }
+        val tituloGuardado = cifrar(titulo, nota.isEncrypted, password, salt, iv)
+            ?: return "Could not encrypt note #${nota.id}."
+        val contenidoGuardado = cifrar(contenido, nota.isEncrypted, password, salt, iv)
+            ?: return "Could not encrypt note #${nota.id}."
+        withContext(Dispatchers.IO) {
+            noteDao.updateNote(
+                nota.copy(
+                    title = tituloGuardado,
+                    content = contenidoGuardado,
+                    salt = salt,
+                    iv = iv,
+                    lastModified = System.currentTimeMillis()
+                )
+            )
+        }
+        return "Note #${nota.id} updated."
+    }
+
+    private fun cifrar(texto: String, cifrado: Boolean, password: String, salt: String, iv: String): String? =
+        if (!cifrado) texto else cipherService.encrypt(texto, password, salt, iv).getOrNull()
 
     private val _aiEnabled = MutableStateFlow(prefsRepository.getAiEnabled())
     val aiEnabled: StateFlow<Boolean> = _aiEnabled.asStateFlow()

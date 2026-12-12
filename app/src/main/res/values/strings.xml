@@ -1266,6 +1266,7 @@
     <string name="agent_rejected">Action rejected</string>
     <string name="agent_limit_reached">Step limit reached</string>
     <string name="agent_confirm_title">Confirm note creation</string>
+    <string name="agent_confirm_title_edit">Confirm note edit</string>
     <string name="agent_confirm_approve">Approve</string>
     <string name="agent_confirm_reject">Reject</string>
     <string name="agent_empty_answer">I couldn\'t generate a response with the current model.</string>
