@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada y verificada en dispositivo (2026-12-11), enmienda 053a incluida
+Estado: implementada y verificada en dispositivo; enmiendas 053a y 053b incluidas (2026-12-12)
 
 ## Contexto y objetivo
 
@@ -62,6 +62,17 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - RF-485. CUANDO se abre el menú de más opciones de una sesión, EL SISTEMA lo muestra con filas de acción agrupadas del lenguaje de ajustes, con el icono en el color primario y en el de error la acción destructiva.
 - RF-486. MIENTRAS una sesión está activa, EL SISTEMA la marca con el color de contenedor secundario, sin borde.
 
+### Enmienda 053b — hoja de archivos del editor de código y diálogo de etiquetas (2026-12-12)
+
+- RF-487. CUANDO se abre la hoja de archivos del editor de código, EL SISTEMA presenta la lista como tarjetas agrupadas con la forma compartida, separadas 2 dp y sin divisor.
+- RF-488. EL SISTEMA usa en esa hoja el buscador redondeado del lenguaje de ajustes y la cabecera de sección compartida.
+- RF-489. EL SISTEMA conserva en esa hoja el filtro, la selección, la eliminación y los botones de abrir y crear archivo.
+- RF-490. CUANDO se abre el diálogo de gestionar etiquetas, EL SISTEMA lo muestra como superficie redondeada sin borde y con las etiquetas en filas agrupadas.
+- RF-491. EL SISTEMA mantiene en cada etiqueta su punto de color, su nombre y las acciones de editar y borrar, con objetivo de pulsación de 48 dp.
+- RF-492. EL SISTEMA conserva el diálogo de confirmación de borrado de etiqueta.
+- RF-493. CUANDO se abre el diálogo de crear una etiqueta, EL SISTEMA lo muestra como superficie redondeada sin borde, con el nombre en un campo redondeado y los colores en una tarjeta agrupada.
+- RF-494. EL SISTEMA aplica el mismo lenguaje al diálogo de editar una etiqueta, que se abre desde la gestión de etiquetas.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -71,6 +82,10 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - RNF-267. Una prueba de invariantes de fuentes impide que las hojas migradas vuelvan a las tarjetas con borde o a los divisores entre filas del mismo grupo.
 - RNF-268. La compilación del flavor independent y las pruebas puras quedan en verde; la suite completa con capturas sigue siendo de CI x86_64.
 - RNF-269. Las tarjetas de sesión reutilizan la misma forma agrupada que los ajustes; no hay cadenas ni dependencias nuevas.
+- RNF-270. La hoja del editor de código replica la forma agrupada dentro de su propio módulo (no puede depender de `:app`) y esa forma se prueba con un test JVM.
+- RNF-271. Sin cadenas ni dependencias nuevas en la enmienda 053b.
+- RNF-272. La invariante de `:app` cubre el diálogo de gestionar etiquetas.
+- RNF-273. La invariante de `:app` cubre también los diálogos de crear y editar etiqueta.
 
 ## Casos límite
 

@@ -60,6 +60,26 @@ código, después la prueba en verde, y se marca aquí.
   - `SheetAction` pasa a `SettingsActionRow` con `groupedCardShape(index, 4)`, 2 dp y 16 dp laterales.
   - Hecho cuando: `SheetsSettingsLanguageInvariantsTest` cubre la enmienda y `:app:compileIndependentDebugKotlin` queda en verde.
 
+- [x] **T12. (Enmienda 053b) Forma agrupada local del editor.** RNF-270
+  - `GroupedShapes.kt` en `:editor-de-codigo` con los radios 22/6 y su test JVM.
+  - Hecho cuando: `GroupedShapesTest` cubre grupo de uno, extremos y unión intermedia.
+
+- [x] **T13. (Enmienda 053b) Hoja de archivos del editor.** RF-487, RF-488, RF-489
+  - Buscador redondeado, cabecera de sección, filas agrupadas 2 dp, sin divisor y sin monoespaciada; se conservan filtro, selección, borrado y botones.
+  - Hecho cuando: la hoja compila y la lista se ve como un bloque agrupado.
+
+- [x] **T14. (Enmienda 053b) Diálogo de gestionar etiquetas.** RF-490, RF-491, RF-492
+  - Superficie redondeada sin borde, etiquetas agrupadas y acciones de editar/borrar de 48 dp.
+  - Hecho cuando: compila y el borrado sigue pidiendo confirmación.
+
+- [x] **T16. (Enmienda 053b) Diálogos de crear y editar etiqueta.** RF-493, RF-494, RNF-273
+  - `TagDialogParts.kt` con superficie, campo de nombre y selector de color; los dos diálogos dejan el `OutlinedCard` con borde y la lista de colores duplicada.
+  - Hecho cuando: `CreateTagDialog.kt` y `EditTagDialog.kt` entran en `SettingsComponentsInvariantsTest` y la app compila.
+
+- [x] **T15. (Enmienda 053b) Invariante y verificación.** RNF-271, RNF-272
+  - `ManageTagsDialog.kt` entra en `SettingsComponentsInvariantsTest`.
+  - Hecho cuando: las pruebas dirigidas de los dos módulos y `compileIndependentDebugKotlin` quedan en verde.
+
 - [x] **T9. Verificación y cierre.** RNF-268
   - `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.BlockSheetGroupingTest" --tests "com.example.GroupedShapeTest" --tests "com.example.SheetsSettingsLanguageInvariantsTest"`
   - `./gradlew :app:compileIndependentDebugKotlin`

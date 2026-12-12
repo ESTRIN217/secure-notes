@@ -180,3 +180,32 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `SheetsSettingsLanguageInvariantsTest` vigila: `ChatSessionCard` recibe `shape` y no vuelve al borde; las tres listas usan `itemsIndexed`; `SheetAction` usa `SettingsActionRow`.
 - `./gradlew :app:compileIndependentDebugKotlin` + pruebas dirigidas + revisión visual en dispositivo.
 
+## Enmienda 053b — hoja de archivos del editor y diálogo de etiquetas (2026-12-12)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `editor-de-codigo/src/main/java/com/estrin217/editordecodigo/ui/theme/GroupedShapes.kt` (nuevo) | Forma agrupada local del editor: el módulo no puede depender de `:app`. | RNF-270 |
+| `editor-de-codigo/src/main/java/com/estrin217/editordecodigo/ui/components/FilesDrawerSheet.kt` | Buscador redondeado, cabecera de sección, filas agrupadas a 2 dp y sin divisor; fuera la monoespaciada. | RF-487…489 |
+| `editor-de-codigo/src/test/java/com/estrin217/editordecodigo/GroupedShapesTest.kt` (nuevo) | Casos de la forma agrupada local. | RNF-270 |
+| `app/src/main/java/com/example/ui/ManageTagsDialog.kt` | Superficie redondeada sin borde, etiquetas agrupadas y acciones de 48 dp. | RF-490…492 |
+| `app/src/main/java/com/example/ui/TagDialogParts.kt` (nuevo) | Superficie, campo de nombre y selector de color comunes a crear/editar etiqueta. | RF-493, RF-494 |
+| `app/src/main/java/com/example/ui/CreateTagDialog.kt` | Diálogo de crear etiqueta con el lenguaje compartido. | RF-493 |
+| `app/src/main/java/com/example/ui/EditTagDialog.kt` | Diálogo de editar etiqueta con el mismo lenguaje. | RF-494 |
+| `app/src/test/java/com/example/SettingsComponentsInvariantsTest.kt` | `ManageTagsDialog.kt` entra en la lista vigilada. | RNF-272 |
+
+### Decisiones
+
+- **D11. Forma agrupada local en el editor.** La dirección de dependencia (`:app` → `:editor-de-codigo`) impide usar `SettingsComponents`. Alternativa descartada: mover el catálogo de formas a `:tema`; obligaría a cambiar decenas de imports de ajustes por un cambio visual.
+- **D12. Fuera la monoespaciada de la fila de archivo.** El usuario pidió el lenguaje al 100 %; `JetBrainsMono` se queda solo donde es identidad del editor (nombre del fichero abierto en el editor, no en la hoja).
+- **D13. Objetivo de 48 dp en las acciones de etiqueta.** Mínimo M3; el borrado de archivo del editor conserva su densidad de 32 dp para no inflar la fila.
+- **D14. El `AlertDialog` de confirmación de borrado se conserva.** No es el diálogo de gestión.
+- **D15. Partes comunes de los diálogos de etiqueta en `TagDialogParts.kt`.** Crear y editar comparten superficie, campo de nombre y selector de color. Alternativa descartada: duplicar el bloque en los dos archivos.
+
+### Estrategia de tests
+
+- `:editor-de-codigo:testDebugUnitTest --tests "com.estrin217.editordecodigo.GroupedShapesTest"` (rojo → verde).
+- `:app:testIndependentDebugUnitTest --tests "com.example.SettingsComponentsInvariantsTest"` con `ManageTagsDialog.kt` en la lista.
+- `:app:compileIndependentDebugKotlin` + revisión visual en dispositivo.
+

@@ -72,7 +72,8 @@ class SettingsComponentsInvariantsTest {
         ).map { "src/main/java/com/example/ui/settings/$it" } +
             listOf(
                 "AttachmentAiSheet.kt", "MoreFormattingSheet.kt", "MoreOptionsDialog.kt",
-                "NoteEditorScreen.kt", "ShareFormatSheet.kt"
+                "NoteEditorScreen.kt", "ShareFormatSheet.kt", "ManageTagsDialog.kt",
+                "TagDialogParts.kt"
             ).map { "src/main/java/com/example/ui/$it" } +
             listOf("src/full/java/com/example/ui/settings/DriveCloudSection.kt")
 

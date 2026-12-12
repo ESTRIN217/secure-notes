@@ -58,6 +58,16 @@ class SheetsSettingsLanguageInvariantsTest {
         }
     }
 
+    @Test
+    fun `tag dialogs use the shared settings shell`() {
+        for (path in listOf(createTagPath, editTagPath)) {
+            val source = sinComentariosNiTextos(path)
+            assertTrue(source.contains("TagDialogShell("), "$path no usa la superficie compartida")
+            assertTrue(source.contains("TagColorPicker("), "$path no usa el selector agrupado")
+            assertFalse(source.contains("OutlinedCard"), "$path volvió a la tarjeta con borde")
+        }
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -66,6 +76,8 @@ class SheetsSettingsLanguageInvariantsTest {
         const val chatHistoryPath = "src/main/java/com/example/ui/ChatHistoryScreen.kt"
         const val chatSearchPath = "src/main/java/com/example/ui/ChatSearchScreen.kt"
         const val assistantRailPath = "src/main/java/com/example/ui/chat/AssistantRail.kt"
+        const val createTagPath = "src/main/java/com/example/ui/CreateTagDialog.kt"
+        const val editTagPath = "src/main/java/com/example/ui/EditTagDialog.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

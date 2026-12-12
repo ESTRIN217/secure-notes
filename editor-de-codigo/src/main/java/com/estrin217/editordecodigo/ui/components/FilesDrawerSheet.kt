@@ -15,26 +15,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -57,7 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.estrin217.editordecodigo.R
 import com.estrin217.editordecodigo.data.model.CodeFile
 import com.estrin217.editordecodigo.syntax.SupportedLanguage
-import com.estrin217.editordecodigo.ui.theme.JetBrainsMono
+import com.estrin217.editordecodigo.ui.theme.groupedCardShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,41 +147,73 @@ fun FilesDrawerSheet(
                 }
             }
 
-            // Search filter
+            // Buscador con el lenguaje de ajustes (SettingsSearchBar): píldora sobre surfaceContainerHigh.
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text(stringResource(R.string.files_filter_hint)) },
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.files_filter_hint),
+                        fontSize = 15.5.sp
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
+                },
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(36.dp)) {
+                            Icon(
+                                imageVector = Icons.Default.Clear,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                } else null,
                 singleLine = true,
+                shape = RoundedCornerShape(50),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedBorderColor = Color.Transparent
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 6.dp)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
                     .testTag("file_filter_input")
             )
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 if (filteredFiles.isNotEmpty()) {
                     item {
                         Text(
                             text = stringResource(R.string.files_my_files, filteredFiles.size),
-                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp)
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.2.sp,
+                            modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 8.dp)
                         )
                     }
 
-                    items(filteredFiles, key = { it.id }) { file ->
+                    itemsIndexed(filteredFiles, key = { _, file -> file.id }) { index, file ->
                         FileItemRow(
                             file = file,
+                            shape = groupedCardShape(index, filteredFiles.size),
                             isSelected = file.id == currentFile?.id,
                             onSelect = {
                                 onSelectFile(file)
@@ -197,6 +231,7 @@ fun FilesDrawerSheet(
 @Composable
 private fun FileItemRow(
     file: CodeFile,
+    shape: RoundedCornerShape,
     isSelected: Boolean,
     onSelect: () -> Unit,
     onDelete: () -> Unit
@@ -223,8 +258,8 @@ private fun FileItemRow(
 
     Surface(
         onClick = onSelect,
-        shape = RoundedCornerShape(12.dp),
-        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        shape = shape,
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("file_item_${file.name}")
@@ -232,7 +267,7 @@ private fun FileItemRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             val icon = when (file.language) {
@@ -246,18 +281,16 @@ private fun FileItemRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = file.name,
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    fontFamily = JetBrainsMono,
-                    fontSize = 14.sp
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
