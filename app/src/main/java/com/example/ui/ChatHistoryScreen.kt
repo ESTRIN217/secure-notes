@@ -4,11 +4,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import com.example.R
+import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.groupedCardShape
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.viewmodel.AiViewModel
@@ -161,7 +161,7 @@ Icons.AutoMirrored.Filled.Chat,
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (pinnedSessions.isNotEmpty()) {
                         item(key = "pinned_header") {
@@ -172,9 +172,10 @@ Icons.AutoMirrored.Filled.Chat,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
                             )
                         }
-                        items(pinnedSessions, key = { it.id }) { session ->
+                        itemsIndexed(pinnedSessions, key = { _, session -> session.id }) { index, session ->
                             ChatSessionCard(
                                 session = session,
+                                shape = groupedCardShape(index, pinnedSessions.size),
                                 onClick = { onNavigateToChat(session.id) },
                                 onRename = {
                                     renameText = session.title
@@ -193,9 +194,10 @@ Icons.AutoMirrored.Filled.Chat,
                                 HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                             }
                         }
-                        items(otherSessions, key = { it.id }) { session ->
+                        itemsIndexed(otherSessions, key = { _, session -> session.id }) { index, session ->
                             ChatSessionCard(
                                 session = session,
+                                shape = groupedCardShape(index, otherSessions.size),
                                 onClick = { onNavigateToChat(session.id) },
                                 onRename = {
                                     renameText = session.title
@@ -265,7 +267,8 @@ fun ChatSessionCard(
     onDelete: () -> Unit,
     onTogglePin: () -> Unit,
     onShare: () -> Unit = {},
-    selected: Boolean = false
+    selected: Boolean = false,
+    shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
     var showMenu by remember { mutableStateOf(false) }
 
@@ -278,9 +281,8 @@ fun ChatSessionCard(
                 onLongClick = { showMenu = true }
             )
             .semantics { this.selected = selected },
-        shape = groupedCardShape(0, 1),
+        shape = shape,
         color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Row(
             modifier = Modifier
@@ -364,25 +366,35 @@ fun ChatSessionCard(
     // Menú "More" -> ModalBottomSheet (en vez de DropdownMenu).
     if (showMenu) {
         ModalBottomSheet(onDismissRequest = { showMenu = false }) {
-            Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
                 SheetAction(
-                    icon = if (session.isPinned) Icons.Default.PushPin else Icons.Default.PushPin,
+                    icon = Icons.Default.PushPin,
                     text = stringResource(if (session.isPinned) R.string.chat_unpin else R.string.chat_pin),
+                    shape = groupedCardShape(0, 4),
                     onClick = { showMenu = false; onTogglePin() }
                 )
                 SheetAction(
                     icon = Icons.Default.Share,
                     text = stringResource(R.string.chat_share_conversation),
+                    shape = groupedCardShape(1, 4),
                     onClick = { showMenu = false; onShare() }
                 )
                 SheetAction(
                     icon = Icons.Default.Edit,
                     text = stringResource(R.string.chat_rename),
+                    shape = groupedCardShape(2, 4),
                     onClick = { showMenu = false; onRename() }
                 )
                 SheetAction(
                     icon = Icons.Default.Delete,
                     text = stringResource(R.string.chat_delete),
+                    shape = groupedCardShape(3, 4),
                     error = true,
                     onClick = { showMenu = false; onDelete() }
                 )
@@ -392,16 +404,18 @@ fun ChatSessionCard(
 }
 
 @Composable
-private fun SheetAction(icon: ImageVector, text: String, error: Boolean = false, onClick: () -> Unit) {
-    val color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Surface(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(text = text, color = color, style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+private fun SheetAction(
+    icon: ImageVector,
+    text: String,
+    shape: RoundedCornerShape,
+    error: Boolean = false,
+    onClick: () -> Unit
+) {
+    SettingsActionRow(
+        title = text,
+        icon = icon,
+        iconTint = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        shape = shape,
+        onClick = onClick
+    )
 }

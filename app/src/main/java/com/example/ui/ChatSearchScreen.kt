@@ -3,7 +3,7 @@ import kotlinx.coroutines.launch
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.ui.settings.groupedCardShape
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.viewmodel.ChatHistoryViewModel
 
@@ -113,11 +114,12 @@ fun ChatSearchScreen(
                     .fillMaxSize()
                     .padding(paddingValues),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                items(sessions, key = { it.id }) { session ->
+                itemsIndexed(sessions, key = { _, session -> session.id }) { index, session ->
                     ChatSessionCard(
                         session = session,
+                        shape = groupedCardShape(index, sessions.size),
                         onClick = { onNavigateToChat(session.id) },
                         onRename = {},
                         onDelete = {},

@@ -154,3 +154,29 @@ gridCardShape(index, total, columns = 2):
 | RF-481 | Las cuatro hojas |
 | RF-482 | Sin cambios de comportamiento; lo vigilan las pruebas existentes y la revisión visual |
 | RNF-263…268 | Sin cadenas/deps/colores nuevos; forma compartida; invariante; independent en verde |
+
+## Enmienda 053a — superficies de `ChatSessionCard` (2026-12-11)
+
+Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas de sesión y en su menú.
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/ChatHistoryScreen.kt` | `ChatSessionCard` recibe `shape`; las dos secciones del historial usan `itemsIndexed` y 2 dp; el menú ⋮ pasa a `SettingsActionRow` agrupadas. | RF-483…486 |
+| `app/src/main/java/com/example/ui/ChatSearchScreen.kt` | Lista de búsqueda con `itemsIndexed` y 2 dp. | RF-483, RF-484 |
+| `app/src/main/java/com/example/ui/chat/AssistantRail.kt` | Rail con `itemsIndexed` sobre fijadas + resto. | RF-483, RF-484 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de la enmienda. | RNF-269 |
+
+### Decisiones
+
+- **D8. La sesión activa se marca sin borde.** El borde de 1 dp rompe la unión de las esquinas agrupadas y el lenguaje de ajustes no usa bordes. Alternativa descartada: mantener el borde solo cuando el grupo tiene un elemento.
+- **D9. El menú ⋮ reutiliza `SettingsActionRow`.** `iconTint` primario y de error para la acción destructiva. Alternativa descartada: una fila propia como la de bloques; aquí no hay interruptor ni deshabilitado.
+- **D10. Agrupación por sección.** En el historial, fijadas y resto son grupos independientes porque entre ellas hay cabecera y divisor; en el rail y la búsqueda, una sola lista.
+
+### Estrategia de tests
+
+- `GroupedShapeTest` ya cubre la forma agrupada.
+- `SheetsSettingsLanguageInvariantsTest` vigila: `ChatSessionCard` recibe `shape` y no vuelve al borde; las tres listas usan `itemsIndexed`; `SheetAction` usa `SettingsActionRow`.
+- `./gradlew :app:compileIndependentDebugKotlin` + pruebas dirigidas + revisión visual en dispositivo.
+

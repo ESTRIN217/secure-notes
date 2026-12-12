@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada y verificada en dispositivo (2026-12-11)
+Estado: implementada y verificada en dispositivo (2026-12-11), enmienda 053a incluida
 
 ## Contexto y objetivo
 
@@ -53,6 +53,15 @@ y la de añadir archivo del editor.
 - RF-481. EL SISTEMA usa en las cuatro hojas el mismo estilo de título de hoja que las hojas de ajustes ya migradas.
 - RF-482. EL SISTEMA conserva el orden, los textos, los eventos, los identificadores de prueba y el cierre de cada hoja; el cambio es solo visual.
 
+### Enmienda 053a — superficies de `ChatSessionCard` (2026-12-11)
+
+Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de más opciones.
+
+- RF-483. CUANDO la lista de sesiones muestra tarjetas contiguas, EL SISTEMA las agrupa con la forma compartida: solo los extremos del grupo conservan las esquinas exteriores y la separación entre tarjetas es de 2 dp.
+- RF-484. EL SISTEMA agrupa por sección: en el historial, las sesiones fijadas y el resto son grupos distintos; en la búsqueda y en el rail lateral, cada lista es un grupo.
+- RF-485. CUANDO se abre el menú de más opciones de una sesión, EL SISTEMA lo muestra con filas de acción agrupadas del lenguaje de ajustes, con el icono en el color primario y en el de error la acción destructiva.
+- RF-486. MIENTRAS una sesión está activa, EL SISTEMA la marca con el color de contenedor secundario, sin borde.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -61,6 +70,7 @@ y la de añadir archivo del editor.
 - RNF-266. Las formas agrupadas usan el mismo cálculo compartido que los ajustes, también cuando el grupo tiene una sola fila o la fila es la última de un grupo impar.
 - RNF-267. Una prueba de invariantes de fuentes impide que las hojas migradas vuelvan a las tarjetas con borde o a los divisores entre filas del mismo grupo.
 - RNF-268. La compilación del flavor independent y las pruebas puras quedan en verde; la suite completa con capturas sigue siendo de CI x86_64.
+- RNF-269. Las tarjetas de sesión reutilizan la misma forma agrupada que los ajustes; no hay cadenas ni dependencias nuevas.
 
 ## Casos límite
 

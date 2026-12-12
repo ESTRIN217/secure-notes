@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.ChatSessionCard
+import com.example.ui.settings.groupedCardShape
 
 /**
  * Rail lateral del asistente en Media+ (spec 046 enmienda, RF-370/RF-371/RF-378):
@@ -176,9 +177,10 @@ private fun RailScrollableContent(
         if (expanded) {
             item(key = "rail_history_title") { RailHistoryTitle() }
         }
-        items(pinned + others, key = { "rail_${it.id}" }) { session ->
+        itemsIndexed(pinned + others, key = { _, session -> "rail_${session.id}" }) { index, session ->
             ChatSessionCard(
                 session = session,
+                shape = groupedCardShape(index, (pinned + others).size),
                 onClick = { onNavigateToChat(session.id) },
                 onRename = { onRenameSession(session) },
                 onDelete = { onDeleteSession(session) },

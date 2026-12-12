@@ -44,11 +44,28 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(body.contains("AttachmentOptionCard"), "volvió la tarjeta propia de adjuntos")
     }
 
+    @Test
+    fun `session cards and their menu follow the settings language`() {
+        val card = functionBody(chatHistoryPath, "fun ChatSessionCard(")
+        assertTrue(card.contains("shape: RoundedCornerShape"), "ChatSessionCard no recibe la forma del grupo")
+        assertFalse(card.contains("BorderStroke"), "la sesión activa volvió al borde")
+        val menu = functionBody(chatHistoryPath, "private fun SheetAction(")
+        assertTrue(menu.contains("SettingsActionRow"), "el menú de la sesión no usa la fila compartida")
+        for (path in listOf(chatHistoryPath, chatSearchPath, assistantRailPath)) {
+            val source = sinComentariosNiTextos(path)
+            assertTrue(source.contains("itemsIndexed"), "$path no agrupa sus tarjetas")
+            assertTrue(source.contains("shape = groupedCardShape("), "$path no pasa la forma agrupada")
+        }
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
         const val moreFormattingPath = "src/main/java/com/example/ui/MoreFormattingSheet.kt"
         const val noteEditorSheetsPath = "src/main/java/com/example/ui/NoteEditorSheets.kt"
+        const val chatHistoryPath = "src/main/java/com/example/ui/ChatHistoryScreen.kt"
+        const val chatSearchPath = "src/main/java/com/example/ui/ChatSearchScreen.kt"
+        const val assistantRailPath = "src/main/java/com/example/ui/chat/AssistantRail.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

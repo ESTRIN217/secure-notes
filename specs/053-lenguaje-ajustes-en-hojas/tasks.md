@@ -52,6 +52,14 @@ código, después la prueba en verde, y se marca aquí.
   - Hecho cuando: `GroupedShapeTest` cubre la cuadrícula 2×2, la fila intermedia totalmente
     interna, la fila impar final y la de uno; la invariante vigila la llamada `shape = gridCardShape(`.
 
+- [x] **T10. (Enmienda 053a) Tarjetas de sesión agrupadas.** RF-483, RF-484, RF-486
+  - `ChatSessionCard` gana `shape`; historial (fijadas y resto) y búsqueda con `itemsIndexed` y 2 dp; rail con `itemsIndexed`; la sesión activa pierde el borde.
+  - Hecho cuando: las cuatro listas comparten esquinas exteriores solo en los extremos y la activa se distingue por color.
+
+- [x] **T11. (Enmienda 053a) Menú ⋮ con el lenguaje de ajustes.** RF-485
+  - `SheetAction` pasa a `SettingsActionRow` con `groupedCardShape(index, 4)`, 2 dp y 16 dp laterales.
+  - Hecho cuando: `SheetsSettingsLanguageInvariantsTest` cubre la enmienda y `:app:compileIndependentDebugKotlin` queda en verde.
+
 - [x] **T9. Verificación y cierre.** RNF-268
   - `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.BlockSheetGroupingTest" --tests "com.example.GroupedShapeTest" --tests "com.example.SheetsSettingsLanguageInvariantsTest"`
   - `./gradlew :app:compileIndependentDebugKotlin`
