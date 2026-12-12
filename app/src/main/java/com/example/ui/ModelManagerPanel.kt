@@ -73,8 +73,12 @@ import com.example.R
 import com.example.data.ai.AiBackend
 import com.example.data.ai.DownloadState
 import com.example.data.ai.ImportState
+import com.example.data.ai.ModelCapability
 import com.example.data.ai.ModelState
 import com.example.data.ai.OnDeviceModel
+import com.example.data.ai.capabilityBadges
+import com.example.ui.chat.CapabilityBadges
+import com.example.ui.chat.CapabilityLegend
 import com.example.ui.chat.LLAMA_CPP_CONTEXT_TOKENS
 import com.example.ui.chat.favoriteOllamaKey
 import com.example.ui.chat.favoriteOnDeviceKey
@@ -150,6 +154,10 @@ fun ModelManagerPanel(
         filterOllamaModels(state.ollamaModels, query).filter { favoriteOllamaKey(it) in state.hiddenModels }
     }
     val contextLengths = state.contextLengths
+    val ollamaVisibles = visibleOllama + if (showHidden) hiddenOllama else emptyList()
+    val hayAtenuada = !collapsed.contains("ollama") && ollamaVisibles.any {
+        ModelCapability.IMAGE in state.ollamaCapabilities[it].orEmpty()
+    }
 
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -170,6 +178,9 @@ fun ModelManagerPanel(
                 ImportProgressRow(importState = importState, onCancel = onCancelImport)
                 TableHeaderRow()
                 HorizontalDivider()
+                if (hayAtenuada) {
+                    CapabilityLegend(modifier = Modifier.padding(vertical = 4.dp))
+                }
                 val localTitle = stringResource(R.string.models_local_models, visibleLocal.size)
                 val ollamaTitle = stringResource(R.string.chat_model_ollama) + " " + visibleOllama.size
                 LazyColumn(modifier = Modifier.weight(1f)) {
@@ -472,6 +483,10 @@ private fun LocalModelRow(
                 if (model.quantLabel.isNotBlank()) Chip(model.quantLabel)
                 Chip("${model.fileSizeMb} MB")
             }
+            CapabilityBadges(
+                badges = capabilityBadges(model.capabilities),
+                modifier = Modifier.padding(top = 2.dp)
+            )
         }
         Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
         Box(modifier = Modifier.weight(ModelColumns.STATUS_WEIGHT).widthIn(min = ModelColumns.MIN_STATUS), contentAlignment = Alignment.Center) {
@@ -540,7 +555,13 @@ private fun OllamaModelRow(
         } else {
             FavoriteHeart(favorite = favorite, onToggle = onToggleFavorite, modelName = name, size = 36.dp)
         }
-        Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 4.dp))
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CapabilityBadges(
+                badges = capabilityBadges(state.ollamaCapabilities[name].orEmpty()),
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
         Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
         Text("—", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(84.dp))
         Spacer(modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS))

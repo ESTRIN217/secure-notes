@@ -11,7 +11,12 @@ data class OnDeviceModel(
     val huggingFaceRepo: String,
     val ggufFileName: String,
     val minApiLevel: Int = 24,
-    val requiresAbi: String = "arm64-v8a"
+    val requiresAbi: String = "arm64-v8a",
+    /**
+     * Capacidades declaradas por el modelo (spec 054): solo texto por defecto. El catálogo
+     * marca herramientas cuando la plantilla del GGUF publicado las declara (RF-528).
+     */
+    val capabilities: Set<ModelCapability> = TEXT_ONLY
 ) {
     /** Human readable origin, e.g. `huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF`. */
     val sourceLabel: String get() = "$HUGGING_FACE_HOST/$huggingFaceRepo"
@@ -66,7 +71,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 6144,
         fileSizeMb = 1827,
         huggingFaceRepo = "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
-        ggufFileName = "HuggingFaceTB_SmolLM3-3B-Q4_K_M.gguf"
+        ggufFileName = "HuggingFaceTB_SmolLM3-3B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     // ── Qwen ─────────────────────────────────────────
     OnDeviceModel(
@@ -77,7 +83,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 1536,
         fileSizeMb = 469,
         huggingFaceRepo = "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
-        ggufFileName = "qwen2.5-0.5b-instruct-q4_k_m.gguf"
+        ggufFileName = "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen3-0.6b",
@@ -87,7 +94,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 1536,
         fileSizeMb = 492,
         huggingFaceRepo = "bartowski/Qwen_Qwen3-0.6B-GGUF",
-        ggufFileName = "Qwen_Qwen3-0.6B-Q4_K_M.gguf"
+        ggufFileName = "Qwen_Qwen3-0.6B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen3.5-0.8b",
@@ -97,7 +105,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 2048,
         fileSizeMb = 508,
         huggingFaceRepo = "unsloth/Qwen3.5-0.8B-GGUF",
-        ggufFileName = "Qwen3.5-0.8B-Q4_K_M.gguf"
+        ggufFileName = "Qwen3.5-0.8B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen2.5-1.5b",
@@ -107,7 +116,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 3072,
         fileSizeMb = 1040,
         huggingFaceRepo = "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
-        ggufFileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+        ggufFileName = "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen3.5-2b",
@@ -117,7 +127,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 3072,
         fileSizeMb = 1222,
         huggingFaceRepo = "unsloth/Qwen3.5-2B-GGUF",
-        ggufFileName = "Qwen3.5-2B-Q4_K_M.gguf"
+        ggufFileName = "Qwen3.5-2B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen3-1.7b",
@@ -127,7 +138,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 3072,
         fileSizeMb = 1280,
         huggingFaceRepo = "bartowski/Qwen_Qwen3-1.7B-GGUF",
-        ggufFileName = "Qwen_Qwen3-1.7B-Q4_K_M.gguf"
+        ggufFileName = "Qwen_Qwen3-1.7B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "qwen3.5-4b",
@@ -137,7 +149,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 6144,
         fileSizeMb = 2614,
         huggingFaceRepo = "unsloth/Qwen3.5-4B-GGUF",
-        ggufFileName = "Qwen3.5-4B-Q4_K_M.gguf"
+        ggufFileName = "Qwen3.5-4B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     // ── Gemma ────────────────────────────────────────
     OnDeviceModel(
@@ -168,7 +181,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 4096,
         fileSizeMb = 1600,
         huggingFaceRepo = "unsloth/gemma-4-E2B-it-GGUF",
-        ggufFileName = "gemma-4-E2B-it-Q4_K_M.gguf"
+        ggufFileName = "gemma-4-E2B-it-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     OnDeviceModel(
         id = "gemma2-2b",
@@ -189,7 +203,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 8192,
         fileSizeMb = 5088,
         huggingFaceRepo = "lmstudio-community/gemma-4-E4B-it-GGUF",
-        ggufFileName = "gemma-4-E4B-it-Q4_K_M.gguf"
+        ggufFileName = "gemma-4-E4B-it-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     // ── Llama ────────────────────────────────────────
     OnDeviceModel(
@@ -222,7 +237,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 3072,
         fileSizeMb = 1040,
         huggingFaceRepo = "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
-        ggufFileName = "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+        ggufFileName = "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     ),
     // ── Phi ──────────────────────────────────────────
     OnDeviceModel(
@@ -253,7 +269,8 @@ val MODEL_CATALOG = listOf(
         recommendedRamMb = 4096,
         fileSizeMb = 2376,
         huggingFaceRepo = "unsloth/Phi-4-mini-instruct-GGUF",
-        ggufFileName = "Phi-4-mini-instruct-Q4_K_M.gguf"
+        ggufFileName = "Phi-4-mini-instruct-Q4_K_M.gguf",
+        capabilities = TEXT_AND_TOOLS,
     )
 )
 

@@ -595,6 +595,10 @@ Que souhaitez-vous faire ?</string>
     <string name="ai_ondevice_ram">RAM</string>
         <string name="ai_ondevice_recommended">Recommandé</string>
     <string name="ai_ondevice_models">Modèles</string>
+    <string name="model_cap_text">Texte</string>
+    <string name="model_cap_tools">Outils</string>
+    <string name="model_cap_image">Image</string>
+    <string name="model_cap_model_only">Le modèle le prend en charge ; l\'app ne peut pas encore l\'utiliser</string>
     <string name="ai_import_model">Importer un modèle</string>
     <string name="ai_import_progress">%1$d / %2$d MB</string>
     <string name="ai_import_cancel">Annuler l\'importation</string>

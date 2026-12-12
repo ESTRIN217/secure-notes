@@ -542,6 +542,10 @@ Diferencia: %3$s
     <string name="ai_ondevice_device_info">Información del Dispositivo</string>
         <string name="ai_ondevice_recommended">Recomendado</string>
     <string name="ai_ondevice_models">Modelos</string>
+    <string name="model_cap_text">Texto</string>
+    <string name="model_cap_tools">Herramientas</string>
+    <string name="model_cap_image">Imagen</string>
+    <string name="model_cap_model_only">El modelo lo admite; la app todavía no puede usarlo</string>
     <string name="ai_import_model">Importar modelo</string>
     <string name="ai_import_progress">%1$d / %2$d MB</string>
     <string name="ai_import_cancel">Cancelar importación</string>

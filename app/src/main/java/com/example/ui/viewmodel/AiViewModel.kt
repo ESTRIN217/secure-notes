@@ -130,7 +130,12 @@ data class ConversationTurn(
 sealed class ConnectionState {
     data object Unknown : ConnectionState()
     data object Testing : ConnectionState()
-    data class Connected(val models: List<String>, val contextLengths: Map<String, Long> = emptyMap()) : ConnectionState()
+    data class Connected(
+        val models: List<String>,
+        val contextLengths: Map<String, Long> = emptyMap(),
+        /** Capacidades declaradas por modelo (spec 054); vacío si `/api/show` no las trae. */
+        val capabilities: Map<String, Set<ModelCapability>> = emptyMap()
+    ) : ConnectionState()
     data class Failed(val error: String) : ConnectionState()
 }
 
@@ -874,7 +879,7 @@ class AiViewModel(
         viewModelScope.launch {
             val result = ollamaService.testConnection()
             _connectionState.value = result.fold(
-                onSuccess = { info -> ConnectionState.Connected(info.models, info.contextLengths) },
+                onSuccess = { info -> ConnectionState.Connected(info.models, info.contextLengths, info.capabilities) },
                 onFailure = { error -> ConnectionState.Failed(error.message ?: getApplication<android.app.Application>().getString(com.example.R.string.ai_error_unknown)) }
             )
             // El denominador de Ollama puede resolverse aquí (RF-253): se recalcula el anillo.

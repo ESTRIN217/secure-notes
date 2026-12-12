@@ -34,8 +34,12 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiBackend
 import com.example.data.ai.DownloadState
+import com.example.data.ai.ModelCapability
 import com.example.data.ai.ModelState
 import com.example.data.ai.OnDeviceModel
+import com.example.data.ai.capabilityBadges
+import com.example.ui.chat.CapabilityBadges
+import com.example.ui.chat.CapabilityLegend
 import com.example.ui.chat.favoriteOllamaKey
 import com.example.ui.chat.favoriteOnDeviceKey
 import com.example.ui.chat.favoritesFirst
@@ -70,7 +74,9 @@ data class ModelSelectorState(
     /** Claves de modelos ocultos (RF-244): se quitan de catálogo, hoja y buscador. */
     val hiddenModels: Set<String> = emptySet(),
     /** `context_length` por modelo de Ollama desde `/api/show` (RAM/proceso; puede estar vacía). */
-    val contextLengths: Map<String, Long> = emptyMap()
+    val contextLengths: Map<String, Long> = emptyMap(),
+    /** Capacidades declaradas por modelo de Ollama desde `/api/show` (spec 054; puede estar vacía). */
+    val ollamaCapabilities: Map<String, Set<com.example.data.ai.ModelCapability>> = emptyMap()
 )
 
 /**
@@ -104,6 +110,10 @@ fun ModelSelectorSheet(
         favoritesFirst(
             filterOllamaModels(state.ollamaModels, query).filterNot { favoriteOllamaKey(it) in state.hiddenModels }
         ) { favoriteOllamaKey(it) in state.favorites }
+    }
+    val nombresOllamaVisibles = if (state.ollamaModels.isEmpty()) listOf(state.modelName) else filteredOllama
+    val hayAtenuada = nombresOllamaVisibles.any {
+        ModelCapability.IMAGE in state.ollamaCapabilities[it].orEmpty()
     }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -169,7 +179,8 @@ fun ModelSelectorSheet(
                             onSelectOllama(state.modelName)
                             onDismiss()
                         },
-                        onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(state.modelName)) }
+                        onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(state.modelName)) },
+                        capabilities = state.ollamaCapabilities[state.modelName].orEmpty()
                     )
                 }
                 item { TestConnectionRow(state = state, onTestConnection = onTestConnection) }
@@ -184,9 +195,13 @@ fun ModelSelectorSheet(
                             onSelectOllama(name)
                             onDismiss()
                         },
-                        onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(name)) }
+                        onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(name)) },
+                        capabilities = state.ollamaCapabilities[name].orEmpty()
                     )
                 }
+            }
+            if (hayAtenuada) {
+                item { CapabilityLegend(modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) }
             }
         }
     }
@@ -201,6 +216,7 @@ private fun ModelText(model: OnDeviceModel, onClick: () -> Unit, modifier: Modif
     Column(modifier = modifier.clickable(onClick = onClick).padding(vertical = 8.dp)) {
         Text(text = model.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        CapabilityBadges(badges = capabilityBadges(model.capabilities), modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -282,12 +298,14 @@ private fun OllamaRow(
     favorite: Boolean,
     iconSize: androidx.compose.ui.unit.Dp,
     onRowClick: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    capabilities: Set<ModelCapability> = emptySet()
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
         RadioButton(selected = selected, onClick = onRowClick)
         Column(modifier = Modifier.weight(1f).clickable(onClick = onRowClick).padding(vertical = 8.dp)) {
             Text(text = name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            CapabilityBadges(badges = capabilityBadges(capabilities), modifier = Modifier.padding(top = 2.dp))
         }
         FavoriteButton(favorite = favorite, modelName = name, size = iconSize, onToggle = onToggleFavorite)
     }

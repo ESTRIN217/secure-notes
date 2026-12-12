@@ -87,11 +87,20 @@ class OllamaService(
                 val m = models.optJSONObject(i)
                 m?.let { modelNames.add(it.optString("name", "unknown")) }
             }
-            // El context_length de cada modelo se lee de /api/show; un fallo en uno no tumba el test.
-            val contextLengths = modelNames.mapNotNull { name ->
-                withTimeoutOrNull(5_000) { fetchContextLength(name) }?.let { name to it }
-            }.toMap()
-            Result.success(OllamaConnectionInfo(modelNames, contextLengths))
+            // Contexto y capacidades se leen de /api/show; un fallo en uno no tumba el test.
+            val details = modelNames.mapNotNull { name ->
+                withTimeoutOrNull(5_000) { fetchModelDetails(name) }?.let { name to it }
+            }
+            Result.success(
+                OllamaConnectionInfo(
+                    models = modelNames,
+                    contextLengths = details.mapNotNull { (name, detail) ->
+                        detail.contextLength?.let { name to it }
+                    }.toMap(),
+                    capabilities = details.filter { it.second.capabilities.isNotEmpty() }
+                        .associate { it.first to it.second.capabilities }
+                )
+            )
         } catch (e: SSLHandshakeException) {
             Result.failure(SSLHandshakeException(context.getString(R.string.ai_err_ollama_ssl)))
         } catch (e: Exception) {
@@ -99,21 +108,27 @@ class OllamaService(
         }
     }
 
-    /** Lee `context_length` del modelo vía `/api/show` (spec 033): `null` si la respuesta no lo trae. */
-    private suspend fun fetchContextLength(name: String): Long? {
+    /**
+     * Lee del modelo vía `/api/show` su `context_length` (spec 033) y sus `capabilities`
+     * (spec 054): lo que la respuesta no traiga queda vacío, no se inventa.
+     */
+    private suspend fun fetchModelDetails(name: String): OllamaModelDetails {
         val body = JSONObject().put("model", name)
         val request = Request.Builder()
             .url("$endpointUrl/api/show")
             .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
             .build()
         val response = client.newCall(request).execute()
-        if (!response.isSuccessful) return null
+        if (!response.isSuccessful) return OllamaModelDetails()
         val root = JSONObject(response.body.string())
-        val modelInfo = root.optJSONObject("model_info") ?: return null
-        val arclen = modelInfo.keys().asSequence().mapNotNull { key ->
+        val modelInfo = root.optJSONObject("model_info")
+        val contextLength = modelInfo?.keys()?.asSequence()?.mapNotNull { key ->
             if (key.endsWith(".context_length")) modelInfo.optLong(key, -1).takeIf { it > 0 } else null
-        }.firstOrNull()
-        return arclen
+        }?.firstOrNull()
+        val capabilities = root.optJSONArray("capabilities")?.let { array ->
+            (0 until array.length()).mapNotNull { i -> array.optString(i).takeIf { it.isNotBlank() } }
+        }.orEmpty()
+        return OllamaModelDetails(contextLength, ollamaCapabilities(capabilities))
     }
 
     override suspend fun execute(request: AiRequest): Result<String> = withContext(Dispatchers.IO) {
@@ -279,9 +294,17 @@ class OllamaService(
     }
 }
 
+/** Lo que `/api/show` revela de un modelo: contexto (spec 033) y capacidades declaradas (spec 054). */
+data class OllamaModelDetails(
+    val contextLength: Long? = null,
+    val capabilities: Set<ModelCapability> = emptySet()
+)
+
 /** Resultado de [OllamaService.testConnection]: modelos y, si `/api/show` lo revela, su contexto. */
 data class OllamaConnectionInfo(
     val models: List<String>,
     /** `context_length` por modelo (solo el que el servidor reporta; los demás ausentes). */
-    val contextLengths: Map<String, Long> = emptyMap()
+    val contextLengths: Map<String, Long> = emptyMap(),
+    /** Capacidades declaradas por modelo (spec 054); ausente si `/api/show` no las trae. */
+    val capabilities: Map<String, Set<ModelCapability>> = emptyMap()
 )

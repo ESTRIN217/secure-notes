@@ -171,6 +171,9 @@ fun AiChatScreen(
         val ollama: Map<String, Long> = (connectionState as? ConnectionState.Connected)?.contextLengths?.mapKeys { "ollama:${it.key}" } ?: emptyMap()
         onDeviceContextLengths.mapKeys { "gguf:${it.key}" } + ollama
     }
+    val ollamaModelCapabilities = remember(connectionState) {
+        (connectionState as? ConnectionState.Connected)?.capabilities ?: emptyMap()
+    }
     val allHistory by viewModel.conversationHistory.collectAsStateWithLifecycle()
     val sessionTitle by viewModel.sessionTitle.collectAsStateWithLifecycle()
     val activeMemories by viewModel.activeMemories.collectAsStateWithLifecycle()
@@ -504,7 +507,8 @@ fun AiChatScreen(
                         downloadState = downloadState,
                         onDeviceModelState = onDeviceModelState,
                         hiddenModels = hiddenModels,
-                        contextLengths = contextLengths
+                        contextLengths = contextLengths,
+                        ollamaCapabilities = ollamaModelCapabilities
                     ),
                     onSelectOnDevice = { model ->
                         viewModel.selectOnDeviceModel(model)
@@ -686,7 +690,8 @@ fun AiChatScreen(
                 downloadState = downloadState,
                 onDeviceModelState = onDeviceModelState,
                 hiddenModels = hiddenModels,
-                contextLengths = contextLengths
+                contextLengths = contextLengths,
+                ollamaCapabilities = ollamaModelCapabilities
             ),
             onClose = onClose,
             onSelectOnDevice = { model ->

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.ai.*
+import com.example.ui.chat.CapabilityBadges
 import com.example.ui.viewmodel.AiViewModel
 import com.example.ui.viewmodel.ConnectionState
 
@@ -570,6 +571,10 @@ private fun ModelOptionRow(
                     text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                CapabilityBadges(
+                    badges = capabilityBadges(model.capabilities),
+                    modifier = Modifier.padding(top = 4.dp)
                 )
                 if (isRecommended) {
                     Text(
