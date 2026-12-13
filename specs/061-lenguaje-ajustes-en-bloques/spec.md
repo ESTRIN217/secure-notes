@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b y 061c verificadas
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas
 
 ## Contexto y objetivo
 
@@ -77,10 +77,21 @@ otros bloques especiales más adelante.
 - RF-636. CUANDO dos o más bloques expresivos (página, enlace a página y desplegable) son consecutivos, EL SISTEMA los pinta como un grupo: solo los extremos conservan las esquinas exteriores.
 - RF-637. EL SISTEMA separa los miembros de un grupo con 2 dp, de modo que sus uniones se tocan.
 - RF-638. EL SISTEMA usa 8 dp de margen fuera del grupo en esos tipos de bloque, en vez del margen anterior de 16 dp.
+
+### Enmienda 061d — destacado y cita con el lenguaje de ajustes (2026-12-13)
+
+Solo visual: el campo compartido no se migra en esta enmienda.
+
+- RF-639. CUANDO se muestra el bloque destacado, EL SISTEMA lo pinta como superficie agrupada del tema, con la bombilla como icono principal y sin barra lateral.
+- RF-640. EL SISTEMA aplica el mismo tratamiento a la cita, con su icono y conservando el texto en cursiva.
+- RF-641. CUANDO cita o destacado se muestran sin foco, EL SISTEMA los pinta igual que con foco, sin barra lateral.
+- RF-642. EL SISTEMA agrupa cita y destacado con los demás bloques expresivos consecutivos, mezclados entre sí.
 - RNF-336. Las ediciones que reproduce el contenido enriquecido son una pieza pura del parser, probada en JVM.
 - RNF-337. El cambio es interno: ningún texto, callback ni interacción visible cambia.
 - RNF-338. En la enmienda 061b no hay cadenas ni dependencias nuevas, y las superficies migradas no usan tamaños de fuente ni colores literales.
 - RNF-339. La posición de cada bloque dentro de su grupo es una función pura con test JVM.
+- RNF-340. La enmienda 061d no cambia el campo compartido ni su comportamiento: solo el contenedor, los iconos y los colores del tema.
+- RNF-341. La fila de cita y destacado comparte la métrica de la fila de página (texto a 56 dp, 18 dp al final y 52 dp de alto) en edición y lectura.
 
 ## Casos límite
 

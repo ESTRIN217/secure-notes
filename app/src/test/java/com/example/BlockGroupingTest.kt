@@ -51,6 +51,21 @@ class BlockGroupingTest {
     }
 
     @Test
+    fun `quote and callout join the expressive group`() {
+        assertEquals(
+            listOf(
+                BlockGroupPosition(0, 4),
+                BlockGroupPosition(1, 4),
+                BlockGroupPosition(2, 4),
+                BlockGroupPosition(3, 4)
+            ),
+            blockGroupPositions(
+                listOf(BlockType.CALLOUT, BlockType.QUOTE, BlockType.PAGE, BlockType.COLLAPSIBLE)
+            )
+        )
+    }
+
+    @Test
     fun `the group position knows its ends`() {
         val middle = BlockGroupPosition(1, 3)
         assertEquals(false, middle.isFirst)

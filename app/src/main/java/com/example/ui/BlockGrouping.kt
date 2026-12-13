@@ -15,7 +15,9 @@ data class BlockGroupPosition(val index: Int, val count: Int) {
 private val expressiveBlockTypes = setOf(
     BlockType.PAGE,
     BlockType.PAGE_LINK,
-    BlockType.COLLAPSIBLE
+    BlockType.COLLAPSIBLE,
+    BlockType.CALLOUT,
+    BlockType.QUOTE
 )
 
 internal fun BlockType.isExpressiveSurface(): Boolean = this in expressiveBlockTypes

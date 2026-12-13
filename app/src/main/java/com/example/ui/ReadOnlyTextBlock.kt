@@ -6,7 +6,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +44,7 @@ import com.estrin217.tema.AppThemes
 import com.estrin217.tema.LocalAppTheme
 import com.example.data.model.BlockType
 import com.example.data.model.TextSegment
+import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 
 @Composable
@@ -57,7 +58,8 @@ fun ReadOnlyTextBlock(
     showPrefix: Boolean = true,
     highlightLanguage: String? = null,
     softWrap: Boolean = true,
-    showLineNumbers: Boolean = false
+    showLineNumbers: Boolean = false,
+    shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
     val annotated = remember(segments) { RichTextConverter.segmentsToAnnotatedString(segments) }
 
@@ -149,22 +151,20 @@ fun ReadOnlyTextBlock(
     }
     val equationInlineMap = com.example.util.rememberEquationInlineMap(equationLatexList, equationConfig)
 
-    val rowModifier = if (blockType == BlockType.CALLOUT) {        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    } else if (blockType == BlockType.QUOTE) {
+    val isNoteSurface = blockType == BlockType.CALLOUT || blockType == BlockType.QUOTE
+    val rowModifier = if (isNoteSurface) {
         modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(end = 18.dp, top = 2.dp, bottom = 2.dp)
     } else {
         modifier.fillMaxWidth()
     }
 
     Row(
         modifier = rowModifier,
-        verticalAlignment = if (blockType == BlockType.QUOTE || blockType == BlockType.CALLOUT) {
+        verticalAlignment = if (showLineNumbers && blockType == BlockType.CODE_BLOCK) {
             Alignment.Top
         } else {
             Alignment.CenterVertically
@@ -187,21 +187,19 @@ fun ReadOnlyTextBlock(
             Spacer(Modifier.width(4.dp))
         }
 
-        if (blockType == BlockType.CALLOUT) {
-            CalloutBar()
-            Spacer(Modifier.width(12.dp))
-            Icon(
-                imageVector = Icons.Default.Lightbulb,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.width(8.dp))
-        }
-
-        if (blockType == BlockType.QUOTE) {
-            QuoteBar()
-            Spacer(Modifier.width(12.dp))
+        if (blockType == BlockType.CALLOUT || blockType == BlockType.QUOTE) {
+            Box(
+                modifier = Modifier.size(48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (blockType == BlockType.CALLOUT) Icons.Default.Lightbulb else Icons.Default.FormatQuote,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
         }
 
         val contentModifier = Modifier.weight(1f)
@@ -224,28 +222,4 @@ fun ReadOnlyTextBlock(
                 }
         )
     }
-}
-
-@Composable
-private fun QuoteBar() {
-    Box(
-        modifier = Modifier
-            .width(4.dp)
-            .fillMaxHeight()
-            .heightIn(min = 24.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(MaterialTheme.colorScheme.primary)
-    )
-}
-
-@Composable
-private fun CalloutBar() {
-    Box(
-        modifier = Modifier
-            .width(4.dp)
-            .fillMaxHeight()
-            .heightIn(min = 24.dp)
-            .clip(RoundedCornerShape(2.dp))
-            .background(MaterialTheme.colorScheme.tertiary)
-    )
 }

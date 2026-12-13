@@ -518,7 +518,8 @@ private fun BlockRow(
                         selectionNoteId = noteId,
                         selectionBlockIndex = index,
                         selectionBlock = block,
-                        pendingTypingStyle = pendingTypingStyle
+                        pendingTypingStyle = pendingTypingStyle,
+                        shape = groupShape
                     )
                 } else {
                     ReadOnlyTextBlock(
@@ -527,7 +528,8 @@ private fun BlockRow(
                         numberIndex = numberIndex,
                         onActivate = onTapToEdit,
                         onUrlClicked = onUrlClicked,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        shape = groupShape
                     )
                 }
             }

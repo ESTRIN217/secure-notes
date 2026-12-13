@@ -96,6 +96,14 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(collapsible.contains("shape: RoundedCornerShape"), "el desplegable no recibe la forma")
     }
 
+    @Test
+    fun `read only note surfaces match the editing language`() {
+        val source = sinComentariosNiTextos(readOnlyTextPath)
+        assertTrue(source.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertFalse(source.contains("CalloutBar"), "la lectura volvió a la barra del destacado")
+        assertFalse(source.contains("QuoteBar"), "la lectura volvió a la barra de la cita")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -109,6 +117,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val blockEditorPath = "src/main/java/com/example/ui/BlockEditor.kt"
         const val pageBlockSheetPath = "src/main/java/com/example/ui/PageBlockSheet.kt"
         const val collapsibleBlockPath = "src/main/java/com/example/ui/EditableCollapsibleBlock.kt"
+        const val readOnlyTextPath = "src/main/java/com/example/ui/ReadOnlyTextBlock.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

@@ -57,3 +57,11 @@ marca aquí.
 - [x] **T13. (Enmienda 061c) Invariante y verificación.** RNF-339
   - Invariante de fuentes y compilación del flavor independent.
   - Hecho cuando: las pruebas dirigidas y `:app:compileIndependentDebugKotlin` quedan en verde.
+
+- [x] **T15. (Enmienda 061d) Lectura, métrica de página y agrupado.** RF-641, RF-642, RNF-341
+  - `ReadOnlyTextBlock` con el mismo contenedor e iconos; fila de 48 dp de guía y 2 dp verticales; cita y destacado en los tipos expresivos.
+  - Hecho cuando: el bloque se ve igual con foco y sin él, y se agrupa con los demás expresivos.
+
+- [x] **T14. (Enmienda 061d) Destacado y cita.** RF-639, RF-640, RNF-340
+  - Contenedor `Surface` agrupado para los dos tipos, icono de 22 dp y fuera las barras laterales.
+  - Hecho cuando: compila y los dos bloques se ven como filas de ajustes.

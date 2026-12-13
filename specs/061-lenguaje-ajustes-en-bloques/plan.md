@@ -132,3 +132,23 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `BlockGroupingTest`: vacío, sin expresivos, uno solo, racha de tres mezclados, grupos separados por otro tipo, racha de dos al final.
 - Invariante: `BlockRow` usa `blockGroupPositions`, y `PageBlockRow` y `EditableCollapsibleBlock` reciben `shape`.
 - `:app:compileIndependentDebugKotlin` + revisión visual.
+
+## Enmienda 061d — destacado y cita (2026-12-13)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableTextBlock.kt` | Contenedor agrupado e iconos para destacado y cita; fuera las barras laterales. | RF-639, RF-640 |
+| `app/src/main/java/com/example/ui/ReadOnlyTextBlock.kt` | El mismo lenguaje en el camino sin foco (era el que aún pintaba la barra). | RF-641 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | Cita y destacado entran en los tipos expresivos. | RF-642 |
+
+### Decisiones
+
+- **D16. Solo el contenedor cambia.** El campo sigue con `TextFieldValue` y `VisualTransformation`; la migración a `TextFieldState` queda para una entrega posterior (decidido por el usuario).
+- **D17. Icono en vez de barra.** La bombilla y el icono de cita ocupan el lugar de las barras de 4 dp; es el patrón de las filas de ajustes. Alternativa descartada: conservar la barra y cambiar solo el fondo.
+
+### Estrategia de tests
+
+- Sin lógica pura nueva: se reutilizan `groupedCardShape` y el tema.
+- `:app:compileIndependentDebugKotlin` + revisión visual en dispositivo.
