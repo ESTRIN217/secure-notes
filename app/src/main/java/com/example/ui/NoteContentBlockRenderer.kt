@@ -677,7 +677,7 @@ private fun NoteContentBlock.HorizontalRuleBlock.renderHorizontalRuleBlock(
         HorizontalDivider(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 4.dp),
             thickness = 1.dp,
             color = MaterialTheme.colorScheme.outlineVariant
         )

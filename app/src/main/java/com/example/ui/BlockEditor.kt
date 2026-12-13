@@ -1032,7 +1032,7 @@ private val exitOnEmptyTypes = setOf(BlockType.BULLET_LIST, BlockType.NUMBERED_L
 private fun BlockType.blockVerticalMargins(): Pair<Dp, Dp> = when (this) {
     BlockType.HEADING1, BlockType.HEADING2, BlockType.HEADING3, BlockType.HEADING4 -> 24.dp to 8.dp
     BlockType.PAGE, BlockType.PAGE_LINK, BlockType.TABLE, BlockType.COLLAPSIBLE, BlockType.CALLOUT,
-    BlockType.HORIZONTAL_RULE -> 16.dp to 16.dp
+    BlockType.HORIZONTAL_RULE -> 8.dp to 8.dp
     BlockType.TEXT, BlockType.BULLET_LIST, BlockType.NUMBERED_LIST, BlockType.CHECKLIST_ITEM,
     BlockType.QUOTE, BlockType.CODE_BLOCK -> 8.dp to 8.dp
     else -> 0.dp to 0.dp
