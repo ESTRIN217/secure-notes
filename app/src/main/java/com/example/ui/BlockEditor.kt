@@ -582,6 +582,8 @@ private fun BlockRow(
                     onDragTableBy = onDragHandleBy,
                     onDragTableEnd = onDragHandleEnd,
                     onDragTableCancel = onDragHandleCancel,
+                    textUndoController = textUndoController,
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }

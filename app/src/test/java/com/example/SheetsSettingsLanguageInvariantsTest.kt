@@ -104,6 +104,19 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(source.contains("QuoteBar"), "la lectura volvió a la barra de la cita")
     }
 
+    @Test
+    fun `the table uses TextFieldState and the bottom action group`() {
+        val source = sinComentariosNiTextos(tablePath)
+        assertTrue(source.contains("rememberTextFieldState"), "la tabla no usa el estado de texto vigente")
+        assertTrue(source.contains("ButtonGroup("), "la tabla no usa el grupo inferior")
+        assertTrue(source.contains("undoRedoKeys("), "las celdas no tienen atajos de deshacer")
+        assertFalse(source.contains("FloatingToolbar("), "la tabla volvió a la barra flotante superior")
+        assertFalse(
+            source.lineSequence().first().contains("Suppress(\"DEPRECATION\")"),
+            "volvió la supresión de obsolescencia"
+        )
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -118,6 +131,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val pageBlockSheetPath = "src/main/java/com/example/ui/PageBlockSheet.kt"
         const val collapsibleBlockPath = "src/main/java/com/example/ui/EditableCollapsibleBlock.kt"
         const val readOnlyTextPath = "src/main/java/com/example/ui/ReadOnlyTextBlock.kt"
+        const val tablePath = "src/main/java/com/example/ui/EditableTableBlock.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

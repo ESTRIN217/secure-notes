@@ -17,7 +17,8 @@ private val expressiveBlockTypes = setOf(
     BlockType.PAGE_LINK,
     BlockType.COLLAPSIBLE,
     BlockType.CALLOUT,
-    BlockType.QUOTE
+    BlockType.QUOTE,
+    BlockType.TABLE
 )
 
 internal fun BlockType.isExpressiveSurface(): Boolean = this in expressiveBlockTypes

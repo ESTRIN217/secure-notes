@@ -5,6 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 
 /**
  * Deshacer/rehacer del campo de texto que tiene el foco: la barra flotante del editor manda sobre
@@ -44,3 +52,23 @@ class TextFieldUndoController {
 }
 
 val LocalTextFieldUndoController = staticCompositionLocalOf<TextFieldUndoController?> { null }
+
+/**
+ * Deshacer y rehacer con teclado físico: el mapeo de teclas de Android no trae estos atajos y el
+ * campo con estado no los cablea por sí solo (RF-628, RF-652).
+ */
+internal fun Modifier.undoRedoKeys(state: androidx.compose.foundation.text.input.TextFieldState): Modifier =
+    onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
+        when (event.key) {
+            Key.Z -> {
+                if (event.isShiftPressed) state.undoState.redo() else state.undoState.undo()
+                true
+            }
+            Key.Y -> {
+                state.undoState.redo()
+                true
+            }
+            else -> false
+        }
+    }

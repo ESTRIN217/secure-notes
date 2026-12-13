@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.foundation.background
@@ -25,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -37,10 +37,11 @@ import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ViewColumn
 import androidx.compose.material.icons.filled.ViewDay
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -81,7 +83,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -89,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.example.R
 import com.example.data.model.TableData
+import com.example.ui.settings.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.ui.table.SelectionState
 import com.example.ui.table.TableMetrics
@@ -100,6 +102,7 @@ import com.example.ui.table.resized
 import com.example.ui.table.rowHandleCenters
 import com.example.ui.table.rowHeightOr
 import com.example.ui.table.without
+import kotlinx.coroutines.flow.drop
 import kotlin.math.roundToInt
 
 // Solo el hex: la etiqueta no se pintaba en ninguna parte y quedaba hardcodeada
@@ -116,29 +119,7 @@ private val BG_OPTIONS = listOf<String?>(
 
 // Tokens MD3 en vez de literales: los colores fijos rompían el tema oscuro.
 private val TableDropAlpha = 0.12f
-private val TableHeaderAlpha = 0.25f
 private val TableRowActiveAlpha = 0.06f
-
-/**
- * Alto del margen que aloja la barra. Es constante: la tabla debe estar en el mismo
- * sitio tenga la barra o no la tenga, que es lo que impide que salte al enfocarla.
- *
- * La barra es propia y compacta ([CompactToolbarHeight]), no la `HorizontalFloatingToolbar`
- * expresiva (que no baja de 56 dp), así que el margen puede ser también más pequeño.
- */
-private val TableToolbarMargin = 44.dp
-
-/** Separación entre el borde inferior de la barra y el borde superior de la tabla. */
-private val TableToolbarGap = 2.dp
-
-/** Alto de la barra compacta de la tabla, en lugar de los 56 dp mínimos de Material expresivo. */
-private val CompactToolbarHeight = 40.dp
-
-/** Tamaño de cada control dentro de la barra compacta. */
-private val CompactToolbarControlSize = 40.dp
-
-/** Respiro bajo la tabla, para que no quede pegada al bloque de abajo. */
-private val TableBottomMargin = 12.dp
 
 /**
  * Suelo de altura de una celda: el mínimo táctil de Material.
@@ -549,6 +530,8 @@ fun EditableTableBlock(
     onDragTableBy: (Float) -> Unit = {},
     onDragTableEnd: () -> Unit = {},
     onDragTableCancel: () -> Unit = {},
+    textUndoController: TextFieldUndoController? = null,
+    shape: RoundedCornerShape = groupedCardShape(0, 1),
     modifier: Modifier = Modifier
 ) {
     val state = rememberTableBlockState(tableData, onChange)
@@ -605,138 +588,117 @@ fun EditableTableBlock(
                 .fillMaxWidth()
                 .hoverSignal(state::onHover)
         ) {
-            // Margen que la tabla tiene siempre por encima, para alojar la barra. El
-        // editor no pone espacio entre bloques, así que si no lo reservara la barra
-        // tendría que tapar el bloque de arriba. Como el alto es constante y solo
-        // cambia la visibilidad de la barra dentro, la tabla no se mueve nunca.
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(TableToolbarMargin)
-                .padding(bottom = TableToolbarGap)
-        ) {
-            // Sin AnimatedVisibility: dentro de un Box su sobrecarga se resuelve a la
-            // de ColumnScope y no compila. La aparición y desaparición no cambian la
-            // altura del margen, así que la tabla no se mueve igual.
-            if (state.isSignaled) {
-                FloatingToolbar(
-                    // Abajo a la derecha y pegada a la tabla: si la barra llegara a
-                    // ser más alta que el margen, el desborde cae hacia arriba y nunca
-                    // encima de la primera fila.
-                    modifier = Modifier.align(Alignment.BottomEnd),
-                    onOpenMoreMenu = { showMoreMenu = true },
-                    onDragTableStart = onDragTableStart,
-                    onDragTableBy = onDragTableBy,
-                    onDragTableEnd = onDragTableEnd,
-                    onDragTableCancel = onDragTableCancel
-                )
-            }
-        }
-
-            Card(
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (tableBg == Color.Transparent) MaterialTheme.colorScheme.surface else tableBg
-                )
+                shape = shape,
+                color = if (tableBg == Color.Transparent) MaterialTheme.colorScheme.surfaceContainer else tableBg
             ) {
-                // El gutter de los handles se superpone a la esquina izquierda en
-                // lugar de reservarse: la tabla aprovecha todo el ancho disponible.
-                // La cabecera no lleva gutter porque sus handles cuelgan del borde
-                // de cada celda.
-                Box {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = TableRowGutter)
-                            .background(tableBg)
-                            .horizontalScroll(rememberScrollState())
-                    ) {
-                        // La cabecera es la fila 0, así que no hay una fila aparte que pintar:
-                        // todas entran por aquí y la primera se pinta de cabecera si toca.
-                        state.rows.forEachIndexed { rowIndex, row ->
-                            key(rowIndex) {
-                                TableRow(
-                                    row = row,
-                                    rowIndex = rowIndex,
-                                    columnCount = state.columnCount,
-                                    primary = primary,
-                                    isHeaderRow = state.showHeader && rowIndex == 0,
-                                    showHeaderColumn = state.showHeaderColumn,
-                                    selectedRow = state.selectedRow,
-                                    isDropRow = state.dragRow != null && state.dragRow != rowIndex && state.dragRowTarget == rowIndex,
-                                    isDropCol = state.dragCol != null && state.dragCol != state.dragColTarget && state.dragColTarget != null,
-                                    getColumnWidth = getColumnWidth,
-                                    colUnitPx = colUnitPx,
-                                    onCellValueChange = { col, value -> state.setCellValue(rowIndex, col, value) },
-                                    onCellSelect = { col, focused ->
-                                        state.selectCell(rowIndex, col, focused)
-                                        onFocusChange(focused)
-                                    },
-                                    onResizeColumn = { col, delta -> state.adjustColumnWidth(col, delta, colUnitPx) },
-                                    rowHeightPx = rowHeightOr(state.rowHeightsPx, rowIndex, 0f),
-                                    onRowHeight = { alto ->
-                                        state.rowHeightsPx = state.rowHeightsPx.toMutableList()
-                                            .also { lista ->
-                                                if (rowIndex in lista.indices) lista[rowIndex] = alto
-                                            }
-                                    },
-                                    focusRequesters = state.focusRequesters,
-                                    onMoveFocus = state::moveFocus
-                                )
+                Column {
+                    // El gutter de los handles se superpone a la esquina izquierda en
+                    // lugar de reservarse: la tabla aprovecha todo el ancho disponible.
+                    // La cabecera no lleva gutter porque sus handles cuelgan del borde
+                    // de cada celda.
+                    Box {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = TableRowGutter)
+                                .background(tableBg)
+                                .horizontalScroll(rememberScrollState())
+                        ) {
+                            // La cabecera es la fila 0, así que no hay una fila aparte que pintar:
+                            // todas entran por aquí y la primera se pinta de cabecera si toca.
+                            state.rows.forEachIndexed { rowIndex, row ->
+                                key(rowIndex) {
+                                    TableRow(
+                                        row = row,
+                                        rowIndex = rowIndex,
+                                        columnCount = state.columnCount,
+                                        primary = primary,
+                                        isHeaderRow = state.showHeader && rowIndex == 0,
+                                        showHeaderColumn = state.showHeaderColumn,
+                                        selectedRow = state.selectedRow,
+                                        isDropRow = state.dragRow != null && state.dragRow != rowIndex && state.dragRowTarget == rowIndex,
+                                        isDropCol = state.dragCol != null && state.dragCol != state.dragColTarget && state.dragColTarget != null,
+                                        getColumnWidth = getColumnWidth,
+                                        colUnitPx = colUnitPx,
+                                        onCellValueChange = { col, value -> state.setCellValue(rowIndex, col, value) },
+                                        onCellSelect = { col, focused ->
+                                            state.selectCell(rowIndex, col, focused)
+                                            onFocusChange(focused)
+                                        },
+                                        onResizeColumn = { col, delta -> state.adjustColumnWidth(col, delta, colUnitPx) },
+                                        rowHeightPx = rowHeightOr(state.rowHeightsPx, rowIndex, 0f),
+                                        onRowHeight = { alto ->
+                                            state.rowHeightsPx = state.rowHeightsPx.toMutableList()
+                                                .also { lista ->
+                                                    if (rowIndex in lista.indices) lista[rowIndex] = alto
+                                                }
+                                        },
+                                        focusRequesters = state.focusRequesters,
+                                        onMoveFocus = state::moveFocus,
+                                        textUndoController = textUndoController
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    // Manejadores superpuestos al borde izquierdo: uno por fila, colocados
-                    // con la geometría ya comprobada. No reservan ancho y no cambian el alto
-                    // de nada, así que no mueven la tabla.
-                    if (state.isSignaled) {
-                        TableHandleOverlay(
+                        // Manejadores superpuestos al borde izquierdo: uno por fila, colocados
+                        // con la geometría ya comprobada. No reservan ancho y no cambian el alto
+                        // de nada, así que no mueven la tabla.
+                        if (state.isSignaled) {
+                            TableHandleOverlay(
+                                metrics = tableMetrics,
+                                focused = state.focusedCellForOutline,
+                                selectedRow = state.selectedRow,
+                                showColMenu = state.showColMenu,
+                                showRowMenu = state.showRowMenu,
+                                onShowColMenuChange = { state.showColMenu = it },
+                                onShowRowMenuChange = { state.showRowMenu = it },
+                                onRowSelect = state::selectRow,
+                                onColumnSelect = { col -> state.selectCell(0, col, true) },
+                                onInsertRowAbove = state::insertRowAbove,
+                                onInsertRowBelow = state::insertRowBelow,
+                                onDeleteRow = state::deleteRow,
+                                canDeleteRow = state.rows.size > 1,
+                                onInsertColumnLeft = state::insertColumnLeft,
+                                onInsertColumnRight = state::insertColumnRight,
+                                onDeleteColumn = state::deleteColumn,
+                                canDeleteColumn = state.columnCount > 1,
+                                onDragRowState = { s, t -> state.dragRow = s; state.dragRowTarget = t },
+                                onCommitRow = { state.commitRowDrag() },
+                                onCancelRow = { state.dragRow = null; state.dragRowTarget = null },
+                                onDragColState = { s, t -> state.dragCol = s; state.dragColTarget = t },
+                                onCommitCol = { state.commitColumnDrag() },
+                                onCancelCol = { state.dragCol = null; state.dragColTarget = null },
+                                modifier = Modifier.matchParentSize()
+                            )
+                        }
+
+                        // Contorno de selección: una sola región por encima de las
+                        // celdas. Las medidas salen de lo ya medido, así que no hay
+                        // una segunda medición que pueda desincronizarse.
+                        TableSelectionOverlay(
                             metrics = tableMetrics,
-                            focused = state.focusedCellForOutline,
-                            selectedRow = state.selectedRow,
-                            showColMenu = state.showColMenu,
-                            showRowMenu = state.showRowMenu,
-                            onShowColMenuChange = { state.showColMenu = it },
-                            onShowRowMenuChange = { state.showRowMenu = it },
-                            onRowSelect = state::selectRow,
-                            onColumnSelect = { col -> state.selectCell(0, col, true) },
-                            onInsertRowAbove = state::insertRowAbove,
-                            onInsertRowBelow = state::insertRowBelow,
-                            onDeleteRow = state::deleteRow,
-                            canDeleteRow = state.rows.size > 1,
-                            onInsertColumnLeft = state::insertColumnLeft,
-                            onInsertColumnRight = state::insertColumnRight,
-                            onDeleteColumn = state::deleteColumn,
-                            canDeleteColumn = state.columnCount > 1,
-                            onDragRowState = { s, t -> state.dragRow = s; state.dragRowTarget = t },
-                            onCommitRow = { state.commitRowDrag() },
-                            onCancelRow = { state.dragRow = null; state.dragRowTarget = null },
-                            onDragColState = { s, t -> state.dragCol = s; state.dragColTarget = t },
-                            onCommitCol = { state.commitColumnDrag() },
-                            onCancelCol = { state.dragCol = null; state.dragColTarget = null },
+                            state = SelectionState(
+                                focused = state.focusedCellForOutline,
+                                selectedRow = state.selectedRow,
+                                hovered = state.hovered,
+                                active = state.hasFocus,
+                            ),
                             modifier = Modifier.matchParentSize()
                         )
                     }
-
-                    // Contorno de selección: una sola región por encima de las
-                    // celdas. Las medidas salen de lo ya medido, así que no hay
-                    // una segunda medición que pueda desincronizarse.
-                    TableSelectionOverlay(
-                        metrics = tableMetrics,
-                        state = SelectionState(
-                            focused = state.focusedCellForOutline,
-                            selectedRow = state.selectedRow,
-                            hovered = state.hovered,
-                            active = state.hasFocus,
-                        ),
-                        modifier = Modifier.matchParentSize()
+                    TableActionGroup(
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        onOpenMoreMenu = { showMoreMenu = true },
+                        onDragTableStart = onDragTableStart,
+                        onDragTableBy = onDragTableBy,
+                        onDragTableEnd = onDragTableEnd,
+                        onDragTableCancel = onDragTableCancel
                     )
                 }
             }
-
-            Spacer(Modifier.height(TableBottomMargin))
 
             if (showMoreMenu) {
                 TableBlockOptionsSheet(
@@ -842,7 +804,8 @@ private fun TableRow(
     rowHeightPx: Float,
     onRowHeight: (Float) -> Unit,
     focusRequesters: MutableMap<Pair<Int, Int>, FocusRequester>,
-    onMoveFocus: (Int, Int) -> Unit
+    onMoveFocus: (Int, Int) -> Unit,
+    textUndoController: TextFieldUndoController? = null
 ) {
     val isActiveRow = selectedRow == rowIndex
     // Todas las celdas de la fila arrancan con el alto ya medido de esa fila, para que el borde y
@@ -882,6 +845,7 @@ private fun TableRow(
                     onFocusChange = { onCellSelect(col, it) },
                     onMoveFocus = onMoveFocus,
                     focusRequester = focusRequester,
+                    textUndoController = textUndoController,
                     // La barra de ancho es un tirador de columna y vive en la primera fila,
                     // con la opción de cabecera activada o no: si no, no habría forma de
                     // cambiar el ancho con la cabecera apagada.
@@ -1099,15 +1063,28 @@ private fun TableCell(
     onFocusChange: (Boolean) -> Unit,
     onMoveFocus: (Int, Int) -> Unit,
     focusRequester: FocusRequester,
+    textUndoController: TextFieldUndoController? = null,
     resizeBar: (@Composable BoxScope.() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val link = isLink(cell)
-    var text by remember { mutableStateOf(TextFieldValue(cell)) }
+    val textState = rememberTextFieldState(cell)
+    val latestCell by rememberUpdatedState(cell)
     // Recarga externa: se conserva el rango para no teletransportar el cursor
     // al principio ni colapsar la selección.
     LaunchedEffect(cell) {
-        if (text.text != cell) text = TextFieldValue(cell, text.selection.clampedTo(cell.length))
+        if (textState.text.toString() != cell) {
+            val selection = textState.selection.clampedTo(cell.length)
+            textState.edit {
+                replace(0, length, cell)
+                this.selection = selection
+            }
+        }
+    }
+    LaunchedEffect(textState) {
+        snapshotFlow { textState.text.toString() }
+            .drop(1)
+            .collect { if (it != latestCell) onValueChange(it) }
     }
     // La celda solo lleva la línea de la rejilla. El estado activo no la pinta: lo
     // pinta el contorno de la capa superpuesta, y así una fila o columna resaltada se
@@ -1115,7 +1092,7 @@ private fun TableCell(
     var base = modifier
         .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
         .background(
-            if (isHeader) MaterialTheme.colorScheme.primaryContainer.copy(alpha = TableHeaderAlpha)
+            if (isHeader) MaterialTheme.colorScheme.surfaceContainerHigh
             else Color.Transparent
         )
     if (link) {
@@ -1126,15 +1103,19 @@ private fun TableCell(
         contentAlignment = Alignment.CenterStart
     ) {
         BasicTextField(
-            value = text,
+            state = textState,
             cursorBrush = textCursorBrush(),
-            onValueChange = { text = it; onValueChange(it.text) },
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester)
-                .onFocusChanged { state -> onFocusChange(state.isFocused) }
+                .undoRedoKeys(textState)
+                .onFocusChanged { state ->
+                    onFocusChange(state.isFocused)
+                    if (state.isFocused) textUndoController?.attach(textState.undoState)
+                    else textUndoController?.detach(textState.undoState)
+                }
                 .onPreviewKeyEvent { event ->
-                    val dir = cellMoveFor(event, text.selection, text.text.length)
+                    val dir = cellMoveFor(event, textState.selection, textState.text.length)
                         ?: return@onPreviewKeyEvent false
                     onMoveFocus(dir.first, dir.second)
                     true
@@ -1200,11 +1181,12 @@ fun NotionSelectionHandle(
     }
 }
 
-// Barra propia y compacta. Se ubica en una franja propia sobre el Card (ver
-// EditableTableBlock), nunca superpuesta a una celda. La HorizontalFloatingToolbar
-// expresiva imponía 56 dp de alto; aquí tanto el alto como el margen se ajustan al contenido.
+// Grupo inferior conectado (Material3 Expresivo): siempre visible, ocupa todo el ancho y
+// sustituye a la antigua barra flotante sobre la tabla. El tirador va como elemento propio
+// para conservar el arrastre por pulsación larga.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun FloatingToolbar(
+private fun TableActionGroup(
     modifier: Modifier = Modifier,
     onOpenMoreMenu: () -> Unit,
     onDragTableStart: () -> Unit,
@@ -1212,55 +1194,54 @@ private fun FloatingToolbar(
     onDragTableEnd: () -> Unit,
     onDragTableCancel: () -> Unit
 ) {
-    val onSurface = MaterialTheme.colorScheme.onSecondaryContainer
-    Surface(
+    val moreLabel = stringResource(R.string.more)
+    ButtonGroup(
+        overflowIndicator = { menuState ->
+            ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
+        },
         modifier = modifier
-            .height(CompactToolbarHeight)
-            .shadow(4.dp, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(CompactToolbarControlSize)
-                    .pointerInput(Unit) {
-                        detectDragGesturesAfterLongPress(
-                            onDragStart = { onDragTableStart() },
-                            onDrag = { change, dragAmount ->
-                                change.consume()
-                                onDragTableBy(dragAmount.y)
-                            },
-                            onDragEnd = { onDragTableEnd() },
-                            onDragCancel = { onDragTableCancel() }
-                        )
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.DragHandle,
-                    contentDescription = stringResource(R.string.table_move_handle),
+        customItem(
+            buttonGroupContent = {
+                Box(
                     modifier = Modifier
-                        .rotate(90f)
-                        .size(18.dp),
-                    tint = onSurface
-                )
-            }
-            IconButton(
-                onClick = onOpenMoreMenu,
-                modifier = Modifier.size(CompactToolbarControlSize)
-            ) {
+                        .size(48.dp)
+                        .pointerInput(Unit) {
+                            detectDragGesturesAfterLongPress(
+                                onDragStart = { onDragTableStart() },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    onDragTableBy(dragAmount.y)
+                                },
+                                onDragEnd = { onDragTableEnd() },
+                                onDragCancel = { onDragTableCancel() }
+                            )
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.DragHandle,
+                        contentDescription = stringResource(R.string.table_move_handle),
+                        modifier = Modifier
+                            .rotate(90f)
+                            .size(18.dp)
+                    )
+                }
+            },
+            menuContent = {}
+        )
+        clickableItem(
+            onClick = onOpenMoreMenu,
+            label = moreLabel,
+            icon = {
                 Icon(
                     Icons.Default.MoreVert,
-                    contentDescription = stringResource(R.string.more),
-                    tint = onSurface,
+                    contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
-            }
-        }
+            },
+            weight = 1f
+        )
     }
 }
 

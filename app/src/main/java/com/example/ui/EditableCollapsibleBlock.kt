@@ -40,8 +40,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -323,24 +321,5 @@ fun EditableCollapsibleBlock(
                 )
             }
         }
-    }
-}
-
-/**
- * Deshacer y rehacer con teclado físico: el mapeo de teclas de Android no trae estos atajos y el
- * campo con estado no los cablea por sí solo (RF-628).
- */
-private fun Modifier.undoRedoKeys(state: TextFieldState): Modifier = onPreviewKeyEvent { event ->
-    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
-    when (event.key) {
-        Key.Z -> {
-            if (event.isShiftPressed) state.undoState.redo() else state.undoState.undo()
-            true
-        }
-        Key.Y -> {
-            state.undoState.redo()
-            true
-        }
-        else -> false
     }
 }
