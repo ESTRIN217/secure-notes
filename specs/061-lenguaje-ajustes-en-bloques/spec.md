@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmienda 061b verificada
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b y 061c verificadas
 
 ## Contexto y objetivo
 
@@ -71,9 +71,16 @@ otros bloques especiales más adelante.
 - RF-633. EL SISTEMA pinta emojis e iconos de la hoja sobre superficies del tema y con objetivo mínimo de 48 dp.
 - RF-634. EL SISTEMA presenta la subida de imagen y el enlace de la hoja con las filas y el campo del lenguaje de ajustes.
 - RF-635. EL SISTEMA conserva las acciones y estados de la hoja: elegir emoji o icono, subir imagen, aplicar enlace, cancelar, borrar y cerrar.
+
+### Enmienda 061c — bloques expresivos consecutivos como grupo (2026-12-13)
+
+- RF-636. CUANDO dos o más bloques expresivos (página, enlace a página y desplegable) son consecutivos, EL SISTEMA los pinta como un grupo: solo los extremos conservan las esquinas exteriores.
+- RF-637. EL SISTEMA separa los miembros de un grupo con 2 dp, de modo que sus uniones se tocan.
+- RF-638. EL SISTEMA usa 8 dp de margen fuera del grupo en esos tipos de bloque, en vez del margen anterior de 16 dp.
 - RNF-336. Las ediciones que reproduce el contenido enriquecido son una pieza pura del parser, probada en JVM.
 - RNF-337. El cambio es interno: ningún texto, callback ni interacción visible cambia.
 - RNF-338. En la enmienda 061b no hay cadenas ni dependencias nuevas, y las superficies migradas no usan tamaños de fuente ni colores literales.
+- RNF-339. La posición de cada bloque dentro de su grupo es una función pura con test JVM.
 
 ## Casos límite
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
@@ -73,7 +74,8 @@ fun EditableCollapsibleBlock(
     modifier: Modifier = Modifier,
     requestFocus: Boolean = false,
     onFocusRequested: () -> Unit = {},
-    textUndoController: TextFieldUndoController? = null
+    textUndoController: TextFieldUndoController? = null,
+    shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
     var expanded by remember { mutableStateOf(false) }
     val summaryState = rememberTextFieldState(summary, TextRange(summary.length))
@@ -155,7 +157,7 @@ fun EditableCollapsibleBlock(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = groupedCardShape(0, 1),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {

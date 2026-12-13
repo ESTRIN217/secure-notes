@@ -104,3 +104,31 @@ bloqueDesplegable(resumen, contenido, expandido):
 - Sin lógica pura nueva: se reutilizan `groupedCardShape` y las constantes del tema.
 - Invariante de fuentes: las ramas de `PAGE`/`PAGE_LINK` usan `groupedCardShape` y `surfaceContainer`; `PageBlockOptionsSheet` no vuelve a `HorizontalDivider` ni a `13.sp`.
 - `./gradlew :app:compileIndependentDebugKotlin` + revisión visual en dispositivo.
+
+## Enmienda 061c — bloques expresivos consecutivos como grupo (2026-12-13)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` (nuevo) | Tipos expresivos y posición dentro del grupo, puro. | RNF-339 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Calcula los grupos de la lista, los pasa a `BlockRow`, ajusta márgenes (2 dp dentro, 8 dp fuera) y reparte la forma a página, enlace y desplegable. | RF-636, RF-637, RF-638 |
+| `app/src/main/java/com/example/ui/EditableCollapsibleBlock.kt` | Recibe `shape` en vez de fijar `groupedCardShape(0, 1)`. | RF-636 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` (nuevo) | Casos de la agrupación pura. | RNF-339 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de la enmienda. | RNF-339 |
+
+### Funciones puras
+
+`blockGroupPositions(types: List<BlockType>): List<BlockGroupPosition?>`: recorre las rachas de tipos expresivos y devuelve, por índice, `(posición, tamaño)`; `null` si la racha es de uno. `BlockGroupPosition` expone `isFirst`/`isLast`.
+
+### Decisiones
+
+- **D13. Los tres tipos se agrupan mezclados.** Decidido por el usuario; alternativa descartada: exigir el mismo tipo.
+- **D14. 2 dp dentro del grupo y 8 dp fuera.** La separación interna deja las uniones de 6 dp tocándose; el exterior baja de 16 a 8.
+- **D15. La posición se calcula una vez por lista con `remember(blocks)`.** Alternativa descartada: recalcularla en cada fila (O(n²) por pulsación).
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: vacío, sin expresivos, uno solo, racha de tres mezclados, grupos separados por otro tipo, racha de dos al final.
+- Invariante: `BlockRow` usa `blockGroupPositions`, y `PageBlockRow` y `EditableCollapsibleBlock` reciben `shape`.
+- `:app:compileIndependentDebugKotlin` + revisión visual.

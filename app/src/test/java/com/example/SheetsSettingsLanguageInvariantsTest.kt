@@ -83,6 +83,19 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(upload.contains("groupedCardShape"), "la subida de icono no usa la forma agrupada")
     }
 
+    @Test
+    fun `consecutive expressive blocks share a group shape`() {
+        val editor = functionBody(blockEditorPath, "fun BlockEditor(")
+        assertTrue(editor.contains("blockGroupPositions("), "el editor no calcula los grupos")
+        assertTrue(editor.contains("groupPosition = groupPositions[index]"), "la fila no recibe su posición")
+        val blockRow = functionBody(blockEditorPath, "private fun BlockRow(")
+        assertTrue(blockRow.contains("groupPosition.isFirst"), "la fila no ajusta el margen dentro del grupo")
+        val pageRow = functionBody(blockEditorPath, "private fun PageBlockRow(")
+        assertTrue(pageRow.contains("shape: RoundedCornerShape"), "la fila de página no recibe la forma")
+        val collapsible = functionBody(collapsibleBlockPath, "fun EditableCollapsibleBlock(")
+        assertTrue(collapsible.contains("shape: RoundedCornerShape"), "el desplegable no recibe la forma")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -95,6 +108,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val editTagPath = "src/main/java/com/example/ui/EditTagDialog.kt"
         const val blockEditorPath = "src/main/java/com/example/ui/BlockEditor.kt"
         const val pageBlockSheetPath = "src/main/java/com/example/ui/PageBlockSheet.kt"
+        const val collapsibleBlockPath = "src/main/java/com/example/ui/EditableCollapsibleBlock.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

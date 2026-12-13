@@ -45,3 +45,15 @@ marca aquí.
 - [x] **T10. (Enmienda 061b) Invariante y verificación.** RNF-338
   - `SheetsSettingsLanguageInvariantsTest` cubre las ramas de página y la hoja.
   - Hecho cuando: `:app:compileIndependentDebugKotlin` y las pruebas dirigidas quedan en verde.
+
+- [x] **T11. (Enmienda 061c) Agrupación pura de bloques.** RNF-339
+  - `BlockGrouping.kt` + `BlockGroupingTest`.
+  - Hecho cuando: los casos de racha, separación y grupo de uno están en verde.
+
+- [x] **T12. (Enmienda 061c) Esquinas y márgenes del grupo.** RF-636, RF-637, RF-638
+  - `BlockEditor` reparte la forma y ajusta 2 dp dentro / 8 dp fuera; el desplegable recibe `shape`.
+  - Hecho cuando: compila y tres bloques seguidos se ven como un solo grupo.
+
+- [x] **T13. (Enmienda 061c) Invariante y verificación.** RNF-339
+  - Invariante de fuentes y compilación del flavor independent.
+  - Hecho cuando: las pruebas dirigidas y `:app:compileIndependentDebugKotlin` quedan en verde.

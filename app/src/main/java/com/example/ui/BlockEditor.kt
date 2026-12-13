@@ -118,6 +118,7 @@ fun BlockEditor(
                 .verticalScroll(scrollState),
         ) {
             var numberedCounter = 0
+            val groupPositions = remember(blocks) { blockGroupPositions(blocks.map { it.type }) }
             blocks.forEachIndexed { index, block ->
                 numberedCounter = if (block.type == BlockType.NUMBERED_LIST) numberedCounter + 1 else 0
                 val isDragging = dragState.value?.draggedIndex == index
@@ -258,6 +259,7 @@ fun BlockEditor(
                         onUrlClicked = onUrlClicked,
                         onEquationClicked = onEquationClicked,
                         activeBlockIndex = activeBlockIndex,
+                        groupPosition = groupPositions[index],
                         textUndoController = textUndoController,
                         requestFocus = index == pendingFocusBlockIndex || index == tapFocusIndex,
                         initialSelection = if (index == tapFocusIndex) tapFocusOffset else null,
@@ -458,9 +460,17 @@ private fun BlockRow(
     onDragHandleEnd: () -> Unit = {},
     onDragHandleCancel: () -> Unit = {},
     textUndoController: TextFieldUndoController? = null,
+    groupPosition: BlockGroupPosition? = null,
     modifier: Modifier = Modifier
 ) {
-    val (topMargin, bottomMargin) = block.type.blockVerticalMargins()
+    val (baseTop, baseBottom) = block.type.blockVerticalMargins()
+    val isExpressive = block.type.isExpressiveSurface()
+    val edgeTop = if (isExpressive) 8.dp else baseTop
+    val edgeBottom = if (isExpressive) 8.dp else baseBottom
+    val topMargin = if (groupPosition != null && !groupPosition.isFirst) 2.dp else edgeTop
+    val bottomMargin = if (groupPosition != null && !groupPosition.isLast) 2.dp else edgeBottom
+    val groupShape = groupPosition?.let { groupedCardShape(it.index, it.count) }
+        ?: groupedCardShape(0, 1)
     val indentLevel = (block.meta["indentLevel"]?.toIntOrNull() ?: 0).coerceAtLeast(0)
 
     Row(
@@ -623,7 +633,8 @@ private fun BlockRow(
                     modifier = Modifier.weight(1f),
                     requestFocus = requestFocus,
                     onFocusRequested = onFocusRequested,
-                    textUndoController = textUndoController
+                    textUndoController = textUndoController,
+                    shape = groupShape
                 )
             }
             BlockType.PAGE -> {
@@ -634,6 +645,7 @@ private fun BlockRow(
                 PageBlockRow(
                     title = pageTitle,
                     onTitleClick = { if (linkedNoteId != null) onNavigateToNote(linkedNoteId) },
+                    shape = groupShape,
                     modifier = Modifier.weight(1f),
                     leading = {
                         IconButton(
@@ -684,6 +696,7 @@ private fun BlockRow(
                         if (linkedNoteId != null) onNavigateToNote(linkedNoteId) else onEditPageLink(index)
                     },
                     muted = linkedNoteId == null,
+                    shape = groupShape,
                     modifier = Modifier.weight(1f),
                     leading = {
                         Box(modifier = Modifier.padding(start = 18.dp)) {
@@ -967,11 +980,12 @@ private fun PageBlockRow(
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     muted: Boolean = false,
+    shape: RoundedCornerShape = groupedCardShape(0, 1),
     trailing: @Composable () -> Unit = {}
 ) {
     Surface(
         modifier = modifier,
-        shape = groupedCardShape(0, 1),
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Row(
