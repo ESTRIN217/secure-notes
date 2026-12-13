@@ -21,6 +21,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.estrin217.markdown.MarkdownEngine
 import com.estrin217.markdown.MarkdownText
+import com.example.ui.markdown.MarkdownTypeface
+import com.example.ui.markdown.markdownBodyStyle
 import com.example.ui.markdown.markdownColors
 import com.example.R
 import androidx.compose.material3.TopAppBar
@@ -181,7 +183,8 @@ private fun LegalSection(
                 MarkdownText(
                     markdown = content,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textStyle = MaterialTheme.typography.bodyMedium,
+                    textStyle = markdownBodyStyle(),
+                    typeface = MarkdownTypeface,
                     modifier = Modifier.padding(top = 16.dp, start = 4.dp, end = 4.dp)
                 )
             }

@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.estrin217.markdown.MarkdownText
 import com.example.R
 import com.example.data.updates.GithubRelease
+import com.example.ui.markdown.MarkdownTypeface
+import com.example.ui.markdown.markdownBodyStyle
 
 /**
  * Spec 049, RF-400. Notas de una release en hoja modal. El motor Markdown se provee una sola vez en
@@ -66,7 +68,8 @@ fun ReleaseNotesSheet(
                 MarkdownText(
                     markdown = release.body,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textStyle = MaterialTheme.typography.bodyMedium
+                    textStyle = markdownBodyStyle(),
+                    typeface = MarkdownTypeface
                 )
             }
         }

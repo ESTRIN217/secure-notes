@@ -3,6 +3,7 @@ package com.estrin217.markdown
 import android.text.Layout
 import android.text.Spanned
 import android.text.style.URLSpan
+import android.graphics.Typeface
 import android.util.Log
 import android.util.TypedValue
 import android.view.MotionEvent
@@ -32,6 +33,8 @@ import io.noties.markwon.Markwon
  *   [ChatMarkdownSource] y solo la necesita el chat; pasársela a las notas de una release **haría daño**, porque
  *   en GitHub el HTML crudo es legítimo y la adaptación retira etiquetas que ahí sí significan algo (caso límite
  *   2 de la spec 018).
+ * - **La familia tipográfica es opcional.** Si quien llama pasa una, el motor la usa; si no,
+ *   conserva la que la vista heredó del tema.
  * - **El color lo pasa quien llama**, no se lee del tema: cambia por superficie y, en el chat, por rol.
  * - **[textStyle] es opcional y `null` significa «no toques el estilo de la vista».** No es pereza: el chat
  *   **no** lo pasa, y así sigue viéndose exactamente igual que antes de la 018. Si fuera obligatorio, el chat
@@ -63,7 +66,8 @@ fun MarkdownText(
     markdown: String,
     modifier: Modifier = Modifier,
     color: Color,
-    textStyle: TextStyle? = null
+    textStyle: TextStyle? = null,
+    typeface: Typeface? = null
 ) {
     val motor: Markwon = MarkdownEngine.LocalMarkdownEngine.current
     val densidad = LocalDensity.current
@@ -74,7 +78,7 @@ fun MarkdownText(
         update = { vista ->
             // **El orden importa.** Primero el estilo y después el color: al revés, `setMarkdown` pondría el
             // color del tema por encima del que se acaba de elegir.
-            textStyle?.let { aplicarEstilo(vista, it, densidad) }
+            textStyle?.let { aplicarEstilo(vista, it, typeface, densidad) }
             vista.setTextColor(color.toArgb())
             motor.setMarkdown(vista, markdown)
         }
@@ -165,11 +169,12 @@ private fun abrir(destino: String, vista: TextView): Boolean {
  *
  * ## Lo que no, y por qué
  *
- * - **`fontFamily` no se pasa.** No es que se haya olvidado: Compose **no** tiene API pública para traducir un
- *   `FontFamily` a un `Typeface` de Android —el `fontFamilyName` que lo haría es interno— y las tres superficies
- *   de Ajustes usan la tipografía de Material, cuyo `fontFamily` es `FontFamily.Default`, que **ya es** el tipo
- *   de letra por defecto de Android. Mapearlo por nombre sería una traducción a medias que hoy no cambia nada y
- *   que un día daría un `Typeface` equivocado en silencio.
+ * - **`fontFamily` no se lee del estilo, pero la familia no se pierde.** Compose **no** tiene API pública
+ *   para traducir un `FontFamily` a un `Typeface` de Android —el `fontFamilyName` que lo haría es interno—,
+ *   así que el motor no puede pedir una familia concreta desde el `TextStyle`. Lo que sí hace es usar la
+ *   familia que quien llama le pasa por parámetro o, si no hay, la que la vista ya heredó del tema, y
+ *   aplicarle solo el grosor; mapear la familia por nombre sería una traducción a medias que un día daría
+ *   un `Typeface` equivocado en silencio.
  * - **El alineado no se pasa.** Las tres superficies son de texto a la izquierda, y aplicarlo a medias sería peor
  *   que no aplicarlo.
  *
@@ -182,15 +187,13 @@ private fun abrir(destino: String, vista: TextView): Boolean {
  * Cada conversión va detrás de su `isSpecified`: un `TextUnit` sin especificar **lanza** al convertirlo a
  * píxeles, y un `TextStyle` parcial —sin tamaño, o sin altura de línea— es lo normal.
  */
-private fun aplicarEstilo(vista: TextView, estilo: TextStyle, densidad: Density) = with(densidad) {
+private fun aplicarEstilo(vista: TextView, estilo: TextStyle, familia: Typeface?, densidad: Density) = with(densidad) {
     // El tamaño va primero: es lo que produce la fuente contra la que se mide el alto natural de más abajo.
     if (estilo.fontSize.isSpecified) {
         vista.setTextSize(TypedValue.COMPLEX_UNIT_PX, estilo.fontSize.toPx())
     }
 
-    if (estilo.fontWeight != null) {
-        vista.typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, estiloDeGrueso(estilo.fontWeight))
-    }
+    aplicaGrosor(vista, estilo.fontWeight, familia)
 
     if (estilo.letterSpacing.isSpecified) vista.letterSpacing = estilo.letterSpacing.value
 
@@ -202,12 +205,24 @@ private fun aplicarEstilo(vista: TextView, estilo: TextStyle, densidad: Density)
 }
 
 /**
+ * Aplica el grosor pedido sobre la familia compartida, o sobre la que ya tiene la vista si no
+ * se comparte ninguna. Sin grosor, una familia compartida se aplica tal cual.
+ */
+private fun aplicaGrosor(vista: TextView, grosor: FontWeight?, familia: Typeface?) {
+    val base = familia ?: vista.typeface
+    when {
+        grosor != null -> vista.typeface = Typeface.create(base, estiloDeGrueso(grosor))
+        familia != null -> vista.typeface = familia
+    }
+}
+
+/**
  * El `int` de grosor que entiende `Typeface`.
  *
  * Solo hay dos: normal y negrita. `Typeface` no sabe de 600, así que se decide por el lado en el que está: 600 y
  * más es negrita, menos es normal.
  */
 private fun estiloDeGrueso(grosor: FontWeight?): Int =
-    if (grosor != null && grosor.weight >= 600) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+    if (grosor != null && grosor.weight >= 600) Typeface.BOLD else Typeface.NORMAL
 
 private const val TAG = "MarkdownText"

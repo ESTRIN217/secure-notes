@@ -51,6 +51,8 @@ import com.example.data.updates.UpdateAction
 import com.example.data.updates.UpdateStatus
 import com.example.data.updates.updateActionOf
 import com.example.data.updates.updateStatusOf
+import com.example.ui.markdown.MarkdownTypeface
+import com.example.ui.markdown.markdownBodyStyle
 import com.example.ui.markdown.markdownColors
 import com.example.ui.viewmodel.UpdateDownloadState
 import com.example.ui.viewmodel.UpdaterViewModel
@@ -269,7 +271,8 @@ private fun UpdateInfoContent(
                             MarkdownText(
                                 markdown = uiState.latestChangelog.orEmpty(),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                textStyle = MaterialTheme.typography.bodyMedium
+                                textStyle = markdownBodyStyle(),
+                                typeface = MarkdownTypeface
                             )
                         }
                     }
