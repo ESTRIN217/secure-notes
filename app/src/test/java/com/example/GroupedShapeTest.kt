@@ -3,8 +3,11 @@ package com.example
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.example.ui.gridCardShape
+import com.example.ui.settings.badgeShape
+import com.example.ui.settings.controlShape
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.settings.groupedRowShape
+import com.example.ui.settings.panelShape
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -13,6 +16,13 @@ import org.junit.jupiter.api.Test
  * que ninguna prueba de comportamiento puede ver.
  */
 class GroupedShapeTest {
+
+    @Test
+    fun `the shape scale has one value per role`() {
+        assertEquals(RoundedCornerShape(28.dp), panelShape)
+        assertEquals(RoundedCornerShape(10.dp), badgeShape)
+        assertEquals(RoundedCornerShape(14.dp), controlShape)
+    }
 
     @Test
     fun `a single card is fully rounded in both directions`() {

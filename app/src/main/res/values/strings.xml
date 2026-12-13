@@ -1231,6 +1231,10 @@
     <string name="ai_ondevice_delete_failed">The model file could not be deleted</string>
     <string name="settings_search_placeholder">Search settings</string>
     <string name="settings_search_empty">No settings found</string>
+    <string name="settings_search_categories">Categories found</string>
+    <string name="settings_search_options">Options found</string>
+    <string name="settings_search_clear">Clear search</string>
+    <string name="settings_empty_category">No settings in this category</string>
     <string name="settings_group_general">General</string>
     <string name="settings_appearance_desc">Theme, dark mode and look</string>
     <string name="settings_language_desc">Interface language</string>

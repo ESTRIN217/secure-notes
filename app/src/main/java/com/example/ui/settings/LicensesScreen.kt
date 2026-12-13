@@ -7,7 +7,7 @@ import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -58,7 +58,7 @@ fun LicensesScreen(
                 SettingsActionRow(
                     title = stringResource(R.string.licenses_app_license),
                     subtitle = stringResource(R.string.license_mit_estrin),
-                    trailingIcon = Icons.Default.ChevronRight,
+                    trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     shape = groupedCardShape(0, 1),
                     onClick = { openUrl("https://github.com/ESTRIN217/secure-notes/blob/master/LICENSE") }
                 )
@@ -77,7 +77,7 @@ fun LicensesScreen(
                         SettingsActionRow(
                             title = lib.name,
                             subtitle = subtitle,
-                            trailingIcon = Icons.Default.ChevronRight,
+                            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             shape = groupedCardShape(index, ossLibraries.size),
                             onClick = { openUrl(lib.url) }
                         )

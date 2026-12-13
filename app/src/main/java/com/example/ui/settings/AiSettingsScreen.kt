@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -88,7 +89,7 @@ fun AiSettingsScreen(aiViewModel: AiViewModel, hideModelsList: Boolean = false) 
                         title = stringResource(R.string.ai_backend),
                         subtitle = backendLabel(aiBackend),
                         icon = Icons.Default.Settings,
-                        trailingIcon = Icons.Default.ChevronRight,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         onClick = { showAiBackendSheet = true },
                         shape = groupedCardShape(0, 1)
                     )
@@ -690,7 +691,7 @@ private fun ModelSourceRow(model: OnDeviceModel) {
     val context = LocalContext.current
     Surface(
         onClick = { openExternalUrl(context, model.sourcePageUrl) },
-        shape = RoundedCornerShape(14.dp),
+        shape = controlShape,
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.fillMaxWidth()
     ) {

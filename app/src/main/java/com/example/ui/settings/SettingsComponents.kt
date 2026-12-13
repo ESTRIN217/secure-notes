@@ -1,7 +1,12 @@
 @file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,16 +16,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
@@ -31,20 +39,25 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.R
 
 /** Radio de una esquina exterior de un grupo (spec 048). */
@@ -52,6 +65,15 @@ internal val groupedOuterRadius = 22.dp
 
 /** Radio de la unión entre dos tarjetas del mismo grupo (spec 048). */
 internal val groupedInnerRadius = 6.dp
+
+/** Forma de panel: contenedor grande, como el panel de detalle o una tarjeta héroe (spec 058). */
+internal val panelShape = RoundedCornerShape(28.dp)
+
+/** Forma de insignia o chip compacto de valor (spec 058). */
+internal val badgeShape = RoundedCornerShape(10.dp)
+
+/** Forma de control anidado dentro de una tarjeta agrupada (spec 058). */
+internal val controlShape = RoundedCornerShape(14.dp)
 
 /**
  * Forma de tarjeta agrupada para listas M3 Expressive.
@@ -92,7 +114,7 @@ fun SettingsBadge(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = RoundedCornerShape(10.dp),
+        shape = badgeShape,
         modifier = modifier
     ) {
         Text(
@@ -113,10 +135,8 @@ fun SettingsSectionHeader(
 ) {
     Text(
         text = title,
+        style = MaterialTheme.typography.labelLargeEmphasized,
         color = MaterialTheme.colorScheme.primary,
-        fontSize = 13.5.sp,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 0.2.sp,
         modifier = modifier.padding(start = 12.dp, top = 16.dp, bottom = 8.dp)
     )
 }
@@ -127,12 +147,13 @@ fun SettingsSearchBar(
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val hint = stringResource(R.string.settings_search_placeholder)
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .heightIn(min = 52.dp)
     ) {
         Row(
             modifier = Modifier
@@ -142,7 +163,7 @@ fun SettingsSearchBar(
         ) {
             Icon(
                 imageVector = Icons.Default.Search,
-                contentDescription = stringResource(R.string.settings_search_placeholder),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
             )
@@ -153,28 +174,27 @@ fun SettingsSearchBar(
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = stringResource(R.string.settings_search_placeholder),
+                        text = hint,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 15.5.sp
+                        modifier = Modifier.clearAndSetSemantics {}
                     )
                 }
                 BasicTextField(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
-                    textStyle = TextStyle(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 15.5.sp
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurface
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = hint }
                 )
             }
             if (query.isNotEmpty()) {
-                IconButton(
-                    onClick = { onQueryChange("") },
-                    modifier = Modifier.size(36.dp)
-                ) {
+                IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Default.Close,
                         contentDescription = stringResource(R.string.clear_search),
@@ -196,26 +216,22 @@ fun SettingsCategoryCardRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val selected = isTwoPane && isSelected
     val containerColor by animateColorAsState(
-        targetValue = if (isTwoPane && isSelected) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            MaterialTheme.colorScheme.surfaceContainer
         },
         label = "categoryRowContainer"
     )
-    val titleColor = if (isTwoPane && isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+    val titleColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val subtitleColor = if (isTwoPane && isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val iconColor = if (isTwoPane && isSelected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+    val subtitleColor = if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
@@ -224,50 +240,95 @@ fun SettingsCategoryCardRow(
         onClick = onClick,
         shape = shape,
         color = containerColor,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { this.selected = isSelected }
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = categoryIcon(info.destination),
-                contentDescription = null,
-                tint = iconColor,
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(info.labelRes),
-                    color = titleColor,
-                    fontSize = 15.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        Box {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CategoryIcon(
+                    icon = categoryIcon(info.destination),
+                    selected = selected
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = stringResource(info.summaryRes),
-                    color = subtitleColor,
-                    fontSize = 12.5.sp,
-                    lineHeight = 16.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(info.labelRes),
+                        style = if (selected) MaterialTheme.typography.titleMediumEmphasized
+                                else MaterialTheme.typography.titleMedium,
+                        color = titleColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(info.summaryRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = subtitleColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (!isTwoPane) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
-            if (!isTwoPane) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp)
+            AnimatedVisibility(
+                visible = selected,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 6.dp),
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun CategoryIcon(icon: ImageVector, selected: Boolean) {
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer
+                      else Color.Transparent,
+        label = "categoryIconContainer"
+    )
+    val tint by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                      else MaterialTheme.colorScheme.onSurfaceVariant,
+        label = "categoryIconTint"
+    )
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(containerColor),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
 
@@ -301,33 +362,21 @@ fun SettingsSearchOptionRow(
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = title,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-            ) {
-                Text(
-                    text = categoryName,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                )
-            }
+            SettingsBadge(text = categoryName)
         }
     }
 }
 
 @Composable
 fun SettingsEmptySearchState(
-    query: String,
+    onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -345,9 +394,13 @@ fun SettingsEmptySearchState(
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.settings_search_empty),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 14.sp
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        TextButton(onClick = onClear) {
+            Text(text = stringResource(R.string.settings_search_clear))
+        }
     }
 }
 
@@ -360,10 +413,8 @@ private fun SettingsRowLabels(
     Column(modifier) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            ),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -371,7 +422,7 @@ private fun SettingsRowLabels(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -396,11 +447,17 @@ fun SettingsSwitchRow(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        onClick = { onCheckedChange(!checked) },
-        enabled = enabled,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange
+            )
     ) {
         Row(
             modifier = Modifier
@@ -429,7 +486,7 @@ fun SettingsSwitchRow(
             Spacer(modifier = Modifier.width(14.dp))
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = null,
                 enabled = enabled,
                 thumbContent = if (checked) {
                     {
@@ -509,6 +566,82 @@ private fun SettingsRowTrailing(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
+    }
+}
+
+/**
+ * Fila de selección exclusiva (spec 058, RF-577 y RF-579): una sola implementación para tema,
+ * idioma y backend. Se anuncia como opción de radio con su estado de selección.
+ */
+@Composable
+fun SettingsSelectionRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    shape: RoundedCornerShape = groupedCardShape(0, 1),
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                         else MaterialTheme.colorScheme.surfaceContainer
+    val contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                       else MaterialTheme.colorScheme.onSurface
+    val supportingColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                          else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Surface(
+        shape = shape,
+        color = containerColor,
+        modifier = modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when {
+                leading != null -> leading()
+                icon != null -> Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = supportingColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            if (leading != null || icon != null) Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = if (selected) MaterialTheme.typography.titleMediumEmphasized
+                            else MaterialTheme.typography.titleMedium,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = supportingColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (selected) {
+                Spacer(modifier = Modifier.width(12.dp))
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = contentColor
+                )
+            }
+        }
     }
 }
 

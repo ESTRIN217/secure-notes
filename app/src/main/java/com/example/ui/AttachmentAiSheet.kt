@@ -8,7 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.Note
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -102,7 +102,7 @@ private fun NoteTile(
         title = stringResource(R.string.attach_note),
         subtitle = stringResource(R.string.attach_note_subtitle),
         icon = Icons.AutoMirrored.Filled.Note,
-        trailingIcon = Icons.Default.ChevronRight,
+        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         shape = shape,
         onClick = {
             when (attachmentSourceFor(ATTACHMENT_NOTE_ID)) {
@@ -129,7 +129,7 @@ private fun FileTile(
         title = stringResource(R.string.attach_file),
         subtitle = stringResource(R.string.attach_file_subtitle),
         icon = Icons.AutoMirrored.Filled.InsertDriveFile,
-        trailingIcon = Icons.Default.ChevronRight,
+        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         shape = shape,
         onClick = {
             when (attachmentSourceFor(ATTACHMENT_FILE_ID)) {
@@ -155,7 +155,7 @@ private fun SystemMessageTile(
         title = stringResource(R.string.attach_system_message),
         subtitle = stringResource(R.string.attach_system_message_subtitle),
         icon = Icons.Default.EditNote,
-        trailingIcon = Icons.Default.ChevronRight,
+        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         shape = shape,
         onClick = {
             onDismiss()
@@ -175,7 +175,7 @@ private fun ToolsTile(
         title = stringResource(R.string.attach_tools),
         subtitle = stringResource(R.string.attach_tools_subtitle),
         icon = Icons.Default.Build,
-        trailingIcon = Icons.Default.ChevronRight,
+        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         shape = shape,
         onClick = {
             onDismiss()

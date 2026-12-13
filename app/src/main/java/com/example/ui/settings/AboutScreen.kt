@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
@@ -136,7 +136,7 @@ fun AboutScreen(
                         title = stringResource(R.string.about_terms),
                         subtitle = stringResource(R.string.about_terms_desc),
                         icon = Icons.Outlined.Description,
-                        trailingIcon = Icons.Default.ChevronRight,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         shape = groupedCardShape(0, 4),
                         onClick = onNavigateToLegalInfo
                     )
@@ -144,7 +144,7 @@ fun AboutScreen(
                         title = stringResource(R.string.about_licenses),
                         subtitle = stringResource(R.string.about_licenses_desc),
                         icon = Icons.Default.Code,
-                        trailingIcon = Icons.Default.ChevronRight,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         shape = groupedCardShape(1, 4),
                         onClick = onNavigateToLicenses
                     )
@@ -152,7 +152,7 @@ fun AboutScreen(
                         title = stringResource(R.string.about_view_repo),
                         subtitle = stringResource(R.string.about_repo_subtitle),
                         icon = Icons.Default.Code,
-                        trailingIcon = Icons.Default.ChevronRight,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         shape = groupedCardShape(2, 4),
                         onClick = { openUrl("https://github.com/ESTRIN217/secure-notes") }
                     )
@@ -160,7 +160,7 @@ fun AboutScreen(
                         title = stringResource(R.string.about_license),
                         subtitle = stringResource(R.string.about_license_desc),
                         icon = Icons.Outlined.Description,
-                        trailingIcon = Icons.Default.ChevronRight,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         shape = groupedCardShape(3, 4),
                         onClick = { openUrl("https://github.com/ESTRIN217/secure-notes/blob/master/LICENSE") }
                     )
@@ -197,14 +197,14 @@ private fun HeaderCard(
             .fillMaxWidth()
             .let {
                 if (onClick != null) {
-                    it.clip(RoundedCornerShape(28.dp)).clickable(role = Role.Button, onClick = onClick)
+                    it.clip(panelShape).clickable(role = Role.Button, onClick = onClick)
                 } else {
                     it
                 }
             },
-        shape = RoundedCornerShape(28.dp),
+        shape = panelShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
         Row(

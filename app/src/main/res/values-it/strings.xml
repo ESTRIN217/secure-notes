@@ -1131,6 +1131,10 @@ Cosa vuoi fare?</string>
     <string name="ai_ondevice_delete_failed">Impossibile eliminare il file del modello</string>
     <string name="settings_search_placeholder">Cerca nelle impostazioni</string>
     <string name="settings_search_empty">Nessuna impostazione trovata</string>
+    <string name="settings_search_categories">Categorie trovate</string>
+    <string name="settings_search_options">Opzioni trovate</string>
+    <string name="settings_search_clear">Cancella ricerca</string>
+    <string name="settings_empty_category">Nessuna impostazione in questa categoria</string>
     <string name="settings_group_general">Generale</string>
     <string name="settings_appearance_desc">Tema, modalità scura e aspetto</string>
     <string name="settings_language_desc">Lingua dell\'interfaccia</string>

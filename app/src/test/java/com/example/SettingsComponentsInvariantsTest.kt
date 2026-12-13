@@ -53,6 +53,86 @@ class SettingsComponentsInvariantsTest {
         assertTrue(info.contains("groupedRowShape"), "la fila tamaño/fecha no usa la forma horizontal")
     }
 
+    @Test
+    fun `settings screens keep the typographic scale`() {
+        for (file in languageFiles) {
+            assertFalse(
+                Regex("fontSize\\s*=").containsMatchIn(sinComentariosNiTextos(file)),
+                "$file fija un tamaño de fuente a mano"
+            )
+        }
+    }
+
+    @Test
+    fun `settings screens keep theme colors`() {
+        for (file in languageFiles) {
+            assertFalse(
+                sinComentariosNiTextos(file).contains("Color(0x"),
+                "$file usa un color literal"
+            )
+        }
+    }
+
+    @Test
+    fun `settings screens use the mirrored forward icon`() {
+        for (file in languageFiles) {
+            assertFalse(
+                sinComentariosNiTextos(file).contains("Icons.Default.ChevronRight"),
+                "$file usa el chevron no espejado"
+            )
+        }
+    }
+
+    @Test
+    fun `the switch row is a single accessible control`() {
+        val source = sinComentariosNiTextos("src/main/java/com/example/ui/settings/SettingsComponents.kt")
+        val body = source.substringAfter("fun SettingsSwitchRow(").substringBefore("fun SettingsActionRow(")
+        assertTrue(body.contains("toggleable("), "la fila no es el objetivo de pulsación")
+        assertTrue(body.contains("role = Role.Switch"), "la fila no se anuncia como interruptor")
+        assertTrue(body.contains("onCheckedChange = null"), "el interruptor conserva su propio callback")
+    }
+
+    @Test
+    fun `exclusive options use the shared selection row`() {
+        for (file in listOf(
+            "src/main/java/com/example/ui/settings/LanguageOptions.kt",
+            "src/main/java/com/example/ui/settings/SettingsScreen.kt"
+        )) {
+            assertTrue(
+                sinComentariosNiTextos(file).contains("SettingsSelectionRow("),
+                "$file no usa la fila de selección compartida"
+            )
+        }
+    }
+
+    @Test
+    fun `settings use the window size classes`() {
+        val source = sinComentariosNiTextos("src/main/java/com/example/ui/settings/SettingsApp.kt")
+        assertFalse(source.contains("maxWidth >="), "el hub volvió a comparar el ancho a mano")
+        assertFalse(source.contains("600.dp"), "el hub volvió al umbral de 600 dp")
+        assertTrue(source.contains("settingsLayoutFor("), "el hub no usa la clase de tamaño")
+        assertTrue(source.contains("LargeTopAppBar("), "el hub perdió el título grande")
+    }
+
+    @Test
+    fun `settings use expressive components`() {
+        assertTrue(
+            sinComentariosNiTextos("src/main/java/com/example/ui/settings/BackupRestoreScreen.kt")
+                .contains("ButtonGroup("),
+            "la copia volvió a botones sueltos"
+        )
+        assertTrue(
+            sinComentariosNiTextos("src/full/java/com/example/ui/settings/DriveCloudSection.kt")
+                .contains("LinearWavyProgressIndicator("),
+            "la sincronización perdió el progreso ondulado"
+        )
+        assertTrue(
+            sinComentariosNiTextos("src/main/java/com/example/ui/settings/SettingsComponents.kt")
+                .contains("Emphasized"),
+            "los estilos de énfasis desaparecieron"
+        )
+    }
+
     private companion object {
         const val widgetsPath = "src/main/java/com/example/ui/settings/SettingsWidgets.kt"
         val filesWithoutRows = setOf(
@@ -74,6 +154,20 @@ class SettingsComponentsInvariantsTest {
                 "AttachmentAiSheet.kt", "MoreFormattingSheet.kt", "MoreOptionsDialog.kt",
                 "NoteEditorScreen.kt", "ShareFormatSheet.kt", "ManageTagsDialog.kt",
                 "TagDialogParts.kt"
+            ).map { "src/main/java/com/example/ui/$it" } +
+            listOf("src/full/java/com/example/ui/settings/DriveCloudSection.kt")
+
+        /** Superficies que hablan el lenguaje de ajustes; el editor de notas queda fuera. */
+        val languageFiles = listOf(
+            "SettingsApp.kt", "SettingsCategoryDetail.kt", "SettingsScreen.kt",
+            "PrivacySettingsScreen.kt", "BackupRestoreScreen.kt", "StorageManagerScreen.kt",
+            "AiSettingsScreen.kt", "AboutScreen.kt", "LicensesScreen.kt",
+            "ChangelogSheet.kt", "UpdateInfoScreen.kt", "UpdateOverviewScreen.kt",
+            "LanguageOptions.kt", "ThemePickerDialog.kt"
+        ).map { "src/main/java/com/example/ui/settings/$it" } +
+            listOf(
+                "AttachmentAiSheet.kt", "MoreFormattingSheet.kt", "MoreOptionsDialog.kt",
+                "ShareFormatSheet.kt", "ManageTagsDialog.kt", "TagDialogParts.kt"
             ).map { "src/main/java/com/example/ui/$it" } +
             listOf("src/full/java/com/example/ui/settings/DriveCloudSection.kt")
 

@@ -1,16 +1,18 @@
 package com.example.ui.settings
 
+import android.animation.ValueAnimator
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
@@ -60,15 +62,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.window.core.layout.WindowSizeClass
 import com.example.R
 import com.example.data.security.CipherService
 import com.example.ui.launchCodeEditor
@@ -123,12 +129,21 @@ fun SettingsApp(
         }
     }
 
-    BoxWithConstraints(
+    val windowInfo = LocalWindowInfo.current
+    val windowWidth = with(LocalDensity.current) { windowInfo.containerSize.width.toDp() }
+    val settingsWidth = when {
+        windowWidth >= WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND.dp -> SettingsWidth.EXPANDED
+        windowWidth >= WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND.dp -> SettingsWidth.MEDIUM
+        else -> SettingsWidth.COMPACT
+    }
+    val isTwoPane = settingsLayoutFor(settingsWidth) == SettingsLayoutMode.LIST_DETAIL
+
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center
     ) {
-        val isTwoPane = maxWidth >= 600.dp
 
         if (isTwoPane) {
             BackHandler {
@@ -143,6 +158,7 @@ fun SettingsApp(
 
             TwoPaneSettingsLayout(
                 selectedDestination = selectedDestination,
+                contentMaxWidthDp = settingsContentMaxWidthDp(settingsWidth),
                 searchQuery = searchQuery,
                 onSearchQueryChange = { searchQuery = it },
                 onSelect = { destination ->
@@ -224,6 +240,7 @@ fun SettingsApp(
 @Composable
 private fun TwoPaneSettingsLayout(
     selectedDestination: SettingsDestination,
+    contentMaxWidthDp: Int,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     onSelect: (SettingsDestination) -> Unit,
@@ -236,10 +253,16 @@ private fun TwoPaneSettingsLayout(
     updaterViewModel: UpdaterViewModel
 ) {
     val leftScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val motionEnabled = remember { ValueAnimator.areAnimatorsEnabled() }
 
     Row(
         modifier = Modifier
-            .fillMaxSize()
+            .then(
+                if (contentMaxWidthDp > 0) Modifier.widthIn(max = contentMaxWidthDp.dp)
+                else Modifier
+            )
+            .fillMaxWidth()
+            .fillMaxHeight()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
@@ -316,7 +339,7 @@ private fun TwoPaneSettingsLayout(
                 Text(
                     text = categoryLabel(selectedDestination),
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 24.sp,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -332,13 +355,26 @@ private fun TwoPaneSettingsLayout(
             }
 
             Surface(
-                shape = RoundedCornerShape(28.dp),
+                shape = panelShape,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxSize()
             ) {
                 AnimatedContent(
                     targetState = selectedDestination,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        val forward = paneDirection(initialState, targetState) >= 0
+                        when {
+                            !motionEnabled -> fadeIn() togetherWith fadeOut()
+                            forward -> (slideInHorizontally { it / 6 } + fadeIn() +
+                                scaleIn(initialScale = 0.94f, transformOrigin = TransformOrigin(0f, 0.5f))) togetherWith
+                                (slideOutHorizontally { -it / 6 } + fadeOut() +
+                                    scaleOut(targetScale = 0.94f, transformOrigin = TransformOrigin(0f, 0.5f)))
+                            else -> (slideInHorizontally { -it / 6 } + fadeIn() +
+                                scaleIn(initialScale = 0.94f, transformOrigin = TransformOrigin(1f, 0.5f))) togetherWith
+                                (slideOutHorizontally { it / 6 } + fadeOut() +
+                                    scaleOut(targetScale = 0.94f, transformOrigin = TransformOrigin(1f, 0.5f)))
+                        }
+                    },
                     label = "twoPaneDetailContent"
                 ) { dest ->
                     SettingsDetailContent(
@@ -375,7 +411,7 @@ private fun MobileSettingsOverview(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            MediumTopAppBar(
+            LargeTopAppBar(
                 title = {
                     Text(
                         text = stringResource(R.string.nav_settings),
@@ -509,9 +545,10 @@ internal fun SettingsCategoryListBody(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     val isSearching = searchQuery.isNotBlank()
 
-    val (matchingCategories, matchingOptions) = remember(searchQuery) {
+    val (matchingCategories, matchingOptions) = remember(searchQuery, configuration.locales) {
         if (!isSearching) {
             Pair(CATEGORIES, emptyList<SearchMatchOption>())
         } else {
@@ -561,12 +598,12 @@ internal fun SettingsCategoryListBody(
         if (isSearching) {
             if (matchingCategories.isEmpty() && matchingOptions.isEmpty()) {
                 item(key = "empty_state") {
-                    SettingsEmptySearchState(query = searchQuery)
+                    SettingsEmptySearchState(onClear = { onSearchQueryChange("") })
                 }
             } else {
                 if (matchingCategories.isNotEmpty()) {
                     item(key = "header_matching_categories") {
-                        SettingsSectionHeader(title = stringResource(R.string.settings_group_general))
+                        SettingsSectionHeader(title = stringResource(R.string.settings_search_categories))
                     }
                     items(matchingCategories.size, key = { "cat_${matchingCategories[it].destination.name}" }) { index ->
                         val cat = matchingCategories[index]
@@ -582,7 +619,7 @@ internal fun SettingsCategoryListBody(
 
                 if (matchingOptions.isNotEmpty()) {
                     item(key = "header_matching_options") {
-                        SettingsSectionHeader(title = stringResource(R.string.settings_search_placeholder))
+                        SettingsSectionHeader(title = stringResource(R.string.settings_search_options))
                     }
                     items(matchingOptions.size, key = { "opt_${it}_${matchingOptions[it].title}" }) { index ->
                         val opt = matchingOptions[index]

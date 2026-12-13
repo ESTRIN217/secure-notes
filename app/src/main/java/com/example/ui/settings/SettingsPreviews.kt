@@ -1,7 +1,6 @@
 package com.example.ui.settings
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -116,7 +115,7 @@ fun SettingsTwoPanePreview() {
                     SettingsCategoryList(selected = SettingsDestination.APPEARANCE, onSelect = {})
                 }
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = panelShape,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier
                         .weight(1f)

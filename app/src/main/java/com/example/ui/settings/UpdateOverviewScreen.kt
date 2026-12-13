@@ -22,7 +22,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.History
@@ -211,7 +211,7 @@ fun UpdateOverviewScreen(
                             title = stringResource(R.string.update_install_with),
                             subtitle = stringResource(installMethodLabel(uiState.installMethod)),
                             icon = Icons.Default.Download,
-                            trailingIcon = Icons.Default.ChevronRight,
+                            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             onClick = { showInstallerSheet = true },
                             shape = groupedCardShape(1, 5)
                         )
@@ -239,7 +239,7 @@ fun UpdateOverviewScreen(
                             title = stringResource(R.string.update_android_notification_settings),
                             subtitle = stringResource(R.string.update_android_notification_settings_desc),
                             icon = Icons.Default.Settings,
-                            trailingIcon = Icons.Default.ChevronRight,
+                            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             onClick = {
                                 runCatching {
                                     context.startActivity(

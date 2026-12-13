@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
@@ -30,7 +29,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.estrin217.tema.AppTheme
 import com.estrin217.tema.AppThemes
 import com.example.R
@@ -90,7 +88,7 @@ private fun ThemeRow(
     val description = stringResource(R.string.theme_active_cd)
 
     Surface(
-        shape = RoundedCornerShape(10.dp),
+        shape = badgeShape,
         color = fondoDelTema(theme),
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -116,9 +114,9 @@ private fun ThemeRow(
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = name,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = textoDelTema(theme),
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = 15.sp,
                 )
             }
             if (selected) {

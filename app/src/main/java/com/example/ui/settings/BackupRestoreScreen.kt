@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
@@ -375,6 +374,7 @@ fun EncryptionSection(
 // Local Section
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LocalSection(
     isEncrypted: Boolean = false,
@@ -402,18 +402,10 @@ fun LocalSection(
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = colorScheme.secondaryContainer
-                    ) {
-                        Text(
-                            text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
-                                   else stringResource(R.string.backup_e2ee_disabled_badge),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                    SettingsBadge(
+                        text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
+                               else stringResource(R.string.backup_e2ee_disabled_badge)
+                    )
                 }
             }
         }
@@ -422,39 +414,29 @@ fun LocalSection(
 
         Text(
             text = stringResource(R.string.backup_export_desc),
-            fontSize = 12.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = colorScheme.onSurfaceVariant
         )
         if (backupSize > 0L) {
             Text(
                 text = stringResource(R.string.backup_size_label, formatSize(LocalContext.current, backupSize)),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant
             )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        val exportLabel = stringResource(R.string.backup_export)
+        val importLabel = stringResource(R.string.backup_import)
+        ButtonGroup(
+            overflowIndicator = { menuState ->
+                ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
+            },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedButton(
-                onClick = onCreateBackup,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Outlined.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.backup_export), fontSize = 13.sp)
-            }
-            OutlinedButton(
-                onClick = onRestoreBackup,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(Icons.Outlined.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(R.string.backup_import), fontSize = 13.sp)
-            }
+            clickableItem(onClick = onCreateBackup, label = exportLabel)
+            clickableItem(onClick = onRestoreBackup, label = importLabel)
         }
     }
 }

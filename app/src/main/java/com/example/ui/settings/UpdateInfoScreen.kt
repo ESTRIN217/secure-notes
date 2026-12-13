@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Button
@@ -293,7 +293,7 @@ private fun UpdateInfoContent(
                             title = stringResource(R.string.update_install_permission_title),
                             subtitle = stringResource(R.string.update_install_permission_subtitle),
                             icon = Icons.Default.Security,
-                            trailingIcon = Icons.Default.ChevronRight,
+                            trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             onClick = {
                                 val intent = Intent(
                                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,

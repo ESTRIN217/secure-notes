@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
@@ -148,30 +147,22 @@ private fun CloudSection(
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            shape = MaterialTheme.shapes.extraSmall,
-                            color = colorScheme.secondaryContainer
-                        ) {
-                            Text(
-                                text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
-                                       else stringResource(R.string.backup_e2ee_disabled_badge),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
+                        SettingsBadge(
+                            text = if (isEncrypted) stringResource(R.string.backup_e2ee_badge)
+                                   else stringResource(R.string.backup_e2ee_disabled_badge)
+                        )
                     }
                     if (isDriveLinked && accountEmail != null) {
                         Text(
                             text = accountEmail,
                             color = colorScheme.onSurface,
-                            fontSize = 13.sp
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     } else {
                         Text(
                             text = if (isDriveLinked) stringResource(R.string.drive_linked) else stringResource(R.string.drive_unlinked),
                             color = if (isDriveLinked) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            fontSize = 12.sp
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
                 }
@@ -198,20 +189,20 @@ private fun CloudSection(
 
             Text(
                 text = stringResource(R.string.last_synced, lastSyncTime),
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = colorScheme.onSurfaceVariant
             )
             if (backupSize > 0L) {
                 Text(
                     text = stringResource(R.string.backup_size_label, formatSize(context = LocalContext.current, bytes = backupSize)),
-                    fontSize = 12.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant
                 )
             }
 
             if (isSyncing) {
                 Spacer(modifier = Modifier.height(12.dp))
-                LinearProgressIndicator(
+                LinearWavyProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
                     color = colorScheme.primary
                 )
@@ -225,7 +216,7 @@ private fun CloudSection(
                         SyncStage.RESTORING -> stringResource(R.string.sync_restoring)
                         else -> ""
                     },
-                    fontSize = 11.sp,
+                    style = MaterialTheme.typography.labelSmall,
                     color = colorScheme.primary
                 )
             }
@@ -244,7 +235,7 @@ private fun CloudSection(
                     ) {
                         Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.backup_upload), fontSize = 13.sp)
+                        Text(stringResource(R.string.backup_upload))
                     }
                     OutlinedButton(
                         onClick = onRestoreCloud,
@@ -253,7 +244,7 @@ private fun CloudSection(
                     ) {
                         Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.backup_download), fontSize = 13.sp)
+                        Text(stringResource(R.string.backup_download))
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -265,7 +256,7 @@ private fun CloudSection(
                 ) {
                     Icon(Icons.Outlined.LinkOff, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.btn_unlink_drive), fontSize = 13.sp)
+                    Text(stringResource(R.string.btn_unlink_drive))
                 }
             } else {
                 OutlinedButton(
@@ -274,7 +265,7 @@ private fun CloudSection(
                 ) {
                     Icon(Icons.Outlined.CloudQueue, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.btn_link_drive), fontSize = 13.sp)
+                    Text(stringResource(R.string.btn_link_drive))
                 }
             }
         }
