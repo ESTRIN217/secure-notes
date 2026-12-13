@@ -1,10 +1,8 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,20 +10,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -33,20 +36,28 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextParser
+import kotlinx.coroutines.flow.drop
 
+/**
+ * Bloque desplegable editable. Los dos campos usan [TextFieldState]; el contenido enriquecido
+ * oculta sus etiquetas con una [OutputTransformation] que aplica las ediciones del parser
+ * (enmienda 061a).
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun EditableCollapsibleBlock(
@@ -61,14 +72,17 @@ fun EditableCollapsibleBlock(
     onConvertToText: () -> Unit = {},
     modifier: Modifier = Modifier,
     requestFocus: Boolean = false,
-    onFocusRequested: () -> Unit = {}
+    onFocusRequested: () -> Unit = {},
+    textUndoController: TextFieldUndoController? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var summaryField by remember { mutableStateOf(TextFieldValue(text = summary, selection = TextRange(summary.length))) }
-    var contentField by remember { mutableStateOf(TextFieldValue(text = content, selection = TextRange(content.length))) }
+    val summaryState = rememberTextFieldState(summary, TextRange(summary.length))
+    val contentState = rememberTextFieldState(content, TextRange(content.length))
     var isSummaryFocused by remember { mutableStateOf(false) }
     var isContentFocused by remember { mutableStateOf(false) }
     val summaryFocusRequester = remember { FocusRequester() }
+    val latestSummary by rememberUpdatedState(summary)
+    val latestContent by rememberUpdatedState(content)
 
     LaunchedEffect(requestFocus) {
         if (requestFocus) {
@@ -77,114 +91,149 @@ fun EditableCollapsibleBlock(
         }
     }
 
-    if (!isSummaryFocused && summary != summaryField.text) {
-        summaryField = TextFieldValue(text = summary, selection = TextRange(summary.length))
+    LaunchedEffect(summary) {
+        if (!isSummaryFocused && summary != summaryState.text.toString()) {
+            summaryState.setTextAndPlaceCursorAtEnd(summary)
+        }
     }
-    if (!isContentFocused && content != contentField.text) {
-        contentField = TextFieldValue(text = content, selection = TextRange(content.length))
-    }
-
-    val contentVisualTransformation = remember {
-        VisualTransformation { text ->
-            val parseResult = RichTextParser.parseWithMapping(text.text, hideTags = true)
-            val offsetMapping = object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = parseResult.originalToTransformed(offset)
-                override fun transformedToOriginal(offset: Int): Int = parseResult.transformedToOriginal(offset)
-            }
-            TransformedText(parseResult.text, offsetMapping)
+    LaunchedEffect(content) {
+        if (!isContentFocused && content != contentState.text.toString()) {
+            contentState.setTextAndPlaceCursorAtEnd(content)
         }
     }
 
-    Card(
+    // Puente de cambios: solo avisa cuando el texto no viene de las props (sincronización externa).
+    LaunchedEffect(summaryState, contentState) {
+        snapshotFlow { summaryState.text.toString() to contentState.text.toString() }
+            .collect { (newSummary, newContent) ->
+                if (newSummary != latestSummary || newContent != latestContent) {
+                    onChange(newSummary, newContent)
+                }
+            }
+    }
+    LaunchedEffect(summaryState) {
+        snapshotFlow { summaryState.selection.start }.drop(1).collect { onCursorChange(it) }
+    }
+    LaunchedEffect(contentState) {
+        snapshotFlow { contentState.selection.start }.drop(1).collect { onCursorChange(it) }
+    }
+
+    // Corte del resumen al pegar texto con salto de línea (antes vivía en onValueChange).
+    LaunchedEffect(summaryState) {
+        var previous = summaryState.text.toString()
+        snapshotFlow { summaryState.text.toString() }.collect { newText ->
+            val split = onSplitSummary
+            val diffStart = previous.commonPrefixWith(newText).length
+            val cuts = isSummaryFocused && split != null && newText.length > previous.length &&
+                diffStart < newText.length && newText[diffStart] == '\n'
+            if (cuts) {
+                val before = newText.substring(0, diffStart)
+                val after = newText.substring(diffStart + 1)
+                summaryState.edit {
+                    replace(0, length, before)
+                    selection = TextRange(before.length)
+                }
+                onCursorChange(before.length)
+                onFocusChange(true)
+                split(before, after)
+                previous = before
+            } else {
+                previous = newText
+            }
+        }
+    }
+
+    val contentOutputTransformation = remember {
+        OutputTransformation {
+            val parsed = RichTextParser.parseWithMapping(asCharSequence().toString(), hideTags = true)
+            // En orden inverso, cada edición conserva las coordenadas de las anteriores.
+            parsed.edits.asReversed().forEach { edit ->
+                replace(edit.range.first, edit.range.last + 1, edit.replacement)
+            }
+        }
+    }
+
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        )
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(end = 18.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.ExpandMore,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .rotate(if (expanded) 180f else 0f)
-                        .clickable { expanded = !expanded },
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                IconButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ExpandMore,
+                        contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand),
+                        modifier = Modifier
+                            .size(22.dp)
+                            .rotate(if (expanded) 180f else 0f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 BasicTextField(
-                    value = summaryField,
-                    onValueChange = { newValue ->
-                        val oldText = summaryField.text
-                        val newText = newValue.text
-
-                        if (onSplitSummary != null && newText.length > oldText.length) {
-                            val diffStart = oldText.commonPrefixWith(newText).length
-                            if (diffStart < newText.length && newText[diffStart] == '\n') {
-                                val before = newText.substring(0, diffStart)
-                                val after = newText.substring(diffStart + 1)
-                                summaryField = TextFieldValue(text = before, selection = TextRange(before.length))
-                                onCursorChange(before.length)
-                                onFocusChange(true)
-                                onSplitSummary(before, after)
-                                return@BasicTextField
-                            }
-                        }
-
-                        summaryField = newValue
-                        onChange(newValue.text, contentField.text)
-                        onCursorChange(newValue.selection.start)
-                    },
+                    state = summaryState,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(summaryFocusRequester)
+                        .undoRedoKeys(summaryState)
                         .onFocusChanged { focusState ->
                             isSummaryFocused = focusState.isFocused
                             onFocusChange(isSummaryFocused || isContentFocused)
-                            if (focusState.isFocused) onCursorChange(summaryField.selection.start)
+                            if (focusState.isFocused) {
+                                textUndoController?.attach(summaryState.undoState)
+                                onCursorChange(summaryState.selection.start)
+                            } else {
+                                textUndoController?.detach(summaryState.undoState)
+                            }
                         }
                         .onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyUp) {
-                                when (event.key) {
-                                    Key.Backspace, Key.Delete -> {
-                                        if (summaryField.text.isEmpty()) {
-                                            onConvertToText()
-                                            true
-                                        } else false
-                                    }
-                                    Key.Enter -> {
-                                        if (onSplitSummary != null) {
-                                            val sel = summaryField.selection.start
-                                            val before = summaryField.text.substring(0, sel)
-                                            val after = summaryField.text.substring(sel)
-                                            summaryField = TextFieldValue(text = before, selection = TextRange(before.length))
-                                            onSplitSummary(before, after)
-                                            true
-                                        } else false
-                                    }
-                                    Key.DirectionUp -> {
-                                        if (summaryField.selection.start == 0 && summaryField.selection.end == 0) {
-                                            onMoveToPreviousBlock()
-                                            true
-                                        } else false
-                                    }
-                                    Key.DirectionDown -> {
-                                        val len = summaryField.text.length
-                                        if (summaryField.selection.start == len && summaryField.selection.end == len) {
-                                            onMoveToNextBlock()
-                                            true
-                                        } else false
-                                    }
-                                    else -> false
+                            if (event.type != KeyEventType.KeyUp) return@onPreviewKeyEvent false
+                            val text = summaryState.text
+                            val cursor = summaryState.selection
+                            when (event.key) {
+                                Key.Backspace, Key.Delete -> {
+                                    if (text.isEmpty()) {
+                                        onConvertToText()
+                                        true
+                                    } else false
                                 }
-                            } else false
+                                Key.Enter -> {
+                                    if (onSplitSummary != null) {
+                                        val before = text.substring(0, cursor.start)
+                                        val after = text.substring(cursor.start)
+                                        summaryState.edit {
+                                            replace(0, length, before)
+                                            selection = TextRange(before.length)
+                                        }
+                                        onSplitSummary(before, after)
+                                        true
+                                    } else false
+                                }
+                                Key.DirectionUp -> {
+                                    if (cursor.start == 0 && cursor.end == 0) {
+                                        onMoveToPreviousBlock()
+                                        true
+                                    } else false
+                                }
+                                Key.DirectionDown -> {
+                                    val len = text.length
+                                    if (cursor.start == len && cursor.end == len) {
+                                        onMoveToNextBlock()
+                                        true
+                                    } else false
+                                }
+                                else -> false
+                            }
                         },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.Medium,
@@ -198,71 +247,73 @@ fun EditableCollapsibleBlock(
                 exit = shrinkVertically()
             ) {
                 BasicTextField(
-                    value = contentField,
-                    onValueChange = { newValue ->
-                        contentField = newValue.copy(selection = snapSelection(newValue.text, newValue.selection))
-                        onChange(summaryField.text, newValue.text)
-                        onCursorChange(contentField.selection.start)
-                    },
-                    visualTransformation = contentVisualTransformation,
+                    state = contentState,
+                    outputTransformation = contentOutputTransformation,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurface),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 32.dp, end = 12.dp, top = 2.dp, bottom = 10.dp)
+                        .padding(start = 56.dp, end = 18.dp, top = 2.dp, bottom = 14.dp)
+                        .undoRedoKeys(contentState)
                         .onFocusChanged { focusState ->
                             isContentFocused = focusState.isFocused
                             onFocusChange(isSummaryFocused || isContentFocused)
-                            if (focusState.isFocused) onCursorChange(contentField.selection.start)
+                            if (focusState.isFocused) {
+                                textUndoController?.attach(contentState.undoState)
+                                onCursorChange(contentState.selection.start)
+                            } else {
+                                textUndoController?.detach(contentState.undoState)
+                            }
                         }
                         .onPreviewKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyUp) {
-                                val sel = contentField.selection
-                                if (!sel.collapsed) return@onPreviewKeyEvent false
-                                val p = sel.start
-                                val len = contentField.text.length
-                                when (event.key) {
-                                    Key.DirectionLeft -> {
-                                        if (p > 0) {
-                                            val target = RichTextParser.parseWithMapping(contentField.text, hideTags = true).previousVisibleOffset(p)
-                                            if (target != p - 1) {
-                                                contentField = contentField.copy(selection = TextRange(target))
-                                                onCursorChange(target)
-                                                true
-                                            } else false
+                            if (event.type != KeyEventType.KeyUp) return@onPreviewKeyEvent false
+                            val sel = contentState.selection
+                            if (!sel.collapsed) return@onPreviewKeyEvent false
+                            val p = sel.start
+                            val text = contentState.text.toString()
+                            val len = text.length
+                            when (event.key) {
+                                Key.DirectionLeft -> {
+                                    if (p > 0) {
+                                        val target = RichTextParser.parseWithMapping(text, hideTags = true).previousVisibleOffset(p)
+                                        if (target != p - 1) {
+                                            contentState.edit { selection = TextRange(target) }
+                                            onCursorChange(target)
+                                            true
                                         } else false
-                                    }
-                                    Key.DirectionRight -> {
-                                        if (p < len) {
-                                            val target = RichTextParser.parseWithMapping(contentField.text, hideTags = true).nextVisibleOffset(p)
-                                            if (target != p + 1) {
-                                                contentField = contentField.copy(selection = TextRange(target))
-                                                onCursorChange(target)
-                                                true
-                                            } else false
-                                        } else false
-                                    }
-                                    Key.Backspace -> {
-                                        if (p > 0) {
-                                            val target = RichTextParser.parseWithMapping(contentField.text, hideTags = true).previousVisibleOffset(p)
-                                            if (target != p - 1) {
-                                                contentField = contentField.copy(selection = TextRange(target))
-                                                onCursorChange(target)
-                                                true
-                                            } else false
-                                        } else false
-                                    }
-                                    Key.Delete -> {
-                                        if (p < len) {
-                                            val target = RichTextParser.parseWithMapping(contentField.text, hideTags = true).nextVisibleOffset(p)
-                                            if (target != p + 1) {
-                                                contentField = contentField.copy(selection = TextRange(target))
-                                                onCursorChange(target)
-                                                true
-                                            } else false
-                                        } else false
-                                    }
-                                    else -> false
+                                    } else false
                                 }
-                            } else false
+                                Key.DirectionRight -> {
+                                    if (p < len) {
+                                        val target = RichTextParser.parseWithMapping(text, hideTags = true).nextVisibleOffset(p)
+                                        if (target != p + 1) {
+                                            contentState.edit { selection = TextRange(target) }
+                                            onCursorChange(target)
+                                            true
+                                        } else false
+                                    } else false
+                                }
+                                Key.Backspace -> {
+                                    if (p > 0) {
+                                        val target = RichTextParser.parseWithMapping(text, hideTags = true).previousVisibleOffset(p)
+                                        if (target != p - 1) {
+                                            contentState.edit { selection = TextRange(target) }
+                                            onCursorChange(target)
+                                            true
+                                        } else false
+                                    } else false
+                                }
+                                Key.Delete -> {
+                                    if (p < len) {
+                                        val target = RichTextParser.parseWithMapping(text, hideTags = true).nextVisibleOffset(p)
+                                        if (target != p + 1) {
+                                            contentState.edit { selection = TextRange(target) }
+                                            onCursorChange(target)
+                                            true
+                                        } else false
+                                    } else false
+                                }
+                                else -> false
+                            }
                         },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface
@@ -270,5 +321,24 @@ fun EditableCollapsibleBlock(
                 )
             }
         }
+    }
+}
+
+/**
+ * Deshacer y rehacer con teclado físico: el mapeo de teclas de Android no trae estos atajos y el
+ * campo con estado no los cablea por sí solo (RF-628).
+ */
+private fun Modifier.undoRedoKeys(state: TextFieldState): Modifier = onPreviewKeyEvent { event ->
+    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
+    when (event.key) {
+        Key.Z -> {
+            if (event.isShiftPressed) state.undoState.redo() else state.undoState.undo()
+            true
+        }
+        Key.Y -> {
+            state.undoState.redo()
+            true
+        }
+        else -> false
     }
 }

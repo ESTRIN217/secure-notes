@@ -243,6 +243,7 @@ fun NoteEditorScreen(
     var contentValue by editorInteractionState.contentValue
     val content by remember { derivedStateOf { DataBlock.serialize(blocks) } }
     val history = remember { mutableStateListOf<List<DataBlock>>() }
+    val textUndoController = remember { TextFieldUndoController() }
     var historyIndex by remember { mutableStateOf(-1) }
     var showSlashMenu by remember { mutableStateOf(false) }
     var slashFilter by remember { mutableStateOf("") }
@@ -1439,34 +1440,38 @@ fun NoteEditorScreen(
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
                                 showAiPanel = showAiPanel,
-                                canUndo = historyIndex > 0,
-                                canRedo = historyIndex < history.lastIndex,
+                                canUndo = historyIndex > 0 || textUndoController.canUndo,
+                                canRedo = historyIndex < history.lastIndex || textUndoController.canRedo,
                                 onUndo = {
-                                    syncActiveBlock()
-                                    if (historyIndex > 0) {
-                                        historyIndex--
-                                        val prevBlocks = history[historyIndex]
-                                        blocks = prevBlocks
-                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                                        toolbarActiveBlockIndex = idx
-                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                                        activeSelection = text.length..text.length
+                                    if (!textUndoController.undo()) {
+                                        syncActiveBlock()
+                                        if (historyIndex > 0) {
+                                            historyIndex--
+                                            val prevBlocks = history[historyIndex]
+                                            blocks = prevBlocks
+                                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                            toolbarActiveBlockIndex = idx
+                                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            activeSelection = text.length..text.length
+                                        }
                                     }
                                 },
                                 onRedo = {
-                                    syncActiveBlock()
-                                    if (historyIndex < history.lastIndex) {
-                                        historyIndex++
-                                        val nextBlocks = history[historyIndex]
-                                        blocks = nextBlocks
-                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                                        toolbarActiveBlockIndex = idx
-                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                                        activeSelection = text.length..text.length
+                                    if (!textUndoController.redo()) {
+                                        syncActiveBlock()
+                                        if (historyIndex < history.lastIndex) {
+                                            historyIndex++
+                                            val nextBlocks = history[historyIndex]
+                                            blocks = nextBlocks
+                                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                            toolbarActiveBlockIndex = idx
+                                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            activeSelection = text.length..text.length
+                                        }
                                     }
                                 },
                                 onToggleTag = { applyTag(it) },
@@ -1604,34 +1609,38 @@ fun NoteEditorScreen(
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
                                 showAiPanel = showAiPanel,
-                                canUndo = historyIndex > 0,
-                                canRedo = historyIndex < history.lastIndex,
+                                canUndo = historyIndex > 0 || textUndoController.canUndo,
+                                canRedo = historyIndex < history.lastIndex || textUndoController.canRedo,
                                 onUndo = {
-                                    syncActiveBlock()
-                                    if (historyIndex > 0) {
-                                        historyIndex--
-                                        val prevBlocks = history[historyIndex]
-                                        blocks = prevBlocks
-                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                                        toolbarActiveBlockIndex = idx
-                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                                        activeSelection = text.length..text.length
+                                    if (!textUndoController.undo()) {
+                                        syncActiveBlock()
+                                        if (historyIndex > 0) {
+                                            historyIndex--
+                                            val prevBlocks = history[historyIndex]
+                                            blocks = prevBlocks
+                                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                            toolbarActiveBlockIndex = idx
+                                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            activeSelection = text.length..text.length
+                                        }
                                     }
                                 },
                                 onRedo = {
-                                    syncActiveBlock()
-                                    if (historyIndex < history.lastIndex) {
-                                        historyIndex++
-                                        val nextBlocks = history[historyIndex]
-                                        blocks = nextBlocks
-                                        val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
-                                        toolbarActiveBlockIndex = idx
-                                        val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                                        val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                        contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
-                                        activeSelection = text.length..text.length
+                                    if (!textUndoController.redo()) {
+                                        syncActiveBlock()
+                                        if (historyIndex < history.lastIndex) {
+                                            historyIndex++
+                                            val nextBlocks = history[historyIndex]
+                                            blocks = nextBlocks
+                                            val idx = toolbarActiveBlockIndex.coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                            toolbarActiveBlockIndex = idx
+                                            val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                            val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            activeSelection = text.length..text.length
+                                        }
                                     }
                                 },
                                 onToggleTag = { applyTag(it) },
@@ -2003,6 +2012,7 @@ fun NoteEditorScreen(
                         },
                         pendingFocusBlockIndex = pendingFocusBlockIndex,
                         onFocusHandled = { pendingFocusBlockIndex = -1 },
+                        textUndoController = textUndoController,
                         modifier = Modifier.fillMaxSize()
                     )
 

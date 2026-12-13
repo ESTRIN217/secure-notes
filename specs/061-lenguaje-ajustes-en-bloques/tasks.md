@@ -1,0 +1,35 @@
+# Tareas 061 — Lenguaje visual de ajustes en los bloques
+
+Cada tarea se hace de una en una: primero el test en rojo cuando aplique, después el código, y se
+marca aquí.
+
+- [x] **T1. Bloque desplegable en edición.** RF-617, RF-618, RF-619, RF-622, RF-623
+  - `EditableCollapsibleBlock` sobre `Surface` con `groupedCardShape(0, 1)` y `surfaceContainer`;
+    cabecera 18/14 con `IconButton` de 48 dp, chevron de 22 dp y texto en 56 dp; contenido alineado.
+  - Hecho cuando: compila y el bloque se expande y colapsa desde el chevron, con el resumen y el
+    contenido editables como antes.
+
+- [x] **T2. Bloque desplegable en lectura.** RF-617, RF-620, RF-621, RF-623
+  - `renderCollapsibleBlock` con la misma superficie y alineado; cabecera completa pulsable y
+    descripción de accesibilidad conservada.
+  - Hecho cuando: compila y la vista de lectura alterna el bloque al pulsar la cabecera.
+
+- [x] **T3. Verificación visual.** RNF-331…335
+  - Hecho cuando: el usuario revisa el bloque en dispositivo con fuente normal y grande, y
+    `MEMORY.md` queda actualizado. ✅ Verificado en dispositivo (2026-12-13).
+
+- [x] **T4. (Enmienda 061a) Ediciones del parser.** RF-625, RNF-336
+  - `ParseResult.edits` con el rango oculto y su glifo visible; test de la propiedad en `RichTextParserTest`.
+  - Hecho cuando: aplicar las ediciones al texto original da el texto visible en todos los casos de prueba.
+
+- [x] **T5. (Enmienda 061a) Bloque desplegable con TextFieldState.** RF-624, RF-626
+  - Resumen y contenido con `TextFieldState`, `OutputTransformation`, teclado y foco sobre el estado; fuera la supresión del archivo.
+  - Hecho cuando: compila y se conservan split, foco, cursor y navegación entre bloques.
+
+- [x] **T6. (Enmienda 061a) Invariante y verificación.** RNF-337
+  - `TextFieldStateMigrationInvariantsTest` sobre el archivo migrado.
+  - Hecho cuando: las pruebas dirigidas y `:app:compileIndependentDebugKotlin` quedan en verde.
+
+- [x] **T7. (Ampliación 061a) Cursor en todos los bloques y deshacer de la barra flotante.** RF-627, RF-629
+  - `textCursorBrush` compartido en los bloques editables y `TextFieldUndoController` que enlaza la barra flotante con el campo enfocado; se conservan Ctrl+Z/Ctrl+Y.
+  - Hecho cuando: compila sin avisos y la barra deshace en el campo antes que en el historial.

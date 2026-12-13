@@ -1,0 +1,32 @@
+package com.example
+
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.io.File
+
+/**
+ * Enmienda 061a, RF-624. El bloque desplegable migró a `TextFieldState`; esta invariante impide
+ * que vuelva a la API legacy sin que nadie lo note (aquí no corre Robolectric).
+ */
+class TextFieldStateMigrationInvariantsTest {
+
+    @Test
+    fun `the collapsible block uses TextFieldState`() {
+        val source = File("src/main/java/com/example/ui/EditableCollapsibleBlock.kt").readText()
+        val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()
+
+        assertTrue(imports.any { it.contains("TextFieldState") }, "no importa TextFieldState")
+        assertTrue(imports.any { it.contains("OutputTransformation") }, "no usa OutputTransformation")
+        assertTrue(source.contains("state = summaryState"), "el resumen no usa el estado nuevo")
+        assertTrue(source.contains("state = contentState"), "el contenido no usa el estado nuevo")
+        assertFalse(
+            imports.any { it.contains("TextFieldValue") || it.contains("VisualTransformation") },
+            "volvió a la API legacy de texto"
+        )
+        assertFalse(
+            source.lineSequence().first().contains("Suppress(\"DEPRECATION\")"),
+            "volvió la supresión de obsolescencia"
+        )
+    }
+}

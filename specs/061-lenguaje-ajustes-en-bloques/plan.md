@@ -1,0 +1,83 @@
+# Plan 061 — Lenguaje visual de ajustes en los bloques
+
+Spec: `specs/061-lenguaje-ajustes-en-bloques/spec.md` (aprobada 2026-12-13).
+
+## Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableCollapsibleBlock.kt` | Editor: superficie agrupada de 22 dp sobre `surfaceContainer`, cabecera 18/14 con chevron en objetivo de 48 dp, contenido alineado a 56 dp. | RF-617…623 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderCollapsibleBlock`) | Lectura: el mismo lenguaje, con la cabecera entera pulsable y el estado anunciado. | RF-617…621, RF-623 |
+
+## Funciones puras
+
+- Ninguna nueva. La forma se toma de `groupedCardShape(0, 1)` (ya probada en `GroupedShapeTest`) y
+  el alineado es la constante compartida `collapsibleContentStart = 56.dp` (18 + 22 + 16).
+- No hay reglas nuevas que decidir: es composición visual sobre piezas existentes.
+
+## Algoritmo en pseudocódigo
+
+```
+bloqueDesplegable(resumen, contenido, expandido):
+    superficie(forma = groupedCardShape(0, 1), color = surfaceContainer):
+        fila(padding inicio 0, fin 18, vertical 2):
+            botónIcono(48) { chevron(22, girado si expandido) }   // alterna
+            espacio(8)
+            resumen editable (bodyLarge Medium)
+        si expandido:
+            contenido (padding inicio 56, fin 18, abajo 14)
+```
+
+- En lectura el `clickable` va en la fila completa y el chevron no es botón.
+- Sin divisores ni tarjetas anidadas: el contenido vive dentro de la misma superficie.
+
+## Interfaz
+
+- **Colapsado**: una tarjeta redondeada de 22 dp con la fila del resumen y el chevron a la izquierda.
+- **Expandido**: el contenido aparece debajo, sangrado hasta el texto del resumen, con la misma
+  superficie de fondo.
+- **Edición**: el chevron tiene 48 dp de objetivo; el resumen y el contenido son campos editables.
+- **Lectura**: toda la cabecera alterna el bloque y el icono anuncia «expandir»/«colapsar».
+
+## Decisiones justificadas
+
+- **D1. Forma agrupada de un solo elemento (22 dp), no `panelShape` (28 dp).** El bloque convive con
+  otros bloques en una lista y no es un panel de pantalla. Alternativa descartada: 28 dp, que lo
+  haría parecer un contenedor de nivel superior.
+- **D2. `IconButton` de 48 dp para el chevron en edición.** Cumple RF-622 y deja el texto en 56 dp
+  (0 + 48 + 8). Alternativa descartada: `minimumInteractiveComponentSize` sobre el icono, que
+  desplazaría el texto a 82 dp.
+- **D3. El contenido no va en tarjeta anidada.** Es contenido especial dentro de la misma
+  superficie. Alternativa descartada: un `SettingsGroupedCard` interno.
+- **D4. En lectura la cabecera entera sigue siendo el objetivo.** No se añade botón donde ya había
+  una fila pulsable.
+
+## Estrategia de tests
+
+- Sin lógica pura nueva: `GroupedShapeTest` ya cubre la forma.
+- `./gradlew :app:compileIndependentDebugKotlin` y las pruebas puras existentes.
+- Revisión visual en dispositivo: colapsado, expandido, foco, fuente grande y modo lectura.
+
+## Enmienda 061a — migración a `TextFieldState` (2026-12-13)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/util/RichTextParser.kt` | `ParseResult.edits`: los rangos ocultos con el glifo visible que les corresponde. | RF-625, RNF-336 |
+| `app/src/main/java/com/example/ui/EditableCollapsibleBlock.kt` | `TextFieldState` en resumen y contenido, `OutputTransformation` con las ediciones, teclado y foco sobre el estado. | RF-624…626 |
+| `app/src/test/java/com/example/RichTextParserTest.kt` | La propiedad «aplicar las ediciones al texto original da el texto visible». | RNF-336 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` (nuevo) | El archivo migrado no vuelve a los símbolos legacy. | RF-624 |
+
+### Decisiones
+
+- **D5. `OutputTransformation` con ediciones puntuales en orden inverso**, no un reemplazo completo: el buffer conserva el mapeo del cursor por cada cambio localizado. Alternativa descartada: `replace(0, length, visibleText)`, que colapsa el cursor.
+- **D6. Las ediciones se derivan del mapeo ya existente** (`protectedRanges` + `sourceToTransformed`/`transformedToSource`), sin tocar los doce puntos del parser que insertan texto: el ancla de un glifo es la posición cuyo índice transformado vuelve a su índice fuente, y el glifo va desde la primera posición que mapea a esa fuente hasta la siguiente emisión.
+- **D7. `snapshotFlow` + `rememberUpdatedState` para los callbacks**, comparando con las props para no reaccionar a la sincronización externa. Alternativa descartada: `onTextChanged` de `rememberTextFieldState`, que también dispara con la sincronización externa.
+- **D8. Se retira la supresión de obsolescencia solo de este archivo**; los otros 16 siguen con la tarea pendiente.
+
+### Estrategia de tests
+
+- Rojo → verde en `RichTextParserTest`: para una lista de textos crudos (tags, listas, checkbox, regla horizontal, enlaces de referencia, ecuación), `applyEdits(raw, edits) == parseWithMapping(raw).text`.
+- `TextFieldStateMigrationInvariantsTest`: `EditableCollapsibleBlock.kt` usa `TextFieldState` y no contiene `TextFieldValue`, `VisualTransformation` ni la cabecera de supresión.
+- `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.RichTextParserTest" --tests "com.example.TextFieldStateMigrationInvariantsTest"` y `:app:compileIndependentDebugKotlin`.

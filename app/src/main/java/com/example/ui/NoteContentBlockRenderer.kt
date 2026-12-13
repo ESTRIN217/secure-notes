@@ -51,6 +51,7 @@ import com.estrin217.visormedia.ui.AudioPlayerWidget
 import com.estrin217.visormedia.util.VideoUrlHelper
 import com.example.data.model.ColumnAlignment
 import com.example.data.model.NoteContentBlock
+import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextParser
 
 @Composable
@@ -708,30 +709,28 @@ private fun NoteContentBlock.CollapsibleBlock.renderCollapsibleBlock(
     val block = this
     var expanded by remember { mutableStateOf(isExpanded) }
 
-    Card(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        )
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer
     ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { expanded = !expanded }
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Default.ExpandMore,
                     contentDescription = stringResource(if (expanded) R.string.cd_collapse else R.string.cd_expand),
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(22.dp)
                         .rotate(if (expanded) 180f else 0f),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = summary,
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
@@ -743,7 +742,7 @@ private fun NoteContentBlock.CollapsibleBlock.renderCollapsibleBlock(
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                Box(modifier = Modifier.padding(start = 32.dp, end = 12.dp, bottom = 10.dp)) {
+                Box(modifier = Modifier.padding(start = 56.dp, end = 18.dp, bottom = 14.dp)) {
                     if (content.isNotBlank()) {
                         @Suppress("DEPRECATION")
                         ClickableText(

@@ -100,6 +100,7 @@ fun BlockEditor(
     pendingFocusBlockIndex: Int = -1,
     onFocusHandled: () -> Unit = {},
     pendingTypingStyle: TextSegment? = null,
+    textUndoController: TextFieldUndoController? = null,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -254,6 +255,7 @@ fun BlockEditor(
                         onUrlClicked = onUrlClicked,
                         onEquationClicked = onEquationClicked,
                         activeBlockIndex = activeBlockIndex,
+                        textUndoController = textUndoController,
                         requestFocus = index == pendingFocusBlockIndex || index == tapFocusIndex,
                         initialSelection = if (index == tapFocusIndex) tapFocusOffset else null,
                         onFocusRequested = {
@@ -452,6 +454,7 @@ private fun BlockRow(
     onDragHandleBy: (Float) -> Unit = {},
     onDragHandleEnd: () -> Unit = {},
     onDragHandleCancel: () -> Unit = {},
+    textUndoController: TextFieldUndoController? = null,
     modifier: Modifier = Modifier
 ) {
     val (topMargin, bottomMargin) = block.type.blockVerticalMargins()
@@ -616,7 +619,8 @@ private fun BlockRow(
                     onConvertToText = { onChange(block.copy(type = BlockType.TEXT)) },
                     modifier = Modifier.weight(1f),
                     requestFocus = requestFocus,
-                    onFocusRequested = onFocusRequested
+                    onFocusRequested = onFocusRequested,
+                    textUndoController = textUndoController
                 )
             }
             BlockType.PAGE -> {

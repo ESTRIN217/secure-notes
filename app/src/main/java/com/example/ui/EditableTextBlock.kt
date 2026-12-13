@@ -347,6 +347,7 @@ fun EditableTextBlock(
 
         BasicTextField(
             value = fieldValue,
+            cursorBrush = textCursorBrush(),
             onValueChange = { newValue ->
                 val oldText = fieldValue.text
                 val newText = newValue.text

@@ -1,0 +1,91 @@
+# Spec 061 — Lenguaje visual de ajustes en los bloques
+
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida
+
+## Contexto y objetivo
+
+Las pantallas de ajustes, las hojas y los diálogos ya comparten un lenguaje visual: superficies del
+tema con formas agrupadas, filas con icono y texto tipográfico, sin bordes ni tarjetas anidadas. El
+bloque desplegable del editor (la «lista desplegable», `Toggle List`) todavía se pinta con una
+tarjeta propia de esquinas pequeñas y un color heredado, distinta en edición y en lectura.
+
+El objetivo es que los bloques especiales hablen ese mismo lenguaje en **edición y lectura**, sin
+cambiar lo que hacen. Esta spec arranca con el bloque desplegable y sirve de patrón para sumar
+otros bloques especiales más adelante.
+
+## Usuarios
+
+- Quien escribe notas y espera que un bloque se vea igual mientras lo edita y cuando lo lee.
+- Quien lee una nota y necesita distinguir de un vistazo qué es una cabecera desplegable y qué se
+  despliega.
+- El mantenedor que añade un bloque especial nuevo y debe tener un patrón único que copiar.
+
+## Historias de usuario
+
+- HU-1. Como usuario, quiero que el bloque desplegable se vea como el resto de la app para no percibir saltos de estilo al editar o leer.
+- HU-2. Como usuario, quiero que el indicador de despliegue sea fácil de pulsar y que el estado se anuncie, para usar el bloque con una sola mano o con lector de pantalla.
+- HU-3. Como mantenedor, quiero un patrón de bloque especial único que copie los demás.
+
+## Definiciones
+
+- **Bloque desplegable**: el bloque `COLLAPSIBLE` («Toggle List»): una cabecera con resumen que se
+  alterna y un contenido que se muestra al expandir.
+- **Lenguaje de ajustes**: superficies del tema con la forma compartida, filas con icono, título y
+  subtítulo tipográficos, sin bordes ni divisores, y estados de selección, foco y deshabilitado.
+- **Modo edición / modo lectura**: el bloque dentro del editor de notas y el bloque renderizado en la
+  vista de lectura.
+- **Indicador de despliegue**: el chevron que gira y alterna el bloque.
+
+## Requisitos funcionales
+
+- RF-617. CUANDO se muestra el bloque desplegable, EL SISTEMA lo pinta como una superficie redondeada del tema, sin borde y sin tarjetas anidadas.
+- RF-618. EL SISTEMA presenta la cabecera como una fila del lenguaje de ajustes: indicador de despliegue de 22 dp, 16 dp hasta el resumen y el resumen con la tipografía de título de fila.
+- RF-619. CUANDO el bloque está expandido, EL SISTEMA alinea el contenido con el texto de la cabecera y conserva la tipografía de cuerpo.
+- RF-620. EL SISTEMA aplica el mismo lenguaje visual en edición y en lectura.
+- RF-621. EL SISTEMA conserva el comportamiento: en lectura la cabecera alterna el desplegable; en edición lo hace el indicador; el resumen y el contenido siguen siendo editables; se conservan el corte por salto de línea y la navegación por teclado.
+- RF-622. EL SISTEMA da al indicador de despliegue del editor un objetivo de pulsación mínimo de 48 dp sin cambiar su tamaño visual.
+- RF-623. MIENTRAS el bloque se muestra, EL SISTEMA expone el estado del desplegable a la accesibilidad («expandir»/«colapsar») y conserva el foco al alternarlo.
+
+## Requisitos no funcionales
+
+- RNF-331. Sin cadenas nuevas: se reutilizan las existentes en los 9 locales.
+- RNF-332. Sin dependencias nuevas.
+- RNF-333. La forma sale de las constantes compartidas del lenguaje y ningún color es literal.
+- RNF-334. La compilación del flavor independent y las pruebas puras quedan en verde; toda decisión pura nueva lleva su test JVM.
+- RNF-335. Con el tamaño de fuente del sistema grande, la cabecera y el contenido crecen en alto sin recortarse.
+
+### Enmienda 061a — migración a `TextFieldState` (2026-12-13)
+
+- RF-624. EL SISTEMA edita el bloque desplegable con la API de estado de texto vigente, sin la supresión de avisos de API obsoleta.
+- RF-625. EL SISTEMA conserva el texto visible del contenido enriquecido (etiquetas ocultas, viñetas y checkbox) y la posición del cursor.
+- RF-626. EL SISTEMA conserva el comportamiento de edición, foco, corte por salto de línea y navegación entre bloques.
+- RF-627. EL SISTEMA pinta el cursor con el color del texto en todos los bloques editables, de modo que se vea en tema claro y oscuro.
+- RF-628. EL SISTEMA permite deshacer y rehacer en los campos del bloque con los atajos de teclado (Ctrl+Z, Ctrl+Mayús+Z y Ctrl+Y).
+- RF-629. CUANDO la barra flotante del editor pide deshacer o rehacer y hay un campo de texto enfocado, EL SISTEMA actúa sobre ese campo antes que sobre el historial de bloques.
+- RNF-336. Las ediciones que reproduce el contenido enriquecido son una pieza pura del parser, probada en JVM.
+- RNF-337. El cambio es interno: ningún texto, callback ni interacción visible cambia.
+
+## Casos límite
+
+- Resumen vacío: la cabecera conserva la altura de fila y el indicador sigue siendo pulsable.
+- Contenido vacío: al expandir no se pinta contenido, pero el bloque no salta de tamaño.
+- Resumen o contenido muy largo: crece en líneas, sin recortar texto.
+- Foco en el resumen mientras se expande: no se pierde.
+- Fuente del sistema grande: sin alturas fijas que recorten.
+- Bloque dentro de otro contenedor: conserva su forma exterior completa, no comparte grupo con otros bloques.
+
+## Fuera de alcance
+
+- Cambiar el modelo de datos, el parser, los atajos o el comportamiento de expandir o colapsar.
+- Las exportaciones a PDF, HTML, Markdown y JSON.
+- Otros bloques especiales en esta entrega; se sumarán a esta misma spec con el mismo patrón.
+
+## Criterios de finalización
+
+- El bloque desplegable se ve con el lenguaje de ajustes en edición y en lectura en un dispositivo.
+- Ningún comportamiento del bloque cambió.
+- La compilación independent y las pruebas puras están en verde.
+
+## Dudas abiertas
+
+- Ninguna: se aplica también en lectura y se incluye el objetivo de 48 dp (decidido por el usuario).

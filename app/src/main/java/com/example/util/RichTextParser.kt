@@ -9,6 +9,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 
+/**
+ * Un cambio de la vista sobre el texto original: el rango [TextEdit.range] se sustituye por
+ * [TextEdit.replacement] (vacío cuando el rango solo se oculta). Enmienda 061a, RF-625.
+ */
 class RichTextParser {
 
     private data class ActiveStyle(val type: String, val style: SpanStyle, val start: Int, val annotation: String? = null)
@@ -17,7 +21,9 @@ class RichTextParser {
         val text: AnnotatedString,
         sourceToTransformed: IntArray,
         transformedToSource: IntArray,
-        val protectedRanges: List<IntRange>
+        val protectedRanges: List<IntRange>,
+        /** Cambios de la vista sobre el texto original, en orden: rango oculto → glifo visible. */
+        val edits: List<OffsetMapper.TextEdit>
     ) {
         private val stt = sourceToTransformed
         private val tts = transformedToSource
@@ -69,7 +75,7 @@ class RichTextParser {
             builder.append(rawText)
             JsonColorizer.highlightJson(rawText, builder)
             val identityMapping = IntArray(N + 1) { it }
-            return ParseResult(builder.toAnnotatedString(), identityMapping, identityMapping, emptyList())
+            return ParseResult(builder.toAnnotatedString(), identityMapping, identityMapping, emptyList(), emptyList())
         }
 
         val builder = AnnotatedString.Builder()
@@ -308,11 +314,13 @@ class RichTextParser {
             builder.addStyle(active.style, active.start, builder.length)
         }
 
+        val annotated = builder.toAnnotatedString()
         return ParseResult(
-            builder.toAnnotatedString(),
+            annotated,
             finalMapping.sourceToTransformed,
             finalMapping.transformedToSource,
-            finalMapping.hiddenRanges
+            finalMapping.hiddenRanges,
+            OffsetMapper.buildEdits(rawText, annotated.text, finalMapping.hiddenRanges, mapping.replacements)
         )
     }
 
@@ -336,6 +344,7 @@ class RichTextParser {
                 skipOrGrayTagChars(rawText, builder, mapping, i, lineEnd, showTagsGray)
                 OffsetMapper.addChar(mapping, i, builder.length)
                 builder.append('\u2000')
+                OffsetMapper.addReplacement(mapping, i, "\u2000")
                 return lineEnd
             }
         }
@@ -401,6 +410,7 @@ class RichTextParser {
                     skipOrGrayTagChars(rawText, builder, mapping, i, tagEnd, showTagsGray)
                     OffsetMapper.addChar(mapping, i, builder.length)
                     builder.append(marker.replacement)
+                    OffsetMapper.addReplacement(mapping, i, marker.replacement)
                 } else {
                     skipOrGrayTagChars(rawText, builder, mapping, i, tagEnd, showTagsGray)
                 }
@@ -419,6 +429,7 @@ class RichTextParser {
             val indentStr = "  ".repeat(indent / 2).let { if (it.isEmpty()) "  " else it }
             OffsetMapper.addChar(mapping, i, builder.length)
             builder.append(indentStr + "• ")
+            OffsetMapper.addReplacement(mapping, i, indentStr + "• ")
             return tagEnd
         }
 
@@ -432,6 +443,7 @@ class RichTextParser {
                 skipOrGrayTagChars(rawText, builder, mapping, i, tagEnd, showTagsGray)
                 OffsetMapper.addChar(mapping, i, builder.length)
                 builder.append(numListMatch.value)
+                OffsetMapper.addReplacement(mapping, i, numListMatch.value)
             }
             return tagEnd
         }
@@ -612,6 +624,7 @@ class RichTextParser {
                         OffsetMapper.addChar(mapping, tagInfo.startIndex, renderedStart + i)
                     }
                     builder.append(rendered)
+                    OffsetMapper.addReplacement(mapping, tagInfo.startIndex, rendered.text)
                     if (style != null) {
                         builder.addStyle(style, renderedStart, builder.length)
                     }
@@ -634,6 +647,7 @@ class RichTextParser {
                 if (isNoteLink && !showTagsGray) {
                     OffsetMapper.addChar(mapping, tagInfo.startIndex, builder.length)
                     builder.append(NOTE_LINK_GLYPH)
+                    OffsetMapper.addReplacement(mapping, tagInfo.startIndex, NOTE_LINK_GLYPH)
                     for (k in tagInfo.startIndex + 1 until tagEnd) {
                         OffsetMapper.skipChar(mapping, k)
                     }
@@ -645,6 +659,7 @@ class RichTextParser {
                 if (!showTagsGray) {
                     OffsetMapper.addChar(mapping, tagInfo.startIndex, builder.length)
                     builder.append("    ")
+                    OffsetMapper.addReplacement(mapping, tagInfo.startIndex, "    ")
                 }
                 skipOrGrayTagChars(rawText, builder, mapping, tagInfo.startIndex, tagEnd, showTagsGray)
             }
@@ -654,9 +669,11 @@ class RichTextParser {
                     if (listContainerStack.lastOrNull() == "ol" && olIndexStack.isNotEmpty()) {
                         val idx = olIndexStack.last()
                         builder.append("$idx. ")
+                        OffsetMapper.addReplacement(mapping, tagInfo.startIndex, "$idx. ")
                         olIndexStack[olIndexStack.lastIndex] = idx + 1
                     } else {
                         builder.append("• ")
+                        OffsetMapper.addReplacement(mapping, tagInfo.startIndex, "• ")
                     }
                 }
                 skipOrGrayTagChars(rawText, builder, mapping, tagInfo.startIndex, tagEnd, showTagsGray)
@@ -665,7 +682,9 @@ class RichTextParser {
                 if (!showTagsGray) {
                     OffsetMapper.addChar(mapping, tagInfo.startIndex, builder.length)
                     val isChecked = tagValue?.lowercase()?.contains("true") == true
-                    builder.append(if (isChecked) "☑ " else "☐ ")
+                    val glyph = if (isChecked) "☑ " else "☐ "
+                    builder.append(glyph)
+                    OffsetMapper.addReplacement(mapping, tagInfo.startIndex, glyph)
                 }
                 skipOrGrayTagChars(rawText, builder, mapping, tagInfo.startIndex, tagEnd, showTagsGray)
             }

@@ -3,6 +3,7 @@ package com.example
 import com.example.util.RichTextParser
 import com.example.util.MediaBlock
 import com.example.util.MathRenderer
+import com.example.util.OffsetMapper.TextEdit
 import com.example.data.model.NoteContentBlock
 import com.example.util.parseToContentBlocks
 import com.example.util.toggleNthChecklistItem
@@ -649,5 +650,46 @@ class RichTextParserTest {
     fun testTablaDeUnaColumnaNoSeReconoce() {
         val parsed = RichTextParser.parse("| --- |", hideTags = false, showTagsGray = true)
         assertFalse(parsed.spanStyles.any { it.item.fontWeight == FontWeight.Bold })
+    }
+
+    @Test
+    fun testEdicionesReconstruyenElTextoVisible() {
+        val muestras = listOf(
+            "This is <b>bold</b> and <i>italic</i>.",
+            "a<b>c",
+            "- item",
+            "- [ ] pendiente\n- [x] hecho",
+            "---",
+            "Hola <eq>\\frac{1}{2}</eq> fin",
+            "<url=https://example.com>enlace</url>",
+            "[texto][ref]\n\n[ref]: https://example.com",
+            "<ol><li>uno</li><li>dos</li></ol>",
+            "<item>hecho</item>",
+            "| A | B |\n| --- | --- |\n| 1 | 2 |"
+        )
+        for (raw in muestras) {
+            val parsed = RichTextParser.parseWithMapping(raw, hideTags = true)
+            assertEquals(parsed.text.text, aplicarEdiciones(raw, parsed.edits), "ediciones de «$raw»")
+        }
+    }
+
+    @Test
+    fun testEdicionDeVinetaConservaSuGlifo() {
+        val parsed = RichTextParser.parseWithMapping("- item", hideTags = true)
+        assertEquals(listOf(TextEdit(0..1, "• ")), parsed.edits)
+    }
+
+    @Test
+    fun testEtiquetaOcultaSeBorraSinGlifo() {
+        val parsed = RichTextParser.parseWithMapping("a<b>c", hideTags = true)
+        assertEquals(listOf(TextEdit(1..3, "")), parsed.edits)
+    }
+
+    private fun aplicarEdiciones(raw: String, edits: List<TextEdit>): String {
+        var texto = raw
+        for (edit in edits.asReversed()) {
+            texto = texto.replaceRange(edit.range.first, edit.range.last + 1, edit.replacement)
+        }
+        return texto
     }
 }

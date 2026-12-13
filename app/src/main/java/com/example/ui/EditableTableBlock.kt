@@ -1127,6 +1127,7 @@ private fun TableCell(
     ) {
         BasicTextField(
             value = text,
+            cursorBrush = textCursorBrush(),
             onValueChange = { text = it; onValueChange(it.text) },
             modifier = Modifier
                 .fillMaxWidth()

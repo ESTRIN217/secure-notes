@@ -411,7 +411,7 @@ object RichTextConverter {
         val len = annotated.text.length
         val stt = IntArray(len + 1) { it }
         val tts = IntArray(len + 1) { it }
-        return RichTextParser.ParseResult(annotated, stt, tts, emptyList())
+        return RichTextParser.ParseResult(annotated, stt, tts, emptyList(), emptyList())
     }
 
     fun segmentsJson(segments: List<TextSegment>): String = TextSegment.serialize(segments)

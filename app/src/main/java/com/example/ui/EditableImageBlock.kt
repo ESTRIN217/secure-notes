@@ -404,6 +404,7 @@ private fun EditableImageCaption(
     Box(modifier = modifier) {
         BasicTextField(
             value = fieldValue,
+            cursorBrush = textCursorBrush(),
             onValueChange = { newValue ->
                 fieldValue = newValue
                 onCaptionChange(newValue.text)
