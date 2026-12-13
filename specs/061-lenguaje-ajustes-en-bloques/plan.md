@@ -81,3 +81,26 @@ bloqueDesplegable(resumen, contenido, expandido):
 - Rojo → verde en `RichTextParserTest`: para una lista de textos crudos (tags, listas, checkbox, regla horizontal, enlaces de referencia, ecuación), `applyEdits(raw, edits) == parseWithMapping(raw).text`.
 - `TextFieldStateMigrationInvariantsTest`: `EditableCollapsibleBlock.kt` usa `TextFieldState` y no contiene `TextFieldValue`, `VisualTransformation` ni la cabecera de supresión.
 - `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.RichTextParserTest" --tests "com.example.TextFieldStateMigrationInvariantsTest"` y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061b — bloques página y enlace a página (2026-12-13)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Filas de página y enlace a página: `Surface` agrupada, 18/14, icono 22 en objetivo de 48 y acción final. | RF-630, RF-631, RF-635 |
+| `app/src/main/java/com/example/ui/PageBlockSheet.kt` | Hoja de icono: cabecera y pestañas tipográficas, sin divisor, rejillas con superficies del tema y 48 dp, subida con fila y campo compartidos. | RF-632…635 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de la enmienda. | RNF-338 |
+
+### Decisiones
+
+- **D9. Una fila privada común para página y enlace.** Comparten estructura; alternativa descartada: dos copias de la fila.
+- **D10. El icono del bloque página pasa a `IconButton` de 48 dp.** Hoy su caja de 28 dp es menor que el mínimo táctil; alternativa descartada: mantener 28 dp.
+- **D11. La hoja conserva sus pestañas (navegación interna) pero con tipografía del tema.** Alternativa descartada: sustituirlas por filas agrupadas, que perderían el cambio rápido entre emoji/iconos/subida.
+- **D12. Los botones de la pestaña de subida se mantienen.** El lenguaje de ajustes no define botones de formulario; solo se migran la tarjeta de elegir imagen y el campo de enlace.
+
+### Estrategia de tests
+
+- Sin lógica pura nueva: se reutilizan `groupedCardShape` y las constantes del tema.
+- Invariante de fuentes: las ramas de `PAGE`/`PAGE_LINK` usan `groupedCardShape` y `surfaceContainer`; `PageBlockOptionsSheet` no vuelve a `HorizontalDivider` ni a `13.sp`.
+- `./gradlew :app:compileIndependentDebugKotlin` + revisión visual en dispositivo.

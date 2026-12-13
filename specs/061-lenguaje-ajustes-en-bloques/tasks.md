@@ -33,3 +33,15 @@ marca aquí.
 - [x] **T7. (Ampliación 061a) Cursor en todos los bloques y deshacer de la barra flotante.** RF-627, RF-629
   - `textCursorBrush` compartido en los bloques editables y `TextFieldUndoController` que enlaza la barra flotante con el campo enfocado; se conservan Ctrl+Z/Ctrl+Y.
   - Hecho cuando: compila sin avisos y la barra deshace en el campo antes que en el historial.
+
+- [x] **T8. (Enmienda 061b) Bloques página y enlace a página.** RF-630, RF-631, RF-635
+  - Fila común `Surface` + `groupedCardShape(0, 1)` + `surfaceContainer`, 18/14, icono 22 dp en objetivo de 48 y acción final.
+  - Hecho cuando: compila y navegar, abrir la hoja de icono y editar el enlace siguen funcionando.
+
+- [x] **T9. (Enmienda 061b) Hoja de cambio de icono.** RF-632, RF-633, RF-634
+  - Cabecera y pestañas con tipografía del tema, sin divisor; rejillas con superficies del tema y 48 dp; subida con `SettingsActionRow` y campo redondeado.
+  - Hecho cuando: compila y elegir emoji/icono, subir imagen, aplicar enlace, cancelar y borrar funcionan como antes.
+
+- [x] **T10. (Enmienda 061b) Invariante y verificación.** RNF-338
+  - `SheetsSettingsLanguageInvariantsTest` cubre las ramas de página y la hoja.
+  - Hecho cuando: `:app:compileIndependentDebugKotlin` y las pruebas dirigidas quedan en verde.

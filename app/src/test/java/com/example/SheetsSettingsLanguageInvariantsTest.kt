@@ -68,6 +68,21 @@ class SheetsSettingsLanguageInvariantsTest {
         }
     }
 
+    @Test
+    fun `page blocks and their icon sheet follow the settings language`() {
+        val blockRow = functionBody(blockEditorPath, "private fun BlockRow(")
+        assertTrue(blockRow.contains("PageBlockRow("), "los bloques de página no usan la fila común")
+        val pageRow = functionBody(blockEditorPath, "private fun PageBlockRow(")
+        assertTrue(pageRow.contains("groupedCardShape"), "la fila de página no usa la forma agrupada")
+        assertTrue(pageRow.contains("surfaceContainer"), "la fila de página no usa la superficie compartida")
+        val sheet = functionBody(pageBlockSheetPath, "fun PageBlockOptionsSheet(")
+        assertFalse(sheet.contains("HorizontalDivider"), "la hoja de icono volvió al divisor")
+        assertFalse(sheet.contains("13.sp"), "la hoja de icono volvió al tamaño literal")
+        val upload = functionBody(pageBlockSheetPath, "private fun PageBlockUploadTab(")
+        assertTrue(upload.contains("SettingsActionRow"), "la subida de icono no usa filas compartidas")
+        assertTrue(upload.contains("groupedCardShape"), "la subida de icono no usa la forma agrupada")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -78,6 +93,8 @@ class SheetsSettingsLanguageInvariantsTest {
         const val assistantRailPath = "src/main/java/com/example/ui/chat/AssistantRail.kt"
         const val createTagPath = "src/main/java/com/example/ui/CreateTagDialog.kt"
         const val editTagPath = "src/main/java/com/example/ui/EditTagDialog.kt"
+        const val blockEditorPath = "src/main/java/com/example/ui/BlockEditor.kt"
+        const val pageBlockSheetPath = "src/main/java/com/example/ui/PageBlockSheet.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

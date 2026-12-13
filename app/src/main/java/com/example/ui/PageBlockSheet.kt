@@ -3,7 +3,7 @@ package com.example.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LocalCafe
@@ -68,14 +69,14 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -87,6 +88,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -99,6 +101,9 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.R
 import com.example.data.model.DataBlock
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.controlShape
+import com.example.ui.settings.groupedCardShape
 import java.io.File
 import java.io.FileOutputStream
 
@@ -210,7 +215,7 @@ fun PageBlockOptionsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
@@ -244,14 +249,12 @@ fun PageBlockOptionsSheet(
                 }
             }
 
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
             PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
                 PageBlockSheetTab.entries.forEach { tab ->
                     Tab(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        text = { Text(stringResource(tab.labelRes), fontSize = 13.sp) }
+                        text = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelLarge) }
                     )
                 }
             }
@@ -307,7 +310,7 @@ private fun PageBlockIconPreview(
     ) {
         Text(
             text = stringResource(R.string.block_page),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.width(8.dp))
@@ -399,10 +402,10 @@ private fun PageBlockEmojiTab(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(controlShape)
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                            else MaterialTheme.colorScheme.surfaceContainer
                         )
                         .clickable { onPick(emoji) }
                         .padding(vertical = 10.dp)
@@ -437,10 +440,14 @@ private fun PageBlockIconsTab(
                     contentDescription = name,
                     tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainer
+                        )
                         .clickable { onPick(name) }
-                        .padding(8.dp)
+                        .padding(12.dp)
                 )
             }
         }
@@ -464,23 +471,13 @@ private fun PageBlockUploadTab(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (pendingImageUri == null) {
-            OutlinedCard(
-                onClick = onPickImage,
-                modifier = Modifier.fillMaxWidth(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Star, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(stringResource(R.string.page_block_upload_image), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.label_option_gallery), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
+            SettingsActionRow(
+                title = stringResource(R.string.page_block_upload_image),
+                subtitle = stringResource(R.string.label_option_gallery),
+                icon = Icons.Default.Image,
+                shape = groupedCardShape(0, 1),
+                onClick = onPickImage
+            )
 
             OutlinedTextField(
                 value = linkInput,
@@ -488,6 +485,13 @@ private fun PageBlockUploadTab(
                 label = { Text(stringResource(R.string.page_block_paste_link)) },
                 placeholder = { Text(stringResource(R.string.page_block_link_hint)) },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Transparent
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
             Button(
@@ -505,7 +509,7 @@ private fun PageBlockUploadTab(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(160.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(controlShape)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),

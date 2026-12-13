@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -60,6 +62,7 @@ import com.example.data.model.NoteContentBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser
 
@@ -628,42 +631,35 @@ private fun BlockRow(
                 val resolvedTitle = linkedNoteId?.let { noteTitleById(it) }.orEmpty()
                 val pageTitle = resolvedTitle.ifBlank { block.content.ifBlank { stringResource(R.string.block_page) } }
                 var showIconSheet by remember { mutableStateOf(false) }
-                OutlinedCard(
+                PageBlockRow(
+                    title = pageTitle,
+                    onTitleClick = { if (linkedNoteId != null) onNavigateToNote(linkedNoteId) },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f))
-                                .clickable { showIconSheet = true },
-                            contentAlignment = Alignment.Center
+                    leading = {
+                        IconButton(
+                            onClick = { showIconSheet = true },
+                            modifier = Modifier.size(48.dp)
                         ) {
                             PageBlockIconContent(
                                 iconType = block.meta["iconType"],
                                 iconValue = block.meta["iconValue"].orEmpty(),
-                                size = 18.dp,
+                                size = 22.dp,
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = pageTitle,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { if (linkedNoteId != null) onNavigateToNote(linkedNoteId) }
-                        )
+                    },
+                    trailing = {
+                        if (linkedNoteId != null) {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
-                }
+                )
                 if (showIconSheet) {
                     PageBlockOptionsSheet(
                         block = block,
@@ -682,54 +678,44 @@ private fun BlockRow(
                 val linkedNoteId = block.meta["noteId"]?.toIntOrNull()
                 val resolvedTitle = linkedNoteId?.let { noteTitleById(it) }.orEmpty()
                 val pageLinkTitle = resolvedTitle.ifBlank { block.content.ifBlank { stringResource(R.string.block_page_link_pick) } }
-                OutlinedCard(
+                PageBlockRow(
+                    title = pageLinkTitle,
+                    onTitleClick = {
+                        if (linkedNoteId != null) onNavigateToNote(linkedNoteId) else onEditPageLink(index)
+                    },
+                    muted = linkedNoteId == null,
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)),
-                            contentAlignment = Alignment.Center
-                        ) {
+                    leading = {
+                        Box(modifier = Modifier.padding(start = 18.dp)) {
                             Icon(
                                 imageVector = Icons.Default.Link,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(22.dp)
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = pageLinkTitle,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                            color = if (linkedNoteId == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
-                                    if (linkedNoteId != null) onNavigateToNote(linkedNoteId)
-                                    else onEditPageLink(index)
-                                }
-                        )
+                        Spacer(Modifier.width(16.dp))
+                    },
+                    trailing = {
                         if (linkedNoteId != null) {
-                            IconButton(onClick = { onEditPageLink(index) }) {
+                            IconButton(onClick = { onEditPageLink(index) }, modifier = Modifier.size(48.dp)) {
                                 Icon(
                                     imageVector = Icons.Default.Edit,
                                     contentDescription = stringResource(R.string.block_page_link_change),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
-                }
+                )
             }
             BlockType.IMAGE -> {
                 val showCaption = block.meta["showCaption"] != "false"
@@ -969,6 +955,47 @@ private val BlockType.displayNameRes: Int
         BlockType.TABLE -> R.string.table
         BlockType.COLLAPSIBLE -> R.string.collapsible
     }
+
+/**
+ * Fila común de los bloques página y enlace a página con el lenguaje de ajustes (enmienda 061b,
+ * RF-630). La forma agrupada de un solo elemento deja las cuatro esquinas exteriores.
+ */
+@Composable
+private fun PageBlockRow(
+    title: String,
+    onTitleClick: () -> Unit,
+    leading: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    muted: Boolean = false,
+    trailing: @Composable () -> Unit = {}
+) {
+    Surface(
+        modifier = modifier,
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(end = 18.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            leading()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onTitleClick)
+            )
+            trailing()
+        }
+    }
+}
 
 @Composable
 private fun BlockAddButton(onAdd: () -> Unit) {

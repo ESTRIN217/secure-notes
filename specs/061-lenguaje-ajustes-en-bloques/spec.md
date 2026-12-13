@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmienda 061b verificada
 
 ## Contexto y objetivo
 
@@ -62,8 +62,18 @@ otros bloques especiales más adelante.
 - RF-627. EL SISTEMA pinta el cursor con el color del texto en todos los bloques editables, de modo que se vea en tema claro y oscuro.
 - RF-628. EL SISTEMA permite deshacer y rehacer en los campos del bloque con los atajos de teclado (Ctrl+Z, Ctrl+Mayús+Z y Ctrl+Y).
 - RF-629. CUANDO la barra flotante del editor pide deshacer o rehacer y hay un campo de texto enfocado, EL SISTEMA actúa sobre ese campo antes que sobre el historial de bloques.
+
+### Enmienda 061b — bloques página y enlace a página (2026-12-13)
+
+- RF-630. CUANDO se muestra el bloque página o el enlace a página, EL SISTEMA los pinta como filas de superficie agrupada del tema, sin borde.
+- RF-631. EL SISTEMA da al icono del bloque página un objetivo de pulsación mínimo de 48 dp.
+- RF-632. CUANDO se abre la hoja de cambio de icono, EL SISTEMA usa la tipografía del tema en cabecera y pestañas, sin divisor, y conserva borrar y cerrar.
+- RF-633. EL SISTEMA pinta emojis e iconos de la hoja sobre superficies del tema y con objetivo mínimo de 48 dp.
+- RF-634. EL SISTEMA presenta la subida de imagen y el enlace de la hoja con las filas y el campo del lenguaje de ajustes.
+- RF-635. EL SISTEMA conserva las acciones y estados de la hoja: elegir emoji o icono, subir imagen, aplicar enlace, cancelar, borrar y cerrar.
 - RNF-336. Las ediciones que reproduce el contenido enriquecido son una pieza pura del parser, probada en JVM.
 - RNF-337. El cambio es interno: ningún texto, callback ni interacción visible cambia.
+- RNF-338. En la enmienda 061b no hay cadenas ni dependencias nuevas, y las superficies migradas no usan tamaños de fuente ni colores literales.
 
 ## Casos límite
 
