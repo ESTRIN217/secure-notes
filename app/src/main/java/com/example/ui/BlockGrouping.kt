@@ -22,7 +22,8 @@ private val expressiveBlockTypes = setOf(
     BlockType.DRAWING,
     BlockType.IMAGE,
     BlockType.VIDEO,
-    BlockType.AUDIO
+    BlockType.AUDIO,
+    BlockType.CODE_BLOCK
 )
 
 internal fun BlockType.isExpressiveSurface(): Boolean = this in expressiveBlockTypes

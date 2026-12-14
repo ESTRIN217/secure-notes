@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h y 061i verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h, 061i y 061j verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -159,6 +159,19 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-363. Sin cadenas ni dependencias nuevas.
 - RNF-364. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con audio lleva su caso JVM.
 - RNF-365. Una invariante de fuentes falla si el bloque de audio vuelve al borde primario o a un fondo construido con transparencia.
+
+### Enmienda 061j — bloque de código (2026-12-14)
+
+- RF-686. CUANDO se muestra el bloque de código, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde ni divisor.
+- RF-687. EL SISTEMA presenta la cabecera del bloque como fila del lenguaje: icono de 22 dp, etiqueta del idioma, indicador de despliegue y acción de más en objetivo de 48 dp.
+- RF-688. EL SISTEMA pinta el contenido del código dentro de la misma superficie, con la forma de control compartida, y conserva el resaltado, los números de línea y el ajuste.
+- RF-689. CUANDO el bloque de código es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-690. CUANDO se abre la hoja de idioma, EL SISTEMA la pinta con filas de selección del lenguaje de ajustes, agrupadas, y anuncia la opción activa como seleccionada.
+- RF-691. EL SISTEMA edita la leyenda del código con la API de estado de texto vigente, sin la supresión de obsolescencia del archivo, conservando el borrado con retroceso.
+- RF-692. EL SISTEMA conserva el comportamiento del bloque: elegir idioma, copiar, ajustar, números de línea, leyenda, sustituir, duplicar, mover, borrar y editar el contenido.
+- RNF-366. Sin cadenas ni dependencias nuevas.
+- RNF-367. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con código lleva su caso JVM.
+- RNF-368. Una invariante de fuentes falla si el bloque vuelve al divisor, al botón de texto o a una forma literal, si la hoja vuelve a su fila propia o si la leyenda vuelve a `TextFieldValue`.
 
 ## Casos límite
 

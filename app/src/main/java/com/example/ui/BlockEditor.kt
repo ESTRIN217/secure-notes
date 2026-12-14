@@ -561,6 +561,7 @@ private fun BlockRow(
                     selectionNoteId = noteId,
                     selectionBlockIndex = index,
                     selectionBlock = block,
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }

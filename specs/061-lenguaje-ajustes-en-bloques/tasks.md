@@ -141,3 +141,19 @@ marca aquí.
 - [x] **T34. (Enmienda 061i) Invariantes y verificación.** RNF-363, RNF-364, RNF-365
   - Caso de audio en `BlockGroupingTest` e invariante de superficie y opacidad.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T35. (Enmienda 061j) Bloque de código.** RF-686…688, RF-691, RF-692
+  - Superficie agrupada con `shape`, cabecera de fila con icono de 22 dp, idioma y más de 48 dp, sin divisor, área de código en forma de control y leyenda con `TextFieldState`.
+  - Hecho cuando: compila sin supresión y el idioma, el contenido, la copia, el ajuste y los números de línea siguen funcionando.
+
+- [x] **T36. (Enmienda 061j) Hoja de idioma.** RF-690
+  - Filas de selección agrupadas con `groupedCardShape`, 2 dp de separación y estado de seleccionado; fuera la fila propia y el título centrado.
+  - Hecho cuando: compila y elegir un idioma lo aplica y cierra la hoja.
+
+- [x] **T37. (Enmienda 061j) Grupo expresivo.** RF-689
+  - `CODE_BLOCK` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: código y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T38. (Enmienda 061j) Invariantes y verificación.** RNF-366, RNF-367, RNF-368
+  - Caso de código en `BlockGroupingTest`, invariante del bloque y la hoja, y prueba de la leyenda migrada.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

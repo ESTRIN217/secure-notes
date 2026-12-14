@@ -31,6 +31,23 @@ class TextFieldStateMigrationInvariantsTest {
     }
 
     @Test
+    fun `the code caption uses TextFieldState`() {
+        val source = File("src/main/java/com/example/ui/WysiwygCodeBlock.kt").readText()
+        val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()
+
+        assertTrue(imports.any { it.contains("rememberTextFieldState") }, "no importa el estado nuevo")
+        assertTrue(source.contains("state = captionState"), "la leyenda no usa el estado nuevo")
+        assertFalse(
+            imports.any { it.contains("TextFieldValue") || it.contains("VisualTransformation") },
+            "volvió a la API legacy de texto"
+        )
+        assertFalse(
+            source.lineSequence().first().contains("Suppress(\"DEPRECATION\")"),
+            "volvió la supresión de obsolescencia"
+        )
+    }
+
+    @Test
     fun `the video caption uses TextFieldState`() {
         val source = File("src/main/java/com/example/ui/EditableVideoBlock.kt").readText()
         val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()

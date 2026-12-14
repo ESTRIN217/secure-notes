@@ -207,6 +207,23 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(read.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
     }
 
+    @Test
+    fun `the code block and its language sheet follow the settings language`() {
+        val block = functionBody(codeBlockPath, "fun WysiwygCodeBlock(")
+        assertTrue(block.contains("groupedCardShape"), "el código no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "el código no usa la superficie compartida")
+        assertTrue(block.contains("controlShape"), "el código no usa la forma de control")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "el código no recibe la forma del grupo")
+        assertFalse(block.contains("HorizontalDivider"), "volvió el divisor")
+        assertFalse(block.contains("TextButton"), "volvió el botón de texto")
+        val sheet = functionBody(codeLanguageSheetPath, "fun CodeLanguageSheet(")
+        assertTrue(sheet.contains("SettingsSelectionRow"), "la hoja no usa la fila de selección compartida")
+        assertTrue(sheet.contains("groupedCardShape"), "la hoja no agrupa sus filas")
+        assertFalse(sheet.contains("LanguageRow"), "volvió la fila propia de la hoja")
+        val source = sinComentariosNiTextos(codeBlockPath)
+        assertFalse(source.contains("RoundedCornerShape(8.dp)"), "volvió la forma literal")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -226,6 +243,8 @@ class SheetsSettingsLanguageInvariantsTest {
         const val imageBlockPath = "src/main/java/com/example/ui/EditableImageBlock.kt"
         const val videoBlockPath = "src/main/java/com/example/ui/EditableVideoBlock.kt"
         const val audioBlockPath = "src/main/java/com/example/ui/EditableAudioBlock.kt"
+        const val codeBlockPath = "src/main/java/com/example/ui/WysiwygCodeBlock.kt"
+        const val codeLanguageSheetPath = "src/main/java/com/example/ui/CodeLanguageSheet.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

@@ -297,3 +297,32 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `BlockGroupingTest`: audio junto a otros expresivos forma un solo grupo.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque de audio usa `groupedCardShape`/`surfaceContainer` y no contiene `border(2.dp` ni `surfaceVariant.copy(alpha`; la lectura usa la misma superficie.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061j — bloque de código (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/WysiwygCodeBlock.kt` | Bloque: superficie agrupada con `shape`, cabecera como fila, sin divisor, área de código en forma de control y leyenda con `TextFieldState`. | RF-686…688, RF-691, RF-692 |
+| `app/src/main/java/com/example/ui/CodeLanguageSheet.kt` | Hoja: filas de selección agrupadas del lenguaje de ajustes. | RF-690 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El código entra en los tipos expresivos. | RF-689 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque de código. | RF-689 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del código en la racha. | RNF-367 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda de código no vuelve a la API legacy. | RNF-368 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante del bloque y de la hoja. | RNF-368 |
+
+### Decisiones
+
+- **D42. La fila de idioma es una fila pulsable del lenguaje**, no un `TextButton`: icono de 22 dp, texto de título y flecha, con la acción de más en 48 dp.
+- **D43. El área de código va en `controlShape` sobre `surfaceContainerHigh`.** Es contenido especial dentro de la tarjeta agrupada, como el papel del dibujo; no una tarjeta anidada con su propia cabecera. Alternativa descartada: dejar todo el bloque en `surfaceContainerHigh`, que rompería el color común del grupo.
+- **D44. La hoja reutiliza `SettingsSelectionRow`** y su forma agrupada en vez de su fila propia: una sola implementación de opción exclusiva en la app.
+- **D45. La leyenda migra con el patrón de 061f/061g/061h** y conserva el borrado con retroceso; se retira la supresión de cabecera.
+- **D46. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: código junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el archivo de código no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer`/`controlShape` y la forma recibida, no contiene `HorizontalDivider` ni `TextButton`; la hoja usa `SettingsSelectionRow` y no su fila propia.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.

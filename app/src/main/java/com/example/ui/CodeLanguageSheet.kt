@@ -1,30 +1,24 @@
 package com.example.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.util.CodeLanguageOption
+import com.example.ui.settings.SettingsSelectionRow
+import com.example.ui.settings.groupedCardShape
 import com.example.util.CodeSyntax
 
 /**
@@ -39,6 +33,7 @@ fun codeLanguageLabel(storedId: String?): String {
     return option.labelRes?.let { stringResource(it) } ?: option.labelLiteral
 }
 
+/** Hoja de idioma con las filas de selección del lenguaje de ajustes (enmienda 061j). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CodeLanguageSheet(
@@ -46,6 +41,7 @@ fun CodeLanguageSheet(
     onSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val options = CodeSyntax.options()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -56,53 +52,28 @@ fun CodeLanguageSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp)
         ) {
             Text(
                 text = stringResource(R.string.block_code_language),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 16.dp, bottom = 8.dp, start = 24.dp, end = 24.dp)
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             )
-            CodeSyntax.options().forEach { language ->
-                LanguageRow(
-                    label = language.labelRes?.let { stringResource(it) } ?: language.labelLiteral,
-                    isSelected = language.storedId == current,
-                    onSelected = {
-                        onSelected(language.storedId)
-                        onDismiss()
-                    }
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                options.forEachIndexed { index, language ->
+                    SettingsSelectionRow(
+                        title = language.labelRes?.let { stringResource(it) } ?: language.labelLiteral,
+                        selected = language.storedId == current,
+                        onClick = {
+                            onSelected(language.storedId)
+                            onDismiss()
+                        },
+                        shape = groupedCardShape(index, options.size)
+                    )
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun LanguageRow(label: String, isSelected: Boolean, onSelected: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onSelected)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            modifier = Modifier.weight(1f)
-        )
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
         }
     }
 }
