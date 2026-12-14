@@ -190,6 +190,23 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(read.contains("aspectRatio(16f / 9f)"), "la lectura perdió su proporción")
     }
 
+    @Test
+    fun `the audio block follows the settings language`() {
+        val block = functionBody(audioBlockPath, "fun EditableAudioBlock(")
+        assertTrue(block.contains("groupedCardShape"), "el audio no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "el audio no usa la superficie compartida")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "el audio no recibe la forma del grupo")
+        val source = sinComentariosNiTextos(audioBlockPath)
+        assertFalse(source.contains("surfaceVariant.copy(alpha"), "volvió el fondo translúcido")
+        assertFalse(source.contains("border(2.dp"), "volvió el borde activo")
+        val read = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.AudioBlock.renderAudioBlock("
+        )
+        assertTrue(read.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertTrue(read.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -208,6 +225,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val drawingBlockPath = "src/main/java/com/example/ui/EditableDrawingBlock.kt"
         const val imageBlockPath = "src/main/java/com/example/ui/EditableImageBlock.kt"
         const val videoBlockPath = "src/main/java/com/example/ui/EditableVideoBlock.kt"
+        const val audioBlockPath = "src/main/java/com/example/ui/EditableAudioBlock.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

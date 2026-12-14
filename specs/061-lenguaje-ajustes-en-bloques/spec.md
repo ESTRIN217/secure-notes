@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g y 061h verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h y 061i verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -148,6 +148,17 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-360. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con vídeo lleva su caso JVM.
 - RNF-361. Una invariante de fuentes falla si el bloque de vídeo vuelve a la tarjeta con borde, a la píldora con alfa, al icono de reproducir con alfa o a `TextFieldValue`.
 - RNF-362. La proporción 16:9 del área de vídeo se conserva en edición y lectura.
+
+### Enmienda 061i — bloque de audio (2026-12-14)
+
+- RF-681. CUANDO se muestra el bloque de audio en edición, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde activo ni tarjetas anidadas.
+- RF-682. EL SISTEMA mantiene los controles de reproducción con objetivo mínimo de 48 dp y las superficies interiores con fondos opacos del tema.
+- RF-683. CUANDO el bloque de audio es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-684. CUANDO se muestra el bloque de audio en lectura, EL SISTEMA lo pinta con la misma superficie agrupada, conservando el reproductor compartido y su overlay.
+- RF-685. EL SISTEMA conserva el comportamiento del bloque de audio: reproducir, pausar, buscar, cambiar velocidad, guardar, sustituir y borrar.
+- RNF-363. Sin cadenas ni dependencias nuevas.
+- RNF-364. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con audio lleva su caso JVM.
+- RNF-365. Una invariante de fuentes falla si el bloque de audio vuelve al borde primario o a un fondo construido con transparencia.
 
 ## Casos límite
 

@@ -125,3 +125,19 @@ marca aquí.
 - [x] **T30. (Enmienda 061h) Invariantes y verificación.** RNF-359, RNF-360, RNF-361
   - Caso de vídeo en `BlockGroupingTest`, invariante de superficie y opacidad, y prueba de la leyenda migrada.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T31. (Enmienda 061i) Bloque de audio en edición.** RF-681, RF-682, RF-685
+  - Superficie agrupada con `shape`, fila de reproducción dentro con objetivos de 48 dp, hueco como fila y fuera el borde y los fondos con alfa.
+  - Hecho cuando: compila y reproducir, pausar, buscar, velocidad, guardar, sustituir y borrar siguen funcionando.
+
+- [x] **T32. (Enmienda 061i) Lectura.** RF-684
+  - `renderAudioBlock` sobre la superficie agrupada, con el reproductor compartido y su overlay intactos.
+  - Hecho cuando: compila y el audio se reproduce desde la nota.
+
+- [x] **T33. (Enmienda 061i) Grupo expresivo.** RF-683
+  - `AUDIO` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: audio y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T34. (Enmienda 061i) Invariantes y verificación.** RNF-363, RNF-364, RNF-365
+  - Caso de audio en `BlockGroupingTest` e invariante de superficie y opacidad.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

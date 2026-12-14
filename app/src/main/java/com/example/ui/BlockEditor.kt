@@ -812,10 +812,10 @@ private fun BlockRow(
             BlockType.AUDIO -> {
                 EditableAudioBlock(
                     src = block.content,
-                    isActive = index == activeBlockIndex,
                     onActivate = onActivate,
                     onDelete = onDelete,
                     onReplace = { onEditAudio(index) },
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }

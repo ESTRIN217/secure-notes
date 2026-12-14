@@ -114,6 +114,18 @@ class BlockGroupingTest {
     }
 
     @Test
+    fun `the audio joins the expressive group`() {
+        assertEquals(
+            listOf(
+                BlockGroupPosition(0, 3),
+                BlockGroupPosition(1, 3),
+                BlockGroupPosition(2, 3)
+            ),
+            blockGroupPositions(listOf(BlockType.AUDIO, BlockType.IMAGE, BlockType.COLLAPSIBLE))
+        )
+    }
+
+    @Test
     fun `the group position knows its ends`() {
         val middle = BlockGroupPosition(1, 3)
         assertEquals(false, middle.isFirst)

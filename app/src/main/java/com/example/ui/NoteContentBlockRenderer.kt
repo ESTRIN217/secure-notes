@@ -404,12 +404,18 @@ private fun NoteContentBlock.AudioBlock.renderAudioBlock(
     modifier: Modifier
 ) {
     val block = this
-    MediaCard(modifier = modifier.wrapContentHeight()) {
-        AudioPlayerWidget(path = src, modifier = Modifier.fillMaxWidth().padding(12.dp))
-        MediaActionsOverlay(
-            onDelete = { context.onDeleteBlock(block) },
-            onMore = context.onOpenBlockMore?.let { { it(block) } }
-        )
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Box {
+            AudioPlayerWidget(path = src, modifier = Modifier.fillMaxWidth().padding(12.dp))
+            MediaActionsOverlay(
+                onDelete = { context.onDeleteBlock(block) },
+                onMore = context.onOpenBlockMore?.let { { it(block) } }
+            )
+        }
     }
 }
 

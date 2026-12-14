@@ -271,3 +271,29 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `TextFieldStateMigrationInvariantsTest`: el archivo de vídeo no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer`/`controlShape`, conserva `aspectRatio(16f / 9f)` y no contiene `surface.copy(alpha`; la lectura usa la misma superficie.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061i — bloque de audio (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableAudioBlock.kt` | Edición: superficie agrupada con `shape`, fila de reproducción dentro, hueco como fila y fuera el borde y los fondos translúcidos. | RF-681, RF-682, RF-685 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderAudioBlock`) | Lectura: la misma superficie agrupada conservando el reproductor compartido. | RF-684 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El audio entra en los tipos expresivos. | RF-683 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque de audio. | RF-683 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del audio en la racha. | RNF-364 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de superficie y opacidad. | RNF-365 |
+
+### Decisiones
+
+- **D38. El reproductor compartido (`AudioPlayerWidget`) no se toca.** Es contenido y lo usan el bloque de voz y el visor de medios; el cambio se limita al cromo del bloque. Alternativa descartada: reestilizarlo en `:visor-media`.
+- **D39. Una sola superficie.** La fila de reproducción vive dentro de la tarjeta agrupada, sin tarjeta anidada. Alternativa descartada: `SettingsGroupedCard` interno.
+- **D40. El hueco sin audio es una fila del lenguaje**, no una caja translúcida: icono, texto y objetivo de pulsación.
+- **D41. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: audio junto a otros expresivos forma un solo grupo.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque de audio usa `groupedCardShape`/`surfaceContainer` y no contiene `border(2.dp` ni `surfaceVariant.copy(alpha`; la lectura usa la misma superficie.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
