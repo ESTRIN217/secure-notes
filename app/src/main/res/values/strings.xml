@@ -176,6 +176,9 @@
     <string name="toast_drawing_save_error">Error saving drawing</string>
     <string name="drawing_tap_to_draw">Tap to draw</string>
     <string name="drawing_undo">Undo stroke</string>
+    <string name="drawing_color_red">Red</string>
+    <string name="drawing_color_black">Black</string>
+    <string name="drawing_color_cyan">Cyan</string>
 
     <!-- Attachments -->
     <string name="attachment_drawing">Drawing Attachment</string>

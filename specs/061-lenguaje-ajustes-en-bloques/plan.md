@@ -152,3 +152,65 @@ bloqueDesplegable(resumen, contenido, expandido):
 
 - Sin lógica pura nueva: se reutilizan `groupedCardShape` y el tema.
 - `:app:compileIndependentDebugKotlin` + revisión visual en dispositivo.
+
+## Enmienda 061e — bloque de dibujo (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/drawing/DrawingPalette.kt` (nuevo) | Paleta única con etiqueta accesible y tokens del papel. | RF-660, RNF-348 |
+| `app/src/main/java/com/example/ui/EditableDrawingBlock.kt` | Edición: superficie agrupada, papel en forma de control, más a 48 dp, herramientas como filas y paleta seleccionable. | RF-653…660, RF-662, RF-663 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderDrawingBlock`) | Lectura: la misma superficie y el mismo papel, sin borde. | RF-661, RF-662 |
+| `app/src/main/java/com/example/ui/DrawingCanvasScreen.kt` | Solo pasa a leer la paleta compartida; aspecto intacto. | RF-660 |
+| `app/src/main/res/values*/strings.xml` | Etiquetas de los colores que faltan en los 9 locales. | RNF-349 |
+| `app/src/test/java/com/example/DrawingPaletteTest.kt` (nuevo) | La paleta tiene siete colores y etiquetas únicas. | RNF-350 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante del bloque. | RNF-351 |
+
+### Funciones puras
+
+- Ninguna decisión nueva: la paleta es un dato compartido y su test vigila que no se dupliquen colores ni etiquetas.
+- La forma se toma de `groupedCardShape(0, 1)` y `controlShape`, ya cubiertas por `GroupedShapeTest` y las invariantes de ajustes.
+
+### Decisiones
+
+- **D18. El papel es contenido, no cromo: siempre claro.** La tinta guardada incluye negro y el dibujo debe verse igual en tema claro y oscuro. Alternativa descartada: `surface` del tema, que en oscuro haría desaparecer el trazo negro.
+- **D19. Sin cabecera de título.** El dibujo es un bloque de contenido como imagen, vídeo o audio; una fila «Drawing» sumaría altura a cada dibujo de la nota. El «más» vive sobre el papel con objetivo de 48 dp. Alternativa descartada: `SettingsActionRow` de cabecera.
+- **D20. La paleta envuelve con `FlowRow`.** Siete objetivos de 48 dp no caben en una línea en pantallas estrechas; se prefiere dos líneas a encoger por debajo del mínimo táctil. Alternativa descartada: fila con scroll horizontal, que esconde colores.
+- **D21. Los puntos conservan 32 dp visuales con anillo del tema.** El anillo `outlineVariant` siempre visible mantiene legible el punto negro en tema oscuro; el seleccionado usa `primary` y la semántica de seleccionado. Alternativa descartada: borde `Color.LightGray`.
+- **D22. La leyenda no se migra a `TextFieldState`.** Es solo un cambio visual, como en 061d. Alternativa descartada: mezclar la migración en esta enmienda.
+- **D23. El bloque no se agrupa con los expresivos consecutivos.** Es un bloque alto con lienzo; unirlo a filas pequeñas rompería el grupo. Alternativa descartada: añadir `DRAWING` a `expressiveBlockTypes`.
+- **D24. El lienzo a pantalla completa no cambia de aspecto en esta enmienda.** Solo comparte la paleta para no dejarla duplicada.
+
+### Estrategia de tests
+
+- `DrawingPaletteTest`: siete colores, siete etiquetas y ninguna repetición; el primero es el negro por defecto.
+- Invariante: el bloque y la lectura usan `groupedCardShape`, `surfaceContainer`, `controlShape` y `drawingPaper`; no vuelven a `OutlinedCard`, `Color.LightGray` ni al borde primario; las herramientas usan `drawingPalette` y `selectable`.
+- `./gradlew :app:testIndependentDebugUnitTest --tests "com.example.DrawingPaletteTest" --tests "com.example.SheetsSettingsLanguageInvariantsTest" --tests "com.example.GroupedShapeTest"` y `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo: tema claro y oscuro, paleta en pantalla estrecha, fuente grande y lectura.
+
+## Enmienda 061f — dibujo con estado vigente y grupo expresivo (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableDrawingBlock.kt` | Leyenda con `TextFieldState` y parámetro `shape` para la forma del grupo. | RF-664, RF-665, RF-666 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El dibujo entra en los tipos expresivos. | RF-666 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque de dibujo. | RF-666, RF-667 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del dibujo en la racha. | RNF-353 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda no vuelve a la API legacy ni a la supresión. | RNF-354 |
+
+### Decisiones
+
+- **D25. `TextFieldState` con `snapshotFlow` + `rememberUpdatedState`**, el mismo puente de 061a: se avisa solo cuando el texto no viene de la sincronización externa. Alternativa descartada: `onTextChanged`, que también dispara al sincronizar desde la prop.
+- **D26. El dibujo entra en la racha expresiva.** Comparte superficie agrupada con el resto y `BlockRow` le reparte la forma y los márgenes. Alternativa descartada: dejarlo fuera y romper el grupo entre dos bloques del mismo lenguaje.
+- **D27. Se retira la supresión de obsolescencia del archivo.** La leyenda migra y el slider conserva su supresión local.
+- **D28. Se retira el margen inferior propio de 5 dp.** El hueco dentro del grupo lo decide `BlockRow` (2 dp dentro, 8 dp fuera); sumarle 5 dp rompería la unión.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: dibujo junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el bloque de dibujo importa y usa `TextFieldState`, no contiene `TextFieldValue` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque sigue recibiendo `shape` y usando la superficie compartida.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.

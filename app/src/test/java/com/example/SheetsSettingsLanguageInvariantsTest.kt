@@ -117,6 +117,39 @@ class SheetsSettingsLanguageInvariantsTest {
         )
     }
 
+    @Test
+    fun `the drawing block follows the settings language`() {
+        val block = functionBody(drawingBlockPath, "fun EditableDrawingBlock(")
+        assertTrue(block.contains("groupedCardShape"), "el dibujo no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "el dibujo no usa la superficie compartida")
+        assertTrue(block.contains("controlShape"), "el papel no usa la forma de control")
+        assertTrue(block.contains("drawingPaper"), "el papel no usa el token compartido")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "el dibujo no recibe la forma del grupo")
+        val toolbar = functionBody(drawingBlockPath, "private fun DrawingBlockToolbar(")
+        assertTrue(toolbar.contains("drawingPalette"), "la paleta no es la compartida")
+        assertTrue(toolbar.contains("selectable("), "los colores no se anuncian como seleccionables")
+        assertTrue(toolbar.contains("size(48.dp)"), "las herramientas no tienen objetivo de 48 dp")
+        val source = sinComentariosNiTextos(drawingBlockPath)
+        assertFalse(source.contains("OutlinedCard"), "volvió la tarjeta con borde")
+        assertFalse(source.contains("Color.LightGray"), "volvió el color literal del borde")
+        assertFalse(source.contains("Color.White"), "el papel volvió a un color literal")
+    }
+
+    @Test
+    fun `the read only drawing uses the same surface`() {
+        val body = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.DrawingBlock.renderDrawingBlock("
+        )
+        assertTrue(body.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertTrue(body.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
+        assertTrue(body.contains("controlShape"), "el papel de lectura no usa la forma de control")
+        assertTrue(body.contains("drawingPaper"), "el papel de lectura no usa el token compartido")
+        assertFalse(body.contains("Color.LightGray"), "la lectura volvió al borde literal")
+        assertFalse(body.contains("Color.White"), "la lectura volvió al papel literal")
+        assertFalse(body.contains("MEDIA_CARD_SHAPE_SIZE"), "la lectura volvió a la tarjeta de medios")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -132,6 +165,8 @@ class SheetsSettingsLanguageInvariantsTest {
         const val collapsibleBlockPath = "src/main/java/com/example/ui/EditableCollapsibleBlock.kt"
         const val readOnlyTextPath = "src/main/java/com/example/ui/ReadOnlyTextBlock.kt"
         const val tablePath = "src/main/java/com/example/ui/EditableTableBlock.kt"
+        const val drawingBlockPath = "src/main/java/com/example/ui/EditableDrawingBlock.kt"
+        const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
         fun functionBody(path: String, signature: String): String {

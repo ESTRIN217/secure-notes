@@ -820,6 +820,9 @@ What would you like to do?</string>
     <string name="url_dialog_edit">Edit</string>
     <string name="drawing_tap_to_draw">Tap to draw</string>
     <string name="drawing_undo">Undo stroke</string>
+    <string name="drawing_color_red">Red</string>
+    <string name="drawing_color_black">Black</string>
+    <string name="drawing_color_cyan">Cyan</string>
     <string name="toast_file_open_error">Couldn\'t open this file</string>
     <string name="toast_audio_saved">Audio saved</string>
     <string name="toast_audio_save_error">Couldn\'t save audio</string>

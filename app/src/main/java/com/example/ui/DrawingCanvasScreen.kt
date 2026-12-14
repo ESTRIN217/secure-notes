@@ -50,6 +50,7 @@ import com.example.data.model.createRawContent
 import com.example.data.model.parseTags
 import com.example.perf.LocalPerformanceProfile
 import com.example.ui.drawing.StrokeGeometryCache
+import com.example.ui.drawing.drawingPalette
 import com.example.ui.viewmodel.NotesViewModel
 import java.io.File
 import java.io.FileOutputStream
@@ -91,15 +92,8 @@ fun DrawingCanvasScreen(
     val useHardwareLayer = LocalPerformanceProfile.current.useHardwareLayerForDrawing
     val canvasShape = remember { RoundedCornerShape(16.dp) }
 
-    val colors = listOf(
-        Color.Black,
-        Color(0xFFE53935), // Red
-        Color(0xFF1E88E5), // Blue
-        Color(0xFF43A047), // Green
-        Color(0xFFFFB300), // Yellow
-        Color(0xFF8E24AA), // Purple
-        Color(0xFF00ACC1)  // Cyan
-    )
+    // Paleta única compartida con el bloque (enmienda 061e); el aspecto del lienzo no cambia.
+    val colors = drawingPalette.map { it.color }
     
     var selectedColor by remember { mutableStateOf(colors[0]) }
     var selectedWidth by remember { mutableStateOf(8f) }

@@ -803,6 +803,7 @@ private fun BlockRow(
                     onInsertBelow = { onInsertBelow(index) },
                     onDuplicate = { onDuplicate(index) },
                     onMoveTo = { onMoveTo(index) },
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }

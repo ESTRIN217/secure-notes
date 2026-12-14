@@ -65,3 +65,31 @@ marca aquí.
 - [x] **T14. (Enmienda 061d) Destacado y cita.** RF-639, RF-640, RNF-340
   - Contenedor `Surface` agrupado para los dos tipos, icono de 22 dp y fuera las barras laterales.
   - Hecho cuando: compila y los dos bloques se ven como filas de ajustes.
+
+- [x] **T16. (Enmienda 061e) Paleta única y etiquetas.** RF-660, RNF-348, RNF-349
+  - `ui/drawing/DrawingPalette.kt` con los siete colores, sus etiquetas y los tokens del papel; cadenas que faltan en los 9 locales; el lienzo lee la misma lista.
+  - Hecho cuando: `DrawingPaletteTest` está en verde y no queda ninguna lista de colores duplicada.
+
+- [x] **T17. (Enmienda 061e) Bloque en edición.** RF-653…660, RF-662, RF-663
+  - `Surface` agrupada, papel en `controlShape`, «más» de 48 dp, herramientas como filas y paleta `selectable` de 48 dp.
+  - Hecho cuando: compila y dibujar, deshacer, limpiar, elegir color y grosor siguen funcionando.
+
+- [x] **T18. (Enmienda 061e) Bloque en lectura.** RF-661, RF-662
+  - `renderDrawingBlock` sobre la superficie agrupada y el papel compartido, sin borde ni `Color.LightGray`.
+  - Hecho cuando: compila y la leyenda y la navegación al lienzo se conservan.
+
+- [x] **T19. (Enmienda 061e) Invariante y verificación.** RNF-350, RNF-351, RNF-352
+  - Casos del dibujo en `SheetsSettingsLanguageInvariantsTest`, pruebas puras dirigidas y compilación independent.
+  - Hecho cuando: las pruebas y la compilación quedan en verde y `MEMORY.md` está actualizado. ✅ Verificado en dispositivo (2026-12-14).
+
+- [x] **T20. (Enmienda 061f) Leyenda con TextFieldState.** RF-664, RF-665
+  - `rememberTextFieldState`, puente `snapshotFlow` + `rememberUpdatedState`, foco y sincronización externa; fuera la supresión de cabecera.
+  - Hecho cuando: compila sin supresión y la leyenda conserva texto, cursor, foco y aviso de cambios.
+
+- [x] **T21. (Enmienda 061f) Dibujo en el grupo expresivo.** RF-666, RF-667
+  - `DRAWING` en `expressiveBlockTypes`; `BlockEditor` pasa `groupShape`; el bloque recibe `shape` y pierde su margen propio.
+  - Hecho cuando: tres bloques expresivos consecutivos con un dibujo se pintan como un solo grupo.
+
+- [x] **T22. (Enmienda 061f) Invariantes y verificación.** RNF-353, RNF-354
+  - Caso del dibujo en `BlockGroupingTest`, invariante de la leyenda migrada y compilación independent.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

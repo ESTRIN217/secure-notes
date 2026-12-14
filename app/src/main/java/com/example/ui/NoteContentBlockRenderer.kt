@@ -51,6 +51,8 @@ import com.estrin217.visormedia.ui.AudioPlayerWidget
 import com.estrin217.visormedia.util.VideoUrlHelper
 import com.example.data.model.ColumnAlignment
 import com.example.data.model.NoteContentBlock
+import com.example.ui.drawing.drawingPaper
+import com.example.ui.settings.controlShape
 import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextParser
 
@@ -402,45 +404,52 @@ private fun NoteContentBlock.DrawingBlock.renderDrawingBlock(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = horizontalAlign
     ) {
-        MediaCard(modifier = Modifier.fillMaxWidth(widthFraction).heightIn(max = 200.dp).wrapContentHeight()) {
-            Column {
-                if (strokes != null) {
-                    DrawingStrokesView(
-                        strokes = strokes,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(RoundedCornerShape(MEDIA_CARD_SHAPE_SIZE.dp))
-                            .background(Color.White)
-                            .border(1.dp, Color.LightGray, RoundedCornerShape(MEDIA_CARD_SHAPE_SIZE.dp))
-                    )
-                } else {
-                    AsyncImage(
-                        model = previewPath,
-                        contentDescription = stringResource(R.string.attachment_drawing),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(MEDIA_CARD_SHAPE_SIZE.dp))
-                            .background(Color.White)
-                            .border(1.dp, Color.LightGray, RoundedCornerShape(MEDIA_CARD_SHAPE_SIZE.dp))
-                            .clickable { context.onNavigateToDrawing(context.noteId, jsonPath) },
-                        contentScale = ContentScale.Fit
-                    )
+        Surface(
+            modifier = Modifier.fillMaxWidth(widthFraction),
+            shape = groupedCardShape(0, 1),
+            color = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Box {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
+                ) {
+                    if (strokes != null) {
+                        DrawingStrokesView(
+                            strokes = strokes,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(controlShape)
+                                .background(drawingPaper)
+                        )
+                    } else {
+                        AsyncImage(
+                            model = previewPath,
+                            contentDescription = stringResource(R.string.attachment_drawing),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 200.dp)
+                                .clip(controlShape)
+                                .background(drawingPaper)
+                                .clickable { context.onNavigateToDrawing(context.noteId, jsonPath) },
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                    if (!caption.isNullOrBlank()) {
+                        Text(
+                            text = caption,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                        )
+                    }
                 }
-                if (!caption.isNullOrBlank()) {
-                    Text(
-                        text = caption,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
+                MediaActionsOverlay(
+                    onDelete = { context.onDeleteBlock(block) },
+                    onMore = context.onOpenBlockMore?.let { { it(block) } }
+                )
             }
-            MediaActionsOverlay(
-                onDelete = { context.onDeleteBlock(block) },
-                onMore = context.onOpenBlockMore?.let { { it(block) } }
-            )
         }
     }
 }

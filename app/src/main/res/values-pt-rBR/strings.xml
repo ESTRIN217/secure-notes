@@ -769,6 +769,9 @@ O que deseja fazer?</string>
     <string name="url_dialog_edit">Editar</string>
     <string name="drawing_tap_to_draw">Toque para desenhar</string>
     <string name="drawing_undo">Desfazer traço</string>
+    <string name="drawing_color_red">Vermelho</string>
+    <string name="drawing_color_black">Preto</string>
+    <string name="drawing_color_cyan">Ciano</string>
     <string name="toast_file_open_error">Não foi possível abrir este arquivo</string>
     <string name="toast_audio_saved">Áudio salvo</string>
     <string name="toast_audio_save_error">Não foi possível salvar o áudio</string>

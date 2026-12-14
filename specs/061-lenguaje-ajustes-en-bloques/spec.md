@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e y 061f verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -92,6 +92,35 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-339. La posición de cada bloque dentro de su grupo es una función pura con test JVM.
 - RNF-340. La enmienda 061d no cambia el campo compartido ni su comportamiento: solo el contenedor, los iconos y los colores del tema.
 - RNF-341. La fila de cita y destacado comparte la métrica de la fila de página (texto a 56 dp, 18 dp al final y 52 dp de alto) en edición y lectura.
+
+### Enmienda 061e — bloque de dibujo (2026-12-14)
+
+- RF-653. CUANDO se muestra el bloque de dibujo en edición, EL SISTEMA lo pinta como una superficie agrupada del tema, sin borde exterior ni tarjetas anidadas.
+- RF-654. EL SISTEMA pinta el papel del dibujo como una superficie de contenido clara y sin borde, con la forma de control compartida, dentro de la superficie del bloque.
+- RF-655. EL SISTEMA mantiene el papel claro en tema claro y oscuro, porque la tinta guardada incluye colores que solo se leen sobre papel claro.
+- RF-656. EL SISTEMA da al botón de más opciones del bloque un objetivo de pulsación mínimo de 48 dp sin cambiar su tamaño visual.
+- RF-657. MIENTRAS el bloque está activo, EL SISTEMA presenta las herramientas como filas del lenguaje de ajustes: ancho del trazo, deshacer, limpiar y paleta de colores.
+- RF-658. EL SISTEMA da a deshacer, limpiar y cada color de la paleta un objetivo de pulsación mínimo de 48 dp sin cambiar su tamaño visual.
+- RF-659. EL SISTEMA expone cada color de la paleta como opción seleccionable, con su nombre y su estado de selección, a la accesibilidad.
+- RF-660. EL SISTEMA usa una única paleta de colores de dibujo compartida por el bloque y el lienzo.
+- RF-661. CUANDO se muestra el bloque de dibujo en lectura, EL SISTEMA lo pinta con la misma superficie agrupada y el mismo papel, sin borde ni colores literales de interfaz.
+- RF-662. EL SISTEMA conserva el comportamiento del bloque: dibujar, activar, deshacer, limpiar, cambiar color y grosor, leyenda, alineación, hoja de opciones y navegación al lienzo.
+- RF-663. EL SISTEMA conserva la leyenda centrada y editable, con la tipografía y los colores del tema.
+- RNF-347. Sin dependencias nuevas.
+- RNF-348. La forma sale de las constantes compartidas del lenguaje y ningún color de interfaz es literal: la tinta y el papel son contenido y viven en una sola pieza documentada.
+- RNF-349. Las etiquetas de los colores de la paleta existen en los 9 locales.
+- RNF-350. La compilación del flavor independent y las pruebas puras quedan en verde; la paleta lleva su test JVM.
+- RNF-351. Una invariante de fuentes falla si el bloque vuelve a `OutlinedCard`, a `Color.LightGray` o al borde primario del lienzo.
+- RNF-352. Con el tamaño de fuente del sistema grande, la leyenda crece en alto sin recortarse.
+
+### Enmienda 061f — dibujo con estado vigente y grupo expresivo (2026-12-14)
+
+- RF-664. EL SISTEMA edita la leyenda del bloque de dibujo con la API de estado de texto vigente, sin la supresión de avisos de API obsoleta.
+- RF-665. EL SISTEMA conserva el texto, la selección, el foco y la sincronización con cambios externos de la leyenda, y sigue avisando de cada edición.
+- RF-666. CUANDO dos o más bloques expresivos consecutivos incluyen el dibujo, EL SISTEMA los pinta como un grupo: solo los extremos conservan las esquinas exteriores.
+- RF-667. EL SISTEMA aplica al dibujo la separación del grupo (2 dp dentro, 8 dp fuera), sin sumar un margen propio del bloque.
+- RNF-353. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con dibujo lleva su caso JVM.
+- RNF-354. Una invariante de fuentes falla si la leyenda vuelve a `TextFieldValue` o a la supresión de obsolescencia, o si el dibujo deja de recibir la forma del grupo.
 
 ## Casos límite
 
