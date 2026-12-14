@@ -243,3 +243,31 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `TextFieldStateMigrationInvariantsTest`: el archivo de imagen no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque imagen usa `groupedCardShape`/`surfaceContainer`/`controlShape`/`ContentScale.Fit` y no `FillWidth`; la lectura usa la misma superficie y el overlay tiene 48 dp.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061h — bloque de vídeo (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableVideoBlock.kt` | Edición: superficie agrupada, área de vídeo con forma de control y fondo opaco, play opaco, acción de 48 dp y leyenda con `TextFieldState`. | RF-674…677, RF-679, RF-680 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderVideoBlock`) | Lectura: misma superficie, fondo opaco y leyenda del tema, conservando 16:9. | RF-674, RF-675, RF-676 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El vídeo entra en los tipos expresivos. | RF-678 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque de vídeo. | RF-678 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del vídeo en la racha. | RNF-360 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda de vídeo no vuelve a la API legacy. | RNF-361 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de superficie, forma, opacidad y proporción. | RNF-361, RNF-362 |
+
+### Decisiones
+
+- **D34. El área de vídeo conserva 16:9 y el recorte de la miniatura.** Es una miniatura de vídeo, no el contenido completo: el ajuste contenido queda para la imagen y el dibujo. Alternativa descartada: `Fit`, que dejaría bandas en una miniatura que ya es el marco del reproductor.
+- **D35. El icono de reproducir usa `surfaceContainerHighest` opaco**, como las acciones sobre medios de 061g. Alternativa descartada: `surface` con alfa, que es un color construido.
+- **D36. La leyenda migra con el patrón de 061f/061g** y conserva el borrado con retroceso; se retira la supresión de cabecera.
+- **D37. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: vídeo junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el archivo de vídeo no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer`/`controlShape`, conserva `aspectRatio(16f / 9f)` y no contiene `surface.copy(alpha`; la lectura usa la misma superficie.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.

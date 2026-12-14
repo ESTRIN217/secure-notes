@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f y 061g verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g y 061h verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -134,6 +134,20 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-356. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con imagen lleva su caso JVM.
 - RNF-357. Una invariante de fuentes falla si el bloque imagen vuelve a la tarjeta con borde, a la píldora con alfa o al escalado que rellena el ancho, o si la leyenda vuelve a `TextFieldValue`.
 - RNF-358. El overlay compartido conserva borrar y más en todos los tipos de medio.
+
+### Enmienda 061h — bloque de vídeo (2026-12-14)
+
+- RF-674. CUANDO se muestra el bloque de vídeo en edición, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde activo ni tarjetas anidadas.
+- RF-675. EL SISTEMA pinta el área de vídeo con la forma de control compartida y un fondo opaco del tema, conservando la proporción 16:9.
+- RF-676. EL SISTEMA pinta el icono de reproducir sobre un fondo opaco del tema, sin colores construidos con transparencia.
+- RF-677. EL SISTEMA da a la acción de más opciones del bloque un objetivo de 48 dp, icono de 22 dp y fondo opaco.
+- RF-678. CUANDO el bloque de vídeo es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-679. EL SISTEMA edita la leyenda del vídeo con la API de estado de texto vigente, sin la supresión de obsolescencia del archivo, conservando el borrado con retroceso.
+- RF-680. EL SISTEMA conserva el comportamiento del bloque de vídeo: abrir en el visor o fuera, sustituir, alinear, descripción, duplicar, mover y borrar.
+- RNF-359. Sin cadenas ni dependencias nuevas.
+- RNF-360. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con vídeo lleva su caso JVM.
+- RNF-361. Una invariante de fuentes falla si el bloque de vídeo vuelve a la tarjeta con borde, a la píldora con alfa, al icono de reproducir con alfa o a `TextFieldValue`.
+- RNF-362. La proporción 16:9 del área de vídeo se conserva en edición y lectura.
 
 ## Casos límite
 

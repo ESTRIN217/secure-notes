@@ -109,3 +109,19 @@ marca aquí.
 - [x] **T26. (Enmienda 061g) Invariantes y verificación.** RNF-356, RNF-357
   - Caso de imagen en `BlockGroupingTest`, invariante de superficie y ajuste, y prueba de la leyenda migrada.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T27. (Enmienda 061h) Bloque de vídeo en edición.** RF-674…677, RF-679, RF-680
+  - Superficie agrupada con `shape`, área 16:9 en `controlShape` con fondo opaco, play opaco, acción de 48 dp y leyenda con `TextFieldState`; fuera el borde activo y los colores con alfa.
+  - Hecho cuando: compila sin supresión y abrir, sustituir, alinear, describir, duplicar, mover y borrar siguen funcionando.
+
+- [x] **T28. (Enmienda 061h) Lectura.** RF-674, RF-675, RF-676, RNF-362
+  - `renderVideoBlock` con la superficie agrupada, fondo opaco, play opaco y leyenda del tema, conservando 16:9 y el overlay compartido.
+  - Hecho cuando: compila y el vídeo se abre en el visor o fuera según la URL.
+
+- [x] **T29. (Enmienda 061h) Grupo expresivo.** RF-678
+  - `VIDEO` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: vídeo y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T30. (Enmienda 061h) Invariantes y verificación.** RNF-359, RNF-360, RNF-361
+  - Caso de vídeo en `BlockGroupingTest`, invariante de superficie y opacidad, y prueba de la leyenda migrada.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

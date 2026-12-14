@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
@@ -315,74 +316,83 @@ private fun NoteContentBlock.VideoBlock.renderVideoBlock(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = horizontalAlign
     ) {
-        MediaCard(modifier = Modifier.fillMaxWidth(widthFraction)) {
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
-                val contexto = LocalContext.current
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
-                        .clickable {
-                            // La misma regla que el bloque editable (spec 023, RF-149).
-                            if (VideoUrlHelper.opensInApp(src)) {
-                                context.onNavigateToMediaViewer("video", src)
-                            } else {
-                                abrirVideoFuera(contexto, src)
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    val youTubeThumb = if (VideoUrlHelper.isYouTubeUrl(src)) {
-                        VideoUrlHelper.youTubeThumbnail(src)
-                    } else {
-                        null
-                    }
-                    if (youTubeThumb != null) {
-                        SubcomposeAsyncImage(
-                            model = youTubeThumb,
-                            contentDescription = stringResource(id = R.string.cd_play_video),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            loading = {},
-                            error = {}
-                        )
-                    } else if (!VideoUrlHelper.isWebVideoUrl(src)) {
-                        SubcomposeAsyncImage(
-                            model = ImageRequest.Builder(contexto)
-                                .data(src)
-                                .videoFrameMillis(0)
-                                .build(),
-                            contentDescription = stringResource(id = R.string.cd_play_video),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                            loading = {},
-                            error = {}
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = stringResource(id = R.string.cd_play_video),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
+        Surface(
+            modifier = Modifier.fillMaxWidth(widthFraction),
+            shape = groupedCardShape(0, 1),
+            color = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(controlShape)) {
+                    val contexto = LocalContext.current
+                    Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
-                            .padding(8.dp)
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable {
+                                // La misma regla que el bloque editable (spec 023, RF-149).
+                                if (VideoUrlHelper.opensInApp(src)) {
+                                    context.onNavigateToMediaViewer("video", src)
+                                } else {
+                                    abrirVideoFuera(contexto, src)
+                                }
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val youTubeThumb = if (VideoUrlHelper.isYouTubeUrl(src)) {
+                            VideoUrlHelper.youTubeThumbnail(src)
+                        } else {
+                            null
+                        }
+                        if (youTubeThumb != null) {
+                            SubcomposeAsyncImage(
+                                model = youTubeThumb,
+                                contentDescription = stringResource(id = R.string.cd_play_video),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                loading = {},
+                                error = {}
+                            )
+                        } else if (!VideoUrlHelper.isWebVideoUrl(src)) {
+                            SubcomposeAsyncImage(
+                                model = ImageRequest.Builder(contexto)
+                                    .data(src)
+                                    .videoFrameMillis(0)
+                                    .build(),
+                                contentDescription = stringResource(id = R.string.cd_play_video),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                loading = {},
+                                error = {}
+                            )
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = stringResource(id = R.string.cd_play_video),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(16.dp).size(24.dp)
+                            )
+                        }
+                    }
+                    MediaActionsOverlay(
+                        onDelete = { context.onDeleteBlock(block) },
+                        onMore = context.onOpenBlockMore?.let { { it(block) } }
                     )
                 }
-                MediaActionsOverlay(
-                    onDelete = { context.onDeleteBlock(block) },
-                    onMore = context.onOpenBlockMore?.let { { it(block) } }
-                )
-            }
-            if (!caption.isNullOrBlank()) {
-                Text(
-                    text = caption,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-                )
+                if (!caption.isNullOrBlank()) {
+                    Text(
+                        text = caption,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                    )
+                }
             }
         }
     }

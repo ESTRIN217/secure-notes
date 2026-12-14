@@ -171,6 +171,25 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(read.contains("FillWidth"), "la lectura volvió a rellenar el ancho")
     }
 
+    @Test
+    fun `the video block follows the settings language`() {
+        val block = functionBody(videoBlockPath, "fun EditableVideoBlock(")
+        assertTrue(block.contains("groupedCardShape"), "el vídeo no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "el vídeo no usa la superficie compartida")
+        assertTrue(block.contains("controlShape"), "el vídeo no usa la forma de control")
+        assertTrue(block.contains("aspectRatio(16f / 9f)"), "el vídeo perdió su proporción")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "el vídeo no recibe la forma del grupo")
+        val source = sinComentariosNiTextos(videoBlockPath)
+        assertFalse(source.contains("surface.copy(alpha"), "volvió el color construido con alfa")
+        val read = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.VideoBlock.renderVideoBlock("
+        )
+        assertTrue(read.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertTrue(read.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
+        assertTrue(read.contains("aspectRatio(16f / 9f)"), "la lectura perdió su proporción")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -188,6 +207,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val tablePath = "src/main/java/com/example/ui/EditableTableBlock.kt"
         const val drawingBlockPath = "src/main/java/com/example/ui/EditableDrawingBlock.kt"
         const val imageBlockPath = "src/main/java/com/example/ui/EditableImageBlock.kt"
+        const val videoBlockPath = "src/main/java/com/example/ui/EditableVideoBlock.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

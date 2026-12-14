@@ -102,6 +102,18 @@ class BlockGroupingTest {
     }
 
     @Test
+    fun `the video joins the expressive group`() {
+        assertEquals(
+            listOf(
+                BlockGroupPosition(0, 3),
+                BlockGroupPosition(1, 3),
+                BlockGroupPosition(2, 3)
+            ),
+            blockGroupPositions(listOf(BlockType.IMAGE, BlockType.VIDEO, BlockType.COLLAPSIBLE))
+        )
+    }
+
+    @Test
     fun `the group position knows its ends`() {
         val middle = BlockGroupPosition(1, 3)
         assertEquals(false, middle.isFirst)

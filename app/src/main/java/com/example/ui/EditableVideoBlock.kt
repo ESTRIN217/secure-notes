@@ -1,12 +1,9 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,8 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -32,16 +32,20 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,17 +58,16 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import coil3.video.videoFrameMillis
 import com.example.R
+import com.example.ui.settings.controlShape
+import com.example.ui.settings.groupedCardShape
 import com.estrin217.visormedia.util.VideoUrlHelper
 
-private val VIDEO_CORNER = RoundedCornerShape(8.dp)
 private const val VIDEO_ALIGN_CENTER = "center"
 private const val VIDEO_ALIGN_LEFT = "left"
 private const val VIDEO_ALIGN_RIGHT = "right"
@@ -87,6 +90,7 @@ fun EditableVideoBlock(
     onMoveTo: () -> Unit = {},
     showCaption: Boolean = false,
     onShowCaptionChange: (Boolean) -> Unit = {},
+    shape: RoundedCornerShape = groupedCardShape(0, 1),
     modifier: Modifier = Modifier
 ) {
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -100,84 +104,88 @@ fun EditableVideoBlock(
         if (VideoUrlHelper.opensInApp(src)) onOpen() else abrirVideoFuera(context, src)
     }
 
-    Column(modifier = modifier.fillMaxWidth()
-    .padding(bottom = 5.dp)) {
-        val widthFraction = if (alignment == VIDEO_ALIGN_CENTER) 1f else 0.5f
-        val horizontalAlign = when (alignment) {
-            VIDEO_ALIGN_LEFT -> Alignment.CenterStart
-            VIDEO_ALIGN_RIGHT -> Alignment.CenterEnd
-            else -> Alignment.Center
-        }
-        Box(
-            modifier = Modifier.fillMaxWidth(),
-            contentAlignment = horizontalAlign
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
+            val widthFraction = if (alignment == VIDEO_ALIGN_CENTER) 1f else 0.5f
+            val horizontalAlign = when (alignment) {
+                VIDEO_ALIGN_LEFT -> Alignment.CenterStart
+                VIDEO_ALIGN_RIGHT -> Alignment.CenterEnd
+                else -> Alignment.Center
+            }
             Box(
-                modifier = Modifier
-                    .fillMaxWidth(widthFraction)
-                    .aspectRatio(16f / 9f)
-                    .clip(VIDEO_CORNER)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-                    .then(
-                        if (isActive) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, VIDEO_CORNER)
-                        else Modifier
-                    )
-                    .clickable { handleOpen() }
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = horizontalAlign
             ) {
-                if (src.isBlank()) {
-                    VideoPlaceholder(onClick = onReplace)
-                } else if (youTubeThumb != null) {
-                    SubcomposeAsyncImage(
-                        model = youTubeThumb,
-                        contentDescription = stringResource(R.string.block_video_open),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        loading = { VideoLoadingBox() },
-                        error = { VideoLoadingBox() }
-                    )
-                } else if (isWebVideo) {
-                    VideoWebPlaceholder()
-                } else {
-                    SubcomposeAsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(src)
-                            .videoFrameMillis(0)
-                            .build(),
-                        contentDescription = stringResource(R.string.block_video_open),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        loading = { VideoLoadingBox() },
-                        error = { VideoErrorBox(onReplace = onReplace) }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(widthFraction)
+                        .aspectRatio(16f / 9f)
+                        .clip(controlShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .clickable { handleOpen() }
+                ) {
+                    if (src.isBlank()) {
+                        VideoPlaceholder(onClick = onReplace)
+                    } else if (youTubeThumb != null) {
+                        SubcomposeAsyncImage(
+                            model = youTubeThumb,
+                            contentDescription = stringResource(R.string.block_video_open),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            loading = { VideoLoadingBox() },
+                            error = { VideoLoadingBox() }
+                        )
+                    } else if (isWebVideo) {
+                        VideoWebPlaceholder()
+                    } else {
+                        SubcomposeAsyncImage(
+                            model = ImageRequest.Builder(context)
+                                .data(src)
+                                .videoFrameMillis(0)
+                                .build(),
+                            contentDescription = stringResource(R.string.block_video_open),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            loading = { VideoLoadingBox() },
+                            error = { VideoErrorBox(onReplace = onReplace) }
+                        )
+                    }
+
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        modifier = Modifier.align(Alignment.Center)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = stringResource(id = R.string.cd_play_video),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(16.dp).size(24.dp)
+                        )
+                    }
+
+                    VideoActionsOverlay(
+                        onMore = { showMoreMenu = true }
                     )
                 }
+            }
 
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = stringResource(id = R.string.cd_play_video),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f),
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
-                        .padding(8.dp)
-                )
-
-                VideoActionsOverlay(
-                    onMore = { showMoreMenu = true }
+            if (showCaption) {
+                EditableVideoCaption(
+                    caption = caption,
+                    isActive = isActive,
+                    onActivate = onActivate,
+                    onCaptionChange = onCaptionChange,
+                    onDelete = onDelete,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-        }
-
-        if (showCaption) {
-            EditableVideoCaption(
-                caption = caption,
-                isActive = isActive,
-                onActivate = onActivate,
-                onCaptionChange = onCaptionChange,
-                onDelete = onDelete,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 
@@ -374,22 +382,22 @@ private fun VideoActionsOverlay(
     onMore: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        Row(
+        FilledIconButton(
+            onClick = onMore,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(6.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(2.dp)
+                .size(48.dp),
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         ) {
-            IconButton(onClick = onMore, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(R.string.cd_block_more),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.cd_block_more),
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }
@@ -403,17 +411,25 @@ private fun EditableVideoCaption(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var fieldValue by remember {
-        mutableStateOf(TextFieldValue(text = caption, selection = TextRange(caption.length)))
-    }
+    val captionState = rememberTextFieldState(caption)
     var isFocused by remember { mutableStateOf(false) }
+    val latestCaption by rememberUpdatedState(caption)
 
     LaunchedEffect(isActive) {
         if (!isActive) isFocused = false
     }
 
-    if (!isFocused && caption != fieldValue.text) {
-        fieldValue = TextFieldValue(text = caption, selection = TextRange(caption.length))
+    LaunchedEffect(caption) {
+        if (!isFocused && caption != captionState.text.toString()) {
+            captionState.setTextAndPlaceCursorAtEnd(caption)
+        }
+    }
+
+    // Puente de cambios: solo avisa cuando el texto no viene de la sincronización externa.
+    LaunchedEffect(captionState) {
+        snapshotFlow { captionState.text.toString() }.collect { newText ->
+            if (newText != latestCaption) onCaptionChange(newText)
+        }
     }
 
     val hintColor = if (isActive) {
@@ -424,12 +440,8 @@ private fun EditableVideoCaption(
 
     Box(modifier = modifier) {
         BasicTextField(
-            value = fieldValue,
+            state = captionState,
             cursorBrush = textCursorBrush(),
-            onValueChange = { newValue ->
-                fieldValue = newValue
-                onCaptionChange(newValue.text)
-            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
@@ -439,7 +451,7 @@ private fun EditableVideoCaption(
                 }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyUp && event.key == Key.Backspace) {
-                        if (fieldValue.text.isEmpty()) {
+                        if (captionState.text.isEmpty()) {
                             onDelete()
                             true
                         } else false
@@ -449,10 +461,9 @@ private fun EditableVideoCaption(
                 color = if (isActive) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
-            ),
-            singleLine = false
+            )
         )
-        if (fieldValue.text.isEmpty()) {
+        if (captionState.text.isEmpty()) {
             Text(
                 text = stringResource(R.string.block_video_caption_hint),
                 style = MaterialTheme.typography.bodyMedium.copy(
