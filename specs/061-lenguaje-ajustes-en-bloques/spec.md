@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e y 061f verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f y 061g verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -121,6 +121,19 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RF-667. EL SISTEMA aplica al dibujo la separación del grupo (2 dp dentro, 8 dp fuera), sin sumar un margen propio del bloque.
 - RNF-353. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con dibujo lleva su caso JVM.
 - RNF-354. Una invariante de fuentes falla si la leyenda vuelve a `TextFieldValue` o a la supresión de obsolescencia, o si el dibujo deja de recibir la forma del grupo.
+
+### Enmienda 061g — bloque imagen (2026-12-14)
+
+- RF-668. CUANDO se muestra el bloque imagen en edición, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde activo ni tarjetas anidadas.
+- RF-669. EL SISTEMA pinta la imagen dentro con la forma de control compartida, sin borde, centrada y escalada para verse entera sin superar el tope de altura de su superficie.
+- RF-670. EL SISTEMA da a las acciones del bloque imagen y de los medios en lectura un objetivo de 48 dp, icono de 22 dp y un fondo opaco del tema, sin colores construidos con transparencia.
+- RF-671. CUANDO el bloque imagen es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-672. EL SISTEMA edita la leyenda de la imagen con la API de estado de texto vigente, sin la supresión de obsolescencia del archivo, conservando el borrado con retroceso.
+- RF-673. EL SISTEMA conserva el comportamiento del bloque imagen: abrir, sustituir, alinear, descripción, duplicar, mover, borrar y resolver la URL de la imagen.
+- RNF-355. La imagen nunca se recorta: usa ajuste contenido en edición y lectura, con el tope de altura propio de cada superficie (480 dp en el editor, 200 dp en la lectura).
+- RNF-356. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con imagen lleva su caso JVM.
+- RNF-357. Una invariante de fuentes falla si el bloque imagen vuelve a la tarjeta con borde, a la píldora con alfa o al escalado que rellena el ancho, o si la leyenda vuelve a `TextFieldValue`.
+- RNF-358. El overlay compartido conserva borrar y más en todos los tipos de medio.
 
 ## Casos límite
 

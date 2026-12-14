@@ -762,6 +762,7 @@ private fun BlockRow(
                     onSrcResolved = { resolved ->
                         onChange(block.copy(content = resolved))
                     },
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }

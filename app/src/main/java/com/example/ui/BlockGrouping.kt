@@ -19,7 +19,8 @@ private val expressiveBlockTypes = setOf(
     BlockType.CALLOUT,
     BlockType.QUOTE,
     BlockType.TABLE,
-    BlockType.DRAWING
+    BlockType.DRAWING,
+    BlockType.IMAGE
 )
 
 internal fun BlockType.isExpressiveSurface(): Boolean = this in expressiveBlockTypes

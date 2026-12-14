@@ -102,31 +102,37 @@ private fun MediaActionsOverlay(
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (onMore != null) {
-                IconButton(
+                FilledIconButton(
                     onClick = onMore,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(48.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
                         contentDescription = stringResource(id = R.string.cd_block_more),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
-            IconButton(
+            FilledIconButton(
                 onClick = onDelete,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(48.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = MaterialTheme.colorScheme.error
+                )
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = stringResource(id = R.string.cd_remove),
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(22.dp)
                 )
             }
         }
@@ -215,69 +221,79 @@ private fun NoteContentBlock.ImageBlock.renderImageBlock(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = horizontalAlign
     ) {
-        MediaCard(modifier = Modifier.fillMaxWidth(widthFraction).heightIn(max = 200.dp).wrapContentHeight()) {
-            Column {
-                SubcomposeAsyncImage(
-                    model = src,
-                    contentDescription = stringResource(R.string.attachment_image),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(MEDIA_CARD_SHAPE_SIZE.dp))
-                        .clickable {
-                            if (linkUrl != null) {
-                                context.onUrlClicked(linkUrl, 0)
-                            } else {
-                                context.onNavigateToMediaViewer("image", src)
+        Surface(
+            modifier = Modifier.fillMaxWidth(widthFraction),
+            shape = groupedCardShape(0, 1),
+            color = MaterialTheme.colorScheme.surfaceContainer
+        ) {
+            Box {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)
+                ) {
+                    SubcomposeAsyncImage(
+                        model = src,
+                        contentDescription = stringResource(R.string.attachment_image),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 200.dp)
+                            .clip(controlShape)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .clickable {
+                                if (linkUrl != null) {
+                                    context.onUrlClicked(linkUrl, 0)
+                                } else {
+                                    context.onNavigateToMediaViewer("image", src)
+                                }
+                            },
+                        contentScale = ContentScale.Fit,
+                        loading = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                             }
                         },
-                    contentScale = ContentScale.FillWidth,
-                    loading = {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
-                        }
-                    },
-                    error = {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(
-                                    imageVector = Icons.Default.Warning,
-                                    contentDescription = stringResource(R.string.note_image_load_error),
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.note_image_load_error),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error
-                                )
+                        error = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.errorContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(
+                                        imageVector = Icons.Default.Warning,
+                                        contentDescription = stringResource(R.string.note_image_load_error),
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.note_image_load_error),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
-                    }
-                )
-                if (!caption.isNullOrBlank()) {
-                    Text(
-                        text = caption,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
                     )
+                    if (!caption.isNullOrBlank()) {
+                        Text(
+                            text = caption,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                        )
+                    }
                 }
+                MediaActionsOverlay(
+                    onDelete = { context.onDeleteBlock(block) },
+                    onMore = context.onOpenBlockMore?.let { { it(block) } }
+                )
             }
-            MediaActionsOverlay(
-                onDelete = { context.onDeleteBlock(block) },
-                onMore = context.onOpenBlockMore?.let { { it(block) } }
-            )
         }
     }
 }

@@ -150,6 +150,27 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(body.contains("MEDIA_CARD_SHAPE_SIZE"), "la lectura volvió a la tarjeta de medios")
     }
 
+    @Test
+    fun `the image block follows the settings language`() {
+        val block = functionBody(imageBlockPath, "fun EditableImageBlock(")
+        assertTrue(block.contains("groupedCardShape"), "la imagen no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "la imagen no usa la superficie compartida")
+        assertTrue(block.contains("controlShape"), "la imagen no usa la forma de control")
+        assertTrue(block.contains("ContentScale.Fit"), "la imagen no se ajusta para verse entera")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "la imagen no recibe la forma del grupo")
+        val source = sinComentariosNiTextos(imageBlockPath)
+        assertFalse(source.contains("FillWidth"), "la imagen volvió a rellenar el ancho")
+        assertFalse(source.contains("surface.copy(alpha"), "volvió el color construido con alfa")
+        val read = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.ImageBlock.renderImageBlock("
+        )
+        assertTrue(read.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertTrue(read.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
+        assertTrue(read.contains("ContentScale.Fit"), "la lectura no se ajusta para verse entera")
+        assertFalse(read.contains("FillWidth"), "la lectura volvió a rellenar el ancho")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -166,6 +187,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val readOnlyTextPath = "src/main/java/com/example/ui/ReadOnlyTextBlock.kt"
         const val tablePath = "src/main/java/com/example/ui/EditableTableBlock.kt"
         const val drawingBlockPath = "src/main/java/com/example/ui/EditableDrawingBlock.kt"
+        const val imageBlockPath = "src/main/java/com/example/ui/EditableImageBlock.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

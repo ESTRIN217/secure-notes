@@ -93,3 +93,19 @@ marca aquí.
 - [x] **T22. (Enmienda 061f) Invariantes y verificación.** RNF-353, RNF-354
   - Caso del dibujo en `BlockGroupingTest`, invariante de la leyenda migrada y compilación independent.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T23. (Enmienda 061g) Bloque imagen en edición.** RF-668…673, RNF-355
+  - Superficie agrupada con `shape`, imagen en `controlShape` con ajuste contenido, estados con tokens opacos, acciones de 48 dp y leyenda con `TextFieldState`; fuera el borde activo y la píldora con alfa.
+  - Hecho cuando: compila sin supresión y abrir, sustituir, alinear, describir, duplicar, mover y borrar siguen funcionando.
+
+- [x] **T24. (Enmienda 061g) Lectura y overlay compartido.** RF-669, RF-670, RNF-358
+  - `renderImageBlock` con la superficie agrupada y el ajuste contenido; overlay de medios con botones de 48 dp y fondo opaco.
+  - Hecho cuando: compila y borrar y más funcionan en imagen, vídeo, audio, archivo y dibujo.
+
+- [x] **T25. (Enmienda 061g) Grupo expresivo.** RF-671
+  - `IMAGE` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: imagen y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T26. (Enmienda 061g) Invariantes y verificación.** RNF-356, RNF-357
+  - Caso de imagen en `BlockGroupingTest`, invariante de superficie y ajuste, y prueba de la leyenda migrada.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

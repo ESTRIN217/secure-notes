@@ -214,3 +214,32 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `TextFieldStateMigrationInvariantsTest`: el bloque de dibujo importa y usa `TextFieldState`, no contiene `TextFieldValue` ni la supresión de cabecera.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque sigue recibiendo `shape` y usando la superficie compartida.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061g — bloque imagen (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableImageBlock.kt` | Edición: superficie agrupada, imagen con forma de control y ajuste contenido, acciones de 48 dp y leyenda con `TextFieldState`. | RF-668…673, RNF-355 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderImageBlock` y overlay de medios) | Lectura: misma superficie y ajuste, overlay compartido de 48 dp con fondo opaco. | RF-669, RF-670, RNF-358 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | La imagen entra en los tipos expresivos. | RF-671 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque imagen. | RF-671 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso de la imagen en la racha. | RNF-356 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda de imagen no vuelve a la API legacy. | RNF-357 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de superficie, forma y ajuste. | RNF-357 |
+
+### Decisiones
+
+- **D29. Ajuste contenido (`ContentScale.Fit`), no relleno del ancho.** La imagen entera se ve centrada; una vertical deja bandas del fondo de la superficie en vez de recortarse. Alternativa descartada: `FillWidth`, que recorta.
+- **D30. Cada superficie conserva su tope de altura (480 dp editor, 200 dp lectura).** Son contextos distintos: el editor da espacio para apreciar la imagen y la lectura mantiene la nota compacta. Alternativa descartada: un único tope compartido.
+- **D31. Fondo opaco `surfaceContainerHighest` para las acciones sobre medios.** Garantiza contraste del icono sobre cualquier imagen sin construir colores con alfa. Alternativa descartada: la píldora `surface` al 90 %.
+- **D32. La leyenda migra igual que la del dibujo (061f).** `TextFieldState` + `snapshotFlow` + `rememberUpdatedState`; el borrado con retroceso consulta el estado. Se retira la supresión de cabecera del archivo.
+- **D33. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: imagen junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el archivo de imagen no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque imagen usa `groupedCardShape`/`surfaceContainer`/`controlShape`/`ContentScale.Fit` y no `FillWidth`; la lectura usa la misma superficie y el overlay tiene 48 dp.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
