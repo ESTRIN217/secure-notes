@@ -1,20 +1,24 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.ReasoningEffort
+import com.example.ui.settings.SettingsSelectionRow
+import com.example.ui.settings.groupedCardShape
 
 /**
  * Hoja «Reasoning effort» del chat (spec 033, RF-215/RF-217): seis opciones en orden
@@ -32,66 +36,39 @@ fun ReasoningEffortSheet(
     onSelect: (ReasoningEffort) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val options = ReasoningEffort.entries
     ModalBottomSheet(
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp)
         ) {
             Text(
                 text = stringResource(R.string.chat_effort_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             )
-            ReasoningEffort.entries.forEach { option ->
-                EffortOptionRow(
-                    option = option,
-                    selected = option == current,
-                    maxTokensPref = maxTokensPref,
-                    onClick = {
-                        onSelect(option)
-                        onDismiss()
-                    }
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                options.forEachIndexed { index, option ->
+                    SettingsSelectionRow(
+                        title = stringResource(effortLabelKey(option)),
+                        subtitle = effortSubtitle(option, maxTokensPref),
+                        selected = option == current,
+                        onClick = {
+                            onSelect(option)
+                            onDismiss()
+                        },
+                        shape = groupedCardShape(index, options.size)
+                    )
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun EffortOptionRow(
-    option: ReasoningEffort,
-    selected: Boolean,
-    maxTokensPref: Int,
-    onClick: () -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .padding(horizontal = 8.dp, vertical = 10.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(effortLabelKey(option)),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = effortSubtitle(option, maxTokensPref),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (selected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 12.dp)
-            )
         }
     }
 }

@@ -183,7 +183,7 @@ fun FloatingChatInputField(
                                 shadowElevation = 0.dp,
                                 shape = RoundedCornerShape(28.dp)
                             ) {
-                                ContextDetailCard(detail)
+                                ContextDetailCard(detail, Modifier.size(width = 200.dp, height = 245.dp))
                             }
                         }
                     }
@@ -228,15 +228,13 @@ fun FloatingChatInputField(
         )
         ModalBottomSheet(
             onDismissRequest = { showContextDetail = false },
-            sheetState = detailSheetState,
-            containerColor = Color.Transparent,
-            dragHandle = null
+            sheetState = detailSheetState
         ) {
             Box(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                ContextDetailCard(contextDetail)
+                ContextDetailCard(contextDetail, Modifier.fillMaxWidth())
             }
         }
     }

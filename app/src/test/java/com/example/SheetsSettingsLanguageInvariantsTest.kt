@@ -311,6 +311,36 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(source.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
     }
 
+    @Test
+    fun `the reasoning effort sheet follows the settings language`() {
+        val source = sinComentariosNiTextos(reasoningEffortPath)
+        assertTrue(source.contains("SettingsSelectionRow"), "el esfuerzo no usa la fila compartida")
+        assertTrue(source.contains("groupedCardShape"), "el esfuerzo no agrupa sus opciones")
+        assertFalse(source.contains("EffortOptionRow"), "volvió la fila propia del esfuerzo")
+    }
+
+    @Test
+    fun `the context window card follows the settings language`() {
+        val source = sinComentariosNiTextos(contextDetailCardPath)
+        assertTrue(source.contains("surfaceContainer"), "el contexto no usa la superficie compartida")
+        assertTrue(source.contains("panelShape"), "el contexto no usa la forma de panel")
+        assertTrue(source.contains("SettingsBadge"), "el contexto no usa la insignia compartida")
+        assertFalse(source.contains("OutlinedCard"), "volvió la tarjeta con borde")
+        assertFalse(source.contains("HorizontalDivider"), "volvió el divisor")
+        assertFalse(Regex("\\d+\\.sp").containsMatchIn(source), "volvió un tamaño de fuente literal")
+    }
+
+    @Test
+    fun `the note attachment sheet follows the settings language`() {
+        val body = functionBody(aiChatPath, "fun NoteAttachmentSheet(")
+        assertTrue(body.contains("SettingsSearchBar"), "adjuntar nota no usa el buscador compartido")
+        assertTrue(body.contains("SettingsActionRow"), "adjuntar nota no usa las filas compartidas")
+        assertTrue(body.contains("groupedCardShape"), "adjuntar nota no agrupa sus notas")
+        assertTrue(body.contains("itemsIndexed"), "adjuntar nota no agrupa su lista")
+        assertFalse(body.contains("OutlinedTextField"), "adjuntar nota volvió al campo con borde")
+        assertFalse(body.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -337,6 +367,9 @@ class SheetsSettingsLanguageInvariantsTest {
         const val modelSelectorPath = "src/main/java/com/example/ui/ModelSelectorSheet.kt"
         const val modelInfoPath = "src/main/java/com/example/ui/ModelInfoPanel.kt"
         const val modelManagerPath = "src/main/java/com/example/ui/ModelManagerPanel.kt"
+        const val reasoningEffortPath = "src/main/java/com/example/ui/ReasoningEffortSheet.kt"
+        const val contextDetailCardPath = "src/main/java/com/example/ui/chat/ContextDetailCard.kt"
+        const val aiChatPath = "src/main/java/com/example/ui/AiChatScreen.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

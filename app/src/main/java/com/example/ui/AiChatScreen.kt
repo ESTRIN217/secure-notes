@@ -25,6 +25,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,6 +73,9 @@ import com.example.ui.chat.ToolsSheet
 import com.example.ui.chat.AssistantDestination
 import com.example.ui.chat.AssistantRail
 import com.example.ui.settings.AiSettingsScreen
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsSearchBar
+import com.example.ui.settings.groupedCardShape
 import com.example.ui.chat.RailContent
 import com.example.ui.chat.chatLayoutMode
 import com.example.ui.chat.ChatWindowLayout
@@ -1562,22 +1566,22 @@ fun NoteAttachmentSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp)
+        ) {
             Text(
                 text = stringResource(R.string.select_note_to_attach),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 8.dp)
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             )
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchQueryChange,
-                placeholder = { Text(stringResource(R.string.search_notes)) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            SettingsSearchBar(query = searchQuery, onQueryChange = onSearchQueryChange)
             Spacer(modifier = Modifier.height(8.dp))
             if (notes.isEmpty()) {
                 Box(
@@ -1592,65 +1596,34 @@ fun NoteAttachmentSheet(
                 }
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
-                    items(
+                    itemsIndexed(
                         items = notes,
-                        key = { "attach_${it.note.id}" },
-                        contentType = { ATTACHMENT_ROW }
-                    ) { decryptedNote ->
+                        key = { _, item -> "attach_${item.note.id}" },
+                        contentType = { _, _ -> ATTACHMENT_ROW }
+                    ) { index, decryptedNote ->
                         val note = decryptedNote.note
-                        Surface(
-                            onClick = { onNoteSelected(decryptedNote) },
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (note.isFavorite) Icons.Default.Star else Icons.Default.Description,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = if (note.isFavorite) MaterialTheme.colorScheme.primary
-                                           else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = decryptedNote.title.ifBlank { stringResource(R.string.untitled_note) },
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    if (decryptedNote.isDecryptionSuccessful && decryptedNote.content.isNotBlank()) {
-                                        Text(
-                                            text = com.example.util.RichTextConverter.contentToPlainText(decryptedNote.content, context)
-                                                .take(80).replace("\n", " "),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    } else if (!decryptedNote.isDecryptionSuccessful) {
-                                        Text(
-                                            text = stringResource(R.string.encrypted_note_locked),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    }
-                                }
-                                Icon(
-                                    Icons.Default.ChevronRight,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                )
-                            }
+                        val preview = if (decryptedNote.isDecryptionSuccessful && decryptedNote.content.isNotBlank()) {
+                            com.example.util.RichTextConverter.contentToPlainText(decryptedNote.content, context)
+                                .take(80).replace("\n", " ")
+                        } else {
+                            null
                         }
+                        val locked = !decryptedNote.isDecryptionSuccessful
+                        SettingsActionRow(
+                            title = decryptedNote.title.ifBlank { stringResource(R.string.untitled_note) },
+                            onClick = { onNoteSelected(decryptedNote) },
+                            shape = groupedCardShape(index, notes.size),
+                            modifier = if (index < notes.size - 1) Modifier.padding(bottom = 2.dp) else Modifier,
+                            subtitle = preview ?: if (locked) stringResource(R.string.encrypted_note_locked) else null,
+                            subtitleColor = if (locked) MaterialTheme.colorScheme.error
+                                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            icon = if (note.isFavorite) Icons.Default.Star else Icons.Default.Description,
+                            iconTint = if (note.isFavorite) MaterialTheme.colorScheme.primary
+                                       else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

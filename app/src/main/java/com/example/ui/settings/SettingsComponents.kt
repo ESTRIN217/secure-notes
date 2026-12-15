@@ -408,7 +408,8 @@ fun SettingsEmptySearchState(
 private fun SettingsRowLabels(
     title: String,
     subtitle: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     Column(modifier) {
         Text(
@@ -423,7 +424,7 @@ private fun SettingsRowLabels(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = subtitleColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -509,6 +510,7 @@ fun SettingsActionRow(
     onClick: () -> Unit,
     shape: RoundedCornerShape = groupedCardShape(0, 1),
     subtitle: String? = null,
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     icon: ImageVector? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     trailingBadge: String? = null,
@@ -536,7 +538,7 @@ fun SettingsActionRow(
                 )
                 Spacer(modifier = Modifier.width(16.dp))
             }
-            SettingsRowLabels(title, subtitle, Modifier.weight(1f))
+            SettingsRowLabels(title, subtitle, Modifier.weight(1f), subtitleColor)
             Spacer(modifier = Modifier.width(8.dp))
             SettingsRowTrailing(trailingBadge, trailingIcon)
         }
