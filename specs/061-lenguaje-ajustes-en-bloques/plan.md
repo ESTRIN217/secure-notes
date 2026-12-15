@@ -355,3 +355,32 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `TextFieldStateMigrationInvariantsTest`: el archivo no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer` y la forma recibida, no contiene `border(2.dp` ni `RoundedCornerShape(10.dp)`; la lectura usa la misma superficie y sus acciones son botones de 48 dp en la fila.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061l — bloque marcador (2026-12-15)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableBookmarkBlock.kt` | Edición: superficie agrupada con `shape`, color del usuario en el fondo, contenedor de icono solo activo, tipografía de fila y leyenda con `TextFieldState`. | RF-699, RF-700, RF-703, RF-704 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderBookmarkBlock`) | Lectura: superficie agrupada, icono desnudo y acciones en la fila. | RF-702 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El marcador entra en los tipos expresivos. | RF-701 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque marcador. | RF-701 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del marcador en la racha. | RNF-373 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda de marcador no vuelve a la API legacy. | RNF-374 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de superficie y forma. | RNF-374 |
+
+### Decisiones
+
+- **D52. El color elegido sigue en el fondo de la fila** (decidido por el usuario en 061k): la forma agrupada se aplica encima.
+- **D53. El contenedor del icono solo se pinta cuando el bloque está activo**, con el patrón de `CategoryIcon`; en lectura no hay estado activo y el favicon va desnudo.
+- **D54. En lectura las acciones van en la fila, no superpuestas.** Con 48 dp, el overlay tapaba el título; dos `IconButton` finales reservan su espacio.
+- **D55. La leyenda migra con el patrón de 061f…061k** y conserva el borrado con retroceso; se retira la supresión de cabecera.
+- **D56. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: marcador junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el archivo no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer` y la forma recibida, no contiene `border(2.dp` ni `RoundedCornerShape(10.dp)`; la lectura usa la misma superficie y no vuelve al overlay.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.

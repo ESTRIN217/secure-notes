@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h, 061i, 061j y 061k verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h, 061i, 061j, 061k y 061l verificadas en dispositivo (2026-12-15)
 
 ## Contexto y objetivo
 
@@ -184,6 +184,18 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-369. Sin cadenas ni dependencias nuevas.
 - RNF-370. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con archivo lleva su caso JVM.
 - RNF-371. Una invariante de fuentes falla si el bloque vuelve al borde primario o a la forma literal, o si la leyenda vuelve a `TextFieldValue`.
+
+### Enmienda 061l — bloque marcador (2026-12-15)
+
+- RF-699. CUANDO se muestra el bloque marcador en edición, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde activo ni tarjetas anidadas, conservando el color elegido por el usuario en el fondo de la fila.
+- RF-700. EL SISTEMA presenta el bloque como fila del lenguaje: contenedor de icono que solo se pinta cuando el bloque está activo, título como título, descripción y host como subtítulos, y acción de más con objetivo de 48 dp.
+- RF-701. CUANDO el bloque marcador es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-702. CUANDO se muestra el bloque marcador en lectura, EL SISTEMA lo pinta con la misma superficie agrupada y sus acciones como botones de 48 dp al final de la fila, sin superponerse al título.
+- RF-703. EL SISTEMA edita la leyenda del marcador con la API de estado de texto vigente, sin la supresión de obsolescencia del archivo, conservando el borrado con retroceso.
+- RF-704. EL SISTEMA conserva el comportamiento del bloque: abrir, convertir en mención, cambiar color, descripción, sustituir, refrescar, duplicar, mover y borrar.
+- RNF-372. Sin cadenas ni dependencias nuevas.
+- RNF-373. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con marcador lleva su caso JVM.
+- RNF-374. Una invariante de fuentes falla si el bloque vuelve al borde primario o a la forma literal, o si la leyenda vuelve a `TextFieldValue`.
 
 ## Casos límite
 

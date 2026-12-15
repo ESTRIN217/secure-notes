@@ -173,3 +173,19 @@ marca aquí.
 - [x] **T42. (Enmienda 061k) Invariantes y verificación.** RNF-369, RNF-370, RNF-371
   - Caso de archivo en `BlockGroupingTest`, invariante de superficie y forma, y prueba de la leyenda migrada.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T43. (Enmienda 061l) Bloque marcador en edición.** RF-699, RF-700, RF-703, RF-704
+  - Superficie agrupada con `shape`, color del usuario en el fondo, contenedor de icono solo activo, tipografía de fila, «más» de 48 dp y leyenda con `TextFieldState`; fuera el borde activo y la forma literal.
+  - Hecho cuando: compila sin supresión y abrir, mención, color, describir, sustituir, refrescar, duplicar, mover y borrar siguen funcionando.
+
+- [x] **T44. (Enmienda 061l) Lectura con acciones en la fila.** RF-702
+  - `renderBookmarkBlock` sobre la superficie agrupada, con icono desnudo y «más» y borrar como `IconButton` finales de 48 dp.
+  - Hecho cuando: compila y las acciones funcionan sin tapar el título y abriendo la URL.
+
+- [x] **T45. (Enmienda 061l) Grupo expresivo.** RF-701
+  - `BOOKMARK` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: marcador y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T46. (Enmienda 061l) Invariantes y verificación.** RNF-372, RNF-373, RNF-374
+  - Caso de marcador en `BlockGroupingTest`, invariante de superficie y forma, y prueba de la leyenda migrada.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

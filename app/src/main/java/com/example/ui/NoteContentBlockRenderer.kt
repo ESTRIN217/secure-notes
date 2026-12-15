@@ -566,42 +566,38 @@ private fun NoteContentBlock.BookmarkBlock.renderBookmarkBlock(
     } catch (e: Exception) {
         ""
     }
-    MediaCard(modifier = modifier.wrapContentHeight()) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer
+    ) {
         Column {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { context.onUrlClicked(url, 0) }
-                    .padding(16.dp),
+                    .padding(start = 18.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!favicon.isNullOrBlank()) {
-                        AsyncImage(
-                            model = favicon,
-                            contentDescription = stringResource(R.string.block_bookmark_open),
-                            modifier = Modifier.size(28.dp)
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Bookmark,
-                            contentDescription = stringResource(R.string.block_bookmark_open),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
+                if (!favicon.isNullOrBlank()) {
+                    AsyncImage(
+                        model = favicon,
+                        contentDescription = stringResource(R.string.block_bookmark_open),
+                        modifier = Modifier.size(24.dp)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Bookmark,
+                        contentDescription = stringResource(R.string.block_bookmark_open),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title?.takeIf { it.isNotBlank() } ?: host.ifBlank { url },
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -609,7 +605,7 @@ private fun NoteContentBlock.BookmarkBlock.renderBookmarkBlock(
                     if (!description.isNullOrBlank()) {
                         Text(
                             text = description,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -617,27 +613,41 @@ private fun NoteContentBlock.BookmarkBlock.renderBookmarkBlock(
                     }
                     Text(
                         text = host.ifBlank { url },
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
+                    )
+                }
+                context.onOpenBlockMore?.let { openMore ->
+                    IconButton(onClick = { openMore(block) }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = stringResource(R.string.cd_block_more),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+                IconButton(onClick = { context.onDeleteBlock(block) }) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.cd_remove),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
             }
             if (!caption.isNullOrBlank()) {
                 Text(
                     text = caption,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+                    modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 14.dp)
                 )
             }
         }
-        MediaActionsOverlay(
-            onDelete = { context.onDeleteBlock(block) },
-            onMore = context.onOpenBlockMore?.let { { it(block) } }
-        )
     }
 }
 

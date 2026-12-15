@@ -882,6 +882,7 @@ private fun BlockRow(
                     onShowCaptionChange = { newVal ->
                         onChange(block.copy(meta = block.meta + ("showCaption" to newVal.toString())))
                     },
+                    shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
             }
