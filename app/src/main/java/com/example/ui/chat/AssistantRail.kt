@@ -1,12 +1,6 @@
 package com.example.ui.chat
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.*
@@ -28,21 +20,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.ChatSessionCard
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsSectionHeader
+import com.example.ui.settings.SettingsSelectionRow
 import com.example.ui.settings.groupedCardShape
 
 /**
@@ -171,11 +160,12 @@ private fun RailScrollableContent(
     val others = sessions.filterNot { it.isPinned }
     LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item(key = "rail_destinations") {
-            RailDestinations(destination, expanded, onDestinationChange, onNewChat)
+            RailDestinations(destination, onDestinationChange, onNewChat)
         }
-        item(key = "rail_divider") { RailDivider(expanded) }
         if (expanded) {
-            item(key = "rail_history_title") { RailHistoryTitle() }
+            item(key = "rail_history_title") {
+                SettingsSectionHeader(stringResource(R.string.chat_history_title))
+            }
         }
         itemsIndexed(pinned + others, key = { _, session -> "rail_${session.id}" }) { index, session ->
             ChatSessionCard(
@@ -192,53 +182,44 @@ private fun RailScrollableContent(
     }
 }
 
+/** Un destino del rail con su icono y su rótulo localizado. */
+private data class RailDestination(
+    val destination: AssistantDestination,
+    val icon: ImageVector,
+    val labelRes: Int
+)
+
+private val railDestinations = listOf(
+    RailDestination(AssistantDestination.SEARCH, Icons.Default.Search, R.string.chat_search_hint),
+    RailDestination(AssistantDestination.CHAT, Icons.AutoMirrored.Filled.Chat, R.string.nav_chats),
+    RailDestination(AssistantDestination.MODELS, Icons.Default.Memory, R.string.models_panel_title),
+    RailDestination(AssistantDestination.SETTINGS, Icons.Default.Settings, R.string.nav_settings)
+)
+
 @Composable
 private fun RailDestinations(
     destination: AssistantDestination,
-    expanded: Boolean,
     onDestinationChange: (AssistantDestination) -> Unit,
     onNewChat: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        RailNavItem(icon = Icons.Default.Add, label = stringResource(R.string.chat_new),
-            selected = false, expanded = expanded, onClick = onNewChat)
-        RailNavItem(icon = Icons.Default.Search, label = stringResource(R.string.chat_search_hint),
-            selected = destination == AssistantDestination.SEARCH, expanded = expanded,
-            onClick = { onDestinationChange(AssistantDestination.SEARCH) })
-        RailNavItem(icon = Icons.AutoMirrored.Filled.Chat, label = stringResource(R.string.nav_chats),
-            selected = destination == AssistantDestination.CHAT, expanded = expanded,
-            onClick = { onDestinationChange(AssistantDestination.CHAT) })
-        RailNavItem(icon = Icons.Default.Memory, label = stringResource(R.string.models_panel_title),
-            selected = destination == AssistantDestination.MODELS, expanded = expanded,
-            onClick = { onDestinationChange(AssistantDestination.MODELS) })
-        RailNavItem(icon = Icons.Default.Settings, label = stringResource(R.string.nav_settings),
-            selected = destination == AssistantDestination.SETTINGS, expanded = expanded,
-            onClick = { onDestinationChange(AssistantDestination.SETTINGS) })
-    }
-}
-
-@Composable
-private fun RailDivider(expanded: Boolean) {
-    Column {
-        Spacer(modifier = Modifier.height(6.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(if (expanded) 1f else 0.8f)
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant)
+        SettingsActionRow(
+            title = stringResource(R.string.chat_new),
+            onClick = onNewChat,
+            shape = groupedCardShape(0, 1),
+            icon = Icons.Default.Add,
+            modifier = Modifier.padding(bottom = 6.dp)
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        railDestinations.forEachIndexed { index, item ->
+            SettingsSelectionRow(
+                title = stringResource(item.labelRes),
+                selected = destination == item.destination,
+                onClick = { onDestinationChange(item.destination) },
+                shape = groupedCardShape(index, railDestinations.size),
+                icon = item.icon
+            )
+        }
     }
-}
-
-@Composable
-private fun RailHistoryTitle() {
-    Text(
-        text = stringResource(R.string.chat_history_title),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-    )
 }
 
 @Composable
@@ -248,12 +229,16 @@ private fun RailBrand(
     toggleIcon: ImageVector,
     toggleContentDescription: String
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = if (expanded) 18.dp else 0.dp)
+    ) {
         if (expanded) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -265,51 +250,6 @@ private fun RailBrand(
                 imageVector = toggleIcon,
                 contentDescription = toggleContentDescription,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun RailNavItem(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    expanded: Boolean,
-    onClick: () -> Unit
-) {
-    val targetBg = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-    } else Color.Transparent
-    val bg by animateColorAsState(targetValue = targetBg, animationSpec = tween(220), label = "railItemBg")
-    val border = if (selected) {
-        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
-    } else Modifier
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .background(bg, RoundedCornerShape(12.dp))
-            .then(border)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { this.selected = selected }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp)
-        )
-        if (expanded) {
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
             )
         }
     }

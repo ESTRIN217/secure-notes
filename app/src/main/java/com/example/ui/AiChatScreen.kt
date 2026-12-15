@@ -786,7 +786,7 @@ fun AiChatScreen(
                 ModalDrawerSheet(
                     drawerContainerColor = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.width(320.dp),
-                    drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+                    drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
                 ) {
                     // Unificación drawer↔rail: mismo contenido que `AssistantRail`;
                     // en móvil el toggle `dock_to_right` es `X` y cierra el drawer.

@@ -300,6 +300,17 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(row.contains("HorizontalDivider"), "la fila del gestor volvió al divisor")
     }
 
+    @Test
+    fun `the assistant rail and drawer follow the settings language`() {
+        val source = sinComentariosNiTextos(assistantRailPath)
+        assertTrue(source.contains("SettingsSelectionRow"), "el rail no usa la fila de selección compartida")
+        assertTrue(source.contains("SettingsActionRow"), "el rail no usa la fila de acción compartida")
+        assertTrue(source.contains("SettingsSectionHeader"), "el rail no usa la cabecera compartida")
+        assertFalse(source.contains("RailDivider"), "volvió el divisor del rail")
+        assertFalse(source.contains("border(2.dp"), "volvió el borde de selección")
+        assertFalse(source.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
