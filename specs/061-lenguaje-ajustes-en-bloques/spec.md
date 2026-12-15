@@ -1,6 +1,6 @@
 # Spec 061 — Lenguaje visual de ajustes en los bloques
 
-Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h, 061i y 061j verificadas en dispositivo (2026-12-14)
+Estado: implementada y verificada en dispositivo (2026-12-13), migración a TextFieldState incluida y enmiendas 061b, 061c y 061d verificadas; enmiendas 061e, 061f, 061g, 061h, 061i, 061j y 061k verificadas en dispositivo (2026-12-14)
 
 ## Contexto y objetivo
 
@@ -172,6 +172,18 @@ Solo visual: el campo compartido no se migra en esta enmienda.
 - RNF-366. Sin cadenas ni dependencias nuevas.
 - RNF-367. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con código lleva su caso JVM.
 - RNF-368. Una invariante de fuentes falla si el bloque vuelve al divisor, al botón de texto o a una forma literal, si la hoja vuelve a su fila propia o si la leyenda vuelve a `TextFieldValue`.
+
+### Enmienda 061k — bloque de archivo (2026-12-14)
+
+- RF-693. CUANDO se muestra el bloque de archivo en edición, EL SISTEMA lo pinta como superficie agrupada del tema, sin borde activo ni tarjetas anidadas, conservando el color elegido por el usuario en el fondo de la fila.
+- RF-694. EL SISTEMA presenta el bloque como fila del lenguaje: chip de icono con roles del tema, nombre como título, extensión como subtítulo y acción de más con objetivo de 48 dp.
+- RF-695. CUANDO el bloque de archivo es consecutivo con otros bloques expresivos, EL SISTEMA lo agrupa con ellos y solo los extremos conservan las esquinas exteriores.
+- RF-696. CUANDO se muestra el bloque de archivo en lectura, EL SISTEMA lo pinta con la misma superficie agrupada y sus acciones como botones de 48 dp al final de la fila, sin superponerse al nombre.
+- RF-697. EL SISTEMA edita la leyenda del archivo con la API de estado de texto vigente, sin la supresión de obsolescencia del archivo, conservando el borrado con retroceso.
+- RF-698. EL SISTEMA conserva el comportamiento del bloque: abrir, sustituir, renombrar, cambiar color, descripción, duplicar, mover y borrar.
+- RNF-369. Sin cadenas ni dependencias nuevas.
+- RNF-370. La compilación del flavor independent y las pruebas puras quedan en verde; la agrupación con archivo lleva su caso JVM.
+- RNF-371. Una invariante de fuentes falla si el bloque vuelve al borde primario o a la forma literal, o si la leyenda vuelve a `TextFieldValue`.
 
 ## Casos límite
 

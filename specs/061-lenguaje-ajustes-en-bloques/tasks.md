@@ -157,3 +157,19 @@ marca aquí.
 - [x] **T38. (Enmienda 061j) Invariantes y verificación.** RNF-366, RNF-367, RNF-368
   - Caso de código en `BlockGroupingTest`, invariante del bloque y la hoja, y prueba de la leyenda migrada.
   - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.
+
+- [x] **T39. (Enmienda 061k) Bloque de archivo en edición.** RF-693, RF-694, RF-697, RF-698
+  - Superficie agrupada con `shape`, color del usuario en el fondo, chip de icono del tema, «más» de 48 dp y leyenda con `TextFieldState`; fuera el borde activo y la forma literal.
+  - Hecho cuando: compila sin supresión y abrir, sustituir, renombrar, cambiar color, describir, duplicar, mover y borrar siguen funcionando.
+
+- [x] **T40. (Enmienda 061k) Lectura con acciones en la fila.** RF-696
+  - `renderFileBlock` sobre la superficie agrupada, con «más» y borrar como `IconButton` finales de 48 dp en vez de overlay.
+  - Hecho cuando: compila y las dos acciones funcionan sin tapar el nombre.
+
+- [x] **T41. (Enmienda 061k) Grupo expresivo.** RF-695
+  - `FILE` en `expressiveBlockTypes`, `BlockEditor` pasa `groupShape` y el bloque lo usa.
+  - Hecho cuando: archivo y otro expresivo consecutivos se pintan como un solo grupo.
+
+- [x] **T42. (Enmienda 061k) Invariantes y verificación.** RNF-369, RNF-370, RNF-371
+  - Caso de archivo en `BlockGroupingTest`, invariante de superficie y forma, y prueba de la leyenda migrada.
+  - Hecho cuando: las pruebas dirigidas y la compilación quedan en verde y `MEMORY.md` está actualizado.

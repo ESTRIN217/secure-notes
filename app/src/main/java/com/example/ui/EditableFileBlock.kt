@@ -1,8 +1,7 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,10 +39,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -48,16 +53,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.settings.controlShape
+import com.example.ui.settings.groupedCardShape
 import com.example.util.JsonColorizer
-
-private val FILE_CORNER = RoundedCornerShape(10.dp)
 
 @Composable
 fun EditableFileBlock(
@@ -78,88 +80,98 @@ fun EditableFileBlock(
     onMoveTo: () -> Unit = {},
     showCaption: Boolean = false,
     onShowCaptionChange: (Boolean) -> Unit = {},
+    shape: RoundedCornerShape = groupedCardShape(0, 1),
     modifier: Modifier = Modifier
 ) {
     var showMoreMenu by remember { mutableStateOf(false) }
     var showColorDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     val cardColor = JsonColorizer.parseColor(color)
+    val iconContainer by animateColorAsState(
+        targetValue = if (isActive) MaterialTheme.colorScheme.primaryContainer
+                      else Color.Transparent,
+        label = "fileIconContainer"
+    )
 
-    Column(modifier = modifier.fillMaxWidth()
-    .padding(bottom = 5.dp)) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(FILE_CORNER)
-                .background(cardColor ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-                .then(
-                    if (isActive) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, FILE_CORNER)
-                    else Modifier
-                )
-                .clickable { if (path.isBlank()) onReplace() else onOpen() }
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-        ) {
-            if (path.isBlank()) {
-                FilePlaceholder()
-            } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
-                        contentAlignment = Alignment.Center
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        color = cardColor ?: MaterialTheme.colorScheme.surfaceContainer
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { if (path.isBlank()) onReplace() else onOpen() }
+                    .padding(horizontal = 18.dp, vertical = 6.dp)
+            ) {
+                if (path.isBlank()) {
+                    FilePlaceholder()
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        Icon(
-                            imageVector = fileIconForName(name),
-                            contentDescription = stringResource(R.string.block_file_open),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = name,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = name.substringAfterLast('.', "").uppercase()
-                                .ifBlank { stringResource(R.string.block_file_open) },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            onActivate()
-                            showMoreMenu = true
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(controlShape)
+                                .background(iconContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = fileIconForName(name),
+                                contentDescription = stringResource(R.string.block_file_open),
+                                tint = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer
+                                       else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp)
+                            )
                         }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.cd_block_more),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = name,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = name.substringAfterLast('.', "").uppercase()
+                                    .ifBlank { stringResource(R.string.block_file_open) },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                onActivate()
+                                showMoreMenu = true
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.cd_block_more),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        if (showCaption) {
-            EditableFileCaption(
-                caption = caption,
-                isActive = isActive,
-                onActivate = onActivate,
-                onCaptionChange = onCaptionChange,
-                onDelete = onDelete,
-                modifier = Modifier.fillMaxWidth()
-            )
+            if (showCaption) {
+                EditableFileCaption(
+                    caption = caption,
+                    isActive = isActive,
+                    onActivate = onActivate,
+                    onCaptionChange = onCaptionChange,
+                    onDelete = onDelete,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp)
+                        .padding(bottom = 14.dp)
+                )
+            }
         }
     }
 
@@ -282,28 +294,24 @@ fun EditableFileBlock(
 
 @Composable
 private fun FilePlaceholder() {
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 72.dp),
-        contentAlignment = Alignment.Center
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.AttachFile,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
-            )
-            Text(
-                text = stringResource(R.string.block_file_choose),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Icon(
+            imageVector = Icons.Default.AttachFile,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            text = stringResource(R.string.block_file_choose),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -316,17 +324,25 @@ private fun EditableFileCaption(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var fieldValue by remember {
-        mutableStateOf(TextFieldValue(text = caption, selection = TextRange(caption.length)))
-    }
+    val captionState = rememberTextFieldState(caption)
     var isFocused by remember { mutableStateOf(false) }
+    val latestCaption by rememberUpdatedState(caption)
 
     LaunchedEffect(isActive) {
         if (!isActive) isFocused = false
     }
 
-    if (!isFocused && caption != fieldValue.text) {
-        fieldValue = TextFieldValue(text = caption, selection = TextRange(caption.length))
+    LaunchedEffect(caption) {
+        if (!isFocused && caption != captionState.text.toString()) {
+            captionState.setTextAndPlaceCursorAtEnd(caption)
+        }
+    }
+
+    // Puente de cambios: solo avisa cuando el texto no viene de la sincronización externa.
+    LaunchedEffect(captionState) {
+        snapshotFlow { captionState.text.toString() }.collect { newText ->
+            if (newText != latestCaption) onCaptionChange(newText)
+        }
     }
 
     val hintColor = if (isActive) {
@@ -337,12 +353,8 @@ private fun EditableFileCaption(
 
     Box(modifier = modifier) {
         BasicTextField(
-            value = fieldValue,
+            state = captionState,
             cursorBrush = textCursorBrush(),
-            onValueChange = { newValue ->
-                fieldValue = newValue
-                onCaptionChange(newValue.text)
-            },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
@@ -352,7 +364,7 @@ private fun EditableFileCaption(
                 }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyUp && event.key == Key.Backspace) {
-                        if (fieldValue.text.isEmpty()) {
+                        if (captionState.text.isEmpty()) {
                             onDelete()
                             true
                         } else false
@@ -362,10 +374,9 @@ private fun EditableFileCaption(
                 color = if (isActive) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
-            ),
-            singleLine = false
+            )
         )
-        if (fieldValue.text.isEmpty()) {
+        if (captionState.text.isEmpty()) {
             Text(
                 text = stringResource(R.string.block_file_caption_hint),
                 style = MaterialTheme.typography.bodyMedium.copy(

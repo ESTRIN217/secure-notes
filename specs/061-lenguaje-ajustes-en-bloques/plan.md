@@ -326,3 +326,32 @@ bloqueDesplegable(resumen, contenido, expandido):
 - `TextFieldStateMigrationInvariantsTest`: el archivo de código no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
 - `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer`/`controlShape` y la forma recibida, no contiene `HorizontalDivider` ni `TextButton`; la hoja usa `SettingsSelectionRow` y no su fila propia.
 - `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.
+
+## Enmienda 061k — bloque de archivo (2026-12-14)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/EditableFileBlock.kt` | Edición: superficie agrupada con `shape`, chip de icono del tema, acción de 48 dp y leyenda con `TextFieldState`. | RF-693, RF-694, RF-697, RF-698 |
+| `app/src/main/java/com/example/ui/NoteContentBlockRenderer.kt` (`renderFileBlock`) | Lectura: superficie agrupada y acciones en la fila. | RF-696 |
+| `app/src/main/java/com/example/ui/BlockGrouping.kt` | El archivo entra en los tipos expresivos. | RF-695 |
+| `app/src/main/java/com/example/ui/BlockEditor.kt` | Pasa la forma del grupo al bloque de archivo. | RF-695 |
+| `app/src/test/java/com/example/BlockGroupingTest.kt` | Caso del archivo en la racha. | RNF-370 |
+| `app/src/test/java/com/example/TextFieldStateMigrationInvariantsTest.kt` | La leyenda de archivo no vuelve a la API legacy. | RNF-371 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de superficie y forma. | RNF-371 |
+
+### Decisiones
+
+- **D47. El color elegido sigue en el fondo de la fila** (decidido por el usuario): la forma agrupada se aplica encima y el texto conserva el color actual. Alternativa descartada: moverlo al chip del icono con un tinte de contraste calculado.
+- **D48. En lectura las acciones van en la fila, no superpuestas.** Con 48 dp, el overlay tapaba el nombre; dos `IconButton` finales reservan su espacio. Alternativa descartada: padding final a ojo bajo el overlay.
+- **D49. El contenedor del icono solo se pinta cuando el bloque está activo**: transparente en reposo y `primaryContainer`/`onPrimaryContainer` con animación al activarse (patrón de `CategoryIcon`); en lectura, icono desnudo. Nada de `primaryContainer` con alfa.
+- **D50. La leyenda migra con el patrón de 061f/061g/061h/061j** y conserva el borrado con retroceso; se retira la supresión de cabecera.
+- **D51. El hueco propio del bloque desaparece.** El grupo reparte 2 dp dentro y 8 dp fuera.
+
+### Estrategia de tests
+
+- `BlockGroupingTest`: archivo junto a otros expresivos forma un solo grupo.
+- `TextFieldStateMigrationInvariantsTest`: el archivo no contiene `TextFieldValue`, `VisualTransformation` ni la supresión de cabecera.
+- `SheetsSettingsLanguageInvariantsTest`: el bloque usa `groupedCardShape`/`surfaceContainer` y la forma recibida, no contiene `border(2.dp` ni `RoundedCornerShape(10.dp)`; la lectura usa la misma superficie y sus acciones son botones de 48 dp en la fila.
+- `:app:testIndependentDebugUnitTest` con las pruebas dirigidas y `:app:compileIndependentDebugKotlin`.

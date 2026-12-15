@@ -224,6 +224,24 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(source.contains("RoundedCornerShape(8.dp)"), "volvió la forma literal")
     }
 
+    @Test
+    fun `the file block follows the settings language`() {
+        val block = functionBody(fileBlockPath, "fun EditableFileBlock(")
+        assertTrue(block.contains("groupedCardShape"), "el archivo no usa la forma agrupada")
+        assertTrue(block.contains("surfaceContainer"), "el archivo no usa la superficie compartida")
+        assertTrue(block.contains("shape: RoundedCornerShape"), "el archivo no recibe la forma del grupo")
+        val source = sinComentariosNiTextos(fileBlockPath)
+        assertFalse(source.contains("border(2.dp"), "volvió el borde activo")
+        assertFalse(source.contains("RoundedCornerShape(10.dp)"), "volvió la forma literal")
+        val read = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.FileBlock.renderFileBlock("
+        )
+        assertTrue(read.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
+        assertTrue(read.contains("surfaceContainer"), "la lectura no usa la superficie compartida")
+        assertFalse(read.contains("MediaActionsOverlay"), "la lectura volvió al overlay superpuesto")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -244,6 +262,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val videoBlockPath = "src/main/java/com/example/ui/EditableVideoBlock.kt"
         const val audioBlockPath = "src/main/java/com/example/ui/EditableAudioBlock.kt"
         const val codeBlockPath = "src/main/java/com/example/ui/WysiwygCodeBlock.kt"
+        const val fileBlockPath = "src/main/java/com/example/ui/EditableFileBlock.kt"
         const val codeLanguageSheetPath = "src/main/java/com/example/ui/CodeLanguageSheet.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
