@@ -341,8 +341,23 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(body.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
     }
 
+    @Test
+    fun `the main rail and drawer follow the settings language`() {
+        val rail = functionBody(navigationRailPath, "fun NavigationRailContent(")
+        assertFalse(rail.contains("HorizontalDivider"), "volvió el divisor del rail")
+        assertFalse(Regex("\\d+\\.sp").containsMatchIn(rail), "volvió un tamaño de fuente literal")
+        val extended = functionBody(navigationRailPath, "private fun ExtendedDestinations(")
+        assertTrue(extended.contains("SettingsSelectionRow"), "el rail no usa la fila de selección compartida")
+        assertTrue(extended.contains("SettingsActionRow"), "el rail no usa la fila de acción compartida")
+        assertTrue(extended.contains("groupedCardShape"), "el rail no agrupa sus destinos")
+        val compact = functionBody(navigationRailPath, "private fun CompactDestinations(")
+        assertTrue(compact.contains("CompactRailItem"), "el rail colapsado perdió sus iconos")
+        assertTrue(sinComentariosNiTextos(mainListPath).contains("topEnd = 28.dp"), "el drawer no usa la forma de panel")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
+        const val navigationRailPath = "src/main/java/com/example/NavigationRailContent.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
         const val moreFormattingPath = "src/main/java/com/example/ui/MoreFormattingSheet.kt"
         const val noteEditorSheetsPath = "src/main/java/com/example/ui/NoteEditorSheets.kt"

@@ -25,14 +25,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items as gridItems
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -66,16 +64,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.Note
@@ -134,7 +128,6 @@ import com.example.util.FileImporter
 import com.example.util.MarkdownHandoff
 import com.example.util.ImportFileType
 import com.example.util.borderStrokeHelper
-import com.example.util.fillPackageNameOrScope
 import com.example.util.getColorName
 import com.example.util.getNoteBackgroundColor
 import com.example.data.SharedPreferencesRepository
@@ -683,223 +676,6 @@ private fun drainPendingHandoff(viewModel: NotesViewModel, context: Context, nav
     consumeNoteHandoff(path, viewModel, context, navigateToNote)
 }
 
-@Composable
-fun NavigationRailContent(
-    currentSection: com.example.data.model.NavigationSection,
-    onSectionSelected: (com.example.data.model.NavigationSection) -> Unit,
-    isExtended: Boolean,
-    onToggleExtend: () -> Unit,
-    widthClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
-    onCreateTag: () -> Unit = {},
-    onManageTags: () -> Unit = {},
-    onNavigateToChatHistory: () -> Unit = {},
-    aiEnabled: Boolean = true
-) {
-    val isLargeScreen = widthClass != WindowWidthSizeClass.Compact
-
-    Surface(
-        // Color opaco del tema en vez de `surfaceVariant.copy(alpha = 0.25f)`: evita el
-        // blending de una capa semitransparente que se repintaba en cada frame de scroll.
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier
-            .fillMaxHeight()
-            .width(if (isLargeScreen) (if (isExtended) 220.dp else 72.dp) else 280.dp),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (isExtended) {
-                Text(
-                    text = stringResource(id = R.string.app_name),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 8.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Navigation Items
-            val navItems = listOf(
-                Triple(com.example.data.model.NavigationSection.HOME, Icons.Default.Home, R.string.nav_home),
-                Triple(com.example.data.model.NavigationSection.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
-                Triple(com.example.data.model.NavigationSection.ARCHIVED, Icons.Default.Archive, R.string.nav_archived),
-                Triple(com.example.data.model.NavigationSection.TRASH, Icons.Default.Delete, R.string.nav_trash),
-                Triple(com.example.data.model.NavigationSection.SETTINGS, Icons.Default.Settings, R.string.nav_settings)
-            )
-
-            val chatNavItem = Triple(null, Icons.AutoMirrored.Filled.Chat, R.string.nav_chats)
-
-            Column(
-                modifier = Modifier
-                    .fillPackageNameOrScope()
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                navItems.forEach { (section, icon, labelResId) ->
-                    val isSelected = currentSection == section
-                    val label = stringResource(id = labelResId)
-
-                    // Un `Card` con containerColor transparente sigue dibujando su forma (overdraw
-                    // puro en los 5 items no seleccionados). Se usa Box: solo pinta si hay algo
-                    // que pintar, y el item seleccionado conserva el aspecto original.
-                    // Indicador activo MD3: `secondaryContainer` (sin borde propio).
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(
-                                if (isSelected) MaterialTheme.colorScheme.secondaryContainer
-                                else Color.Transparent
-                            )
-                            .clickable { onSectionSelected(section) }
-                            .testTag("nav_rail_item_${section.name.lowercase()}"),
-                        contentAlignment = if (isExtended) Alignment.CenterStart else Alignment.Center
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = if (isExtended) Arrangement.Start else Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = label,
-                                tint = if (isSelected) {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-
-                            if (isExtended) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = label,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onSecondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (aiEnabled) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    val (_, chatIcon, chatLabelRes) = chatNavItem
-                    val chatLabel = stringResource(id = chatLabelRes)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.9f)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onNavigateToChatHistory() }
-                            .testTag("nav_rail_item_chats"),
-                        contentAlignment = if (isExtended) Alignment.CenterStart else Alignment.Center
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = if (isExtended) Arrangement.Start else Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = chatIcon,
-                                contentDescription = chatLabel,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            if (isExtended) {
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = chatLabel,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-            
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            if (isExtended) {
-                    OutlinedButton(
-                        onClick = onCreateTag,
-                        modifier = Modifier,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddCircle,
-                            contentDescription = stringResource(R.string.create_tag),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.create_tag), fontSize = 11.sp)
-                    }
-                    OutlinedButton(
-                        onClick = onManageTags,
-                        modifier = Modifier,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.manage_tags),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.manage_tags), fontSize = 11.sp)
-                    }
-                
-            } else {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    IconButton(onClick = onCreateTag) {
-                        Icon(
-                            imageVector = Icons.Default.AddCircle,
-                            contentDescription = stringResource(R.string.create_tag),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = onManageTags) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.manage_tags),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            }
-        }
-    }
-}
 
 private data class PendingFileInfo(
     val uri: Uri,

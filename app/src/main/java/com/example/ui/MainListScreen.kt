@@ -326,7 +326,7 @@ fun MainListScreen(
                 ModalDrawerSheet(
                     drawerContainerColor = MaterialTheme.colorScheme.surface,
                     modifier = Modifier.width(280.dp),
-                    drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
+                    drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
                 ) {
                     NavigationRailContent(
                         currentSection = currentSection,
@@ -375,11 +375,6 @@ fun MainListScreen(
                     onManageTags = { showManageTagsDialog = true },
                     onNavigateToChatHistory = onNavigateToChatHistory,
                     aiEnabled = aiEnabled
-                )
-                // Tablet/PC: separador vertical entre el rail y el contenido.
-                VerticalDivider(
-                    modifier = Modifier.fillMaxHeight(),
-                    color = MaterialTheme.colorScheme.outlineVariant
                 )
             }
 
