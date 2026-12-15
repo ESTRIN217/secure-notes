@@ -1,6 +1,5 @@
 package com.example.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,15 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -29,7 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.AiBackend
@@ -45,6 +43,11 @@ import com.example.ui.chat.favoriteOnDeviceKey
 import com.example.ui.chat.favoritesFirst
 import com.example.ui.chat.filterOllamaModels
 import com.example.ui.chat.filterOnDeviceModels
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.SettingsSearchBar
+import com.example.ui.settings.SettingsSectionHeader
+import com.example.ui.settings.SettingsSelectionRow
+import com.example.ui.settings.groupedCardShape
 
 /**
  * Estado del selector de modelo (spec 033, RF-223): plano, ya recolectado por la pantalla.
@@ -116,22 +119,36 @@ fun ModelSelectorSheet(
         ModelCapability.IMAGE in state.ollamaCapabilities[it].orEmpty()
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
         LazyColumn(
             modifier = Modifier
                 .heightIn(max = 560.dp)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            item { SectionTitle(stringResource(R.string.chat_model_selector_title)) }
-            item { SearchField(query = query, onQueryChange = { query = it }) }
+            item { SheetTitle(stringResource(R.string.chat_model_selector_title)) }
+            item {
+                SettingsSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
             if (filteredCatalog.isEmpty() && filteredOllama.isEmpty()) {
                 item { EmptyNote(stringResource(R.string.chat_model_no_results, query)) }
             }
-            item { SectionHeader(stringResource(R.string.chat_model_on_device)) }
+            item { SettingsSectionHeader(stringResource(R.string.chat_model_on_device)) }
             if (filteredCatalog.isEmpty()) {
                 item { EmptyNote(stringResource(R.string.chat_model_none_downloaded)) }
             } else {
-                items(filteredCatalog, key = { it.id }) { model ->
+                itemsIndexed(
+                    filteredCatalog,
+                    key = { _, model -> model.id },
+                    contentType = { _, _ -> "onDeviceModel" }
+                ) { index, model ->
                     val downloaded = model.id in state.downloadedIds
                     OnDeviceRow(
                         model = model,
@@ -143,6 +160,8 @@ fun ModelSelectorSheet(
                         downloadState = state.downloadState,
                         engineState = state.onDeviceModelState,
                         iconSize = 40.dp,
+                        shape = groupedCardShape(index, filteredCatalog.size),
+                        modifier = groupSpacing(index, filteredCatalog.size),
                         onRowClick = {
                             if (downloaded) {
                                 onSelectOnDevice(model)
@@ -167,7 +186,7 @@ fun ModelSelectorSheet(
                     )
                 }
             }
-            item { SectionHeader(stringResource(R.string.chat_model_ollama)) }
+            item { SettingsSectionHeader(stringResource(R.string.chat_model_ollama)) }
             if (state.ollamaModels.isEmpty()) {
                 item {
                     OllamaRow(
@@ -175,6 +194,7 @@ fun ModelSelectorSheet(
                         selected = state.backend == AiBackend.OLLAMA,
                         favorite = favoriteOllamaKey(state.modelName) in state.favorites,
                         iconSize = 40.dp,
+                        shape = groupedCardShape(0, 1),
                         onRowClick = {
                             onSelectOllama(state.modelName)
                             onDismiss()
@@ -185,12 +205,18 @@ fun ModelSelectorSheet(
                 }
                 item { TestConnectionRow(state = state, onTestConnection = onTestConnection) }
             } else {
-                items(filteredOllama, key = { it }) { name ->
+                itemsIndexed(
+                    filteredOllama,
+                    key = { _, name -> name },
+                    contentType = { _, _ -> "ollamaModel" }
+                ) { index, name ->
                     OllamaRow(
                         name = name,
                         selected = state.backend == AiBackend.OLLAMA && state.modelName == name,
                         favorite = favoriteOllamaKey(name) in state.favorites,
                         iconSize = 40.dp,
+                        shape = groupedCardShape(index, filteredOllama.size),
+                        modifier = groupSpacing(index, filteredOllama.size),
                         onRowClick = {
                             onSelectOllama(name)
                             onDismiss()
@@ -201,7 +227,7 @@ fun ModelSelectorSheet(
                 }
             }
             if (hayAtenuada) {
-                item { CapabilityLegend(modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) }
+                item { CapabilityLegend(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
             }
         }
     }
@@ -209,19 +235,22 @@ fun ModelSelectorSheet(
     // El ⓘ de las filas on-device sube por `onShowInfo` (spec 040, RF-281); el diálogo anterior se eliminó.
 }
 
+/** Separación de 2 dp entre tarjetas del mismo grupo (el extremo final no separa). */
+private fun groupSpacing(index: Int, count: Int): Modifier =
+    if (index < count - 1) Modifier.padding(bottom = 2.dp) else Modifier
+
 @Composable
-private fun ModelText(model: OnDeviceModel, onClick: () -> Unit, modifier: Modifier) {
-    val ram = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb)
-    val subtitle = listOf(model.quantLabel, ram).filter { it.isNotBlank() }.joinToString(" · ")
-    Column(modifier = modifier.clickable(onClick = onClick).padding(vertical = 8.dp)) {
-        Text(text = model.displayName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        CapabilityBadges(badges = capabilityBadges(model.capabilities), modifier = Modifier.padding(top = 2.dp))
-    }
+private fun SheetTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = 8.dp, bottom = 12.dp)
+    )
 }
 
 @Composable
-private fun FavoriteButton(favorite: Boolean, modelName: String, size: androidx.compose.ui.unit.Dp, onToggle: () -> Unit) {
+private fun FavoriteButton(favorite: Boolean, modelName: String, size: Dp, onToggle: () -> Unit) {
     IconButton(onClick = onToggle, modifier = Modifier.size(size)) {
         Icon(
             imageVector = if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
@@ -247,26 +276,23 @@ private fun LifecycleButton(
     isAnyDownloadActive: Boolean,
     downloadState: DownloadState,
     modelName: String,
-    size: androidx.compose.ui.unit.Dp,
+    size: Dp,
     onClick: () -> Unit
 ) {
     if (isDownloadingThis) {
         val progress = (downloadState as? DownloadState.Downloading)?.progress
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.size(size).padding(start = 4.dp)) {
             if (progress != null) {
-                androidx.compose.material3.LinearWavyProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier.size(24.dp)
-                )
+                LoadingIndicatorBox(progress = progress)
             } else {
-                androidx.compose.material3.LoadingIndicator(modifier = Modifier.size(24.dp))
+                LoadingIndicator(modifier = Modifier.size(24.dp))
             }
         }
         return
     }
     if (engineState == ModelState.LOADING && isSelected) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.size(size).padding(start = 4.dp)) {
-            androidx.compose.material3.LoadingIndicator(modifier = Modifier.size(24.dp))
+            LoadingIndicator(modifier = Modifier.size(24.dp))
         }
         return
     }
@@ -291,39 +317,63 @@ private fun LifecycleButton(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LoadingIndicatorBox(progress: Float) {
+    LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.size(24.dp))
+}
+
 @Composable
 private fun OllamaRow(
     name: String,
     selected: Boolean,
     favorite: Boolean,
-    iconSize: androidx.compose.ui.unit.Dp,
+    iconSize: Dp,
+    shape: RoundedCornerShape,
     onRowClick: () -> Unit,
     onToggleFavorite: () -> Unit,
-    capabilities: Set<ModelCapability> = emptySet()
+    capabilities: Set<ModelCapability> = emptySet(),
+    modifier: Modifier = Modifier
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-        RadioButton(selected = selected, onClick = onRowClick)
-        Column(modifier = Modifier.weight(1f).clickable(onClick = onRowClick).padding(vertical = 8.dp)) {
-            Text(text = name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            CapabilityBadges(badges = capabilityBadges(capabilities), modifier = Modifier.padding(top = 2.dp))
+    SettingsSelectionRow(
+        title = name,
+        selected = selected,
+        onClick = onRowClick,
+        shape = shape,
+        modifier = modifier,
+        supporting = {
+            CapabilityBadges(
+                badges = capabilityBadges(capabilities),
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        },
+        trailing = {
+            FavoriteButton(favorite = favorite, modelName = name, size = iconSize, onToggle = onToggleFavorite)
         }
-        FavoriteButton(favorite = favorite, modelName = name, size = iconSize, onToggle = onToggleFavorite)
-    }
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TestConnectionRow(state: ModelSelectorState, onTestConnection: () -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+    Column(modifier = Modifier.padding(top = 2.dp)) {
         state.connectionError?.let { error ->
-            Text(text = error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            Text(
+                text = error,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+            )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+        SettingsGroupedCard(shape = groupedCardShape(0, 1)) {
             if (state.isTesting) {
-                LoadingIndicator(modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.chat_model_testing), style = MaterialTheme.typography.bodyMedium)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LoadingIndicator(modifier = Modifier.size(22.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(stringResource(R.string.chat_model_testing), style = MaterialTheme.typography.titleMedium)
+                }
             } else {
-                OutlinedButton(onClick = onTestConnection) {
+                OutlinedButton(onClick = onTestConnection, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.chat_model_test_connection))
                 }
             }
@@ -332,31 +382,13 @@ private fun TestConnectionRow(state: ModelSelectorState, onTestConnection: () ->
 }
 
 @Composable
-private fun SectionTitle(text: String) =
-    Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-
-@Composable
-private fun SectionHeader(text: String) =
-    Text(text = text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
-
-@Composable
 private fun EmptyNote(text: String) =
-    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
-
-
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        singleLine = true,
-        leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, contentDescription = null) },
-        placeholder = { Text(stringResource(R.string.chat_model_search_hint)) },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
     )
-}
 
 @Composable
 private fun OnDeviceRow(
@@ -368,29 +400,51 @@ private fun OnDeviceRow(
     isAnyDownloadActive: Boolean,
     downloadState: DownloadState,
     engineState: ModelState,
-    iconSize: androidx.compose.ui.unit.Dp,
+    iconSize: Dp,
+    shape: RoundedCornerShape,
     onRowClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onShowInfo: () -> Unit,
-    onLifecycle: () -> Unit
+    onLifecycle: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-        RadioButton(selected = selected, onClick = onRowClick)
-        ModelText(model = model, onClick = onRowClick, modifier = Modifier.weight(1f))
-        FavoriteButton(favorite = favorite, modelName = model.displayName, size = iconSize, onToggle = onToggleFavorite)
-        IconButton(onClick = onShowInfo, modifier = Modifier.size(iconSize)) {
-            Icon(Icons.Default.Info, contentDescription = stringResource(R.string.chat_model_info_desc, model.displayName), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val ram = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb)
+    val subtitle = listOf(model.quantLabel, ram).filter { it.isNotBlank() }.joinToString(" · ")
+    SettingsSelectionRow(
+        title = model.displayName,
+        subtitle = subtitle,
+        selected = selected,
+        onClick = onRowClick,
+        shape = shape,
+        modifier = modifier,
+        supporting = {
+            CapabilityBadges(
+                badges = capabilityBadges(model.capabilities),
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        },
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FavoriteButton(favorite = favorite, modelName = model.displayName, size = iconSize, onToggle = onToggleFavorite)
+                IconButton(onClick = onShowInfo, modifier = Modifier.size(iconSize)) {
+                    Icon(
+                        Icons.Default.Info,
+                        contentDescription = stringResource(R.string.chat_model_info_desc, model.displayName),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                LifecycleButton(
+                    downloaded = downloaded,
+                    isSelected = selected,
+                    engineState = engineState,
+                    isDownloadingThis = isDownloadingThis,
+                    isAnyDownloadActive = isAnyDownloadActive,
+                    downloadState = downloadState,
+                    modelName = model.displayName,
+                    size = iconSize,
+                    onClick = onLifecycle
+                )
+            }
         }
-        LifecycleButton(
-            downloaded = downloaded,
-            isSelected = selected,
-            engineState = engineState,
-            isDownloadingThis = isDownloadingThis,
-            isAnyDownloadActive = isAnyDownloadActive,
-            downloadState = downloadState,
-            modelName = model.displayName,
-            size = iconSize,
-            onClick = onLifecycle
-        )
-    }
+    )
 }

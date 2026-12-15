@@ -4,9 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,15 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -32,27 +28,21 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PowerSettingsNew
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,7 +53,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +76,11 @@ import com.example.ui.chat.filterOllamaModels
 import com.example.ui.chat.filterOnDeviceModels
 import com.example.ui.chat.formatTokens
 import com.example.ui.chat.loadedContextLabel
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsBadge
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.SettingsSearchBar
+import com.example.ui.settings.groupedCardShape
 import java.util.Locale
 
 /**
@@ -167,17 +161,13 @@ fun ModelManagerPanel(
             )
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 PanelHeader()
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    singleLine = true,
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    placeholder = { Text(stringResource(R.string.chat_model_search_hint)) },
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                SettingsSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    modifier = Modifier.padding(vertical = 6.dp)
                 )
                 ImportProgressRow(importState = importState, onCancel = onCancelImport)
                 TableHeaderRow()
-                HorizontalDivider()
                 if (hayAtenuada) {
                     CapabilityLegend(modifier = Modifier.padding(vertical = 4.dp))
                 }
@@ -192,7 +182,7 @@ fun ModelManagerPanel(
                     )
                     if (!collapsed.contains("local")) {
                         if (!showHidden) {
-                            items(visibleLocal, key = { it.id }) { model ->
+                            itemsIndexed(visibleLocal, key = { _, model -> model.id }) { index, model ->
                                 LocalModelRow(
                                     model = model,
                                     state = state,
@@ -209,11 +199,13 @@ fun ModelManagerPanel(
                                     onToggleFavorite = { onToggleFavorite(favoriteOnDeviceKey(model.id)) },
                                     onToggleHidden = { onToggleHidden(favoriteOnDeviceKey(model.id)) },
                                     onDelete = { deleteTarget = model },
-                                    onShowInfo = { onShowInfo(model) }
+                                    onShowInfo = { onShowInfo(model) },
+                                    shape = groupedCardShape(index, visibleLocal.size),
+                                    modifier = groupSpacing(index, visibleLocal.size)
                                 )
                             }
                         } else {
-                            items(hiddenLocal, key = { it.id }) { model ->
+                            itemsIndexed(hiddenLocal, key = { _, model -> model.id }) { index, model ->
                                 LocalModelRow(
                                     model = model,
                                     state = state,
@@ -224,7 +216,9 @@ fun ModelManagerPanel(
                                     onToggleFavorite = { onToggleFavorite(favoriteOnDeviceKey(model.id)) },
                                     onToggleHidden = { onToggleHidden(favoriteOnDeviceKey(model.id)) },
                                     onDelete = {},
-                                    onShowInfo = {}
+                                    onShowInfo = {},
+                                    shape = groupedCardShape(index, hiddenLocal.size),
+                                    modifier = groupSpacing(index, hiddenLocal.size)
                                 )
                             }
                         }
@@ -236,7 +230,7 @@ fun ModelManagerPanel(
                         onToggleCollapse = { _ -> collapsed = collapsed.toggle("ollama") }
                     )
                     if (!collapsed.contains("ollama")) {
-                        items(visibleOllama, key = { it }) { name ->
+                        itemsIndexed(visibleOllama, key = { _, name -> name }) { index, name ->
                             val context = contextLengths[favoriteOllamaKey(name)]?.let { formatTokens(it, formatLocale) } ?: "—"
                             OllamaModelRow(
                                 name = name,
@@ -247,10 +241,12 @@ fun ModelManagerPanel(
                                     onSelectOllama(name)
                                     onClose()
                                 },
-                                onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(name)) }
+                                onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(name)) },
+                                shape = groupedCardShape(index, visibleOllama.size),
+                                modifier = groupSpacing(index, visibleOllama.size)
                             )
                         }
-                        items(hiddenOllama, key = { "hidden_$it" }) { name ->
+                        itemsIndexed(hiddenOllama, key = { _, name -> "hidden_$name" }) { index, name ->
                             val context = contextLengths[favoriteOllamaKey(name)]?.let { formatTokens(it, formatLocale) } ?: "—"
                             OllamaModelRow(
                                 name = name,
@@ -259,7 +255,9 @@ fun ModelManagerPanel(
                                 inHiddenView = true,
                                 onRowClick = {},
                                 onToggleFavorite = { onToggleFavorite(favoriteOllamaKey(name)) },
-                                onToggleHidden = { onToggleHidden(favoriteOllamaKey(name)) }
+                                onToggleHidden = { onToggleHidden(favoriteOllamaKey(name)) },
+                                shape = groupedCardShape(index, hiddenOllama.size),
+                                modifier = groupSpacing(index, hiddenOllama.size)
                             )
                         }
                     }
@@ -312,37 +310,43 @@ private fun PanelTopBar(onClose: () -> Unit, onImportClick: () -> Unit) {
 @Composable
 private fun ImportProgressRow(importState: ImportState, onCancel: () -> Unit) {
     when (importState) {
-        is ImportState.Copying -> Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+        is ImportState.Copying -> SettingsGroupedCard(
+            shape = groupedCardShape(0, 1),
+            modifier = Modifier.padding(vertical = 4.dp)
         ) {
-            LinearWavyProgressIndicator(
-                progress = { importState.progress },
-                modifier = Modifier.weight(1f)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = if (importState.totalMb > 0) {
-                    stringResource(R.string.ai_import_progress, importState.importedMb, importState.totalMb)
-                } else {
-                    "${importState.importedMb} MB"
-                },
-                style = MaterialTheme.typography.labelSmall
-            )
-            IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.ai_import_cancel),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinearWavyProgressIndicator(
+                    progress = { importState.progress },
+                    modifier = Modifier.weight(1f)
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = if (importState.totalMb > 0) {
+                        stringResource(R.string.ai_import_progress, importState.importedMb, importState.totalMb)
+                    } else {
+                        "${importState.importedMb} MB"
+                    },
+                    style = MaterialTheme.typography.labelSmall
+                )
+                IconButton(onClick = onCancel, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = stringResource(R.string.ai_import_cancel),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
-        is ImportState.Failed -> Text(
-            text = importState.message,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
+        is ImportState.Failed -> SettingsGroupedCard(
+            shape = groupedCardShape(0, 1),
             modifier = Modifier.padding(vertical = 4.dp)
-        )
+        ) {
+            Text(
+                text = importState.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         else -> Unit
     }
 }
@@ -378,7 +382,7 @@ private fun TableHeaderRow() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(stringResource(R.string.models_col_model), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -427,22 +431,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sectionItem(
 ) {
     item {
         Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = groupedCardShape(0, 1),
+            modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { onToggleCollapse(sectionId) }.padding(horizontal = 10.dp, vertical = 8.dp)
+                modifier = Modifier.clickable { onToggleCollapse(sectionId) }.padding(horizontal = 18.dp, vertical = 12.dp)
             ) {
-                Icon(Icons.Default.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Icon(Icons.Default.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLargeEmphasized,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
                 Icon(
                     if (collapsed) Icons.Default.ChevronRight else Icons.Default.ExpandLess,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -451,6 +460,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.sectionItem(
 
 private fun Set<String>.toggle(sectionId: String): Set<String> =
     if (sectionId in this) this - sectionId else this + sectionId
+
+/** Separación de 2 dp entre tarjetas del mismo grupo (el extremo final no separa). */
+private fun groupSpacing(index: Int, count: Int): Modifier =
+    if (index < count - 1) Modifier.padding(bottom = 2.dp) else Modifier
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -464,71 +477,81 @@ private fun LocalModelRow(
     onToggleFavorite: () -> Unit,
     onToggleHidden: () -> Unit,
     onDelete: () -> Unit,
-    onShowInfo: () -> Unit
+    onShowInfo: () -> Unit,
+    shape: RoundedCornerShape,
+    modifier: Modifier = Modifier
 ) {
     val downloaded = model.id in state.downloadedIds
     val isSelected = state.backend == AiBackend.ON_DEVICE && state.selectedOnDeviceId == model.id
     val favorite = favoriteOnDeviceKey(model.id) in state.favorites
     val downloadingThis = state.downloadingModelId == model.id
     val rowMod = if (isHiddenView || downloadingThis) Modifier else Modifier.clickable(onClick = onRowClick)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        if (isHiddenView) {
-            Spacer(modifier = Modifier.width(36.dp))
-        } else {
-            FavoriteHeart(favorite = favorite, onToggle = onToggleFavorite, modelName = model.displayName, size = 36.dp)
-        }
-        Column(modifier = rowMod.weight(1f).padding(horizontal = 4.dp)) {
-            Text(text = model.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                if (model.quantLabel.isNotBlank()) Chip(model.quantLabel)
-                Chip("${model.fileSizeMb} MB")
-            }
-            CapabilityBadges(
-                badges = capabilityBadges(model.capabilities),
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
-        Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
-        Box(modifier = Modifier.weight(ModelColumns.STATUS_WEIGHT).widthIn(min = ModelColumns.MIN_STATUS), contentAlignment = Alignment.Center) {
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)
+        ) {
             if (isHiddenView) {
-                UnhideButton(onToggleHidden = onToggleHidden, modelName = model.displayName)
+                Spacer(modifier = Modifier.width(36.dp))
             } else {
-                StatusControl(
-                    downloaded = downloaded,
-                    isSelected = isSelected,
-                    downloadingThis = downloadingThis,
-                    engineState = state.onDeviceModelState,
-                    downloadState = state.downloadState,
-                    modelName = model.displayName,
-                    onAction = onStatusAction
+                FavoriteHeart(favorite = favorite, onToggle = onToggleFavorite, modelName = model.displayName, size = 36.dp)
+            }
+            Column(modifier = rowMod.weight(1f).padding(horizontal = 4.dp)) {
+                Text(text = model.displayName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    if (model.quantLabel.isNotBlank()) SettingsBadge(model.quantLabel)
+                    SettingsBadge("${model.fileSizeMb} MB")
+                }
+                CapabilityBadges(
+                    badges = capabilityBadges(model.capabilities),
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
-        }
-        if (isHiddenView) {
-            Spacer(modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS))
-        } else {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS)
-            ) {
-                IconButton(onClick = onShowInfo, modifier = Modifier.size(40.dp)) {
-                    Icon(
-                        Icons.Default.Info,
-                        contentDescription = stringResource(R.string.chat_model_info_desc, model.displayName),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
+            Box(modifier = Modifier.weight(ModelColumns.STATUS_WEIGHT).widthIn(min = ModelColumns.MIN_STATUS), contentAlignment = Alignment.Center) {
+                if (isHiddenView) {
+                    UnhideButton(onToggleHidden = onToggleHidden, modelName = model.displayName)
+                } else {
+                    StatusControl(
+                        downloaded = downloaded,
+                        isSelected = isSelected,
+                        downloadingThis = downloadingThis,
+                        engineState = state.onDeviceModelState,
+                        downloadState = state.downloadState,
+                        modelName = model.displayName,
+                        onAction = onStatusAction
                     )
                 }
-                RowActionsMenu(
-                    model = model,
-                    favorite = favorite,
-                    onToggleFavorite = onToggleFavorite,
-                    onToggleHidden = onToggleHidden,
-                    onDelete = onDelete
-                )
+            }
+            if (isHiddenView) {
+                Spacer(modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS))
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS)
+                ) {
+                    IconButton(onClick = onShowInfo, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            Icons.Default.Info,
+                            contentDescription = stringResource(R.string.chat_model_info_desc, model.displayName),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    RowActionsMenu(
+                        model = model,
+                        favorite = favorite,
+                        onToggleFavorite = onToggleFavorite,
+                        onToggleHidden = onToggleHidden,
+                        onDelete = onDelete
+                    )
+                }
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 @Composable
@@ -539,34 +562,41 @@ private fun OllamaModelRow(
     inHiddenView: Boolean,
     onRowClick: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onToggleHidden: (() -> Unit)? = null
+    onToggleHidden: (() -> Unit)? = null,
+    shape: RoundedCornerShape,
+    modifier: Modifier = Modifier
 ) {
     val favorite = favoriteOllamaKey(name) in state.favorites
     val selected = state.backend == AiBackend.OLLAMA && state.modelName == name
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(if (inHiddenView) Modifier else Modifier.clickable(onClick = onRowClick))
-            .padding(vertical = 10.dp)
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier.fillMaxWidth()
     ) {
-        if (inHiddenView) {
-            UnhideButton(onToggleHidden = onToggleHidden ?: {}, modelName = name)
-        } else {
-            FavoriteHeart(favorite = favorite, onToggle = onToggleFavorite, modelName = name, size = 36.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (inHiddenView) Modifier else Modifier.clickable(onClick = onRowClick))
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+        ) {
+            if (inHiddenView) {
+                UnhideButton(onToggleHidden = onToggleHidden ?: {}, modelName = name)
+            } else {
+                FavoriteHeart(favorite = favorite, onToggle = onToggleFavorite, modelName = name, size = 36.dp)
+            }
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                CapabilityBadges(
+                    badges = capabilityBadges(state.ollamaCapabilities[name].orEmpty()),
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
+            Text("—", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(84.dp))
+            Spacer(modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS))
         }
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            CapabilityBadges(
-                badges = capabilityBadges(state.ollamaCapabilities[name].orEmpty()),
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        }
-        Text(contextLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(ModelColumns.CONTEXT_WEIGHT).widthIn(min = ModelColumns.MIN_CONTEXT))
-        Text("—", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(84.dp))
-        Spacer(modifier = Modifier.weight(ModelColumns.ACTIONS_WEIGHT).widthIn(min = ModelColumns.MIN_ACTIONS))
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 }
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -677,31 +707,14 @@ private fun UnhideButton(onToggleHidden: () -> Unit, modelName: String) {
 @Composable
 private fun HiddenToggleRow(showHidden: Boolean, hiddenCount: Int, onToggle: () -> Unit) {
     if (hiddenCount == 0) return
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        OutlinedButton(onClick = onToggle) {
-            Text(stringResource(if (showHidden) R.string.models_show_all else R.string.models_show_hidden, hiddenCount))
-        }
-    }
-}
-
-@Composable
-private fun Chip(text: String) {
-    androidx.compose.material3.Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            maxLines = 1
-        )
-    }
+    SettingsActionRow(
+        title = stringResource(if (showHidden) R.string.models_show_all else R.string.models_show_hidden, hiddenCount),
+        onClick = onToggle,
+        shape = groupedCardShape(0, 1),
+        icon = Icons.Default.VisibilityOff,
+        trailingIcon = if (showHidden) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+        modifier = Modifier.padding(vertical = 12.dp)
+    )
 }
 
 @Composable

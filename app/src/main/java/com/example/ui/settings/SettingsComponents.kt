@@ -572,6 +572,10 @@ private fun SettingsRowTrailing(
 /**
  * Fila de selección exclusiva (spec 058, RF-577 y RF-579): una sola implementación para tema,
  * idioma y backend. Se anuncia como opción de radio con su estado de selección.
+ *
+ * [supporting] añade contenido bajo el subtítulo (por ejemplo insignias) y [trailing] acciones
+ * propias de la fila. Cuando hay [trailing], la selección se marca solo con el contenedor
+ * secundario y el título enfatizado: el check robaría ancho a las acciones.
  */
 @Composable
 fun SettingsSelectionRow(
@@ -582,6 +586,8 @@ fun SettingsSelectionRow(
     subtitle: String? = null,
     icon: ImageVector? = null,
     leading: (@Composable () -> Unit)? = null,
+    supporting: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
@@ -632,8 +638,15 @@ fun SettingsSelectionRow(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+                if (supporting != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    supporting()
+                }
             }
-            if (selected) {
+            if (trailing != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                trailing()
+            } else if (selected) {
                 Spacer(modifier = Modifier.width(12.dp))
                 Icon(
                     imageVector = Icons.Default.Check,

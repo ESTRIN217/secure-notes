@@ -35,7 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -74,6 +73,10 @@ import com.example.ui.chat.ModelEngineAction
 import com.example.ui.chat.formatTokens
 import com.example.ui.chat.modelDotState
 import com.example.ui.chat.modelEngineAction
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsBadge
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.groupedCardShape
 import kotlinx.coroutines.launch
 
 /**
@@ -200,7 +203,12 @@ private fun InfoSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
         ModelInfoContent(
             state = state,
             onClose = onDismiss,
@@ -282,28 +290,34 @@ private fun ModelInfoContent(
             onNewChat = onNewChat
         )
         Spacer(modifier = Modifier.height(8.dp))
-        HorizontalDivider()
-        ModelRow(
-            visibleText = visibleModel,
-            onCopy = {
-                copyScope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("secure_notes", visibleModel)))
+        val hasQuant = model.quantLabel.isNotBlank()
+        val infoCount = if (hasQuant) 4 else 3
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            ModelRow(
+                index = 0,
+                count = infoCount,
+                visibleText = visibleModel,
+                onCopy = {
+                    copyScope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("secure_notes", visibleModel)))
+                    }
                 }
+            )
+            InfoRow(
+                index = 1,
+                count = infoCount,
+                label = stringResource(R.string.chat_model_info_context_size),
+                value = state.contextLength?.let { formatTokens(it, locale) } ?: "—"
+            )
+            InfoRow(
+                index = 2,
+                count = infoCount,
+                label = stringResource(R.string.chat_model_info_parameters),
+                value = model.paramsLabel
+            )
+            if (hasQuant) {
+                QuantRow(index = 3, count = infoCount, quant = model.quantLabel)
             }
-        )
-        HorizontalDivider()
-        InfoRow(
-            label = stringResource(R.string.chat_model_info_context_size),
-            value = state.contextLength?.let { formatTokens(it, locale) } ?: "—"
-        )
-        HorizontalDivider()
-        InfoRow(
-            label = stringResource(R.string.chat_model_info_parameters),
-            value = model.paramsLabel
-        )
-        if (model.quantLabel.isNotBlank()) {
-            HorizontalDivider()
-            QuantRow(quant = model.quantLabel)
         }
         Spacer(modifier = Modifier.height(8.dp))
         ChatTemplateSection(
@@ -371,8 +385,8 @@ private fun Header(model: OnDeviceModel, onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier.padding(top = 6.dp)
             ) {
-                Chip(model.paramsLabel)
-                if (model.quantLabel.isNotBlank()) Chip(model.quantLabel)
+                SettingsBadge(model.paramsLabel)
+                if (model.quantLabel.isNotBlank()) SettingsBadge(model.quantLabel)
             }
         }
         IconButton(onClick = onClose) {
@@ -382,21 +396,6 @@ private fun Header(model: OnDeviceModel, onClose: () -> Unit) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun Chip(label: String) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-        )
     }
 }
 
@@ -523,73 +522,67 @@ private fun LifecycleButton(
 }
 
 @Composable
-private fun ModelRow(visibleText: String, onCopy: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.models_col_model),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(110.dp)
-        )
-        Text(
-            text = visibleText,
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-        IconButton(onClick = onCopy) {
-            Icon(
-                Icons.Default.ContentCopy,
-                contentDescription = stringResource(R.string.chat_model_info_copy_desc),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
+private fun ModelRow(index: Int, count: Int, visibleText: String, onCopy: () -> Unit) {
+    SettingsGroupedCard(index = index, count = count) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.models_col_model),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = visibleText,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+            IconButton(onClick = onCopy, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.Default.ContentCopy,
+                    contentDescription = stringResource(R.string.chat_model_info_copy_desc),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(index: Int, count: Int, label: String, value: String) {
+    SettingsGroupedCard(index = index, count = count) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End
             )
         }
     }
 }
 
 @Composable
-private fun InfoRow(label: String, value: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(110.dp)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
-            textAlign = androidx.compose.ui.text.style.TextAlign.End
-        )
-    }
-}
-
-@Composable
-private fun QuantRow(quant: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.chat_model_info_quantization),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(110.dp)
-        )
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            Chip(quant)
+private fun QuantRow(index: Int, count: Int, quant: String) {
+    SettingsGroupedCard(index = index, count = count) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.chat_model_info_quantization),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f)
+            )
+            SettingsBadge(quant)
         }
     }
 }
@@ -601,52 +594,33 @@ private fun ChatTemplateSection(
     onToggle: () -> Unit,
     templateState: TemplateState
 ) {
-    Column {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onToggle)
-                .padding(vertical = 14.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.chat_model_info_chat_template),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    val count = if (expanded) 2 else 1
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SettingsActionRow(
+            title = stringResource(R.string.chat_model_info_chat_template),
+            onClick = onToggle,
+            shape = groupedCardShape(0, count),
+            trailingIcon = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore
+        )
         AnimatedVisibility(visible = expanded) {
-            when (templateState) {
-                TemplateState.Idle, TemplateState.Loading -> Box(
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    LoadingIndicator(modifier = Modifier.size(28.dp))
-                }
-                TemplateState.Unavailable -> Text(
-                    text = stringResource(R.string.chat_model_info_template_unavailable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
-                is TemplateState.Loaded -> Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
+            SettingsGroupedCard(shape = groupedCardShape(1, 2)) {
+                when (templateState) {
+                    TemplateState.Idle, TemplateState.Loading -> Box(
+                        modifier = Modifier.fillMaxWidth().height(64.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LoadingIndicator(modifier = Modifier.size(28.dp))
+                    }
+                    TemplateState.Unavailable -> Text(
+                        text = stringResource(R.string.chat_model_info_template_unavailable),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    is TemplateState.Loaded -> Text(
                         text = templateState.text,
                         style = MaterialTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(12.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -656,19 +630,25 @@ private fun ChatTemplateSection(
 
 @Composable
 private fun DeleteDiskRow(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 6.dp)) {
-        Icon(
-            Icons.Default.Delete,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.models_delete_disk),
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium
-        )
+    SettingsGroupedCard(shape = groupedCardShape(0, 1)) {
+        TextButton(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp, vertical = 6.dp)
+        ) {
+            Icon(
+                Icons.Default.Delete,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.models_delete_disk),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
     }
 }
 

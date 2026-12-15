@@ -260,6 +260,46 @@ class SheetsSettingsLanguageInvariantsTest {
         assertFalse(read.contains("MediaActionsOverlay"), "la lectura volvió al overlay superpuesto")
     }
 
+    @Test
+    fun `the model selector sheet follows the settings language`() {
+        val body = functionBody(modelSelectorPath, "fun ModelSelectorSheet(")
+        assertTrue(body.contains("SettingsSearchBar"), "el selector no usa el buscador compartido")
+        assertTrue(body.contains("SettingsSectionHeader"), "el selector no usa la cabecera compartida")
+        assertTrue(body.contains("groupedCardShape"), "el selector no agrupa sus filas")
+        assertFalse(body.contains("RadioButton"), "el selector volvió al botón de radio")
+        assertFalse(body.contains("OutlinedTextField"), "el selector volvió al campo con borde")
+        val row = functionBody(modelSelectorPath, "private fun OnDeviceRow(")
+        assertTrue(row.contains("SettingsSelectionRow"), "la fila de modelo no usa la fila compartida")
+        val source = sinComentariosNiTextos(modelSelectorPath)
+        assertFalse(source.contains("HorizontalDivider"), "el selector volvió al divisor")
+    }
+
+    @Test
+    fun `the model info sheet follows the settings language`() {
+        val source = sinComentariosNiTextos(modelInfoPath)
+        assertTrue(source.contains("SettingsGroupedCard"), "la info no usa las tarjetas agrupadas")
+        assertTrue(source.contains("SettingsBadge"), "la info no usa las insignias compartidas")
+        val body = functionBody(modelInfoPath, "private fun ModelInfoContent(")
+        assertFalse(body.contains("HorizontalDivider"), "la info volvió al divisor")
+        val template = functionBody(modelInfoPath, "private fun ChatTemplateSection(")
+        assertTrue(template.contains("SettingsActionRow"), "la plantilla no usa la fila de acción compartida")
+        assertFalse(source.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la plantilla")
+    }
+
+    @Test
+    fun `the model manager panel follows the settings language`() {
+        val body = functionBody(modelManagerPath, "fun ModelManagerPanel(")
+        assertTrue(body.contains("SettingsSearchBar"), "el gestor no usa el buscador compartido")
+        assertTrue(body.contains("groupedCardShape"), "el gestor no agrupa sus filas")
+        assertFalse(body.contains("OutlinedTextField"), "el gestor volvió al campo con borde")
+        val source = sinComentariosNiTextos(modelManagerPath)
+        assertTrue(source.contains("itemsIndexed"), "el gestor no agrupa sus listas")
+        assertTrue(source.contains("SettingsBadge"), "el gestor no usa las insignias compartidas")
+        val row = functionBody(modelManagerPath, "private fun LocalModelRow(")
+        assertTrue(row.contains("surfaceContainer"), "la fila del gestor no usa la superficie compartida")
+        assertFalse(row.contains("HorizontalDivider"), "la fila del gestor volvió al divisor")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
@@ -283,6 +323,9 @@ class SheetsSettingsLanguageInvariantsTest {
         const val fileBlockPath = "src/main/java/com/example/ui/EditableFileBlock.kt"
         const val bookmarkBlockPath = "src/main/java/com/example/ui/EditableBookmarkBlock.kt"
         const val codeLanguageSheetPath = "src/main/java/com/example/ui/CodeLanguageSheet.kt"
+        const val modelSelectorPath = "src/main/java/com/example/ui/ModelSelectorSheet.kt"
+        const val modelInfoPath = "src/main/java/com/example/ui/ModelInfoPanel.kt"
+        const val modelManagerPath = "src/main/java/com/example/ui/ModelManagerPanel.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */
