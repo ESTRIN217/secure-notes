@@ -2,7 +2,6 @@ package com.example.ui
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -46,7 +47,10 @@ import com.example.ui.NoteCardItem
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
+import com.example.ui.settings.SettingsSearchBar
+import com.example.ui.settings.SettingsSectionHeader
 import com.example.ui.settings.groupedCardShape
+import com.example.ui.settings.groupedRowShape
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.getColorName
 import com.example.util.getNoteBackgroundColor
@@ -144,39 +148,14 @@ fun SearchScreen(
         topBar = {
           TopAppBar(
             title = {
-              OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { viewModel.searchQuery.value = it },
-                        placeholder = { Text(stringResource(id = R.string.search_placeholder)) },
+              SettingsSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { viewModel.searchQuery.value = it },
                         modifier = Modifier
                             .focusRequester(focusRequester)
                             .testTag("search_input_field"),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            imeAction = ImeAction.Search
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onSearch = {
-                                addRecentSearch(searchQuery)
-                            }
-                        ),
-                        trailingIcon = {
-                            if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.searchQuery.value = "" }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Clear,
-                                        contentDescription = stringResource(R.string.clear_search),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent
-                        )
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { addRecentSearch(searchQuery) })
                     )
             },
             navigationIcon = {
@@ -202,67 +181,70 @@ fun SearchScreen(
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
                     .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(id = R.string.label_filter_by),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 10.dp)
                 )
 
-                FilterChip(
+                SearchFilterChip(
+                    label = stringResource(id = R.string.label_favorites),
                     selected = filterFavorite,
-                    onClick = { filterFavorite = !filterFavorite },
-                    label = { Text(stringResource(id = R.string.label_favorites)) },
+                    shape = groupedRowShape(0, 4),
                     leadingIcon = {
                         Icon(
                             imageVector = if (filterFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = stringResource(R.string.favorite_filter),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     },
+                    onClick = { filterFavorite = !filterFavorite },
                     modifier = Modifier.testTag("filter_chip_favorite")
                 )
 
-                FilterChip(
+                SearchFilterChip(
+                    label = stringResource(id = R.string.label_archived),
                     selected = filterArchived,
-                    onClick = { filterArchived = !filterArchived },
-                    label = { Text(stringResource(id = R.string.label_archived)) },
+                    shape = groupedRowShape(1, 4),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Archive,
                             contentDescription = stringResource(R.string.archive_filter),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     },
+                    onClick = { filterArchived = !filterArchived },
                     modifier = Modifier.testTag("filter_chip_archived")
                 )
 
                 Box {
-                    FilterChip(
+                    SearchFilterChip(
+                        label = if (filterTag == null) stringResource(id = R.string.label_tags_filter) else "${stringResource(id = R.string.label_tags_filter)}: $filterTag",
                         selected = filterTag != null,
-                        onClick = { showTagDropdown = true },
-                        label = { Text(if (filterTag == null) stringResource(id = R.string.label_tags_filter) else "${stringResource(id = R.string.label_tags_filter)}: $filterTag") },
+                        shape = groupedRowShape(2, 4),
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.LocalOffer,
                                 contentDescription = stringResource(R.string.tag_filter),
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         },
                         trailingIcon = {
                             if (filterTag != null) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.clear_tag_filter),
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clickable { filterTag = null }
-                                )
+                                IconButton(onClick = { filterTag = null }, modifier = Modifier.size(32.dp)) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.clear_tag_filter),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         },
+                        onClick = { showTagDropdown = true },
                         modifier = Modifier.testTag("filter_chip_tag")
                     )
 
@@ -290,39 +272,39 @@ fun SearchScreen(
                 }
 
                 Box {
-                    FilterChip(
+                    SearchFilterChip(
+                        label = if (filterColorId == null) stringResource(id = R.string.label_color_filter) else "${stringResource(id = R.string.label_color_filter)}: ${getColorName(filterColorId)}",
                         selected = filterColorId != null,
-                        onClick = { showColorDropdown = true },
-                        label = { Text(if (filterColorId == null) stringResource(id = R.string.label_color_filter) else "${stringResource(id = R.string.label_color_filter)}: ${getColorName(filterColorId)}") },
+                        shape = groupedRowShape(3, 4),
                         leadingIcon = {
                             if (filterColorId != null && filterColorId != 0) {
                                 val isDark = isSystemInDarkTheme()
                                 Box(
                                     modifier = Modifier
-                                        .size(12.dp)
+                                        .size(14.dp)
                                         .clip(CircleShape)
                                         .background(getNoteBackgroundColor(filterColorId, isDark))
-                                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                                 )
                             } else {
                                 Icon(
                                     imageVector = Icons.Default.Palette,
                                     contentDescription = stringResource(R.string.color_filter),
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         },
                         trailingIcon = {
                             if (filterColorId != null) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.clear_color_filter),
-                                    modifier = Modifier
-                                        .size(16.dp)
-                                        .clickable { filterColorId = null }
-                                )
+                                IconButton(onClick = { filterColorId = null }, modifier = Modifier.size(32.dp)) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.clear_color_filter),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         },
+                        onClick = { showColorDropdown = true },
                         modifier = Modifier.testTag("filter_chip_color")
                     )
 
@@ -376,27 +358,20 @@ fun SearchScreen(
 
             if (!isFilteringActive) {
                 if (recentSearches.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(16.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(id = R.string.search_recent),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                        SettingsSectionHeader(stringResource(id = R.string.search_recent))
                         TextButton(onClick = { clearAllRecentSearches() }) {
                             Text(
                                 text = stringResource(R.string.clear_all),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -416,63 +391,32 @@ fun SearchScreen(
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
+                EmptySectionState(
+                    title = stringResource(id = R.string.search_hint),
+                    modifier = Modifier.weight(1f),
+                    badge = {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = stringResource(R.string.search_icon_placeholder),
-                            modifier = Modifier
-                                .size(80.dp)
-                                .padding(8.dp),
-                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(id = R.string.search_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center
+                            modifier = Modifier.size(48.dp)
                         )
                     }
-                }
+                )
             } else {
                 if (filteredResults.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
+                    EmptySectionState(
+                        title = stringResource(id = R.string.search_no_results),
+                        modifier = Modifier.weight(1f),
+                        badgeColor = MaterialTheme.colorScheme.errorContainer,
+                        badgeContentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        badge = {
                             Icon(
                                 imageVector = Icons.Default.SearchOff,
                                 contentDescription = stringResource(R.string.no_results_icon),
-                                modifier = Modifier
-                                    .size(80.dp)
-                                    .padding(8.dp),
-                                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = stringResource(id = R.string.search_no_results),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(horizontal = 24.dp)
+                                modifier = Modifier.size(48.dp)
                             )
                         }
-                    }
+                    )
                 } else {
                     Spacer(modifier = Modifier.height(16.dp))
                     if (isGridView) {
@@ -540,6 +484,42 @@ fun SearchScreen(
     }
 }
 
+/** Ficha de filtro del lenguaje de ajustes: superficie agrupada, sin borde y con semántica de selección. */
+@Composable
+private fun SearchFilterChip(
+    label: String,
+    selected: Boolean,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    trailingIcon: (@Composable () -> Unit)? = null
+) {
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer,
+        modifier = modifier.semantics { this.selected = selected }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            leadingIcon?.invoke()
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+            trailingIcon?.invoke()
+        }
+    }
+}
+
 @Composable
 fun SearchSuggestionChip(
     text: String,
@@ -549,13 +529,12 @@ fun SearchSuggestionChip(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f),
+        shape = groupedCardShape(0, 1),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(start = 14.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -563,16 +542,16 @@ fun SearchSuggestionChip(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium
+                maxLines = 1
             )
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(R.string.remove_recent_search),
-                modifier = Modifier
-                    .size(16.dp)
-                    .clickable { onDelete() },
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.remove_recent_search),
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

@@ -377,8 +377,19 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(sinComentariosNiTextos(noteCardPath).contains("SettingsBadge"), "las etiquetas no usan la insignia compartida")
     }
 
+    @Test
+    fun `the search screen follows the settings language`() {
+        val source = sinComentariosNiTextos(searchScreenPath)
+        assertTrue(source.contains("SettingsSearchBar"), "la búsqueda no usa el buscador compartido")
+        assertTrue(source.contains("EmptySectionState"), "la búsqueda no usa los estados vacíos compartidos")
+        assertTrue(source.contains("groupedRowShape"), "los filtros no usan la forma agrupada")
+        assertFalse(Regex("(?<!Search)FilterChip\\(").containsMatchIn(source), "volvieron los chips de filtro antiguos")
+        assertFalse(source.contains("BorderStroke"), "volvió el borde en las fichas")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
+        const val searchScreenPath = "src/main/java/com/example/ui/SearchScreen.kt"
         const val noteCardPath = "src/main/java/com/example/ui/NoteCardItem.kt"
         const val mainListStatesPath = "src/main/java/com/example/ui/MainListStates.kt"
         const val navigationRailPath = "src/main/java/com/example/NavigationRailContent.kt"
