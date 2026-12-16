@@ -366,8 +366,20 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(sinComentariosNiTextos(mainListPath).contains("groupedRowShape"), "las etiquetas no usan la forma agrupada")
     }
 
+    @Test
+    fun `the note card follows the settings language`() {
+        val card = functionBody(noteCardPath, "fun NoteCardItem(")
+        assertTrue(card.contains("Surface("), "la tarjeta no usa la superficie compartida")
+        assertTrue(card.contains("groupedCardShape"), "la tarjeta no recibe la forma agrupada")
+        assertFalse(card.contains("OutlinedCard"), "volvió la tarjeta con borde")
+        assertFalse(Regex("\\d+\\.sp").containsMatchIn(card), "volvió un tamaño de fuente literal")
+        assertFalse(card.contains("Color(0x"), "volvió un color literal")
+        assertTrue(sinComentariosNiTextos(noteCardPath).contains("SettingsBadge"), "las etiquetas no usan la insignia compartida")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
+        const val noteCardPath = "src/main/java/com/example/ui/NoteCardItem.kt"
         const val mainListStatesPath = "src/main/java/com/example/ui/MainListStates.kt"
         const val navigationRailPath = "src/main/java/com/example/NavigationRailContent.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"

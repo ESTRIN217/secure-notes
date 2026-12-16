@@ -12,6 +12,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
@@ -45,6 +46,7 @@ import com.example.ui.NoteCardItem
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
+import com.example.ui.settings.groupedCardShape
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.getColorName
 import com.example.util.getNoteBackgroundColor
@@ -510,11 +512,11 @@ fun SearchScreen(
                                 .weight(1f),
                             contentPadding = PaddingValues(bottom = 24.dp)
                         ) {
-                            items(
+                            itemsIndexed(
                                 items = filteredResults,
-                                key = { it.note.id },
-                                contentType = { SEARCH_RESULT_TYPE }
-                            ) { decryptedNote ->
+                                key = { _, note -> note.note.id },
+                                contentType = { _, _ -> SEARCH_RESULT_TYPE }
+                            ) { index, decryptedNote ->
                                 NoteCardItem(
                                     decryptedNote = decryptedNote,
                                     selected = false,
@@ -522,6 +524,7 @@ fun SearchScreen(
                                     onNavigateToDrawing = onNavigateToDrawing,
                                     onNavigateToMediaViewer = onNavigateToMediaViewer,
                                     onOpenMediaTab = onOpenMediaTab,
+                                    shape = groupedCardShape(index, filteredResults.size),
                                     onClick = {
                                         addRecentSearch(searchQuery)
                                         onNavigateToEditor(decryptedNote.note.id)
