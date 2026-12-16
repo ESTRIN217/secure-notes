@@ -24,7 +24,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
@@ -54,6 +56,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +82,7 @@ import com.example.data.model.NavigationSection
 import com.example.data.model.parseTags
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.settings.groupedCardShape
+import com.example.ui.settings.groupedRowShape
 import com.example.util.CachedDateFormatters
 import com.example.util.MoveDirection
 import com.example.util.RichTextParser
@@ -772,63 +777,31 @@ fun MainListScreen(
                         // Tag filters row - only show on HOME or FAVORITES
                         if (currentSection == com.example.data.model.NavigationSection.HOME ||
                             currentSection == com.example.data.model.NavigationSection.FAVORITES) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState())
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                TextButton(
-                                    onClick = { viewModel.selectedTagFilter.value = null },
-                                    modifier = Modifier.padding(end = 8.dp),
-                                    colors = ButtonDefaults.textButtonColors(
-                                        containerColor = if (selectedTagFilter == null) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else Color.Transparent
-                                    ),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.all_notes),
-                                        fontWeight = if (selectedTagFilter == null) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (selectedTagFilter == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                item(key = "tag_filter_all") {
+                                    TagFilterChip(
+                                        label = stringResource(R.string.all_notes),
+                                        selected = selectedTagFilter == null,
+                                        shape = groupedRowShape(0, tags.size + 1),
+                                        tagColor = null,
+                                        onClick = { viewModel.selectedTagFilter.value = null }
                                     )
                                 }
-
-                                tags.forEach { tag ->
-                                    val isSelected = selectedTagFilter == tag.name
-                                    Card(
-                                        modifier = Modifier
-                                            .padding(end = 8.dp)
-                                            .combinedClickable(
-                                                onClick = { viewModel.selectedTagFilter.value = tag.name },
-                                                onLongClick = { tagToEdit = tag }
-                                            ),
-                                        border = borderStrokeHelper(isSelected, Color(android.graphics.Color.parseColor(tag.colorHex))),
-                                        colors = CardDefaults.cardColors(
-                                            containerColor = if (isSelected) Color(android.graphics.Color.parseColor(tag.colorHex)).copy(alpha = 0.2f) else MaterialTheme.colorScheme.surface
-                                        ),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(8.dp)
-                                                    .clip(CircleShape)
-                                                    .background(Color(android.graphics.Color.parseColor(tag.colorHex)))
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = tag.name,
-                                                fontSize = 12.sp,
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                            )
-                                        }
-                                    }
+                                itemsIndexed(tags, key = { _, tag -> tag.name }) { index, tag ->
+                                    TagFilterChip(
+                                        label = tag.name,
+                                        selected = selectedTagFilter == tag.name,
+                                        shape = groupedRowShape(index + 1, tags.size + 1),
+                                        tagColor = Color(android.graphics.Color.parseColor(tag.colorHex)),
+                                        onClick = { viewModel.selectedTagFilter.value = tag.name },
+                                        onLongClick = { tagToEdit = tag }
+                                    )
                                 }
-
                             }
                         }
 
@@ -838,142 +811,56 @@ fun MainListScreen(
                         if (isLoading) {
                             LoadingShimmer(modifier = Modifier.weight(1f))
                         } else if (notes.isEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .weight(1f)
-                                    .padding(24.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                when (currentSection) {
-                                    com.example.data.model.NavigationSection.FAVORITES -> {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(24.dp),
-                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                                                border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant),
-                                                modifier = Modifier.size(180.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.FavoriteBorder,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                                        modifier = Modifier.size(80.dp)
-                                                    )
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.height(24.dp))
-                                            Text(
-                                                text = stringResource(id = R.string.status_empty_favorites),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                        }
+                            when (currentSection) {
+                                com.example.data.model.NavigationSection.FAVORITES -> EmptySectionState(
+                                    title = stringResource(id = R.string.status_empty_favorites),
+                                    modifier = Modifier.weight(1f),
+                                    badge = {
+                                        Icon(
+                                            imageVector = Icons.Default.FavoriteBorder,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(48.dp)
+                                        )
                                     }
-                                    com.example.data.model.NavigationSection.ARCHIVED -> {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(24.dp),
-                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
-                                                border = BorderStroke(3.dp, MaterialTheme.colorScheme.outlineVariant),
-                                                modifier = Modifier.size(180.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Archive,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                                                        modifier = Modifier.size(80.dp)
-                                                    )
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.height(24.dp))
-                                            Text(
-                                                text = stringResource(id = R.string.status_empty_archived),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                        }
+                                )
+                                com.example.data.model.NavigationSection.ARCHIVED -> EmptySectionState(
+                                    title = stringResource(id = R.string.status_empty_archived),
+                                    modifier = Modifier.weight(1f),
+                                    badge = {
+                                        Icon(
+                                            imageVector = Icons.Default.Archive,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(48.dp)
+                                        )
                                     }
-                                    com.example.data.model.NavigationSection.TRASH -> {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(24.dp),
-                                                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f),
-                                                border = BorderStroke(3.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                                                modifier = Modifier.size(180.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.DeleteSweep,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.5f),
-                                                        modifier = Modifier.size(80.dp)
-                                                    )
-                                                }
-                                            }
-                                            Spacer(modifier = Modifier.height(24.dp))
-                                            Text(
-                                                text = stringResource(id = R.string.status_empty_trash),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(id = R.string.status_empty_trash_subtitle),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Normal,
-                                                modifier = Modifier.padding(horizontal = 32.dp),
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                        }
+                                )
+                                com.example.data.model.NavigationSection.TRASH -> EmptySectionState(
+                                    title = stringResource(id = R.string.status_empty_trash),
+                                    subtitle = stringResource(id = R.string.status_empty_trash_subtitle),
+                                    modifier = Modifier.weight(1f),
+                                    badgeColor = MaterialTheme.colorScheme.errorContainer,
+                                    badgeContentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                    badge = {
+                                        Icon(
+                                            imageVector = Icons.Default.DeleteSweep,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(48.dp)
+                                        )
                                     }
-                                    else -> {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                            verticalArrangement = Arrangement.Center
-                                        ) {                                          
-                                            AsyncImage(
-                                              model = R.mipmap.ic_launcher,
-                                              contentDescription = stringResource(id = R.string.cd_empty_notes_banner),
-                                              modifier = Modifier
-                                                .size(180.dp)
-                                                .clip(RoundedCornerShape(24.dp))
-                                                .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(24.dp)),
-                                              contentScale = ContentScale.Crop
-                                            )
-                                            Spacer(modifier = Modifier.height(24.dp))
-                                            Text(
-                                                text = stringResource(id = R.string.status_empty),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Medium,
-                                                modifier = Modifier.padding(horizontal = 16.dp),
-                                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                                            )
-                                        }
+                                )
+                                else -> EmptySectionState(
+                                    title = stringResource(id = R.string.status_empty),
+                                    modifier = Modifier.weight(1f),
+                                    badgeColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    badge = {
+                                        AsyncImage(
+                                            model = R.mipmap.ic_launcher,
+                                            contentDescription = stringResource(id = R.string.cd_empty_notes_banner),
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        )
                                     }
-                                }
+                                )
                             }
                         } else {
                             if (isGridView) {
@@ -1661,6 +1548,49 @@ fun SortOptionRow(
 }
 
 @OptIn(ExperimentalFoundationApi::class)
+/** Ficha del filtro de etiquetas: forma agrupada, superficies del tema y color del usuario solo en el punto. */
+@Composable
+private fun TagFilterChip(
+    label: String,
+    selected: Boolean,
+    shape: RoundedCornerShape,
+    tagColor: Color?,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null
+) {
+    Surface(
+        shape = shape,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                else MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { this.selected = selected }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (tagColor != null) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(tagColor)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = label,
+                style = if (selected) MaterialTheme.typography.labelLargeEmphasized
+                        else MaterialTheme.typography.labelLarge,
+                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                        else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1
+            )
+        }
+    }
+}
+
 @Composable
 fun NoteCardItem(
     decryptedNote: DecryptedNote,
@@ -2238,60 +2168,3 @@ fun NoteCardItem(
             } }
         }
     }
-
-@Composable
-fun LoadingShimmer(modifier: Modifier = Modifier) {
-    val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.6f),
-        Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.6f)
-    )
-    val transition = rememberInfiniteTransition(label = "shimmer")
-    val translateAnim = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "shimmer"
-    )
-    val brush = Brush.linearGradient(
-        colors = shimmerColors,
-        start = Offset.Zero,
-        end = Offset(x = translateAnim.value, y = translateAnim.value)
-    )
-
-    LazyColumn(
-        modifier = modifier.padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        items(6) {
-            ShimmerCard(brush)
-        }
-    }
-}
-
-@Composable
-private fun ShimmerCard(brush: Brush) {
-    Card(
-        modifier = Modifier.fillMaxWidth().height(120.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            Box(
-                modifier = Modifier.fillMaxWidth(0.7f).height(16.dp).background(brush, RoundedCornerShape(4.dp))
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth(0.9f).height(12.dp).background(brush, RoundedCornerShape(4.dp))
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth(0.5f).height(12.dp).background(brush, RoundedCornerShape(4.dp))
-            )
-        }
-    }
-}

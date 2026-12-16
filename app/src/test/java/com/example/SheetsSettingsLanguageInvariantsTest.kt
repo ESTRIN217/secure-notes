@@ -355,8 +355,20 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(sinComentariosNiTextos(mainListPath).contains("topEnd = 28.dp"), "el drawer no usa la forma de panel")
     }
 
+    @Test
+    fun `the main list states and tag filters follow the settings language`() {
+        val states = sinComentariosNiTextos(mainListStatesPath)
+        assertFalse(states.contains("Color.LightGray"), "volvió el color literal del shimmer")
+        assertFalse(Regex("\\d+\\.sp").containsMatchIn(states), "volvió un tamaño de fuente literal")
+        val chip = functionBody(mainListPath, "private fun TagFilterChip(")
+        assertTrue(chip.contains("secondaryContainer"), "la etiqueta no usa el contenedor compartido")
+        assertFalse(chip.contains("fontSize"), "la etiqueta volvió al tamaño literal")
+        assertTrue(sinComentariosNiTextos(mainListPath).contains("groupedRowShape"), "las etiquetas no usan la forma agrupada")
+    }
+
     private companion object {
         const val mainListPath = "src/main/java/com/example/ui/MainListScreen.kt"
+        const val mainListStatesPath = "src/main/java/com/example/ui/MainListStates.kt"
         const val navigationRailPath = "src/main/java/com/example/NavigationRailContent.kt"
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
         const val moreFormattingPath = "src/main/java/com/example/ui/MoreFormattingSheet.kt"
