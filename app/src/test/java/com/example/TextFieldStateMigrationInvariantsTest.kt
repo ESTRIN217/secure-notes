@@ -131,4 +131,22 @@ class TextFieldStateMigrationInvariantsTest {
             "volvió la supresión de obsolescencia"
         )
     }
+
+    @Test
+    fun `the shared text block uses TextFieldState`() {
+        val source = File("src/main/java/com/example/ui/EditableTextBlock.kt").readText()
+        val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()
+
+        assertTrue(imports.any { it.contains("rememberTextFieldState") }, "no importa el estado nuevo")
+        assertTrue(imports.any { it.contains("OutputTransformation") }, "no usa OutputTransformation")
+        assertTrue(source.contains("state = textState"), "el campo no usa el estado nuevo")
+        assertFalse(
+            imports.any { it.contains("TextFieldValue") || it.contains("VisualTransformation") },
+            "volvió a la API legacy de texto"
+        )
+        assertFalse(
+            source.lineSequence().first().contains("Suppress(\"DEPRECATION\")"),
+            "volvió la supresión de obsolescencia"
+        )
+    }
 }

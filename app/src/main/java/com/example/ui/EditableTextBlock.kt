@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.foundation.background
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Lightbulb
@@ -27,8 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -41,18 +42,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.LinkInteractionListener
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estrin217.tema.AppThemes
@@ -67,7 +62,6 @@ import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun EditableTextBlock(
     segments: List<TextSegment>,
@@ -109,25 +103,49 @@ fun EditableTextBlock(
     var annotated by remember {
         mutableStateOf(RichTextConverter.segmentsToAnnotatedString(segments))
     }
-    var fieldValue by remember {
-        mutableStateOf(
-            TextFieldValue(
-                text = annotated.text,
-                selection = TextRange((initialSelection ?: annotated.text.length).coerceIn(0, annotated.text.length))
-            )
+    val textState = rememberTextFieldState(
+        initialText = annotated.text,
+        initialSelection = TextRange(
+            (initialSelection ?: annotated.text.length).coerceIn(0, annotated.text.length)
         )
-    }
+    )
     var isFocused by remember { mutableStateOf(false) }
     var fieldWidthPx by remember { mutableStateOf(0) }
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
 
-    val parseResult = remember(annotated) { RichTextConverter.parseResultFor(RichTextConverter.annotatedStringToSegments(annotated)) }
+    // Las props que leen los puentes (que viven en corrutinas de larga vida) se leen siempre al día.
+    val latestOnChange by rememberUpdatedState(onChange)
+    val latestOnFocusChange by rememberUpdatedState(onFocusChange)
+    val latestOnCursorChange by rememberUpdatedState(onCursorChange)
+    val latestOnSelectionChange by rememberUpdatedState(onSelectionChange)
+    val latestOnSplit by rememberUpdatedState(onSplit)
+    val latestBlockType by rememberUpdatedState(blockType)
+    val latestPendingTypingStyle by rememberUpdatedState(pendingTypingStyle)
+    val latestForcePlain by rememberUpdatedState(forcePlain)
+
+    val parseResult = remember(annotated) {
+        RichTextConverter.parseResultFor(RichTextConverter.annotatedStringToSegments(annotated))
+    }
 
     LaunchedEffect(requestFocus) {
         if (requestFocus) {
             focusRequester.requestFocus()
             onFocusRequested()
+        }
+    }
+
+    // `rememberTextFieldState` sí se restaura (rotación o muerte de proceso) y `annotated` no:
+    // si difieren al arrancar, gana la nota, que es la fuente que el usuario ve guardada.
+    LaunchedEffect(Unit) {
+        if (textState.text.toString() != annotated.text) {
+            val selection = TextRange(
+                (initialSelection ?: annotated.text.length).coerceIn(0, annotated.text.length)
+            )
+            textState.edit {
+                replace(0, length, annotated.text)
+                this.selection = selection
+            }
         }
     }
 
@@ -138,11 +156,16 @@ fun EditableTextBlock(
         if (RichTextConverter.segmentsJson(incoming) != RichTextConverter.segmentsJson(current)) {
             val newAnnotated = RichTextConverter.segmentsToAnnotatedString(incoming)
             annotated = newAnnotated
-            fieldValue = TextFieldValue(
-                text = newAnnotated.text,
-                selection = TextRange((initialSelection ?: newAnnotated.text.length).coerceIn(0, newAnnotated.text.length))
+            val selection = TextRange(
+                (initialSelection ?: newAnnotated.text.length).coerceIn(0, newAnnotated.text.length)
             )
-            onCursorChange(fieldValue.selection.start)
+            textState.edit {
+                if (asCharSequence().toString() != newAnnotated.text) {
+                    replace(0, length, newAnnotated.text)
+                }
+                this.selection = selection
+            }
+            latestOnCursorChange(selection.start)
         }
     }
 
@@ -163,35 +186,85 @@ fun EditableTextBlock(
         pendingSelection.value = consumption.state
         val range = (consumption.decision as? PendingSelectionDecision.Apply)?.range
             ?: return@LaunchedEffect
-        val text = fieldValue.text
+        val text = textState.text
         val start = range.first.coerceIn(0, text.length)
         val end = range.last.coerceIn(0, text.length).coerceAtLeast(start)
-        fieldValue = fieldValue.copy(selection = TextRange(start, end))
-        onCursorChange(start)
-        onSelectionChange(start..end)
+        textState.edit { selection = TextRange(start, end) }
+        latestOnCursorChange(start)
+        latestOnSelectionChange(start..end)
     }
 
     LaunchedEffect(pendingInsert.value) {
         val insert = pendingInsert.value ?: return@LaunchedEffect
         if (!isFocused) return@LaunchedEffect
-        val selStart = fieldValue.selection.start.coerceIn(0, fieldValue.text.length)
-        val selEnd = fieldValue.selection.end.coerceIn(0, fieldValue.text.length)
+        val selStart = textState.selection.start.coerceIn(0, textState.text.length)
+        val selEnd = textState.selection.end.coerceIn(0, textState.text.length)
         val before = annotated.subSequence(0, selStart)
         val after = annotated.subSequence(selEnd, annotated.text.length)
         val insertAnnotated = RichTextConverter.segmentsToAnnotatedString(RichTextConverter.markupToSegments(insert))
         val newAnnotated = before + insertAnnotated + after
         annotated = newAnnotated
         val newCursor = selStart + insertAnnotated.text.length
-        fieldValue = TextFieldValue(text = newAnnotated.text, selection = TextRange(newCursor))
-        onChange(RichTextConverter.annotatedStringToSegments(newAnnotated))
-        onCursorChange(newCursor)
+        textState.edit {
+            replace(0, length, newAnnotated.text)
+            selection = TextRange(newCursor)
+        }
+        latestOnChange(RichTextConverter.annotatedStringToSegments(newAnnotated))
+        latestOnCursorChange(newCursor)
         pendingInsert.value = null
     }
 
-    val identityMapping = remember {
-        object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int = offset
-            override fun transformedToOriginal(offset: Int): Int = offset
+    // Puente de contenido: sustituye al antiguo onValueChange. Solo actúa sobre texto que no
+    // venga ya de la sincronización externa (annotated es la última edición procesada).
+    LaunchedEffect(textState) {
+        snapshotFlow { textState.text.toString() }.collect { newText ->
+            val decision = decideTextFieldEdit(
+                old = annotated,
+                newText = newText,
+                canSplit = latestOnSplit != null && latestBlockType != BlockType.CODE_BLOCK,
+                pendingTypingStyle = latestPendingTypingStyle,
+                forcePlain = latestForcePlain
+            )
+            when (decision) {
+                TextFieldEditDecision.NoChange -> Unit
+                is TextFieldEditDecision.Split -> {
+                    textState.edit {
+                        replace(0, length, annotated.text)
+                        selection = TextRange(decision.at)
+                    }
+                    latestOnCursorChange(decision.at)
+                    latestOnFocusChange(true)
+                    latestOnSplit?.invoke(
+                        RichTextConverter.annotatedStringToSegments(annotated.subSequence(0, decision.at)),
+                        RichTextConverter.annotatedStringToSegments(
+                            annotated.subSequence(decision.at, annotated.text.length)
+                        )
+                    )
+                }
+                is TextFieldEditDecision.Apply -> {
+                    annotated = decision.annotated
+                    latestOnChange(RichTextConverter.annotatedStringToSegments(decision.annotated))
+                }
+            }
+        }
+    }
+
+    // Puente de selección: cubre los cambios que no tocan el texto (toque, IME, flechas) y los
+    // que sí (cada edición mueve el cursor). Se salta la emisión inicial.
+    //
+    // La API de estado **colapsa la selección al perder el foco** (`collapseSelectionToMax`). La
+    // barra de la topbar en tablet/PC se lleva el foco al pulsarse: si el colapso se reenvía, la
+    // barra se queda sin rango que formatear. Se ignora esa transición; al recuperar el foco,
+    // `onFocusChanged` vuelve a informar la posición real.
+    LaunchedEffect(textState) {
+        var last = textState.selection
+        snapshotFlow { textState.selection }.collect { selection ->
+            if (selection == last) return@collect
+            val collapsedOnFocusLoss = selection.collapsed && !last.collapsed && !isFocused
+            last = selection
+            if (collapsedOnFocusLoss) return@collect
+            latestOnCursorChange(selection.start)
+            latestOnSelectionChange(selection.start..selection.end)
         }
     }
 
@@ -207,41 +280,16 @@ fun EditableTextBlock(
         }
     }
 
-    val currentUrlClick by rememberUpdatedState(onUrlClicked)
-    val currentEquationClick by rememberUpdatedState(onEquationClicked)
-
-    val annotatedWithLinks = remember(displayAnnotated) {
-        val builder = AnnotatedString.Builder(displayAnnotated)
-        for (range in displayAnnotated.getStringAnnotations(RichTextConverter.URL_ANNOTATION, 0, displayAnnotated.length)) {
-            builder.addLink(
-                LinkAnnotation.Url(
-                    url = range.item,
-                    linkInteractionListener = LinkInteractionListener { currentUrlClick(range.item, range.start) }
-                ),
-                start = range.start,
-                end = range.end
-            )
+    // Mientras el IME compone, el buffer y el modelo enriquecido difieren un instante: pintar
+    // estilos con rangos del modelo sobre un texto más corto lanzaría. Misma guarda que tenía
+    // la transformación visual anterior.
+    val outputTransformation = remember(displayAnnotated) {
+        OutputTransformation {
+            if (asCharSequence().toString() == displayAnnotated.text) {
+                displayAnnotated.spanStyles.forEach { addStyle(it.item, it.start, it.end) }
+                displayAnnotated.paragraphStyles.forEach { addStyle(it.item, it.start, it.end) }
+            }
         }
-        for (range in displayAnnotated.getStringAnnotations(RichTextConverter.EQ_ANNOTATION, 0, displayAnnotated.length)) {
-            // El latex se deriva del texto visible (fuente de verdad): la anotación
-            // puede quedar obsoleta tras editar la fuente inline en el campo.
-            val latex = RichTextConverter.deriveLatex(displayAnnotated.text.substring(range.start, range.end))
-            builder.addLink(
-                LinkAnnotation.Clickable(
-                    tag = "EQ_EDIT",
-                    linkInteractionListener = LinkInteractionListener {
-                        currentEquationClick(latex, range.start..range.end)
-                    }
-                ),
-                start = range.start,
-                end = range.end
-            )
-        }
-        builder.toAnnotatedString()
-    }
-
-    val visualTransformation = VisualTransformation { text ->
-        TransformedText(if (text.text == annotatedWithLinks.text) annotatedWithLinks else text, identityMapping)
     }
 
     val prefix = if (!showPrefix) {
@@ -340,43 +388,9 @@ fun EditableTextBlock(
         val blockModifier = Modifier.weight(1f)
 
         BasicTextField(
-            value = fieldValue,
+            state = textState,
             cursorBrush = textCursorBrush(),
-            onValueChange = { newValue ->
-                val oldText = fieldValue.text
-                val newText = newValue.text
-
-                if (oldText == newText) {
-                    fieldValue = newValue.copy(selection = newValue.selection)
-                    onSelectionChange(fieldValue.selection.start..fieldValue.selection.end)
-                    onCursorChange(fieldValue.selection.start)
-                    return@BasicTextField
-                }
-
-                if (onSplit != null && blockType != BlockType.CODE_BLOCK && newText.length > oldText.length) {
-                    val diffStart = oldText.commonPrefixWith(newText).length
-                    if (diffStart < newText.length && newText[diffStart] == '\n') {
-                        val beforeSegs = RichTextConverter.annotatedStringToSegments(annotated.subSequence(0, diffStart))
-                        val afterSegs = RichTextConverter.annotatedStringToSegments(annotated.subSequence(diffStart, annotated.text.length))
-                        fieldValue = TextFieldValue(text = oldText, selection = TextRange(diffStart))
-                        onCursorChange(diffStart)
-                        onFocusChange(true)
-                        onSplit(
-                            beforeSegs,
-                            afterSegs
-                        )
-                        return@BasicTextField
-                    }
-                }
-
-                val newAnnotated = applyPlainEdit(annotated, newText, pendingTypingStyle, forcePlain)
-                annotated = newAnnotated
-                fieldValue = newValue.copy(selection = newValue.selection)
-                onChange(RichTextConverter.annotatedStringToSegments(newAnnotated))
-                onCursorChange(fieldValue.selection.start)
-                onSelectionChange(fieldValue.selection.start..fieldValue.selection.end)
-            },
-            visualTransformation = visualTransformation,
+            outputTransformation = outputTransformation,
             modifier = blockModifier
                 .fillMaxWidth()
                 .then(if (softWrap) Modifier else Modifier.horizontalScroll(scrollState))
@@ -386,28 +400,28 @@ fun EditableTextBlock(
                     isFocused = focusState.isFocused
                     onFocusChange(focusState.isFocused)
                     if (focusState.isFocused) {
-                        onCursorChange(fieldValue.selection.start)
-                        onSelectionChange(fieldValue.selection.start..fieldValue.selection.end)
+                        onCursorChange(textState.selection.start)
+                        onSelectionChange(textState.selection.start..textState.selection.end)
                     }
                 }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyUp) {
                         when (event.key) {
                             Key.DirectionUp -> {
-                                if (fieldValue.selection.start == 0 && fieldValue.selection.end == 0) {
+                                if (textState.selection.start == 0 && textState.selection.end == 0) {
                                     onMoveToPreviousBlock()
                                     true
                                 } else false
                             }
                             Key.DirectionDown -> {
-                                val len = fieldValue.text.length
-                                if (fieldValue.selection.start == len && fieldValue.selection.end == len) {
+                                val len = textState.text.length
+                                if (textState.selection.start == len && textState.selection.end == len) {
                                     onMoveToNextBlock()
                                     true
                                 } else false
                             }
                             Key.Backspace -> {
-                                if (fieldValue.text.isEmpty()) {
+                                if (textState.text.isEmpty()) {
                                     when {
                                         onEmptyBackspace != null -> onEmptyBackspace()
                                         blockType in exitOnEmptyTypes -> onConvertToText()
@@ -423,6 +437,33 @@ fun EditableTextBlock(
             textStyle = textStyle
         )
     }
+}
+
+/** Lo que el puente de texto debe hacer con un cambio del buffer (spec 063, RNF-377). */
+internal sealed interface TextFieldEditDecision {
+    data object NoChange : TextFieldEditDecision
+    data class Split(val at: Int) : TextFieldEditDecision
+    data class Apply(val annotated: AnnotatedString) : TextFieldEditDecision
+}
+
+/**
+ * Decide sin Compose ni Android: si el texto no cambió no hay nada que hacer; si el primer
+ * cambio es un salto de línea insertado y el bloque puede partirse, se parte; si no, se
+ * reaplica la edición conservando los estilos.
+ */
+internal fun decideTextFieldEdit(
+    old: AnnotatedString,
+    newText: String,
+    canSplit: Boolean,
+    pendingTypingStyle: TextSegment? = null,
+    forcePlain: Boolean = false
+): TextFieldEditDecision {
+    if (old.text == newText) return TextFieldEditDecision.NoChange
+    val diffStart = old.text.commonPrefixWith(newText).length
+    if (canSplit && newText.length > old.text.length && diffStart < newText.length && newText[diffStart] == '\n') {
+        return TextFieldEditDecision.Split(diffStart)
+    }
+    return TextFieldEditDecision.Apply(applyPlainEdit(old, newText, pendingTypingStyle, forcePlain))
 }
 
 private fun applyPlainEdit(old: AnnotatedString, newText: String, pendingTypingStyle: TextSegment? = null, forcePlain: Boolean = false): AnnotatedString {
@@ -478,7 +519,5 @@ private fun commonPrefixLen(a: String, b: String): Int {
     while (i < max && a[i] == b[i]) i++
     return i
 }
-
-internal fun snapSelection(text: String, selection: TextRange): TextRange = selection
 
 private val exitOnEmptyTypes = setOf(BlockType.BULLET_LIST, BlockType.NUMBERED_LIST, BlockType.QUOTE, BlockType.CALLOUT)
