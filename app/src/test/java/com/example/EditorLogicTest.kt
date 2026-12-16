@@ -25,6 +25,7 @@ import com.example.ui.editor.removeTransformForTag
 import com.example.ui.editor.setTagValue
 import com.example.ui.editor.styleApplies
 import com.example.ui.editor.tagValueOf
+import com.example.ui.editor.toggleTagTransform
 import com.example.util.RichTextConverter
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -100,6 +101,19 @@ class EditorLogicTest {
         )
         val limpio = applyTransformForTag("normal", puesto)
         assertEquals(TextSegment("hola"), limpio)
+    }
+
+    @Test
+    fun `el conmutador pone la etiqueta y la vuelve a quitar`() {
+        val puesto = toggleTagTransform("b", TextSegment("hola"), yaEstaba = false)
+        assertTrue(puesto.bold, "no se puso la negrita")
+        assertFalse(toggleTagTransform("b", puesto, yaEstaba = true).bold, "no se quitó la negrita")
+    }
+
+    @Test
+    fun `normal tambien limpia cuando se quita`() {
+        val sucio = TextSegment("hola", bold = true, italic = true, underline = true, code = true)
+        assertEquals(TextSegment("hola"), toggleTagTransform("normal", sucio, yaEstaba = true))
     }
 
     // ── Estado activo de la barra de herramientas ─────────────────────────────────────────

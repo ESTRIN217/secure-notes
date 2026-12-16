@@ -66,7 +66,7 @@ import com.example.ui.editor.findUrlAt
 import com.example.ui.editor.setTagValue
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.tagValueOf
-import com.example.ui.editor.applyTransformForTag
+import com.example.ui.editor.toggleTagTransform
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
 import com.example.ui.chat.EditorAssistantPresentation
@@ -82,7 +82,6 @@ import com.example.ui.editor.insertionIndex
 import com.example.ui.editor.selectSlashCommand
 import com.example.ui.editor.moveBlockBy
 import com.example.ui.editor.prepareNoteBlockMove
-import com.example.ui.editor.removeTransformForTag
 import com.example.ui.editor.styleApplies
 import com.example.util.RichTextConverter
 import com.example.util.getNoteBackgroundColor
@@ -1402,7 +1401,7 @@ fun NoteEditorScreen(
             isAlreadyApplied = { charSeg, base ->
                 (charSeg != null && !quita && styleApplies(tag, charSeg)) || styleApplies(tag, base)
             },
-            transform = { seg, _ -> removeTransformForTag(tag, seg) }
+            transform = { seg, yaEstaba -> toggleTagTransform(tag, seg, yaEstaba) }
         )
         pendingTypingStyle = r.pending.takeIf { it.hasTypingStyle }
         if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection.first)

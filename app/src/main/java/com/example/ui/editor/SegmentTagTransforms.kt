@@ -66,6 +66,21 @@ fun removeTransformForTag(tag: String, seg: TextSegment): TextSegment = when (ta
     "mark" -> seg.copy(bgColorHex = null)
     "small" -> seg.copy(fontSizeSp = null)
     "kbd", "var", "samp" -> seg.copy(code = false)
+    "normal" -> seg.copy(
+        bold = false, italic = false, underline = false, strikethrough = false,
+        code = false, colorHex = null, bgColorHex = null, fontSizeSp = null,
+        baseline = TextBaseline.NORMAL
+    )
     "quote" -> seg.copy(italic = false)
     else -> seg
 }
+
+/**
+ * La conmutación de la barra de formato: pone [tag] si no estaba y la quita si ya estaba.
+ *
+ * [applyTagToSelection] entrega justo eso en su segundo parámetro (`yaEstaba`), y el call site
+ * tiene que usarlo: sin esta decisión el botón solo quitaría formato y aplicarlo no haría nada
+ * (el fallo que corrigió esta pieza, heredado del refactor de la spec 014).
+ */
+fun toggleTagTransform(tag: String, seg: TextSegment, yaEstaba: Boolean): TextSegment =
+    if (yaEstaba) removeTransformForTag(tag, seg) else applyTransformForTag(tag, seg)
