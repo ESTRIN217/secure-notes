@@ -18,6 +18,8 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
+import com.example.data.model.summaryPlainText
+import com.example.data.model.summarySegments
 
 object RichTextConverter {
 
@@ -750,8 +752,12 @@ object RichTextConverter {
                     sb.append("📄 ").append(label)
                 }
                 BlockType.COLLAPSIBLE -> {
-                    val summary = block.meta["summary"]?.takeIf { it.isNotBlank() }
-                        ?: context?.getString(R.string.export_details_fallback) ?: "Details"
+                    val summarySegments = block.summarySegments()
+                    val summary = if (summaryPlainText(summarySegments).isNotBlank()) {
+                        segmentsToMarkdown(summarySegments)
+                    } else {
+                        context?.getString(R.string.export_details_fallback) ?: "Details"
+                    }
                     sb.append("<details><summary>").append(summary).append("</summary>")
                         .append(blocksToMarkdown(listOf(block.copy(type = BlockType.TEXT)), media, context))
                         .append("</details>")
@@ -806,7 +812,7 @@ object RichTextConverter {
                     }
                 }
                 BlockType.COLLAPSIBLE -> {
-                    sb.append("<details><summary>").append(htmlEscape(block.meta["summary"] ?: "")).append("</summary>")
+                    sb.append("<details><summary>").append(segmentsToHtml(block.summarySegments())).append("</summary>")
                         .append(blocksToHtml(listOf(block.copy(type = BlockType.TEXT)), media, context)).append("</details>")
                 }
                 BlockType.IMAGE, BlockType.VIDEO, BlockType.AUDIO, BlockType.DRAWING,

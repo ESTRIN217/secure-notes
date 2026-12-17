@@ -63,8 +63,8 @@ import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
-import com.example.ui.editor.summarySegments
-import com.example.ui.editor.withSummarySegments
+import com.example.data.model.summarySegments
+import com.example.data.model.withSummarySegments
 import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser

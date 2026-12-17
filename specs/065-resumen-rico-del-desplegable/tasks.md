@@ -30,3 +30,11 @@
 
 - [x] **T8. Registro.** RNF-381
   - Hecho cuando: la spec queda en `specs/065-…` y `MEMORY.md` actualizado.
+
+## Enmienda 065a
+
+- [x] **T9. Exportadores con formato.** RF-729
+  - Hecho cuando: Markdown usa `segmentsToMarkdown`, HTML usa `segmentsToHtml` y el PDF pinta el resumen con spans; `CollapsibleExportTest` en verde.
+
+- [x] **T10. Pieza pura en `data.model`.** RF-729
+  - Hecho cuando: `CollapsibleSummary.kt` vive en `data.model` y `util` (exportadores) puede usarla sin depender de `ui`.

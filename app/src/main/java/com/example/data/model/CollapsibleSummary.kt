@@ -1,7 +1,4 @@
-package com.example.ui.editor
-
-import com.example.data.model.DataBlock
-import com.example.data.model.TextSegment
+package com.example.data.model
 
 /** Clave de `meta` donde vive el resumen enriquecido del bloque desplegable (spec 065). */
 const val SUMMARY_RICH_META = "summaryRich"

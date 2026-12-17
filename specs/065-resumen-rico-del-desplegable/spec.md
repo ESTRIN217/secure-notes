@@ -75,3 +75,10 @@ Quien escribe notas en el editor.
 
 Ninguna: edición completa con lectura enriquecida y exportaciones planas, decidido con el
 usuario.
+
+### Enmienda 065a — resumen enriquecido en los exportadores (2026-12-17)
+
+- RF-729. EL SISTEMA exporta el resumen del desplegable con su formato en Markdown, HTML y
+  PDF; TXT y TTS siguen leyendo su proyección plana.
+- RNF-382 queda revisado por esta enmienda: los exportadores con formato dejan de usar la
+  proyección plana del resumen. TXT y TTS no cambian porque son texto plano por naturaleza.

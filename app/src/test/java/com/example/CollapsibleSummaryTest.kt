@@ -3,10 +3,10 @@ package com.example
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
-import com.example.ui.editor.SUMMARY_RICH_META
-import com.example.ui.editor.summaryPlainText
-import com.example.ui.editor.summarySegments
-import com.example.ui.editor.withSummarySegments
+import com.example.data.model.SUMMARY_RICH_META
+import com.example.data.model.summaryPlainText
+import com.example.data.model.summarySegments
+import com.example.data.model.withSummarySegments
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

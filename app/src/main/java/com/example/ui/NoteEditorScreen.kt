@@ -67,8 +67,8 @@ import com.example.ui.editor.setTagValue
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.tagValueOf
 import com.example.ui.editor.toggleTagTransform
-import com.example.ui.editor.summarySegments
-import com.example.ui.editor.withSummarySegments
+import com.example.data.model.summarySegments
+import com.example.data.model.withSummarySegments
 import com.example.ui.editor.TextFieldSlot
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP

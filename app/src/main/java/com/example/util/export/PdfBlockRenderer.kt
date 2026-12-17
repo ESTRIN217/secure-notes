@@ -29,6 +29,7 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
+import com.example.data.model.summarySegments
 import com.example.util.OpaqueTrace
 import com.example.util.RichTextConverter
 import okhttp3.OkHttpClient
@@ -227,12 +228,15 @@ class PdfBlockRenderer {
     }
 
     private fun drawCollapsible(canvas: Canvas?, block: DataBlock, x: Float, y: Float, maxWidth: Int): Float {
-        val summary = block.meta["summary"]?.takeIf { it.isNotBlank() }
+        val summarySegments = block.summarySegments().filter { it.text.isNotEmpty() || it.equationLatex != null }
         val segments = block.ensureSegments().filter { it.text.isNotBlank() || it.equationLatex != null }
-        if (summary.isNullOrBlank() && segments.isEmpty()) return 0f
+        if (summarySegments.isEmpty() && segments.isEmpty()) return 0f
         var total = 0f
-        summary?.let { s ->
-            val layout = buildLayout(s, textPaint(TEXT_SIZE, bold = true), maxWidth)
+        if (summarySegments.isNotEmpty()) {
+            val summary = SpannableStringBuilder(segmentsToSpanned(summarySegments, TEXT_SIZE)).apply {
+                setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            val layout = buildLayout(summary, textPaint(TEXT_SIZE, bold = true), maxWidth)
             if (canvas != null) {
                 canvas.save()
                 canvas.translate(x, y + total)

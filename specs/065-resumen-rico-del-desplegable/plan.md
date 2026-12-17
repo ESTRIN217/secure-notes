@@ -29,3 +29,17 @@
 - `CollapsibleRichTextSelectionTest`: la selección del resumen llega a la barra (visto rojo sin el reenvío).
 - `TextFieldStateMigrationInvariantsTest`: los dos campos del desplegable usan `EditableTextBlock` y no vuelve la API legacy.
 - `./gradlew :app:compileIndependentDebugKotlin` y las suites dirigidas.
+
+## Enmienda 065a — resumen enriquecido en los exportadores (2026-12-17)
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/util/RichTextConverter.kt` | Markdown y HTML del resumen desde sus segmentos. | RF-729 |
+| `app/src/main/java/com/example/util/export/PdfBlockRenderer.kt` | Resumen del desplegable con los spans del contenido y negrita de título. | RF-729 |
+| `app/src/main/java/com/example/data/model/CollapsibleSummary.kt` | La pieza pura pasa a `data.model` para que `util` no dependa de `ui`. | RF-729 |
+| `app/src/test/java/com/example/CollapsibleExportTest.kt` (nuevo) | Markdown y HTML conservan el formato del resumen. | RF-729 |
+
+Decisión: **D6.** El resumen se convierte con los mismos conversores que el contenido
+(`segmentsToMarkdown`, `segmentsToHtml`, `segmentsToSpanned`), y TXT/TTS siguen con la
+proyección. Alternativa descartada: exportar el texto plano del resumen, que es lo que hacía
+antes y lo que el usuario vio como defecto.
