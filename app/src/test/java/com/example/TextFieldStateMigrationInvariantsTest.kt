@@ -1,5 +1,6 @@
 package com.example
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -12,13 +13,16 @@ import java.io.File
 class TextFieldStateMigrationInvariantsTest {
 
     @Test
-    fun `the collapsible block edits its content with the shared field`() {
+    fun `the collapsible block edits both fields with the shared field`() {
         val source = File("src/main/java/com/example/ui/EditableCollapsibleBlock.kt").readText()
         val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()
 
-        assertTrue(imports.any { it.contains("rememberTextFieldState") }, "el resumen no usa el estado de texto vigente")
-        assertTrue(source.contains("state = summaryState"), "el resumen no usa el estado nuevo")
-        assertTrue(source.contains("EditableTextBlock("), "el contenido no usa el campo compartido")
+        assertEquals(
+            2,
+            Regex("EditableTextBlock\\(").findAll(source).count(),
+            "los dos campos del desplegable no usan el campo compartido"
+        )
+        assertTrue(source.contains("selectionSlot = TextFieldSlot.SUMMARY"), "el resumen no se enruta a la barra")
         assertFalse(
             imports.any { it.contains("OutputTransformation") },
             "el contenido volvió a ocultar etiquetas"

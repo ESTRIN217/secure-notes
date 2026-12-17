@@ -62,6 +62,9 @@ import com.example.data.model.NoteContentBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.editor.TextFieldSlot
+import com.example.ui.editor.summarySegments
+import com.example.ui.editor.withSummarySegments
 import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser
@@ -98,6 +101,7 @@ fun BlockEditor(
     },
     onActiveCursorChange: (Int) -> Unit = {},
     onActiveSelectionChange: (IntRange) -> Unit = {},
+    onActiveFieldChange: (TextFieldSlot) -> Unit = {},
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     onEquationClicked: (blockIndex: Int, latex: String, range: IntRange) -> Unit = { _, _, _ -> },
     pendingFocusBlockIndex: Int = -1,
@@ -247,6 +251,7 @@ fun BlockEditor(
                         },
                         onCursorChange = onActiveCursorChange,
                         onSelectionChange = onActiveSelectionChange,
+                        onActiveFieldChange = onActiveFieldChange,
                         pendingTagInsert = pendingTagInsert,
                         pendingInsert = pendingInsert,
                         pendingSelection = pendingSelection,
@@ -269,8 +274,11 @@ fun BlockEditor(
                         },
                         onSplitCollapsibleSummary = { before, after ->
                             val newBlocks = blocks.toMutableList()
-                            newBlocks[index] = block.copy(meta = block.meta + ("summary" to before))
-                            newBlocks.add(index + 1, DataBlock(type = BlockType.COLLAPSIBLE, content = "", meta = mapOf("summary" to after)))
+                            newBlocks[index] = block.withSummarySegments(before)
+                            newBlocks.add(
+                                index + 1,
+                                DataBlock(type = BlockType.COLLAPSIBLE, content = "").withSummarySegments(after)
+                            )
                             onBlocksChange(newBlocks)
                             onActiveBlockChange(index + 1)
                         },
@@ -437,6 +445,7 @@ private fun BlockRow(
     onSplit: (List<TextSegment>, List<TextSegment>) -> Unit,
     onCursorChange: (Int) -> Unit,
     onSelectionChange: (IntRange) -> Unit = {},
+    onActiveFieldChange: (TextFieldSlot) -> Unit = {},
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     onEquationClicked: (blockIndex: Int, latex: String, range: IntRange) -> Unit = { _, _, _ -> },
     pendingTagInsert: MutableState<String?>,
@@ -451,7 +460,7 @@ private fun BlockRow(
     requestFocus: Boolean = false,
     initialSelection: Int? = null,
     onFocusRequested: () -> Unit = {},
-    onSplitCollapsibleSummary: (String, String) -> Unit = { _, _ -> },
+    onSplitCollapsibleSummary: (List<TextSegment>, List<TextSegment>) -> Unit = { _, _ -> },
     onMoveToPreviousBlock: () -> Unit = {},
     onMoveToNextBlock: () -> Unit = {},
     onDeleteBlock: () -> Unit = {},
@@ -631,15 +640,14 @@ private fun BlockRow(
             }
             BlockType.COLLAPSIBLE -> {
                 EditableCollapsibleBlock(
-                    summary = block.meta["summary"] ?: "",
+                    summary = block.summarySegments(),
                     content = block.ensureSegments(),
                     onChange = { newSummary, newContent ->
                         onChange(
                             block.copy(
                                 content = "",
-                                richTextJson = TextSegment.serialize(newContent),
-                                meta = block.meta + ("summary" to newSummary)
-                            )
+                                richTextJson = TextSegment.serialize(newContent)
+                            ).withSummarySegments(newSummary)
                         )
                     },
                     onSplitSummary = onSplitCollapsibleSummary,
@@ -662,6 +670,7 @@ private fun BlockRow(
                     onUrlClicked = onUrlClicked,
                     onEquationClicked = { latex, range -> onEquationClicked(index, latex, range) },
                     onParseResult = onParseResult,
+                    onActiveFieldChange = onActiveFieldChange,
                     shape = groupShape
                 )
             }
@@ -1111,7 +1120,7 @@ internal fun DataBlock.toRenderingBlock(): NoteContentBlock {
         BlockType.TABLE -> toTableRenderingBlock()
         BlockType.HORIZONTAL_RULE -> NoteContentBlock.HorizontalRuleBlock
         BlockType.COLLAPSIBLE -> NoteContentBlock.CollapsibleBlock(
-            summary = meta["summary"] ?: "",
+            summary = com.example.util.RichTextConverter.segmentsToAnnotatedString(summarySegments()),
             content = com.example.util.RichTextConverter.segmentsToMarkup(ensureSegments())
         )
         else -> {

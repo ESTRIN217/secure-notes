@@ -57,6 +57,7 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.consumePendingTextSelection
 import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
@@ -87,6 +88,7 @@ fun EditableTextBlock(
     pendingSelection: MutableState<PendingTextSelectionState> = remember {
         mutableStateOf(PendingTextSelectionState())
     },
+    selectionSlot: TextFieldSlot = TextFieldSlot.CONTENT,
     selectionNoteId: Int? = null,
     selectionBlockIndex: Int? = null,
     selectionBlock: DataBlock? = null,
@@ -182,7 +184,8 @@ fun EditableTextBlock(
             pendingSelection.value,
             selectionNoteId,
             selectionBlockIndex,
-            selectionBlock
+            selectionBlock,
+            slot = selectionSlot
         )
         pendingSelection.value = consumption.state
         val range = (consumption.decision as? PendingSelectionDecision.Apply)?.range

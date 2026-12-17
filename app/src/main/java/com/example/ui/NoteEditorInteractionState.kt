@@ -7,6 +7,7 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelection
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.editor.TextFieldSlot
 import com.example.util.RichTextConverter
 
 internal class NoteEditorInteractionState {
@@ -19,16 +20,25 @@ internal class NoteEditorInteractionState {
     val pendingSelection = mutableStateOf(PendingTextSelectionState())
     val toolbarParseResult = mutableStateOf(RichTextConverter.parseResultFor(emptyList()))
 
+    /** Campo del bloque activo que tiene la barra: resumen o contenido (spec 065). */
+    val activeField = mutableStateOf(TextFieldSlot.CONTENT)
+
     fun setContentValue(value: TextFieldValue, noteId: Int, blockIndex: Int, blocks: List<DataBlock>) {
         contentValue.value = value
         activeSelection.value = value.selection.start..value.selection.end
         publishPendingSelection(noteId, blockIndex, blocks, value.selection.start..value.selection.end)
     }
 
-    fun publishPendingSelection(noteId: Int, blockIndex: Int, blocks: List<DataBlock>, range: IntRange) {
+    fun publishPendingSelection(
+        noteId: Int,
+        blockIndex: Int,
+        blocks: List<DataBlock>,
+        range: IntRange,
+        slot: TextFieldSlot = TextFieldSlot.CONTENT
+    ) {
         val block = blocks.getOrNull(blockIndex)
         pendingSelection.value = block?.let {
-            PendingTextSelectionState(PendingTextSelection(noteId, blockIndex, it, range))
+            PendingTextSelectionState(PendingTextSelection(noteId, blockIndex, it, range, slot))
         } ?: PendingTextSelectionState()
     }
 }

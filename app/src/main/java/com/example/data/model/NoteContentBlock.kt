@@ -73,7 +73,7 @@ sealed interface NoteContentBlock {
     data object HorizontalRuleBlock : NoteContentBlock
 
     data class CollapsibleBlock(
-        val summary: String,
+        val summary: androidx.compose.ui.text.AnnotatedString,
         val content: String,
         val isExpanded: Boolean = false
     ) : NoteContentBlock

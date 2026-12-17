@@ -309,7 +309,7 @@ fun parseToContentBlocks(rawText: String): List<NoteContentBlock> {
                 val summaryMatch = summaryRegex.find(detailsContent)
                 val summary = summaryMatch?.groupValues?.get(1)?.trim() ?: ""
                 val body = detailsContent.replace(summaryRegex, "").trim()
-                blocks.add(NoteContentBlock.CollapsibleBlock(summary = summary, content = body))
+                blocks.add(NoteContentBlock.CollapsibleBlock(summary = RichTextParser.parse(summary, hideTags = true), content = body))
             }
             isHr -> {
                 blocks.add(NoteContentBlock.HorizontalRuleBlock)

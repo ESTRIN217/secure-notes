@@ -5,6 +5,7 @@ import com.example.data.model.DataBlock
 import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelection
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.consumePendingTextSelection
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -85,13 +86,36 @@ class PendingTextSelectionTest {
         assertEquals(PendingSelectionDecision.None, second.decision)
     }
 
+    @Test
+    fun `selection for another field is not consumed`() {
+        val block = textBlock("source")
+        val state = pending(noteId = 4, blockIndex = 2, block = block, range = 1..4, slot = TextFieldSlot.SUMMARY)
+
+        val result = consumePendingTextSelection(state, 4, 2, block, TextFieldSlot.CONTENT)
+
+        assertEquals(PendingSelectionDecision.None, result.decision)
+        assertEquals(state, result.state, "el campo ajeno no debe consumirla")
+    }
+
+    @Test
+    fun `selection is applied to its own field`() {
+        val block = textBlock("source")
+        val state = pending(noteId = 4, blockIndex = 2, block = block, range = 1..4, slot = TextFieldSlot.SUMMARY)
+
+        val result = consumePendingTextSelection(state, 4, 2, block, TextFieldSlot.SUMMARY)
+
+        assertEquals(PendingSelectionDecision.Apply(1..4), result.decision)
+        assertEquals(PendingTextSelectionState(), result.state)
+    }
+
     private fun pending(
         noteId: Int,
         blockIndex: Int,
         block: DataBlock,
-        range: IntRange = 0..0
+        range: IntRange = 0..0,
+        slot: TextFieldSlot = TextFieldSlot.CONTENT
     ) = PendingTextSelectionState(
-        PendingTextSelection(noteId, blockIndex, block, range)
+        PendingTextSelection(noteId, blockIndex, block, range, slot)
     )
 
     private fun textBlock(content: String) = DataBlock(BlockType.TEXT, content)

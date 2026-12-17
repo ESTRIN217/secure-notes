@@ -67,6 +67,9 @@ import com.example.ui.editor.setTagValue
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.tagValueOf
 import com.example.ui.editor.toggleTagTransform
+import com.example.ui.editor.summarySegments
+import com.example.ui.editor.withSummarySegments
+import com.example.ui.editor.TextFieldSlot
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
 import com.example.ui.chat.EditorAssistantPresentation
@@ -256,6 +259,7 @@ fun NoteEditorScreen(
     val pendingInsert = remember { mutableStateOf<String?>(null) }
     val pendingSelection = editorInteractionState.pendingSelection
     var toolbarParseResult by editorInteractionState.toolbarParseResult
+    var activeField by editorInteractionState.activeField
 
     fun setContentValue(v: TextFieldValue) {
         editorInteractionState.setContentValue(v, noteId, toolbarActiveBlockIndex, blocks)
@@ -384,8 +388,14 @@ fun NoteEditorScreen(
         }
     }
 
-    fun activeSegments(): List<com.example.data.model.TextSegment> =
-        blocks.getOrNull(toolbarActiveBlockIndex)?.ensureSegments() ?: emptyList()
+    fun activeSegments(): List<com.example.data.model.TextSegment> {
+        val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return emptyList()
+        return if (activeField == TextFieldSlot.SUMMARY && block.type == BlockType.COLLAPSIBLE) {
+            block.summarySegments()
+        } else {
+            block.ensureSegments()
+        }
+    }
 
     var convertBlockMode by remember { mutableStateOf(false) }
     var showFontSizeSheet by remember { mutableStateOf(false) }
@@ -426,23 +436,31 @@ fun NoteEditorScreen(
     }
 
     val commitSegments: (List<com.example.data.model.TextSegment>) -> Unit = { newSegs ->
-        if (toolbarActiveBlockIndex in blocks.indices && blocks[toolbarActiveBlockIndex].contentIsText) {
-            val block = blocks[toolbarActiveBlockIndex]
-            val storedSegs = if (block.type == BlockType.CODE_BLOCK) {
-                listOf(
-                    com.example.data.model.TextSegment(
-                        text = com.example.util.RichTextConverter.segmentsToPlainText(newSegs)
+        val block = blocks.getOrNull(toolbarActiveBlockIndex)
+        if (block != null) {
+            val updated = if (activeField == TextFieldSlot.SUMMARY && block.type == BlockType.COLLAPSIBLE) {
+                block.withSummarySegments(newSegs)
+            } else if (block.contentIsText) {
+                val storedSegs = if (block.type == BlockType.CODE_BLOCK) {
+                    listOf(
+                        com.example.data.model.TextSegment(
+                            text = com.example.util.RichTextConverter.segmentsToPlainText(newSegs)
+                        )
                     )
+                } else {
+                    newSegs
+                }
+                block.copy(
+                    content = "",
+                    richTextJson = com.example.data.model.TextSegment.serialize(storedSegs)
                 )
             } else {
-                newSegs
+                null
             }
-            val updated = block.copy(
-                content = "",
-                richTextJson = com.example.data.model.TextSegment.serialize(storedSegs)
-            )
-            blocks = blocks.toMutableList().apply { set(toolbarActiveBlockIndex, updated) }
-            saveBlocksToHistory()
+            if (updated != null) {
+                blocks = blocks.toMutableList().apply { set(toolbarActiveBlockIndex, updated) }
+                saveBlocksToHistory()
+            }
         }
     }
 
@@ -450,6 +468,15 @@ fun NoteEditorScreen(
         commitSegments(newSegs)
         val plain = com.example.util.RichTextConverter.segmentsToPlainText(newSegs)
         val clamped = cursor.coerceIn(0, plain.length)
+        if (activeField == TextFieldSlot.SUMMARY) {
+            // El resumen no toca `contentValue`, que es la sombra del contenido: si la
+            // escribiera, `syncActiveBlock` acabaría llevando el título al cuerpo.
+            activeSelection = clamped..clamped
+            editorInteractionState.publishPendingSelection(
+                noteId, toolbarActiveBlockIndex, blocks, clamped..clamped, TextFieldSlot.SUMMARY
+            )
+            return
+        }
         contentValue = TextFieldValue(text = plain, selection = TextRange(clamped))
         activeSelection = clamped..clamped
         editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, clamped..clamped)
@@ -495,6 +522,7 @@ fun NoteEditorScreen(
     fun switchActiveBlock(newIndex: Int) {
         syncActiveBlock()
         toolbarActiveBlockIndex = newIndex
+        activeField = TextFieldSlot.CONTENT
         if (newIndex in blocks.indices) {
             val plain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[newIndex].ensureSegments())
             contentValue = TextFieldValue(text = plain, selection = TextRange(plain.length))
@@ -506,6 +534,7 @@ fun NoteEditorScreen(
         val newIdx = toolbarActiveBlockIndex.coerceIn(0, (newBlocks.size - 1).coerceAtLeast(0))
         blocks = newBlocks
         toolbarActiveBlockIndex = newIdx
+        activeField = TextFieldSlot.CONTENT
         val segs = blocks.getOrNull(newIdx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
         val blockText = com.example.util.RichTextConverter.segmentsToPlainText(segs)
         contentValue = TextFieldValue(text = blockText, selection = TextRange(blockText.length))
@@ -2003,6 +2032,7 @@ fun NoteEditorScreen(
                         pendingTypingStyle = pendingTypingStyle,
                         onActiveCursorChange = { toolbarActiveCursorOffset = it },
                         onActiveSelectionChange = { activeSelection = it },
+                        onActiveFieldChange = { activeField = it },
                         onParseResult = { toolbarParseResult = it },
                         onEquationClicked = { blockIndex, latex, range ->
                             equationInput = latex
