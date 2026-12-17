@@ -12,14 +12,17 @@ import java.io.File
 class TextFieldStateMigrationInvariantsTest {
 
     @Test
-    fun `the collapsible block uses TextFieldState`() {
+    fun `the collapsible block edits its content with the shared field`() {
         val source = File("src/main/java/com/example/ui/EditableCollapsibleBlock.kt").readText()
         val imports = source.lineSequence().filter { it.startsWith("import ") }.toList()
 
-        assertTrue(imports.any { it.contains("TextFieldState") }, "no importa TextFieldState")
-        assertTrue(imports.any { it.contains("OutputTransformation") }, "no usa OutputTransformation")
+        assertTrue(imports.any { it.contains("rememberTextFieldState") }, "el resumen no usa el estado de texto vigente")
         assertTrue(source.contains("state = summaryState"), "el resumen no usa el estado nuevo")
-        assertTrue(source.contains("state = contentState"), "el contenido no usa el estado nuevo")
+        assertTrue(source.contains("EditableTextBlock("), "el contenido no usa el campo compartido")
+        assertFalse(
+            imports.any { it.contains("OutputTransformation") },
+            "el contenido volvió a ocultar etiquetas"
+        )
         assertFalse(
             imports.any { it.contains("TextFieldValue") || it.contains("VisualTransformation") },
             "volvió a la API legacy de texto"

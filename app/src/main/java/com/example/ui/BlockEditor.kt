@@ -630,15 +630,14 @@ private fun BlockRow(
                 )
             }
             BlockType.COLLAPSIBLE -> {
-                val collapsibleContent = RichTextConverter.segmentsToMarkup(block.ensureSegments())
                 EditableCollapsibleBlock(
                     summary = block.meta["summary"] ?: "",
-                    content = collapsibleContent,
+                    content = block.ensureSegments(),
                     onChange = { newSummary, newContent ->
                         onChange(
                             block.copy(
                                 content = "",
-                                richTextJson = TextSegment.serialize(RichTextConverter.markupToSegments(newContent)),
+                                richTextJson = TextSegment.serialize(newContent),
                                 meta = block.meta + ("summary" to newSummary)
                             )
                         )
@@ -646,6 +645,7 @@ private fun BlockRow(
                     onSplitSummary = onSplitCollapsibleSummary,
                     onFocusChange = { if (it) onActivate() },
                     onCursorChange = onCursorChange,
+                    onSelectionChange = onSelectionChange,
                     onMoveToPreviousBlock = onMoveToPreviousBlock,
                     onMoveToNextBlock = onMoveToNextBlock,
                     onConvertToText = { onChange(block.copy(type = BlockType.TEXT)) },
@@ -653,6 +653,15 @@ private fun BlockRow(
                     requestFocus = requestFocus,
                     onFocusRequested = onFocusRequested,
                     textUndoController = textUndoController,
+                    pendingInsert = pendingInsert,
+                    pendingSelection = pendingSelection,
+                    selectionNoteId = noteId,
+                    selectionBlockIndex = index,
+                    selectionBlock = block,
+                    pendingTypingStyle = pendingTypingStyle,
+                    onUrlClicked = onUrlClicked,
+                    onEquationClicked = { latex, range -> onEquationClicked(index, latex, range) },
+                    onParseResult = onParseResult,
                     shape = groupShape
                 )
             }

@@ -98,6 +98,7 @@ fun EditableTextBlock(
     showLineNumbers: Boolean = false,
     textStyle: TextStyle? = null,
     shape: RoundedCornerShape = groupedCardShape(0, 1),
+    textUndoController: TextFieldUndoController? = null,
     onEmptyBackspace: (() -> Unit)? = null
 ) {
     var annotated by remember {
@@ -396,12 +397,16 @@ fun EditableTextBlock(
                 .then(if (softWrap) Modifier else Modifier.horizontalScroll(scrollState))
                 .onSizeChanged { fieldWidthPx = it.width }
                 .focusRequester(focusRequester)
+                .undoRedoKeys(textState)
                 .onFocusChanged { focusState ->
                     isFocused = focusState.isFocused
                     onFocusChange(focusState.isFocused)
                     if (focusState.isFocused) {
+                        textUndoController?.attach(textState.undoState)
                         onCursorChange(textState.selection.start)
                         onSelectionChange(textState.selection.start..textState.selection.end)
+                    } else {
+                        textUndoController?.detach(textState.undoState)
                     }
                 }
                 .onPreviewKeyEvent { event ->
