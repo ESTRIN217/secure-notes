@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
+import com.example.data.model.TableData
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
 import com.example.ui.editor.ExternalTarget
@@ -13,6 +14,7 @@ import com.example.ui.editor.buildMatchRanges
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
+import com.example.ui.editor.convertBlockToTable
 import com.example.ui.editor.deleteBlockAt
 import com.example.ui.editor.headingTypeForTag
 import com.example.ui.editor.externalTargetFor
@@ -25,6 +27,7 @@ import com.example.ui.editor.removeTransformForTag
 import com.example.ui.editor.setTagValue
 import com.example.ui.editor.styleApplies
 import com.example.ui.editor.tagValueOf
+import com.example.ui.editor.textToTable
 import com.example.ui.editor.toggleTagTransform
 import com.example.util.RichTextConverter
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -640,6 +643,22 @@ class EditorLogicTest {
     @Test
     fun `convertir un bloque que no existe no hace nada`() {
         assertNull(convertBlockAt(tres, 9, BlockType.QUOTE))
+    }
+    @Test
+    fun `convertir texto en tabla vacia el texto y guarda la tabla`() {
+        val tabla = textToTable(listOf(TextSegment(text = "a, b\nc, d")))!!
+        val resultado = convertBlockToTable(tres, 0, tabla)!!
+        assertEquals(BlockType.TABLE, resultado[0].type)
+        assertEquals("", resultado[0].content)
+        assertNull(resultado[0].richTextJson)
+        assertEquals(tabla.toJson(), resultado[0].meta["table"])
+        assertEquals("dos", resultado[1].content, "no toca los demás")
+    }
+    @Test
+    fun `convertir en tabla un bloque que no es de texto no hace nada`() {
+        val dibujo = listOf(DataBlock(BlockType.DRAWING, content = "x"))
+        assertNull(convertBlockToTable(dibujo, 0, TableData(rows = listOf(listOf("a")))))
+        assertNull(convertBlockToTable(emptyList(), 0, TableData()))
     }
 
     @Test

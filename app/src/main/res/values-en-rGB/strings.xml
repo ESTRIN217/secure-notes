@@ -869,6 +869,8 @@ What would you like to do?</string>
     <string name="block_quote_desc">Block quote</string>
     <string name="block_table">Table</string>
     <string name="block_table_desc">Insert a table</string>
+    <string name="block_convert_to_table">Convert text to table</string>
+    <string name="block_convert_to_table_desc">Detect separators and place each item in a cell</string>
     <string name="block_divider">Divider</string>
     <string name="block_divider_desc">Horizontal divider</string>
     <string name="block_link">Link</string>

@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Card
@@ -49,7 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.BlockType
 
-enum class BlockAction { NONE, URL_DIALOG, TABLE_DIALOG, IMAGE_DIALOG, VIDEO_DIALOG, VOICE_FILE_DIALOG, FILE_DIALOG, BOOKMARK_DIALOG, INSERT_PAGE, LINK_PAGE, LINK_INLINE, EQUATION_DIALOG, DRAWING_DIALOG }
+enum class BlockAction { NONE, URL_DIALOG, TABLE_DIALOG, TEXT_TO_TABLE, IMAGE_DIALOG, VIDEO_DIALOG, VOICE_FILE_DIALOG, FILE_DIALOG, BOOKMARK_DIALOG, INSERT_PAGE, LINK_PAGE, LINK_INLINE, EQUATION_DIALOG, DRAWING_DIALOG }
 
 enum class BlockSection { BASIC, BLOCKS, LINK, MEDIA }
 
@@ -90,6 +91,20 @@ val BLOCK_COMMANDS: List<BlockCommand> = listOf(
     BlockCommand(R.string.block_file, R.string.block_file_desc, Icons.Default.AttachFile, BlockSection.MEDIA, action = BlockAction.FILE_DIALOG),
     BlockCommand(R.string.block_bookmark, R.string.block_bookmark_desc, Icons.Default.Bookmark, BlockSection.MEDIA, action = BlockAction.BOOKMARK_DIALOG),
     BlockCommand(R.string.block_drawing, R.string.block_drawing_desc, Icons.Default.Brush, BlockSection.MEDIA, action = BlockAction.DRAWING_DIALOG)
+)
+
+/**
+ * Convertir el bloque de texto en tabla (spec 070).
+ *
+ * No entra en [BLOCK_COMMANDS]: no se ofrece en el menú `/`, donde el texto del bloque todavía
+ * contiene la barra que se está escribiendo, sino solo en la hoja «Convertir en».
+ */
+val ConvertTextToTableCommand = BlockCommand(
+    R.string.block_convert_to_table,
+    R.string.block_convert_to_table_desc,
+    Icons.Default.TableChart,
+    BlockSection.BASIC,
+    action = BlockAction.TEXT_TO_TABLE
 )
 
 @Composable

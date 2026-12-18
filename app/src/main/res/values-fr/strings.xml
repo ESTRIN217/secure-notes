@@ -755,6 +755,8 @@ Que souhaitez-vous faire ?</string>
     <string name="block_quote_desc">Citation en bloc</string>
     <string name="block_table">Tableau</string>
     <string name="block_table_desc">Insérer un tableau</string>
+    <string name="block_convert_to_table">Convertir le texte en tableau</string>
+    <string name="block_convert_to_table_desc">Détecte les séparateurs et place chaque élément dans une cellule</string>
     <string name="block_divider">Séparateur</string>
     <string name="block_divider_desc">Séparateur horizontal</string>
     <string name="block_link">Lien</string>

@@ -2,6 +2,7 @@ package com.example.ui.editor
 
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
+import com.example.data.model.TableData
 
 /**
  * Mandos sobre la lista de bloques, sin nada de la pantalla (spec 014, RF-87).
@@ -67,5 +68,30 @@ fun convertBlockAt(
     if (index !in blocks.indices) return null
     val copia = blocks.toMutableList()
     copia[index] = copia[index].copy(type = type, meta = meta)
+    return copia
+}
+
+/**
+ * Convierte un bloque de texto en tabla (spec 070).
+ *
+ * A diferencia de [convertBlockAt], **vacía el texto** del bloque: su contenido ya vive en la
+ * tabla, y dejarlo en `content`/`richTextJson` lo haría reaparecer si el bloque se convierte otra
+ * vez en texto. Devuelve `null` si el índice no existe o si el bloque no tiene texto que convertir.
+ */
+fun convertBlockToTable(
+    blocks: List<DataBlock>,
+    index: Int,
+    table: TableData
+): List<DataBlock>? {
+    if (index !in blocks.indices) return null
+    val block = blocks[index]
+    if (!block.contentIsText) return null
+    val copia = blocks.toMutableList()
+    copia[index] = block.copy(
+        type = BlockType.TABLE,
+        content = "",
+        richTextJson = null,
+        meta = block.meta + ("table" to table.toJson())
+    )
     return copia
 }

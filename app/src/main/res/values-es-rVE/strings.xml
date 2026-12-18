@@ -275,6 +275,8 @@
     <string name="block_quote_desc">Cita en bloque</string>
     <string name="block_table">Tabla</string>
     <string name="block_table_desc">Insertar una tabla</string>
+    <string name="block_convert_to_table">Convertir texto en tabla</string>
+    <string name="block_convert_to_table_desc">Detecta separadores y coloca cada elemento en una celda</string>
     <string name="block_divider">Divisor</string>
     <string name="block_divider_desc">Divisor horizontal</string>
     <string name="block_link">Enlace</string>

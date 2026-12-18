@@ -40,7 +40,8 @@ import com.example.ui.settings.groupedOuterRadius
 fun MoreFormattingSheet(
     convertBlockMode: Boolean,
     onDismiss: () -> Unit,
-    onCommandSelected: (BlockCommand) -> Unit
+    onCommandSelected: (BlockCommand) -> Unit,
+    textToTableAvailable: Boolean = false
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,7 +66,9 @@ fun MoreFormattingSheet(
             }
 
             commandItems(
-                commands = BLOCK_COMMANDS.filter { it.section == BlockSection.BASIC },
+                commands = BLOCK_COMMANDS.filter { it.section == BlockSection.BASIC } +
+                    if (convertBlockMode && textToTableAvailable) listOf(ConvertTextToTableCommand)
+                    else emptyList(),
                 onCommandSelected = onCommandSelected
             )
 

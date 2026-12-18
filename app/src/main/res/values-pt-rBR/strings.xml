@@ -818,6 +818,8 @@ O que deseja fazer?</string>
     <string name="block_quote_desc">Citação em bloco</string>
     <string name="block_table">Tabela</string>
     <string name="block_table_desc">Inserir uma tabela</string>
+    <string name="block_convert_to_table">Converter texto em tabela</string>
+    <string name="block_convert_to_table_desc">Detecta separadores e coloca cada item em uma célula</string>
     <string name="block_divider">Divisor</string>
     <string name="block_divider_desc">Divisor horizontal</string>
     <string name="block_link">Link</string>

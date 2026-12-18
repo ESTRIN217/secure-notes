@@ -754,6 +754,8 @@ Cosa vuoi fare?</string>
     <string name="block_quote_desc">Citazione in blocco</string>
     <string name="block_table">Tabella</string>
     <string name="block_table_desc">Inserisci una tabella</string>
+    <string name="block_convert_to_table">Converti testo in tabella</string>
+    <string name="block_convert_to_table_desc">Rileva i separatori e inserisce ogni elemento in una cella</string>
     <string name="block_divider">Divisore</string>
     <string name="block_divider_desc">Divisore orizzontale</string>
     <string name="block_link">Link</string>

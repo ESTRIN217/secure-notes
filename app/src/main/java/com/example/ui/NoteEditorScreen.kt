@@ -62,6 +62,8 @@ import com.example.data.model.parseTags
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.editor.applyTagToSelection
 import com.example.ui.editor.buildTableRows
+import com.example.ui.editor.convertBlockToTable
+import com.example.ui.editor.textToTable
 import com.example.ui.editor.tableActiveSegments
 import com.example.ui.editor.tableBlockWithCellSegments
 import com.example.ui.editor.findUrlAt
@@ -778,6 +780,15 @@ fun NoteEditorScreen(
         applyBlocksChange(nuevos)
     }
 
+    // Convierte el bloque activo en tabla a partir de su propio texto (spec 070). Si el texto no
+    // se puede leer como tabla no hay comando que pulsar, así que aquí solo queda la guarda.
+    fun convertActiveTextToTable() {
+        val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return
+        val table = textToTable(block.ensureSegments()) ?: return
+        val nuevos = convertBlockToTable(blocks, toolbarActiveBlockIndex, table) ?: return
+        applyBlocksChange(nuevos)
+    }
+
     val handleUrlClick: (String, Int) -> Unit = { url, _ ->
         if (url.startsWith("note://")) {
             url.substringAfter("note://").toIntOrNull()?.let { onNavigateToNote(it) }
@@ -1299,6 +1310,7 @@ fun NoteEditorScreen(
                 urlInputAddress = ""
                 showInsertUrlDialog = true
             }
+            BlockAction.TEXT_TO_TABLE -> convertActiveTextToTable()
             BlockAction.TABLE_DIALOG -> {
                 clearSlashPlaceholder()
                 showInsertTableDialog = true
@@ -2323,9 +2335,17 @@ fun NoteEditorScreen(
             
 
         if (showMoreFormattingSheet) {
+            val textToTableAvailable = convertBlockMode &&
+                blocks.getOrNull(toolbarActiveBlockIndex)
+                    ?.takeIf { it.contentIsText }
+                    ?.let { textToTable(it.ensureSegments()) != null } == true
             fun handleBlockSelect(cmd: BlockCommand) {
                 if (convertBlockMode) {
                     convertBlockMode = false
+                    if (cmd.action == BlockAction.TEXT_TO_TABLE) {
+                        convertActiveTextToTable()
+                        return
+                    }
                     cmd.blockType?.let { type ->
                         val oldBlock = blocks.getOrNull(toolbarActiveBlockIndex)
                         convertActiveBlock(type, cmd.meta)
@@ -2340,6 +2360,7 @@ fun NoteEditorScreen(
 
             MoreFormattingSheet(
                 convertBlockMode = convertBlockMode,
+                textToTableAvailable = textToTableAvailable,
                 onDismiss = {
                     convertBlockMode = false
                     showMoreFormattingSheet = false
