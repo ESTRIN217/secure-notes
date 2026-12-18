@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.data.model.TableData
+import com.example.data.model.TextSegment
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -207,5 +208,29 @@ class TableDataTest {
         assertEquals(4, data.rows.size)
         assertEquals(3, data.columnCount)
         assertTrue(data.rows.all { it.size == 3 })
+    }
+
+    // El enriquecido viaja con la tabla; sin él, el JSON es el de siempre.
+
+    @Test
+    fun `rich cells survive writing and reading`() {
+        val original = read(twoByTwo)
+            .withCellSegments(0, 0, listOf(TextSegment(text = "A", bold = true)))
+        val roundTrip = TableData.fromJson(original.toJson())!!
+        assertEquals(original.richCell(0, 0), roundTrip.richCell(0, 0))
+        assertEquals(original.rows, roundTrip.rows)
+    }
+
+    @Test
+    fun `a table with no rich cells writes the same json as before`() {
+        assertFalse(read(twoByTwo).toJson().contains("richRows"))
+    }
+
+    @Test
+    fun `writing a cell keeps the plain projection in sync`() {
+        val data = read(twoByTwo)
+            .withCellSegments(0, 0, listOf(TextSegment(text = "Adiós", italic = true)))
+        assertEquals("Adiós", data.cell(0, 0))
+        assertEquals("A", read(twoByTwo).cell(0, 0))
     }
 }

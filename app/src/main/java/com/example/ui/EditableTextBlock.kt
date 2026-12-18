@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -60,6 +61,7 @@ import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.consumePendingTextSelection
 import com.example.ui.settings.groupedCardShape
+import com.example.ui.table.CellKey
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser
 
@@ -92,6 +94,11 @@ fun EditableTextBlock(
     selectionNoteId: Int? = null,
     selectionBlockIndex: Int? = null,
     selectionBlock: DataBlock? = null,
+    /**
+     * Celda de tabla a la que pertenece este campo, si la hay. La selección pendiente solo la
+     * consume el campo de la celda que la originó (spec 067).
+     */
+    selectionCell: CellKey? = null,
     pendingTypingStyle: TextSegment? = null,
     showPrefix: Boolean = true,
     forcePlain: Boolean = false,
@@ -101,7 +108,19 @@ fun EditableTextBlock(
     textStyle: TextStyle? = null,
     shape: RoundedCornerShape = groupedCardShape(0, 1),
     textUndoController: TextFieldUndoController? = null,
-    onEmptyBackspace: (() -> Unit)? = null
+    onEmptyBackspace: (() -> Unit)? = null,
+    /**
+     * Al recargar el texto desde fuera, acota la selección actual al nuevo largo en vez de
+     * llevarla al final. Lo pide la tabla, donde recargar no debe teletransportar el cursor
+     * (spec 062, RF-646; spec 066, RF-739).
+     */
+    preserveSelectionOnReload: Boolean = false,
+    /**
+     * Última palabra sobre las teclas, antes que la navegación propia del campo. La usa la tabla
+     * para mover el foco entre celdas con la misma decisión de siempre ([cellMoveFor] en su
+     * archivo) sin que el campo se lleve la tecla.
+     */
+    onKeyEvent: ((KeyEvent) -> Boolean)? = null
 ) {
     var annotated by remember {
         mutableStateOf(RichTextConverter.segmentsToAnnotatedString(segments))
@@ -159,9 +178,12 @@ fun EditableTextBlock(
         if (RichTextConverter.segmentsJson(incoming) != RichTextConverter.segmentsJson(current)) {
             val newAnnotated = RichTextConverter.segmentsToAnnotatedString(incoming)
             annotated = newAnnotated
-            val selection = TextRange(
-                (initialSelection ?: newAnnotated.text.length).coerceIn(0, newAnnotated.text.length)
-            )
+            val length = newAnnotated.text.length
+            val selection = when {
+                initialSelection != null -> TextRange(initialSelection.coerceIn(0, length))
+                preserveSelectionOnReload -> textState.selection.clampedTo(length)
+                else -> TextRange(length)
+            }
             textState.edit {
                 if (asCharSequence().toString() != newAnnotated.text) {
                     replace(0, length, newAnnotated.text)
@@ -185,7 +207,8 @@ fun EditableTextBlock(
             selectionNoteId,
             selectionBlockIndex,
             selectionBlock,
-            slot = selectionSlot
+            slot = selectionSlot,
+            cell = selectionCell
         )
         pendingSelection.value = consumption.state
         val range = (consumption.decision as? PendingSelectionDecision.Apply)?.range
@@ -413,34 +436,34 @@ fun EditableTextBlock(
                     }
                 }
                 .onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyUp) {
-                        when (event.key) {
-                            Key.DirectionUp -> {
-                                if (textState.selection.start == 0 && textState.selection.end == 0) {
-                                    onMoveToPreviousBlock()
-                                    true
-                                } else false
-                            }
-                            Key.DirectionDown -> {
-                                val len = textState.text.length
-                                if (textState.selection.start == len && textState.selection.end == len) {
-                                    onMoveToNextBlock()
-                                    true
-                                } else false
-                            }
-                            Key.Backspace -> {
-                                if (textState.text.isEmpty()) {
-                                    when {
-                                        onEmptyBackspace != null -> onEmptyBackspace()
-                                        blockType in exitOnEmptyTypes -> onConvertToText()
-                                        else -> onDeleteBlock()
-                                    }
-                                    true
-                                } else false
-                            }
-                            else -> false
+                    if (onKeyEvent?.invoke(event) == true) return@onPreviewKeyEvent true
+                    if (event.type != KeyEventType.KeyUp) return@onPreviewKeyEvent false
+                    when (event.key) {
+                        Key.DirectionUp -> {
+                            if (textState.selection.start == 0 && textState.selection.end == 0) {
+                                onMoveToPreviousBlock()
+                                true
+                            } else false
                         }
-                    } else false
+                        Key.DirectionDown -> {
+                            val len = textState.text.length
+                            if (textState.selection.start == len && textState.selection.end == len) {
+                                onMoveToNextBlock()
+                                true
+                            } else false
+                        }
+                        Key.Backspace -> {
+                            if (textState.text.isEmpty()) {
+                                when {
+                                    onEmptyBackspace != null -> onEmptyBackspace()
+                                    blockType in exitOnEmptyTypes -> onConvertToText()
+                                    else -> onDeleteBlock()
+                                }
+                                true
+                            } else false
+                        }
+                        else -> false
+                    }
                 },
             textStyle = textStyle
         )
@@ -529,3 +552,9 @@ private fun commonPrefixLen(a: String, b: String): Int {
 }
 
 private val exitOnEmptyTypes = setOf(BlockType.BULLET_LIST, BlockType.NUMBERED_LIST, BlockType.QUOTE, BlockType.CALLOUT)
+
+/** Colapsa una selección al nuevo largo del texto, preservando el rango. */
+private fun TextRange.clampedTo(length: Int): TextRange {
+    val start = start.coerceIn(0, length)
+    return TextRange(start, end.coerceIn(start, length))
+}

@@ -1,6 +1,7 @@
 # MEMORY.md — secure-notes
 
 Memoria entre sesiones. Mantenerla breve (máximo ~50 líneas); las reglas permanentes viven en `AGENTS.md`.
+- **2026-12-17 (specs 066 y 067, verificadas en dispositivo)**: tabla con texto enriquecido por celda: `TableData.richRows` en paralelo a `rows` (proyección plana intacta para búsqueda/TTS/lectura/exportaciones; si el rico no proyecta al plano, gana el plano). La celda es `EditableTextBlock` y la cabecera perdió la negrita (enmienda 062a); Enter/Tab/flechas siguen en `cellMoveFor` y el foco viaja por `requestFocus`. La barra de formato opera sobre la celda activa (`activeTableCell` en `NoteEditorInteractionState`, `PendingTextSelection.cell`, puente puro `ui/editor/TableEditorBridge.kt`). `MAX_LINEAS` = 2579 (ya estaba rojo con 2541). Pruebas puras dirigidas en verde.
 
 ## Estado actual
 - **2026-12-17 (enmienda 065a, el resumen enriquecido llega a los exportadores)**: Markdown del desplegable usa `segmentsToMarkdown(summarySegments())`, HTML `segmentsToHtml(...)` y el PDF pinta el resumen con `segmentsToSpanned` + negrita base de título; TXT y TTS siguen con la proyección plana (son texto plano). `CollapsibleSummary.kt` se mueve de `ui/editor` a `data/model` para que `util` no dependa de `ui`. `CollapsibleExportTest` nuevo (Markdown y HTML conservan el formato); `:app:compileIndependentDebugKotlin` y las suites dirigidas en verde.

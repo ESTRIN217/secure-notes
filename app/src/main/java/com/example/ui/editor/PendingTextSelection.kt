@@ -1,6 +1,7 @@
 package com.example.ui.editor
 
 import com.example.data.model.DataBlock
+import com.example.ui.table.CellKey
 
 /** Campo de texto de un bloque que puede recibir una selección pendiente (spec 065). */
 enum class TextFieldSlot { SUMMARY, CONTENT }
@@ -10,7 +11,9 @@ data class PendingTextSelection(
     val blockIndex: Int,
     val blockSnapshot: DataBlock,
     val range: IntRange,
-    val slot: TextFieldSlot = TextFieldSlot.CONTENT
+    val slot: TextFieldSlot = TextFieldSlot.CONTENT,
+    /** Celda de tabla que la originó, si la hay: dentro de un bloque puede haber muchas (spec 067). */
+    val cell: CellKey? = null
 )
 
 data class PendingTextSelectionState(
@@ -31,20 +34,22 @@ data class PendingSelectionConsumption(
 /**
  * Consumo de la selección pendiente.
  *
- * [slot] es el campo que pregunta. Si la selección se publicó para otro campo del mismo bloque
- * (resumen frente a contenido) devuelve [PendingSelectionDecision.None] **sin consumirla**: el
- * otro campo la recogerá. Es lo que evita que el resumen se quede con la selección del contenido
- * o al revés (RNF-383).
+ * [slot] y [cell] son el campo que pregunta. Si la selección se publicó para otro campo del mismo
+ * bloque (resumen frente a contenido, o otra celda de la tabla) devuelve
+ * [PendingSelectionDecision.None] **sin consumirla**: el campo destinado la recogerá. Es lo que
+ * evita que el resumen se quede con la selección del contenido o al revés (RNF-383), y que la
+ * primera celda de una tabla se quede con la de otra (spec 067).
  */
 fun consumePendingTextSelection(
     state: PendingTextSelectionState,
     currentNoteId: Int,
     currentBlockIndex: Int,
     currentBlock: DataBlock,
-    slot: TextFieldSlot = TextFieldSlot.CONTENT
+    slot: TextFieldSlot = TextFieldSlot.CONTENT,
+    cell: CellKey? = null
 ): PendingSelectionConsumption {
     val pending = state.pending ?: return PendingSelectionConsumption(PendingSelectionDecision.None, state)
-    if (pending.slot != slot) {
+    if (pending.slot != slot || pending.cell != cell) {
         return PendingSelectionConsumption(PendingSelectionDecision.None, state)
     }
     val nextState = PendingTextSelectionState()

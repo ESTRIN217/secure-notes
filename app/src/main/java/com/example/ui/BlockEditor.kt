@@ -63,6 +63,7 @@ import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
+import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
 import com.example.ui.settings.groupedCardShape
@@ -102,6 +103,7 @@ fun BlockEditor(
     onActiveCursorChange: (Int) -> Unit = {},
     onActiveSelectionChange: (IntRange) -> Unit = {},
     onActiveFieldChange: (TextFieldSlot) -> Unit = {},
+    onActiveTableCellChange: (CellKey?) -> Unit = {},
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     onEquationClicked: (blockIndex: Int, latex: String, range: IntRange) -> Unit = { _, _, _ -> },
     pendingFocusBlockIndex: Int = -1,
@@ -252,6 +254,7 @@ fun BlockEditor(
                         onCursorChange = onActiveCursorChange,
                         onSelectionChange = onActiveSelectionChange,
                         onActiveFieldChange = onActiveFieldChange,
+                        onActiveTableCellChange = onActiveTableCellChange,
                         pendingTagInsert = pendingTagInsert,
                         pendingInsert = pendingInsert,
                         pendingSelection = pendingSelection,
@@ -446,6 +449,7 @@ private fun BlockRow(
     onCursorChange: (Int) -> Unit,
     onSelectionChange: (IntRange) -> Unit = {},
     onActiveFieldChange: (TextFieldSlot) -> Unit = {},
+    onActiveTableCellChange: (CellKey?) -> Unit = {},
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     onEquationClicked: (blockIndex: Int, latex: String, range: IntRange) -> Unit = { _, _, _ -> },
     pendingTagInsert: MutableState<String?>,
@@ -592,6 +596,16 @@ private fun BlockRow(
                     onDragTableBy = onDragHandleBy,
                     onDragTableEnd = onDragHandleEnd,
                     onDragTableCancel = onDragHandleCancel,
+                    pendingInsert = pendingInsert,
+                    pendingSelection = pendingSelection,
+                    pendingTypingStyle = pendingTypingStyle,
+                    selectionNoteId = noteId,
+                    selectionBlockIndex = index,
+                    selectionBlock = block,
+                    onCellActivated = onActiveTableCellChange,
+                    onCursorChange = onCursorChange,
+                    onSelectionChange = onSelectionChange,
+                    onParseResult = onParseResult,
                     textUndoController = textUndoController,
                     shape = groupShape,
                     modifier = Modifier.weight(1f)

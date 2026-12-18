@@ -62,6 +62,8 @@ import com.example.data.model.parseTags
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.editor.applyTagToSelection
 import com.example.ui.editor.buildTableRows
+import com.example.ui.editor.tableActiveSegments
+import com.example.ui.editor.tableBlockWithCellSegments
 import com.example.ui.editor.findUrlAt
 import com.example.ui.editor.setTagValue
 import com.example.ui.editor.clearTagValue
@@ -260,6 +262,7 @@ fun NoteEditorScreen(
     val pendingSelection = editorInteractionState.pendingSelection
     var toolbarParseResult by editorInteractionState.toolbarParseResult
     var activeField by editorInteractionState.activeField
+    var activeTableCell by editorInteractionState.activeTableCell
 
     fun setContentValue(v: TextFieldValue) {
         editorInteractionState.setContentValue(v, noteId, toolbarActiveBlockIndex, blocks)
@@ -390,6 +393,8 @@ fun NoteEditorScreen(
 
     fun activeSegments(): List<com.example.data.model.TextSegment> {
         val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return emptyList()
+        // La tabla no tiene texto propio: lo que la barra formatea es la celda activa (spec 067).
+        if (block.type == BlockType.TABLE) return tableActiveSegments(block, activeTableCell)
         return if (activeField == TextFieldSlot.SUMMARY && block.type == BlockType.COLLAPSIBLE) {
             block.summarySegments()
         } else {
@@ -427,6 +432,9 @@ fun NoteEditorScreen(
     fun convertBlockToHeading(tag: String) {
         val type = headingTypeForTag(tag) ?: return
         val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return
+        // Una tabla no se convierte en título desde la barra: con una celda enfocada, el toque
+        // destruiría la tabla entera (spec 067).
+        if (block.type == BlockType.TABLE) return
         if (block.type == type) return
         val nuevo = convertBlockAt(blocks, toolbarActiveBlockIndex, type, block.meta) ?: return
         // **No** por `applyBlocksChange`: eso repone el cursor al final del bloque y aquí el cursor
@@ -440,6 +448,8 @@ fun NoteEditorScreen(
         if (block != null) {
             val updated = if (activeField == TextFieldSlot.SUMMARY && block.type == BlockType.COLLAPSIBLE) {
                 block.withSummarySegments(newSegs)
+            } else if (block.type == BlockType.TABLE) {
+                activeTableCell?.let { tableBlockWithCellSegments(block, it, newSegs) }
             } else if (block.contentIsText) {
                 val storedSegs = if (block.type == BlockType.CODE_BLOCK) {
                     listOf(
@@ -477,6 +487,16 @@ fun NoteEditorScreen(
             )
             return
         }
+        if (blocks.getOrNull(toolbarActiveBlockIndex)?.type == BlockType.TABLE) {
+            // La celda es la que recibe el cursor: `contentValue` es la sombra del bloque, y la
+            // tabla no tiene texto de bloque (spec 067).
+            activeSelection = clamped..clamped
+            editorInteractionState.publishPendingSelection(
+                noteId, toolbarActiveBlockIndex, blocks, clamped..clamped,
+                TextFieldSlot.CONTENT, activeTableCell
+            )
+            return
+        }
         contentValue = TextFieldValue(text = plain, selection = TextRange(clamped))
         activeSelection = clamped..clamped
         editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, clamped..clamped)
@@ -484,6 +504,16 @@ fun NoteEditorScreen(
 
     fun applyEquationEdit(blockIndex: Int, offset: Int, latex: String) {
         val block = blocks.getOrNull(blockIndex) ?: return
+        val cell = activeTableCell
+        if (block.type == BlockType.TABLE && cell != null) {
+            val segs = tableActiveSegments(block, cell)
+            val updated = com.example.util.RichTextConverter.replaceEquationAt(segs, offset, latex)
+            if (updated === segs) return
+            val newBlock = tableBlockWithCellSegments(block, cell, updated) ?: return
+            blocks = blocks.toMutableList().apply { set(blockIndex, newBlock) }
+            saveBlocksToHistory()
+            return
+        }
         if (!block.contentIsText) return
         val segs = block.ensureSegments()
         val updated = com.example.util.RichTextConverter.replaceEquationAt(segs, offset, latex)
@@ -523,6 +553,9 @@ fun NoteEditorScreen(
         syncActiveBlock()
         toolbarActiveBlockIndex = newIndex
         activeField = TextFieldSlot.CONTENT
+        // La celda activa es del bloque que se deja: al entrar en la tabla, su celda se anuncia
+        // después de activar el bloque y vuelve a fijarse (spec 067).
+        activeTableCell = null
         if (newIndex in blocks.indices) {
             val plain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[newIndex].ensureSegments())
             contentValue = TextFieldValue(text = plain, selection = TextRange(plain.length))
@@ -1953,10 +1986,14 @@ fun NoteEditorScreen(
                             val newIdx = toolbarActiveBlockIndex.coerceIn(0, (newBlocks.size - 1).coerceAtLeast(0))
                             blocks = newBlocks
                             toolbarActiveBlockIndex = newIdx
-                            val segs = blocks.getOrNull(newIdx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
-                            val blockText = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                            contentValue = TextFieldValue(text = blockText, selection = TextRange(blockText.length))
-                            activeSelection = blockText.length..blockText.length
+                            // La celda de una tabla es dueña de su selección: pisarla aquí con la
+                            // sombra del bloque dejaría la barra apuntando a 0..0 tras cada tecla.
+                            if (blocks.getOrNull(newIdx)?.type != BlockType.TABLE) {
+                                val segs = blocks.getOrNull(newIdx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
+                                val blockText = com.example.util.RichTextConverter.segmentsToPlainText(segs)
+                                contentValue = TextFieldValue(text = blockText, selection = TextRange(blockText.length))
+                                activeSelection = blockText.length..blockText.length
+                            }
                             saveBlocksToHistory()
                         },
                         activeBlockIndex = toolbarActiveBlockIndex,
@@ -2033,6 +2070,7 @@ fun NoteEditorScreen(
                         onActiveCursorChange = { toolbarActiveCursorOffset = it },
                         onActiveSelectionChange = { activeSelection = it },
                         onActiveFieldChange = { activeField = it },
+                        onActiveTableCellChange = { activeTableCell = it },
                         onParseResult = { toolbarParseResult = it },
                         onEquationClicked = { blockIndex, latex, range ->
                             equationInput = latex

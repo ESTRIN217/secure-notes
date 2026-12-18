@@ -18,7 +18,12 @@ data class TableData(
     val columnWeights: List<Float> = emptyList(),
     val bgColorHex: String? = null,
     val showHeader: Boolean = true,
-    val showHeaderColumn: Boolean = false
+    val showHeaderColumn: Boolean = false,
+    /**
+     * Enriquecido por celda, en la misma forma que [rows]: JSON de `TextSegment` o vacío cuando
+     * la celda es plana. [rows] es su proyección plana y el contrato con quien ya las lee.
+     */
+    val richRows: List<List<String>> = emptyList()
 ) {
     fun normalizedWeights(): List<Float> {
         if (columnWeights.size == columnCount && columnWeights.all { it > 0f }) return columnWeights
@@ -28,8 +33,45 @@ data class TableData(
     val columnCount: Int
         get() = rows.maxOfOrNull { it.size } ?: 0
 
+    /** La matriz rica con las dimensiones de la tabla, o vacía si no hay nada enriquecido. */
+    fun normalizedRichRows(): List<List<String>> = canonicalRichRows(richRows, rows.size, columnCount)
+
+    fun cell(row: Int, col: Int): String = rows.getOrNull(row)?.getOrNull(col).orEmpty()
+
+    fun richCell(row: Int, col: Int): String? =
+        richRows.getOrNull(row)?.getOrNull(col)?.takeIf { it.isNotBlank() }
+
+    fun cellSegments(row: Int, col: Int): List<TextSegment> =
+        tableCellSegments(richCell(row, col), cell(row, col))
+
+    /**
+     * La tabla con una celda editada: actualiza su proyección plana y su enriquecido a la vez.
+     *
+     * Es el único camino de escritura de una celda, para que las dos representaciones no puedan
+     * quedar desincronizadas por un mutador que se olvide de una de ellas.
+     */
+    fun withCellSegments(row: Int, col: Int, segments: List<TextSegment>): TableData {
+        if (row !in rows.indices || col < 0) return this
+        val plain = richCellPlainText(segments)
+        val newRows = rows.mapIndexed { r, cells ->
+            if (r != row) cells else cells.toMutableList().apply {
+                while (size <= col) add("")
+                this[col] = plain
+            }
+        }
+        val width = newRows.maxOfOrNull { it.size } ?: 0
+        return copy(
+            rows = newRows,
+            richRows = richCellWritten(richRows, row, col, serializedRichCell(segments), newRows.size, width)
+        )
+    }
+
     fun toJson(): String = JSONObject().apply {
         put("rows", JSONArray(rows.map { JSONArray(it) }))
+        val rich = normalizedRichRows()
+        if (rich.isNotEmpty()) {
+            put("richRows", JSONArray(rich.map { JSONArray(it) }))
+        }
         if (columnWeights.isNotEmpty()) {
             put("columnWeights", JSONArray(columnWeights))
         }
@@ -87,7 +129,8 @@ data class TableData(
                     columnWeights = readWeights(obj),
                     bgColorHex = obj.optString("bgColorHex").takeIf { it.isNotBlank() },
                     showHeader = obj.optBoolean("showHeader", true),
-                    showHeaderColumn = obj.optBoolean("showHeaderColumn", false)
+                    showHeaderColumn = obj.optBoolean("showHeaderColumn", false),
+                    richRows = obj.stringMatrix("richRows")
                 )
             } catch (e: Exception) {
                 null

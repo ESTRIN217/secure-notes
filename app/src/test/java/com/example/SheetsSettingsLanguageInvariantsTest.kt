@@ -105,11 +105,14 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
-    fun `the table uses TextFieldState and the bottom action group`() {
+    fun `the table uses the shared text field and the bottom action group`() {
         val source = sinComentariosNiTextos(tablePath)
-        assertTrue(source.contains("rememberTextFieldState"), "la tabla no usa el estado de texto vigente")
+        // Las celdas delegan en el campo compartido, que es el que usa el estado de texto vigente:
+        // si la tabla volviera a su propio BasicTextField, habría dos implementaciones que se
+        // quedarían atrás por separado (spec 066).
+        assertTrue(source.contains("EditableTextBlock("), "las celdas no usan el campo de texto compartido")
         assertTrue(source.contains("ButtonGroup("), "la tabla no usa el grupo inferior")
-        assertTrue(source.contains("undoRedoKeys("), "las celdas no tienen atajos de deshacer")
+        assertTrue(source.contains("textUndoController = textUndoController"), "las celdas no reciben el deshacer")
         assertFalse(source.contains("FloatingToolbar("), "la tabla volvió a la barra flotante superior")
         assertFalse(
             source.lineSequence().first().contains("Suppress(\"DEPRECATION\")"),

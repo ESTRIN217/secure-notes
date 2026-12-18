@@ -8,6 +8,7 @@ import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelection
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
+import com.example.ui.table.CellKey
 import com.example.util.RichTextConverter
 
 internal class NoteEditorInteractionState {
@@ -23,6 +24,9 @@ internal class NoteEditorInteractionState {
     /** Campo del bloque activo que tiene la barra: resumen o contenido (spec 065). */
     val activeField = mutableStateOf(TextFieldSlot.CONTENT)
 
+    /** Celda de la tabla activa que tiene la barra, si el bloque activo es una tabla (spec 067). */
+    val activeTableCell = mutableStateOf<CellKey?>(null)
+
     fun setContentValue(value: TextFieldValue, noteId: Int, blockIndex: Int, blocks: List<DataBlock>) {
         contentValue.value = value
         activeSelection.value = value.selection.start..value.selection.end
@@ -34,11 +38,12 @@ internal class NoteEditorInteractionState {
         blockIndex: Int,
         blocks: List<DataBlock>,
         range: IntRange,
-        slot: TextFieldSlot = TextFieldSlot.CONTENT
+        slot: TextFieldSlot = TextFieldSlot.CONTENT,
+        cell: CellKey? = null
     ) {
         val block = blocks.getOrNull(blockIndex)
         pendingSelection.value = block?.let {
-            PendingTextSelectionState(PendingTextSelection(noteId, blockIndex, it, range, slot))
+            PendingTextSelectionState(PendingTextSelection(noteId, blockIndex, it, range, slot, cell))
         } ?: PendingTextSelectionState()
     }
 }

@@ -76,3 +76,9 @@ inferior de la tarjeta, siempre visible y ocupando todo el ancho, sin cambiar lo
 ## Dudas abiertas
 
 - Ninguna: el grupo va dentro de la tarjeta, su menú queda vacío y la cabecera usa `surfaceContainerHigh` (decidido por el usuario).
+
+### Enmienda 062a — la cabecera pierde la negrita (2026-12-17)
+
+- RF-644 queda revisado: la cabecera se distingue por su superficie alta, **no** por negrita.
+  La negrita de cabecera se sumaba al estilo base e impedía que un tramo enriquecido de la celda
+  pudiera pintarse sin negrita (spec 066, RF-736).

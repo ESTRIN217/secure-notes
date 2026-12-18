@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -50,29 +48,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -82,14 +74,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.example.R
+import com.example.data.model.DataBlock
 import com.example.data.model.TableData
+import com.example.data.model.TextSegment
+import com.example.data.model.richCellPlainText
+import com.example.data.model.richCellWritten
+import com.example.data.model.richColumnInserted
+import com.example.data.model.richColumnMoved
+import com.example.data.model.richColumnRemoved
+import com.example.data.model.richRowInserted
+import com.example.data.model.richRowMoved
+import com.example.data.model.richRowRemoved
+import com.example.data.model.serializedRichCell
+import com.example.data.model.tableCellSegments
+import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.ui.table.SelectionState
@@ -102,7 +106,7 @@ import com.example.ui.table.resized
 import com.example.ui.table.rowHandleCenters
 import com.example.ui.table.rowHeightOr
 import com.example.ui.table.without
-import kotlinx.coroutines.flow.drop
+import com.example.util.RichTextParser
 import kotlin.math.roundToInt
 
 // Solo el hex: la etiqueta no se pintaba en ninguna parte y quedaba hardcodeada
@@ -167,6 +171,8 @@ private val CellHorizontalPadding = 12.dp
  */
 private val TableRowGutter = 36.dp
 
+// Una celda antigua con una URL se sigue viendo como enlace aunque no tenga enriquecido: el
+// enlace de verdad ya es un estilo de tramo, pero las notas escritas antes no lo tienen.
 private val LINK_REGEX = Regex("(https?|note)://")
 
 private fun isLink(text: String): Boolean = LINK_REGEX.containsMatchIn(text)
@@ -188,12 +194,6 @@ private fun parseHex(hex: String?): Color? {
 
 private fun String.hex(): String = trim().removePrefix("#")
 
-
-// Colapsa una selección al nuevo largo del texto, preservando el rango.
-private fun TextRange.clampedTo(length: Int): TextRange {
-    val s = start.coerceIn(0, length)
-    return TextRange(s, end.coerceIn(s, length))
-}
 
 // Solo se cambia de celda cuando la pulsación no puede tener otro significado
 // dentro del campo: con texto seleccionado o el cursor a media celda, las
@@ -219,6 +219,9 @@ private fun cellMoveFor(event: KeyEvent, selection: TextRange, textLength: Int):
 class TableBlockState(initialData: TableData) {
     // La cabecera es la fila 0: no hay ninguna lista de títulos aparte (spec 008).
     var rows by mutableStateOf(initialData.rows.map { it.toMutableList() }.toMutableList())
+    // Enriquecido por celda, en paralelo a `rows`: `""` es una celda plana. Se mantiene con las
+    // mismas operaciones que las filas para que no pueda quedarse desfasado (spec 066).
+    var richRows by mutableStateOf(initialData.normalizedRichRows())
     var weights by mutableStateOf(initialData.normalizedWeights().toMutableList())
     var bgColorHex by mutableStateOf(initialData.bgColorHex?.hex())
     var showHeader by mutableStateOf(initialData.showHeader)
@@ -226,6 +229,12 @@ class TableBlockState(initialData: TableData) {
     // Conjunto de celdas con foco, no una celda: el desenfoque de una puede llegar
     // después del foco de la siguiente y con un solo valor se borrarían entre ellas.
     var focusedCells by mutableStateOf(emptySet<CellKey>())
+    // Selección de la celda enfocada: con ella la flecha izquierda/derecha decide entre mover el
+    // cursor o saltar de celda, igual que antes se decidía dentro de la celda (spec 066).
+    var activeSelection by mutableStateOf(0..0)
+    // Celda a la que llevar el foco. El campo compartido lo pide en un efecto y lo limpia al
+    // recibirlo; así la tabla no necesita un FocusRequester por celda.
+    var focusTarget by mutableStateOf<CellKey?>(null)
     // Última celda tocada. No se limpia nunca: alimenta las acciones contextuales de
     // la hoja, que es la única vía para añadir o quitar filas y columnas.
     private var lastFocused by mutableStateOf<CellKey?>(null)
@@ -242,8 +251,6 @@ class TableBlockState(initialData: TableData) {
     // (spec 009, RF-56). Arranca a cero porque el alto real solo se sabe tras medir.
     var rowHeightsPx by mutableStateOf(resized(emptyList(), initialData.rows.size, 0f))
 
-    val focusRequesters = mutableMapOf<Pair<Int, Int>, FocusRequester>()
-
     private var changeListener: (TableData) -> Unit = {}
 
     fun registerOnChange(listener: (TableData) -> Unit) {
@@ -252,13 +259,17 @@ class TableBlockState(initialData: TableData) {
 
     fun reloadFrom(data: TableData) {
         val current = toTableData()
+        // El enriquecido entra en la comparación: un cambio de solo estilo (negrita sobre una
+        // selección) no mueve el texto y se descartaría si solo se miraran las filas.
         if (current.rows == data.rows &&
+            current.richRows == data.normalizedRichRows() &&
             current.columnWeights == data.columnWeights &&
             current.bgColorHex == data.bgColorHex &&
             current.showHeader == data.showHeader &&
             current.showHeaderColumn == data.showHeaderColumn
         ) return
         rows = data.rows.map { it.toMutableList() }.toMutableList()
+        richRows = data.normalizedRichRows()
         weights = data.normalizedWeights().toMutableList()
         rowHeightsPx = resized(rowHeightsPx, rows.size, 0f)
         bgColorHex = data.bgColorHex?.hex()
@@ -303,7 +314,8 @@ class TableBlockState(initialData: TableData) {
         columnWeights = weights.toList(),
         bgColorHex = bgColorHex,
         showHeader = showHeader,
-        showHeaderColumn = showHeaderColumn
+        showHeaderColumn = showHeaderColumn,
+        richRows = richRows
     )
 
     private fun notifyChange() {
@@ -331,19 +343,36 @@ class TableBlockState(initialData: TableData) {
         selectedRow = rowIndex
     }
 
-    fun setCellValue(rowIndex: Int, col: Int, value: String) {
+    fun richCell(row: Int, col: Int): String =
+        richRows.getOrNull(row)?.getOrNull(col).orEmpty()
+
+    /** La selección de una celda solo manda si esa celda tiene el foco. */
+    fun onCellSelection(cell: CellKey, range: IntRange) {
+        if (cell in focusedCells) activeSelection = range
+    }
+
+    /**
+     * Una celda editada: el plano y el enriquecido se escriben juntos.
+     *
+     * Es el único camino de escritura, igual que en [TableData.withCellSegments], para que un
+     * mutador no pueda actualizar una representación y olvidarse de la otra.
+     */
+    fun setCellSegments(rowIndex: Int, col: Int, segments: List<TextSegment>) {
         if (rowIndex !in rows.indices) return
         val row = rows[rowIndex]
         while (row.size <= col) row.add("")
-        if (row[col] != value) {
-            row[col] = value
-            notifyChange()
-        }
+        val plain = richCellPlainText(segments)
+        val rich = serializedRichCell(segments)
+        if (row[col] == plain && richCell(rowIndex, col) == rich) return
+        row[col] = plain
+        richRows = richCellWritten(richRows, rowIndex, col, rich, rows.size, columnCount)
+        notifyChange()
     }
 
     fun insertRowAbove(rowIndex: Int) {
         val at = rowIndex.coerceIn(0, rows.size)
         rows.add(at, MutableList(columnCount) { "" })
+        richRows = richRowInserted(richRows, at, columnCount)
         rowHeightsPx = resized(rowHeightsPx, rows.size, 0f)
         selectedRow = at.coerceIn(0, rows.size - 1)
         notifyChange()
@@ -352,6 +381,7 @@ class TableBlockState(initialData: TableData) {
     fun insertRowBelow(rowIndex: Int) {
         val at = (rowIndex + 1).coerceIn(0, rows.size)
         rows.add(at, MutableList(columnCount) { "" })
+        richRows = richRowInserted(richRows, at, columnCount)
         rowHeightsPx = resized(rowHeightsPx, rows.size, 0f)
         selectedRow = at.coerceIn(0, rows.size - 1)
         notifyChange()
@@ -359,14 +389,17 @@ class TableBlockState(initialData: TableData) {
 
     fun deleteRow(rowIndex: Int) {
         if (rows.size <= 1) return
-        rows.removeAt(rowIndex.coerceIn(0, rows.lastIndex))
-        rowHeightsPx = without(rowHeightsPx, rowIndex.coerceIn(0, rows.size))
+        val index = rowIndex.coerceIn(0, rows.lastIndex)
+        rows.removeAt(index)
+        richRows = richRowRemoved(richRows, index)
+        rowHeightsPx = without(rowHeightsPx, index)
         selectedRow = null
         notifyChange()
     }
 
     fun insertColumnLeft(colIndex: Int) {
         rows.forEach { it.add(colIndex.coerceIn(0, it.size), "") }
+        richRows = richColumnInserted(richRows, colIndex)
         if (colIndex in weights.indices) weights.add(colIndex, 1f) else weights.add(1f)
         selectedRow = null
         notifyChange()
@@ -374,6 +407,7 @@ class TableBlockState(initialData: TableData) {
 
     fun insertColumnRight(colIndex: Int) {
         rows.forEach { it.add((colIndex + 1).coerceIn(0, it.size), "") }
+        richRows = richColumnInserted(richRows, colIndex + 1)
         weights.add((colIndex + 1).coerceIn(0, weights.size), 1f)
         selectedRow = null
         notifyChange()
@@ -382,6 +416,7 @@ class TableBlockState(initialData: TableData) {
     fun deleteColumn(colIndex: Int) {
         if (columnCount > 1) {
             rows.forEach { if (colIndex < it.size) it.removeAt(colIndex) }
+            richRows = richColumnRemoved(richRows, colIndex)
             if (colIndex < weights.size) weights.removeAt(colIndex)
             selectedRow = null
             notifyChange()
@@ -395,6 +430,7 @@ class TableBlockState(initialData: TableData) {
         // El alto viaja con la fila: si la alta pasa a ser la última, el resto no se desplaza de
         // sitio y por tanto no puede medirse contra la altura equivocada (RF-56).
         rowHeightsPx = moved(rowHeightsPx, from, to)
+        richRows = richRowMoved(richRows, from, to)
         selectedRow = to
         notifyChange()
     }
@@ -405,6 +441,7 @@ fun moveColumn(from: Int, to: Int) {
         if (from == to || columnCount == 0) return
         if (from !in weights.indices || to !in weights.indices) return
         rows.forEach { row -> if (from < row.size) { val c = row.removeAt(from); row.add(to, c) } }
+        richRows = richColumnMoved(richRows, from, to)
         val w = weights.removeAt(from)
         weights.add(to, w)
         selectedRow = null
@@ -471,7 +508,8 @@ fun moveColumn(from: Int, to: Int) {
         selectedRow = null
         val newRow = (cur.row + dRow).coerceIn(0, rows.lastIndex)
         val newCol = (cur.col + dCol).coerceIn(0, columnCount - 1)
-        focusRequesters[Pair(newRow, newCol)]?.requestFocus()
+        if (newRow == cur.row && newCol == cur.col) return
+        focusTarget = CellKey(newRow, newCol)
     }
 }
 
@@ -530,6 +568,18 @@ fun EditableTableBlock(
     onDragTableBy: (Float) -> Unit = {},
     onDragTableEnd: () -> Unit = {},
     onDragTableCancel: () -> Unit = {},
+    pendingInsert: MutableState<String?> = remember { mutableStateOf(null) },
+    pendingSelection: MutableState<PendingTextSelectionState> = remember {
+        mutableStateOf(PendingTextSelectionState())
+    },
+    pendingTypingStyle: TextSegment? = null,
+    selectionNoteId: Int? = null,
+    selectionBlockIndex: Int? = null,
+    selectionBlock: DataBlock? = null,
+    onCellActivated: (CellKey?) -> Unit = {},
+    onCursorChange: (Int) -> Unit = {},
+    onSelectionChange: (IntRange) -> Unit = {},
+    onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     textUndoController: TextFieldUndoController? = null,
     shape: RoundedCornerShape = groupedCardShape(0, 1),
     modifier: Modifier = Modifier
@@ -612,6 +662,7 @@ fun EditableTableBlock(
                                 key(rowIndex) {
                                     TableRow(
                                         row = row,
+                                        richRow = state.richRows.getOrNull(rowIndex).orEmpty(),
                                         rowIndex = rowIndex,
                                         columnCount = state.columnCount,
                                         primary = primary,
@@ -622,10 +673,18 @@ fun EditableTableBlock(
                                         isDropCol = state.dragCol != null && state.dragCol != state.dragColTarget && state.dragColTarget != null,
                                         getColumnWidth = getColumnWidth,
                                         colUnitPx = colUnitPx,
-                                        onCellValueChange = { col, value -> state.setCellValue(rowIndex, col, value) },
+                                        onCellSegmentsChange = { col, segments -> state.setCellSegments(rowIndex, col, segments) },
                                         onCellSelect = { col, focused ->
                                             state.selectCell(rowIndex, col, focused)
-                                            onFocusChange(focused)
+                                            if (focused) {
+                                                onFocusChange(true)
+                                                onCellActivated(CellKey(rowIndex, col))
+                                            }
+                                        },
+                                        onCellCursorChange = onCursorChange,
+                                        onCellSelectionChange = { col, range ->
+                                            state.onCellSelection(CellKey(rowIndex, col), range)
+                                            onSelectionChange(range)
                                         },
                                         onResizeColumn = { col, delta -> state.adjustColumnWidth(col, delta, colUnitPx) },
                                         rowHeightPx = rowHeightOr(state.rowHeightsPx, rowIndex, 0f),
@@ -635,8 +694,20 @@ fun EditableTableBlock(
                                                     if (rowIndex in lista.indices) lista[rowIndex] = alto
                                                 }
                                         },
-                                        focusRequesters = state.focusRequesters,
+                                        activeSelection = state.activeSelection,
+                                        focusTarget = state.focusTarget,
+                                        onFocusRequested = { cell ->
+                                            if (state.focusTarget == cell) state.focusTarget = null
+                                        },
                                         onMoveFocus = state::moveFocus,
+                                        pendingInsert = pendingInsert,
+                                        pendingSelection = pendingSelection,
+                                        pendingTypingStyle = pendingTypingStyle,
+                                        selectionNoteId = selectionNoteId,
+                                        selectionBlockIndex = selectionBlockIndex,
+                                        selectionBlock = selectionBlock,
+                                        focusedCells = state.focusedCells,
+                                        onParseResult = onParseResult,
                                         textUndoController = textUndoController
                                     )
                                 }
@@ -788,6 +859,7 @@ private fun HeaderColumnHandle(
 @Composable
 private fun TableRow(
     row: List<String>,
+    richRow: List<String>,
     rowIndex: Int,
     columnCount: Int,
     primary: Color,
@@ -798,13 +870,25 @@ private fun TableRow(
     isDropCol: Boolean,
     getColumnWidth: (Int) -> Dp,
     colUnitPx: Float,
-    onCellValueChange: (Int, String) -> Unit,
+    onCellSegmentsChange: (Int, List<TextSegment>) -> Unit,
     onCellSelect: (Int, Boolean) -> Unit,
+    onCellCursorChange: (Int) -> Unit,
+    onCellSelectionChange: (Int, IntRange) -> Unit,
     onResizeColumn: (Int, Float) -> Unit,
     rowHeightPx: Float,
     onRowHeight: (Float) -> Unit,
-    focusRequesters: MutableMap<Pair<Int, Int>, FocusRequester>,
+    activeSelection: IntRange,
+    focusTarget: CellKey?,
+    onFocusRequested: (CellKey) -> Unit,
     onMoveFocus: (Int, Int) -> Unit,
+    pendingInsert: MutableState<String?>,
+    pendingSelection: MutableState<PendingTextSelectionState>,
+    pendingTypingStyle: TextSegment?,
+    selectionNoteId: Int?,
+    selectionBlockIndex: Int?,
+    selectionBlock: DataBlock?,
+    focusedCells: Set<CellKey>,
+    onParseResult: ((RichTextParser.ParseResult) -> Unit)?,
     textUndoController: TextFieldUndoController? = null
 ) {
     val isActiveRow = selectedRow == rowIndex
@@ -831,20 +915,39 @@ private fun TableRow(
         for (col in 0 until columnCount) {
             key(rowIndex, col) {
                 val cell = row.getOrElse(col) { "" }
-                val focusRequester = remember { FocusRequester() }
-                DisposableEffect(focusRequester) {
-                    focusRequesters[Pair(rowIndex, col)] = focusRequester
-                    onDispose { focusRequesters.remove(Pair(rowIndex, col)) }
-                }
+                val cellKey = CellKey(rowIndex, col)
                 TableCell(
                     cell = cell,
+                    rich = richRow.getOrElse(col) { "" },
                     // Cabecera es fila o columna, nunca una cosa u otra: las dos pintan igual.
                     isHeader = isHeaderRow || (showHeaderColumn && col == 0),
-                    primary = primary,
-                    onValueChange = { onCellValueChange(col, it) },
+                    onSegmentsChange = { onCellSegmentsChange(col, it) },
                     onFocusChange = { onCellSelect(col, it) },
-                    onMoveFocus = onMoveFocus,
-                    focusRequester = focusRequester,
+                    onCursorChange = onCellCursorChange,
+                    onSelectionChange = { onCellSelectionChange(col, it) },
+                    // La navegación es la misma de siempre: la decisión pura de `cellMoveFor`
+                    // dice si la tecla mueve de celda o le toca al campo.
+                    onKeyEvent = keyEvent@{ event ->
+                        val dir = cellMoveFor(
+                            event,
+                            TextRange(activeSelection.first, activeSelection.last),
+                            cell.length
+                        ) ?: return@keyEvent false
+                        onMoveFocus(dir.first, dir.second)
+                        true
+                    },
+                    requestFocus = focusTarget == cellKey,
+                    onFocusRequested = { onFocusRequested(cellKey) },
+                    pendingInsert = pendingInsert,
+                    pendingSelection = pendingSelection,
+                    pendingTypingStyle = pendingTypingStyle,
+                    selectionNoteId = selectionNoteId,
+                    selectionBlockIndex = selectionBlockIndex,
+                    selectionBlock = selectionBlock,
+                    selectionCell = cellKey,
+                    onParseResult = if (cellKey in focusedCells) {
+                        { result -> onParseResult?.invoke(result) }
+                    } else null,
                     textUndoController = textUndoController,
                     // La barra de ancho es un tirador de columna y vive en la primera fila,
                     // con la opción de cabecera activada o no: si no, no habría forma de
@@ -1047,9 +1150,12 @@ private fun RowHandle(
 /**
  * Una celda de la tabla, la de la fila 0 incluida.
  *
- * Lo único que distingue una celda de cabecera de una de datos es [isHeader]: la negrita y el
- * tinte. Altura mínima, relleno, una sola línea y reconocimiento de enlaces son los mismos en las
- * dos, que es justo lo que se buscaba al unificar la fila de cabecera (spec 008).
+ * La celda es [EditableTextBlock], el mismo campo enriquecido que el resto de bloques: así
+ * conserva estilos al editar, hereda el estilo del carácter vecino y entiende el estilo pendiente
+ * de la barra sin una segunda implementación que se quede atrás (spec 066).
+ *
+ * [isHeader] solo decide el tinte. La cabecera **no** añade negrita: el formato lo decide el
+ * contenido de la celda, no el papel de la fila.
  *
  * [resizeBar] es la barra que se arrastra para cambiar el ancho de una columna. Va fuera y la pinta
  * quien la necesita, porque solo la primera fila la lleva.
@@ -1057,77 +1163,67 @@ private fun RowHandle(
 @Composable
 private fun TableCell(
     cell: String,
+    rich: String,
     isHeader: Boolean,
-    primary: Color,
-    onValueChange: (String) -> Unit,
+    onSegmentsChange: (List<TextSegment>) -> Unit,
     onFocusChange: (Boolean) -> Unit,
-    onMoveFocus: (Int, Int) -> Unit,
-    focusRequester: FocusRequester,
+    onCursorChange: (Int) -> Unit,
+    onSelectionChange: (IntRange) -> Unit,
+    onKeyEvent: (KeyEvent) -> Boolean,
+    requestFocus: Boolean,
+    onFocusRequested: () -> Unit,
+    pendingInsert: MutableState<String?>,
+    pendingSelection: MutableState<PendingTextSelectionState>,
+    pendingTypingStyle: TextSegment?,
+    selectionNoteId: Int?,
+    selectionBlockIndex: Int?,
+    selectionBlock: DataBlock?,
+    selectionCell: CellKey,
+    onParseResult: ((RichTextParser.ParseResult) -> Unit)?,
     textUndoController: TextFieldUndoController? = null,
     resizeBar: (@Composable BoxScope.() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val link = isLink(cell)
-    val textState = rememberTextFieldState(cell)
-    val latestCell by rememberUpdatedState(cell)
-    // Recarga externa: se conserva el rango para no teletransportar el cursor
-    // al principio ni colapsar la selección.
-    LaunchedEffect(cell) {
-        if (textState.text.toString() != cell) {
-            val selection = textState.selection.clampedTo(cell.length)
-            textState.edit {
-                replace(0, length, cell)
-                this.selection = selection
-            }
-        }
-    }
-    LaunchedEffect(textState) {
-        snapshotFlow { textState.text.toString() }
-            .drop(1)
-            .collect { if (it != latestCell) onValueChange(it) }
-    }
+    val segments = remember(rich, cell) { tableCellSegments(rich, cell) }
+    val legacyLink = rich.isBlank() && isLink(cell)
     // La celda solo lleva la línea de la rejilla. El estado activo no la pinta: lo
     // pinta el contorno de la capa superpuesta, y así una fila o columna resaltada se
     // lee como una región y no como una tira de cajas.
-    var base = modifier
-        .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        .background(
-            if (isHeader) MaterialTheme.colorScheme.surfaceContainerHigh
-            else Color.Transparent
-        )
-    if (link) {
-        base = base.shadow(2.dp, RoundedCornerShape(4.dp))
-    }
     Box(
-        base.padding(horizontal = CellHorizontalPadding, vertical = 4.dp),
+        modifier
+            .border(width = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            .background(
+                if (isHeader) MaterialTheme.colorScheme.surfaceContainerHigh
+                else Color.Transparent
+            )
+            .padding(horizontal = CellHorizontalPadding, vertical = 4.dp),
         contentAlignment = Alignment.CenterStart
     ) {
-        BasicTextField(
-            state = textState,
-            cursorBrush = textCursorBrush(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .undoRedoKeys(textState)
-                .onFocusChanged { state ->
-                    onFocusChange(state.isFocused)
-                    if (state.isFocused) textUndoController?.attach(textState.undoState)
-                    else textUndoController?.detach(textState.undoState)
-                }
-                .onPreviewKeyEvent { event ->
-                    val dir = cellMoveFor(event, textState.selection, textState.text.length)
-                        ?: return@onPreviewKeyEvent false
-                    onMoveFocus(dir.first, dir.second)
-                    true
-                },
+        EditableTextBlock(
+            segments = segments,
+            onChange = onSegmentsChange,
+            onFocusChange = onFocusChange,
+            onCursorChange = onCursorChange,
+            onSelectionChange = onSelectionChange,
+            pendingInsert = pendingInsert,
+            pendingSelection = pendingSelection,
+            selectionNoteId = selectionNoteId,
+            selectionBlockIndex = selectionBlockIndex,
+            selectionBlock = selectionBlock,
+            selectionCell = selectionCell,
+            pendingTypingStyle = pendingTypingStyle,
+            onParseResult = onParseResult,
+            textUndoController = textUndoController,
             textStyle = MaterialTheme.typography.bodyMedium.copy(
-                color = if (link) primary else MaterialTheme.colorScheme.onSurface,
-                fontWeight = when {
-                    isHeader -> FontWeight.Bold
-                    link -> FontWeight.Medium
-                    else -> FontWeight.Normal
-                }
-            )
+                color = if (legacyLink) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurface
+            ),
+            showPrefix = false,
+            requestFocus = requestFocus,
+            onFocusRequested = onFocusRequested,
+            onKeyEvent = onKeyEvent,
+            preserveSelectionOnReload = true,
+            modifier = Modifier.fillMaxWidth()
         )
         resizeBar?.invoke(this@Box)
     }
