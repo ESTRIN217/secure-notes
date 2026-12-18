@@ -415,13 +415,14 @@ private fun SettingsRowLabels(
     title: String,
     subtitle: String?,
     modifier: Modifier = Modifier,
-    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface
 ) {
     Column(modifier) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = titleColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -521,10 +522,14 @@ fun SettingsActionRow(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     trailingBadge: String? = null,
     trailingIcon: ImageVector? = null,
+    enabled: Boolean = true,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    trailingArrow: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth()
@@ -539,14 +544,20 @@ fun SettingsActionRow(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = iconTint,
+                    tint = if (enabled) iconTint else iconTint.copy(alpha = 0.38f),
                     modifier = Modifier.size(22.dp)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
             }
-            SettingsRowLabels(title, subtitle, Modifier.weight(1f), subtitleColor)
+            SettingsRowLabels(
+                title,
+                subtitle,
+                Modifier.weight(1f),
+                subtitleColor,
+                if (enabled) titleColor else titleColor.copy(alpha = 0.38f)
+            )
             Spacer(modifier = Modifier.width(8.dp))
-            SettingsRowTrailing(trailingBadge, trailingIcon)
+            SettingsRowTrailing(trailingBadge, trailingIcon, trailingArrow)
         }
     }
 }
@@ -554,7 +565,8 @@ fun SettingsActionRow(
 @Composable
 private fun SettingsRowTrailing(
     badge: String?,
-    icon: ImageVector?
+    icon: ImageVector?,
+    arrow: Boolean = true
 ) {
     when {
         badge != null -> Text(
@@ -568,7 +580,7 @@ private fun SettingsRowTrailing(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
-        else -> Icon(
+        arrow -> Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

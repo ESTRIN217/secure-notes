@@ -10,7 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.groupedCardShape
 import java.io.File
 import kotlinx.coroutines.delay
@@ -311,7 +314,7 @@ fun EditableAudioBlock(
                 )
             ),
             contentAfterActions = {
-                BlockOptionsSheetDivider()
+                Spacer(Modifier.height(8.dp))
                 menuMas(
                     guardar = {
                         showMoreMenu = false
@@ -338,7 +341,7 @@ fun EditableAudioBlock(
                 BlockSheetAction(
                     label = audioSpeedLabel(speed),
                     icon = Icons.Default.PlayCircle,
-                    toggle = speed == playbackSpeed,
+                    selected = speed == playbackSpeed,
                     onClick = {
                         showSpeedSheet = false
                         applySpeed(speed)
@@ -380,40 +383,26 @@ fun menuMas(
     velocidadDeReproducion: () -> Unit,
     eliminar: () -> Unit = {}
 ) {
-    AudioSheetRow(label = R.string.block_audio_save, icon = Icons.Default.Download, onClick = guardar)
-    AudioSheetRow(label = R.string.block_audio_speed, icon = Icons.Default.PlayCircle, onClick = velocidadDeReproducion)
-    AudioSheetRow(label = R.string.btn_delete, icon = Icons.Default.Delete, danger = true, onClick = eliminar)
-}
-
-@Composable
-private fun AudioSheetRow(
-    label: Int,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    danger: Boolean = false,
-    onClick: () -> Unit
-) {
-    val contentColor = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val iconTint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(22.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SettingsActionRow(
+            title = stringResource(R.string.block_audio_save),
+            icon = Icons.Default.Download,
+            shape = groupedCardShape(0, 3),
+            onClick = guardar
         )
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.bodyLarge,
-            color = contentColor,
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 20.dp, end = 8.dp)
+        SettingsActionRow(
+            title = stringResource(R.string.block_audio_speed),
+            icon = Icons.Default.PlayCircle,
+            shape = groupedCardShape(1, 3),
+            onClick = velocidadDeReproducion
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.btn_delete),
+            icon = Icons.Default.Delete,
+            shape = groupedCardShape(2, 3),
+            iconTint = MaterialTheme.colorScheme.error,
+            titleColor = MaterialTheme.colorScheme.error,
+            onClick = eliminar
         )
     }
 }

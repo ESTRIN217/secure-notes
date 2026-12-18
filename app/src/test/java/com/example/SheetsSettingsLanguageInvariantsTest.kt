@@ -22,10 +22,15 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
-    fun `the block options sheet groups its actions`() {
+    fun `the block options sheet uses the settings rows`() {
         val body = functionBody(blockOptionsPath, "fun BlockOptionsSheet(")
         assertTrue(body.contains("groupByDivider"), "BlockOptionsSheet no agrupa por divisores")
         assertTrue(body.contains("groupedCardShape"), "BlockOptionsSheet no usa la forma agrupada")
+        val rows = functionBody(blockOptionsPath, "private fun BlockSheetRow(")
+        assertTrue(rows.contains("SettingsSelectionRow("), "la hoja no usa la fila de selección")
+        assertTrue(rows.contains("SettingsSwitchRow("), "la hoja no usa la fila de interruptor")
+        assertTrue(rows.contains("SettingsActionRow("), "la hoja no usa la fila de acción")
+        assertFalse(rows.contains("Switch("), "la hoja volvió a su interruptor propio")
     }
 
     @Test
@@ -34,6 +39,17 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(source.contains("SettingsSectionHeader"), "el menú de bloques no usa la cabecera compartida")
         assertTrue(source.contains("shape = gridCardShape("), "el menú de bloques no agrupa por fila y columna")
         assertFalse(source.contains("OutlinedCard"), "el menú de bloques volvió a la tarjeta con borde")
+    }
+
+    @Test
+    fun `the table and audio sheets use the settings language`() {
+        val table = functionBody(tablePath, "private fun TableBlockOptionsSheet(")
+        assertTrue(table.contains("SettingsSectionHeader("), "la tabla no usa la cabecera de sección")
+        assertTrue(table.contains("SettingsGroupedCard("), "los colores de la tabla no van en tarjeta agrupada")
+        val audio = sinComentariosNiTextos(audioBlockPath)
+        assertTrue(audio.contains("SettingsActionRow("), "el audio no usa las filas compartidas")
+        assertTrue(audio.contains("selected = speed == playbackSpeed"), "la velocidad no se marca como selección")
+        assertFalse(audio.contains("AudioSheetRow("), "volvió la fila propia del audio")
     }
 
     @Test

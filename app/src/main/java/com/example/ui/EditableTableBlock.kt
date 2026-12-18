@@ -94,6 +94,8 @@ import com.example.data.model.richRowRemoved
 import com.example.data.model.serializedRichCell
 import com.example.data.model.tableCellSegments
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.SettingsSectionHeader
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.ui.table.SelectionState
@@ -1449,20 +1451,16 @@ private fun TableBlockOptionsSheet(
             )
         )
     ) {
-        BlockOptionsSheetDivider()
-        Text(
-            text = context.getString(R.string.block_table_color),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 4.dp)
-        )
-        BackgroundColorRow(onSelect = onSelectBg)
+        SettingsSectionHeader(title = context.getString(R.string.block_table_color))
+        SettingsGroupedCard(index = 0, count = 1) {
+            BackgroundColorRow(onSelect = onSelectBg)
+        }
     }
 }
 
 @Composable
 private fun BackgroundColorRow(onSelect: (String?) -> Unit) {
-    Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+    Row(modifier = Modifier.padding(vertical = 4.dp)) {
         BG_OPTIONS.forEach { hex ->
             val swatch = parseHex(hex) ?: MaterialTheme.colorScheme.surface
             Box(

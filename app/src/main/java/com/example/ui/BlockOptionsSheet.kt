@@ -3,30 +3,25 @@ package com.example.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsSelectionRow
+import com.example.ui.settings.SettingsSwitchRow
 import com.example.ui.settings.groupedCardShape
 
 data class BlockSheetAction(
@@ -36,6 +31,8 @@ data class BlockSheetAction(
     val enabled: Boolean = true,
     val danger: Boolean = false,
     val toggle: Boolean? = null,
+    /** Opción exclusiva (p. ej. velocidad de audio): se pinta como fila de selección. */
+    val selected: Boolean? = null,
     // Agrupa visualmente las acciones de una hoja larga (p. ej. tabla: tamaño /
     // cabecera / filas / columnas / bloque) sin partir la lista en varias hojas.
     val dividerBefore: Boolean = false
@@ -75,7 +72,7 @@ fun BlockOptionsSheet(
                 if (groupIndex > 0) Spacer(Modifier.height(8.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     group.forEachIndexed { index, action ->
-                        BlockSheetActionRow(action, groupedCardShape(index, group.size))
+                        BlockSheetRow(action, groupedCardShape(index, group.size))
                     }
                 }
             }
@@ -85,60 +82,42 @@ fun BlockOptionsSheet(
     }
 }
 
+/**
+ * Una acción con el lenguaje de ajustes: selección exclusiva, interruptor o acción.
+ *
+ * Las tres filas son las compartidas de `ui/settings`: la semántica (radio, interruptor,
+ * pulsación) y el aspecto salen de un solo sitio (spec 069).
+ */
 @Composable
-fun BlockOptionsSheetDivider() {
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-        modifier = Modifier.padding(vertical = 4.dp)
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BlockSheetActionRow(action: BlockSheetAction, shape: RoundedCornerShape) {
-    val contentColor = when {
-        action.danger -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val iconTint = when {
-        action.danger -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.primary
-    }
-    Surface(
-        onClick = { action.onClick() },
-        enabled = action.enabled,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = action.icon,
-                contentDescription = null,
-                tint = if (action.enabled) iconTint else iconTint.copy(alpha = 0.4f),
-                modifier = Modifier.size(22.dp)
-            )
-            Text(
-                text = action.label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (action.enabled) contentColor else contentColor.copy(alpha = 0.4f),
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 16.dp, end = 8.dp)
-            )
-            if (action.toggle != null) {
-                Spacer(Modifier.width(4.dp))
-                Switch(
-                    checked = action.toggle,
-                    onCheckedChange = { action.onClick() },
-                    enabled = action.enabled
-                )
-            }
-        }
+private fun BlockSheetRow(action: BlockSheetAction, shape: RoundedCornerShape) {
+    when {
+        action.selected != null -> SettingsSelectionRow(
+            title = action.label,
+            selected = action.selected,
+            onClick = action.onClick,
+            shape = shape,
+            icon = action.icon
+        )
+        action.toggle != null -> SettingsSwitchRow(
+            title = action.label,
+            checked = action.toggle,
+            onCheckedChange = { action.onClick() },
+            shape = shape,
+            icon = action.icon,
+            enabled = action.enabled
+        )
+        else -> SettingsActionRow(
+            title = action.label,
+            onClick = action.onClick,
+            shape = shape,
+            icon = action.icon,
+            iconTint = if (action.danger) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.primary,
+            titleColor = if (action.danger) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurface,
+            enabled = action.enabled,
+            // Ninguna acción de la hoja navega a otra pantalla: la flecha prometería algo que no pasa.
+            trailingArrow = false
+        )
     }
 }
