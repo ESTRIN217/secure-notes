@@ -96,3 +96,13 @@ texto plano. La cabecera deja de imponer negrita y se distingue solo por su tint
 
 Ninguna: el enriquecido vive en la tabla junto a su proyección plana y la celda reutiliza el campo
 compartido (decidido con el usuario antes de implementar).
+
+### Enmienda 066a — las exportaciones con formato pintan el enriquecido (2026-12-18)
+
+Revisa el punto de «Fuera de alcance» sobre las exportaciones: Markdown, HTML y PDF dejan de
+leer la proyección plana de las celdas ricas. TXT, TTS y la vista de lectura de la tabla la
+siguen leyendo.
+
+- RF-747. EL SISTEMA exporta las celdas ricas con su formato en Markdown, HTML y PDF.
+- RF-748. EL SISTEMA mantiene la proyección plana en TXT, TTS y en la vista de lectura de la tabla.
+- RNF-394. La exportación de una tabla sin celdas ricas no cambia ni un carácter.

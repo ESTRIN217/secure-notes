@@ -951,10 +951,15 @@ object RichTextConverter {
         // La primera fila solo va en negrita si hace de cabecera; con la opción apagada es una fila
         // de datos más y sale como las demás. Todas las filas se emiten (RF-48, RF-51).
         data.rows.forEachIndexed { index, row ->
-            val cells = if (index == 0 && data.showHeader) {
-                row.map { if (it.isEmpty()) it else "**${markdownEscape(it)}**" }
-            } else {
-                row.map { markdownEscape(it) }
+            val cells = row.mapIndexed { col, cell ->
+                when {
+                    // La celda rica manda su propio formato: la negrita forzada de la cabecera
+                    // volvería a imponerla justo después de quitarla del editor (066a).
+                    data.richCell(index, col) != null ->
+                        segmentsToMarkdown(data.cellSegments(index, col))
+                    index == 0 && data.showHeader && cell.isNotEmpty() -> "**${markdownEscape(cell)}**"
+                    else -> markdownEscape(cell)
+                }
             }
             sb.append("| ").append(cells.joinToString(" | ")).append(" |")
             if (index == 0 && row.isNotEmpty()) {

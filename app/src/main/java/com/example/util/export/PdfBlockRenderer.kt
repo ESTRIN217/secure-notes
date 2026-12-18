@@ -275,18 +275,28 @@ class PdfBlockRenderer {
         // cambia el pintado de esa primera fila cuando la opción está activa (RF-51).
         var cursorY = y
         data.rows.forEachIndexed { rowIndex, row ->
-            val cells = List(colCount) { i -> row.getOrNull(i).orEmpty() }
             val isHeader = rowIndex == 0 && data.showHeader
-            val paint = if (isHeader) headerPaint else cellPaint
+            // La celda rica se pinta con sus tramos; la plana conserva el texto y la pinta de
+            // cabecera de siempre (enmienda 066a).
+            val cells: List<CharSequence> = List(colCount) { i ->
+                if (data.richCell(rowIndex, i) != null) {
+                    segmentsToSpanned(data.cellSegments(rowIndex, i), 9.5f)
+                } else {
+                    row.getOrNull(i).orEmpty()
+                }
+            }
+            val paints = List(colCount) { i ->
+                if (isHeader && data.richCell(rowIndex, i) == null) headerPaint else cellPaint
+            }
             val rowH = cells.mapIndexed { i, c ->
-                minOf(cellHeight(c, paint, colWidths[i].toInt(), cellPad), rowCap)
+                minOf(cellHeight(c, paints[i], colWidths[i].toInt(), cellPad), rowCap)
             }.maxOrNull() ?: cellPad * 2
             if (canvas != null) {
                 if (isHeader) {
                     canvas.drawRect(x, cursorY, x + tableWidth, cursorY + rowH, fillPaint(Color.parseColor("#F2F2F2")))
                 }
                 cells.forEachIndexed { i, c ->
-                    drawCell(canvas, c, x + colWidths.take(i).sum(), cursorY, colWidths[i], rowH, cellPad, paint)
+                    drawCell(canvas, c, x + colWidths.take(i).sum(), cursorY, colWidths[i], rowH, cellPad, paints[i])
                 }
                 drawTableBorders(canvas, x, cursorY, colWidths, rowH)
             }
@@ -295,14 +305,14 @@ class PdfBlockRenderer {
         return (cursorY - y) + 8f
     }
 
-    private fun cellHeight(text: String, paint: TextPaint, width: Int, pad: Float): Float {
+    private fun cellHeight(text: CharSequence, paint: TextPaint, width: Int, pad: Float): Float {
         if (text.isBlank()) return pad * 2
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, (width - pad * 2).toInt().coerceAtLeast(1)).build().height + pad * 2
     }
 
     private fun drawCell(
         canvas: Canvas,
-        text: String,
+        text: CharSequence,
         cellX: Float,
         cellY: Float,
         width: Float,

@@ -129,7 +129,7 @@ class PdfExporterTest {
     fun `table block renders`() {
         val data = TableData(
             rows = listOf(listOf("Col A", "Col B"), listOf("a1", "b1"), listOf("a2", "b2"))
-        )
+        ).withCellSegments(1, 0, listOf(TextSegment(text = "a1", bold = true, colorHex = "FF0000")))
         val block = block(BlockType.TABLE, meta = mapOf("table" to data.toJson()))
 
         assertEquals(1, renderPdf(listOf(block)).finishedPages)

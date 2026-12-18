@@ -84,7 +84,7 @@ data class TableData(
         val sb = StringBuilder("<table>")
         appendColumnGroup(sb)
         rows.forEachIndexed { index, row ->
-            sb.append(rowToHtml(row, if (index == 0 && showHeader) HEADER_TAG else DATA_TAG))
+            sb.append(rowToHtml(index, row, if (index == 0 && showHeader) HEADER_TAG else DATA_TAG))
         }
         sb.append("</table>")
         return sb.toString()
@@ -104,11 +104,22 @@ data class TableData(
      * La cabecera se emitía antes sin la fila que la contiene, de modo que solo un parser HTML5 la
      * salvaba y cualquier otra herramienta la perdía (spec 008, RF-50).
      */
-    private fun rowToHtml(cells: List<String>, tag: String): String {
+    private fun rowToHtml(rowIndex: Int, cells: List<String>, tag: String): String {
         if (cells.isEmpty()) return "<tr></tr>"
-        val body = cells.joinToString("</$tag><$tag>") { escapeCell(it) }
-        return "<tr><$tag>$body</$tag></tr>"
+        val body = cells.mapIndexed { col, cell ->
+            "<$tag>${cellHtml(rowIndex, col, cell)}</$tag>"
+        }.joinToString("")
+        return "<tr>$body</tr>"
     }
+
+    /**
+     * Una celda con su enriquecido. Las celdas planas se escapan igual que siempre; las ricas
+     * salen con sus estilos, que es lo que hace que la exportación HTML no pierda el formato
+     * (enmienda 066a).
+     */
+    private fun cellHtml(row: Int, col: Int, plain: String): String =
+        richCell(row, col)?.let { RichTextConverter.segmentsToHtml(cellSegments(row, col)) }
+            ?: escapeCell(plain)
 
     private fun escapeCell(s: String): String =
         s.replace("&", "&amp;")

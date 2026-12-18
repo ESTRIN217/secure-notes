@@ -3,6 +3,7 @@ package com.example
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TableData
+import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -107,6 +108,15 @@ class HtmlExportMediaTest {
         assertTrue(html.contains("x &amp; y"))
         assertTrue(html.contains("&lt;script&gt;"))
         assertTrue(!html.contains("<script>"))
+    }
+
+    @Test
+    fun `rich table cells export their html styles`() {
+        val data = TableData(rows = listOf(listOf("A")))
+            .withCellSegments(0, 0, listOf(TextSegment(text = "A", italic = true)))
+        val block = DataBlock(type = BlockType.TABLE, content = "", meta = mapOf("table" to data.toJson()))
+        val html = RichTextConverter.blocksToHtml(listOf(block))
+        assertTrue(html.contains("font-style:italic"), html)
     }
 
     @Test

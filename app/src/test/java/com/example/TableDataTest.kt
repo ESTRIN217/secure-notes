@@ -233,4 +233,15 @@ class TableDataTest {
         assertEquals("Adiós", data.cell(0, 0))
         assertEquals("A", read(twoByTwo).cell(0, 0))
     }
+
+    // Enmienda 066a: el HTML exportado no pierde el formato de la celda.
+
+    @Test
+    fun `rich html export keeps the cell styles`() {
+        val data = read(twoByTwo)
+            .withCellSegments(0, 0, listOf(TextSegment(text = "A", bold = true)))
+        val html = data.toHtml()
+        assertTrue(html.contains("font-weight:bold"), html)
+        assertTrue(html.contains(">A<"), html)
+    }
 }

@@ -20,3 +20,11 @@
 
 - [x] **T7. Cierre.** RNF-384, RNF-388, RNF-389
   - Hecho cuando: la compilación independent y las pruebas puras quedan en verde, la 062 queda enmendada y `MEMORY.md` actualizado.
+
+## Enmienda 066a
+
+- [x] **T8. Exportadores con formato.** RF-747, RNF-394
+  - Hecho cuando: Markdown, HTML y PDF convierten cada celda con sus tramos ricos y las pruebas de exportación cubren una celda rica.
+
+- [x] **T9. Las salidas planas no cambian.** RF-748
+  - Hecho cuando: TXT/TTS y la vista de lectura siguen leyendo `rows` y sus pruebas siguen en verde.

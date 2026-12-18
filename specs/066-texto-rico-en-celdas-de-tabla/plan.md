@@ -34,7 +34,17 @@ texto del usuario.
 decide el tinte. Una cabecera en negrita haría imposible pintar un tramo no negrita dentro de
 ella. Enmienda la 062 (RF-644).
 
-### D5. Dos ajustes para no perder lo que ya funcionaba
+### D5. Enmienda 066a: el formato sale en las exportaciones con formato
+
+Markdown, HTML y PDF convierten cada celda rica con `segmentsToMarkdown`,
+`segmentsToHtml` y `segmentsToSpanned`. La regla de las celdas planas es la de siempre: una
+tabla sin ricas exporta exactamente igual que antes (RNF-394). TXT/TTS y la vista de lectura
+siguen con `rows`, porque son planas por naturaleza (RF-748).
+
+- *Alternativa descartada:* llevar el enriquecido a TXT. El texto plano no puede representar
+  color, tamaño ni fondo, y la 065a ya dejó TXT/TTS fuera por la misma razón.
+
+### D6. Dos ajustes para no perder lo que ya funcionaba
 
 - Una celda plana con URL se sigue tiñendo como enlace: el enlace de verdad ya es un estilo de
   tramo, pero las notas escritas antes no tienen enriquecido (RF-731).

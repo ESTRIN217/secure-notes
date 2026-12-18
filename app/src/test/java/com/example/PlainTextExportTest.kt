@@ -19,6 +19,13 @@ class PlainTextExportTest {
 
         assertEquals("| A | B |\n| --- | --- |\n| 1 | 2 |", RichTextConverter.blocksToPlainText(listOf(block)))
     }
+    @Test
+    fun `rich table cells stay plain in txt`() {
+        val data = TableData(rows = listOf(listOf("A")))
+            .withCellSegments(0, 0, listOf(TextSegment(text = "A", bold = true)))
+        val block = DataBlock(type = BlockType.TABLE, content = "", meta = mapOf("table" to data.toJson()))
+        assertEquals("| A |\n| --- |", RichTextConverter.blocksToPlainText(listOf(block)))
+    }
 
     @Test
     fun `collapsible block exports summary and body`() {

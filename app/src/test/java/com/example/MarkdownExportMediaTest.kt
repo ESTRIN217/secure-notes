@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
+import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.util.RichTextConverter
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -136,5 +137,13 @@ class MarkdownExportMediaTest {
         val block = DataBlock(type = BlockType.PAGE, content = "Mi página")
 
         assertTrue(RichTextConverter.blocksToMarkdown(listOf(block)).contains("📄 Mi página"))
+    }
+    @Test
+    fun `rich table cells export their markdown styles`() {
+        val data = TableData(rows = listOf(listOf("A", "B")))
+            .withCellSegments(0, 0, listOf(TextSegment(text = "A", bold = true)))
+        val block = DataBlock(type = BlockType.TABLE, content = "", meta = mapOf("table" to data.toJson()))
+        val md = RichTextConverter.blocksToMarkdown(listOf(block))
+        assertTrue(md.contains("| **A** | **B** |"), md)
     }
 }
