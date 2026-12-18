@@ -812,7 +812,10 @@ object RichTextConverter {
                     }
                 }
                 BlockType.COLLAPSIBLE -> {
-                    sb.append("<details><summary>").append(segmentsToHtml(block.summarySegments())).append("</summary>")
+                    // El navegador pone `<summary>` en negrita por defecto; el resumen de la app ya
+                    // no lo está, así que la exportación lo neutraliza sin tocar los tramos (068).
+                    sb.append("<details><summary style=\"font-weight:normal\">")
+                        .append(segmentsToHtml(block.summarySegments())).append("</summary>")
                         .append(blocksToHtml(listOf(block.copy(type = BlockType.TEXT)), media, context)).append("</details>")
                 }
                 BlockType.IMAGE, BlockType.VIDEO, BlockType.AUDIO, BlockType.DRAWING,

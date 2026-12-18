@@ -46,7 +46,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -337,8 +336,7 @@ fun EditableTextBlock(
         BlockType.HEADING4 -> MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
         BlockType.QUOTE -> MaterialTheme.typography.bodyLarge.copy(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Normal,
-            fontStyle = FontStyle.Italic
+            fontWeight = FontWeight.Normal
         )
         BlockType.CODE_BLOCK -> MaterialTheme.typography.bodyLarge.copy(
             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,

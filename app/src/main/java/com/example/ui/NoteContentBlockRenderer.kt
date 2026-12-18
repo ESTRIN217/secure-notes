@@ -811,7 +811,7 @@ private fun NoteContentBlock.CollapsibleBlock.renderCollapsibleBlock(
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = summary,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

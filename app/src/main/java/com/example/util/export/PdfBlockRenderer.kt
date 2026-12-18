@@ -150,7 +150,7 @@ class PdfBlockRenderer {
         val indent = 10f
         val layout = buildLayout(
             segmentsToSpanned(segments, TEXT_SIZE),
-            textPaint(TEXT_SIZE, italic = true, color = Color.parseColor("#455A64")),
+            textPaint(TEXT_SIZE, color = Color.parseColor("#455A64")),
             maxWidth - indent.toInt(),
             spacing = true
         )
@@ -233,10 +233,8 @@ class PdfBlockRenderer {
         if (summarySegments.isEmpty() && segments.isEmpty()) return 0f
         var total = 0f
         if (summarySegments.isNotEmpty()) {
-            val summary = SpannableStringBuilder(segmentsToSpanned(summarySegments, TEXT_SIZE)).apply {
-                setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            val layout = buildLayout(summary, textPaint(TEXT_SIZE, bold = true), maxWidth)
+            val summary = segmentsToSpanned(summarySegments, TEXT_SIZE)
+            val layout = buildLayout(summary, textPaint(TEXT_SIZE), maxWidth)
             if (canvas != null) {
                 canvas.save()
                 canvas.translate(x, y + total)

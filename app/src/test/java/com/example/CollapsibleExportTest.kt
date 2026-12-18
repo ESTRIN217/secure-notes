@@ -32,8 +32,9 @@ class CollapsibleExportTest {
     fun `html export keeps the summary formatting`() {
         val html = RichTextConverter.blocksToHtml(listOf(collapsible()))
 
-        assertTrue(html.contains("<summary>"), html)
-        assertTrue(html.contains("font-weight:bold"), "el resumen perdió la negrita: $html")
+        // El `<summary>` ya no impone negrita (spec 068); la del tramo explícito sigue saliendo.
+        assertTrue(html.contains("<summary style=\"font-weight:normal\">"), html)
+        assertTrue(html.contains("font-weight:bold"), "el tramo del resumen perdió su negrita: $html")
         assertTrue(html.contains("Título "), html)
     }
 }

@@ -97,6 +97,21 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
+    fun `the quote and the collapsible summary keep no imposed emphasis`() {
+        val editableText = sinComentariosNiTextos(editableTextPath)
+        val readOnlyText = sinComentariosNiTextos(readOnlyTextPath)
+        assertFalse(editableText.contains("fontStyle = FontStyle.Italic"), "el bloque de cita volvió a la cursiva")
+        assertFalse(readOnlyText.contains("fontStyle = FontStyle.Italic"), "la cita inactiva volvió a la cursiva")
+        val collapsible = functionBody(collapsibleBlockPath, "fun EditableCollapsibleBlock(")
+        assertFalse(collapsible.contains("FontWeight.Medium"), "el resumen del desplegable volvió a la negrita")
+        val readCollapsible = functionBody(
+            noteContentRendererPath,
+            "private fun NoteContentBlock.CollapsibleBlock.renderCollapsibleBlock("
+        )
+        assertFalse(readCollapsible.contains("FontWeight.Medium"), "el resumen de lectura volvió a la negrita")
+    }
+
+    @Test
     fun `read only note surfaces match the editing language`() {
         val source = sinComentariosNiTextos(readOnlyTextPath)
         assertTrue(source.contains("groupedCardShape"), "la lectura no usa la forma agrupada")
@@ -408,6 +423,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val pageBlockSheetPath = "src/main/java/com/example/ui/PageBlockSheet.kt"
         const val collapsibleBlockPath = "src/main/java/com/example/ui/EditableCollapsibleBlock.kt"
         const val readOnlyTextPath = "src/main/java/com/example/ui/ReadOnlyTextBlock.kt"
+        const val editableTextPath = "src/main/java/com/example/ui/EditableTextBlock.kt"
         const val tablePath = "src/main/java/com/example/ui/EditableTableBlock.kt"
         const val drawingBlockPath = "src/main/java/com/example/ui/EditableDrawingBlock.kt"
         const val imageBlockPath = "src/main/java/com/example/ui/EditableImageBlock.kt"
