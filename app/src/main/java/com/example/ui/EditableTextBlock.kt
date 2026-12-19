@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +60,7 @@ import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.consumePendingTextSelection
+import com.example.ui.editor.orderedSelection
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.util.RichTextConverter
@@ -286,11 +288,18 @@ fun EditableTextBlock(
         var last = textState.selection
         snapshotFlow { textState.selection }.collect { selection ->
             if (selection == last) return@collect
-            val collapsedOnFocusLoss = selection.collapsed && !last.collapsed && !isFocused
+            val collapsedFromSelection = selection.collapsed && !last.collapsed
             last = selection
-            if (collapsedOnFocusLoss) return@collect
+            if (collapsedFromSelection) {
+                // El IME puede colapsar la selección antes de que llegue el aviso de que el campo
+                // perdió el foco (al pulsar la barra). Se espera un frame para decidir con el foco
+                // ya actualizado: da igual el orden en que lleguen los dos avisos (spec 071).
+                withFrameNanos { }
+                if (!isFocused) return@collect
+            }
             latestOnCursorChange(selection.start)
-            latestOnSelectionChange(selection.start..selection.end)
+            // El rango viaja ordenado: un IME puede dejar el cursor antes que el ancla (spec 071).
+            latestOnSelectionChange(orderedSelection(selection.start, selection.end))
         }
     }
 
@@ -428,7 +437,7 @@ fun EditableTextBlock(
                     if (focusState.isFocused) {
                         textUndoController?.attach(textState.undoState)
                         onCursorChange(textState.selection.start)
-                        onSelectionChange(textState.selection.start..textState.selection.end)
+                        onSelectionChange(orderedSelection(textState.selection.start, textState.selection.end))
                     } else {
                         textUndoController?.detach(textState.undoState)
                     }
