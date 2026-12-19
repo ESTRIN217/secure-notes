@@ -58,6 +58,8 @@ fun ReadOnlyTextBlock(
     highlightLanguage: String? = null,
     softWrap: Boolean = true,
     showLineNumbers: Boolean = false,
+    /** Hay un arrastre de bloques en curso: el toque no activa el bloque (spec 073c). */
+    isDragging: Boolean = false,
     shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
     val annotated = remember(segments) { RichTextConverter.segmentsToAnnotatedString(segments) }
@@ -76,6 +78,7 @@ fun ReadOnlyTextBlock(
 
     val currentUrlClick by rememberUpdatedState(onUrlClicked)
     val currentActivate by rememberUpdatedState(onActivate)
+    val latestIsDragging by rememberUpdatedState(isDragging)
     var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
     val scrollState = rememberScrollState()
 
@@ -213,6 +216,7 @@ fun ReadOnlyTextBlock(
                 .heightIn(min = 24.dp)
                 .pointerInput(annotated) {
                     detectTapGestures { position ->
+                        if (latestIsDragging) return@detectTapGestures
                         val layout = layoutResult ?: return@detectTapGestures
                         val offset = layout.getOffsetForPosition(position)
                         currentActivate(offset.coerceIn(0, annotated.length))

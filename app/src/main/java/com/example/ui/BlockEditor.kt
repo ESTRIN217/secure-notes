@@ -1,6 +1,9 @@
 package com.example.ui
 
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -26,7 +29,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Link
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,19 +36,42 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,8 +86,16 @@ import com.example.data.model.DrawingStrokeCodec
 import com.example.data.model.NoteContentBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
+import com.example.ui.editor.BlockDragState
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
+import com.example.ui.editor.UNMEASURED_BLOCK_HEIGHT
+import com.example.ui.editor.autoScrollStep
+import com.example.ui.editor.blockHeightsInOrder
+import com.example.ui.editor.blockTop
+import com.example.ui.editor.dropIndicatorOffset
+import com.example.ui.editor.gapShift
+import com.example.ui.editor.movedHeights
 import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
@@ -110,39 +143,156 @@ fun BlockEditor(
     onFocusHandled: () -> Unit = {},
     pendingTypingStyle: TextSegment? = null,
     textUndoController: TextFieldUndoController? = null,
+    /** Avisa de que hay un arrastre (o asentamiento) en curso: el editor pausa su debounce. */
+    onDragActiveChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
-    val dragState = remember { mutableStateOf<DragState?>(null) }
+    val dragState = remember { BlockDragState() }
+    // Alturas por identidad estable del bloque: reordenar no las desfasa (spec 073a).
+    val blockHeights = remember { mutableStateMapOf<Long, Float>() }
+    val haptics = LocalHapticFeedback.current
+    val textToolbar = LocalTextToolbar.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val density = LocalDensity.current
+    var viewportHeight by remember { mutableFloatStateOf(0f) }
     var tapFocusIndex by remember { mutableIntStateOf(-1) }
     var tapFocusOffset by remember { mutableIntStateOf(0) }
+
+    fun measurements(): List<Float> =
+        blockHeightsInOrder(blocks.map { it.id }, blockHeights)
+
+    fun commitBlockDrop(from: Int, target: Int) {
+        if (from == target) return
+        val newBlocks = blocks.toMutableList()
+        val item = newBlocks.removeAt(from)
+        newBlocks.add(target, item)
+        onBlocksChange(newBlocks)
+        // No se activa el destino aquí: hacerlo reabriría el campo de texto (y su toolbar)
+        // en mitad del asentamiento; se activa al terminar (spec 073b).
+        textToolbar.hide()
+    }
+
+    // Los gestos viven en corrutinas que sobreviven a la recomposición: leen estas refs
+    // para no reordenar con una lista vieja.
+    val measurementsRef = rememberUpdatedState({ measurements() })
+    val commitDropRef = rememberUpdatedState<(Int, Int) -> Unit> { from, target ->
+        commitBlockDrop(from, target)
+    }
+    // Alturas en orden para el hueco: se calculan una vez por cambio y se leen en dibujo.
+    val blocksRef = rememberUpdatedState(blocks)
+    val orderedHeights by remember {
+        derivedStateOf { blockHeightsInOrder(blocksRef.value.map { it.id }, blockHeights) }
+    }
+
+    // La selección no puede sobrevivir al arrastre (073b): se vacía la pendiente, se limpia
+    // la activa y se oculta la toolbar flotante.
+    fun dismissTextSelection() {
+        pendingSelection.value = PendingTextSelectionState()
+        onActiveSelectionChange(IntRange.EMPTY)
+        textToolbar.hide()
+    }
+
+    // Cierra teclado, toolbar y selección al empezar a arrastrar (spec 073a/073b): el gesto
+    // no debe competir con el campo de texto ni con el menú de selección que abre Gboard.
+    fun endTextInteraction() {
+        onDragActiveChange(true)
+        tapFocusIndex = -1
+        dismissTextSelection()
+        onActiveBlockChange(-1) // sincroniza el texto antes de perder el foco
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+        textToolbar.hide()
+    }
+
+    fun finishDrop(from: Int) {
+        val target = dragState.settleTarget()
+        if (target == null) {
+            dragState.stop()
+            textToolbar.hide()
+            onDragActiveChange(false)
+            return
+        }
+        dismissTextSelection()
+        val currentHeights = measurementsRef.value()
+        val visualTop = blockTop(from, currentHeights) + dragState.offset
+        commitDropRef.value(from, target)
+        dragState.beginSettle(
+            target = target,
+            initialOffset = visualTop - blockTop(target, movedHeights(currentHeights, from, target))
+        )
+        textToolbar.hide()
+    }
+
+    val isDragging = dragState.isDragging
+
+    // Desplaza la lista mientras el dedo está cerca del borde y compensa el offset con lo
+    // consumido, para que el bloque sujetado no se escape (RF-779).
+    LaunchedEffect(isDragging, density) {
+        if (!isDragging) return@LaunchedEffect
+        val edge = with(density) { 72.dp.toPx() }
+        val maxStep = with(density) { 10.dp.toPx() }
+        while (dragState.isDragging && !dragState.settling) {
+            withFrameNanos { }
+            val delta = autoScrollStep(dragState.fingerY, viewportHeight, edge, maxStep)
+            if (delta == 0f) continue
+            val consumed = scrollState.dispatchRawDelta(delta)
+            if (consumed != 0f) dragState.scrolledBy(consumed, measurementsRef.value())
+        }
+    }
+
+    // Asienta el bloque en su destino nuevo (RF-784) y deja todo en modo lectura, como
+    // Notion: no se reactiva el bloque, la edición empieza con un toque posterior (073d).
+    LaunchedEffect(dragState.settling) {
+        if (!dragState.settling) return@LaunchedEffect
+        animate(
+            initialValue = dragState.offset,
+            targetValue = 0f,
+            animationSpec = tween(durationMillis = 150)
+        ) { value, _ -> dragState.updateOffset(value) }
+        dragState.stop()
+        textToolbar.hide()
+        dismissTextSelection()
+        onDragActiveChange(false)
+    }
+
+    // Mientras dura el arrastre, el editor pausa el debounce que sincroniza el bloque activo.
+    LaunchedEffect(isDragging) { onDragActiveChange(isDragging) }
+
+    // Mientras dura el arrastre, el hijo (campo de texto o tabla) no puede reabrir el menú
+    // de selección ni el teclado: se vuelve a ocultar en cada frame hasta que termine (073b).
+    LaunchedEffect(isDragging) {
+        while (dragState.isDragging) {
+            withFrameNanos { }
+            textToolbar.hide()
+            keyboardController?.hide()
+        }
+    }
+
+    // Las alturas de bloques que ya no están no sirven a nadie: se podan al cambiar la lista.
+    val blockIds = blocks.map { it.id }
+    LaunchedEffect(blockIds) {
+        val present = blockIds.toSet()
+        blockHeights.keys.filterNot { it in present }.forEach { blockHeights.remove(it) }
+    }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .onSizeChanged { viewportHeight = it.height.toFloat() }
                 .verticalScroll(scrollState),
         ) {
             var numberedCounter = 0
             val groupPositions = remember(blocks) { blockGroupPositions(blocks.map { it.type }) }
             blocks.forEachIndexed { index, block ->
                 numberedCounter = if (block.type == BlockType.NUMBERED_LIST) numberedCounter + 1 else 0
-                val isDragging = dragState.value?.draggedIndex == index
-                val dragOffset = if (isDragging) dragState.value?.offset ?: 0f else 0f
-                val droppedIndex = dragState.value?.tentativeIndex
-                val draggedIdx = dragState.value?.draggedIndex
-                val dropAbove = draggedIdx != null && droppedIndex != null && droppedIndex != draggedIdx && droppedIndex == index
-                val dropBelow = draggedIdx != null && droppedIndex != null && droppedIndex != draggedIdx && index - 1 == droppedIndex
-                val dragViaLongPress = block.type.dragViaLongPress(index != activeBlockIndex)
-
-                fun commitBlockDrop(from: Int, tentativeIndex: Int) {
-                    if (from == tentativeIndex) return
-                    val newBlocks = blocks.toMutableList()
-                    val item = newBlocks.removeAt(from)
-                    newBlocks.add(tentativeIndex, item)
-                    onBlocksChange(newBlocks)
-                    onActiveBlockChange(tentativeIndex)
-                }
+                // El arrastre por pulsación larga existe en modo lectura. Se mantiene además
+                // mientras el gesto está en curso, para que una activación concurrente no
+                // desmonte el pointerInput a mitad de arrastre (spec 073e).
+                val dragViaLongPress =
+                    block.type.dragViaLongPress(index == activeBlockIndex) || dragState.isDragging
 
                 fun insertBelow(index: Int) {
                     val newBlocks = blocks.toMutableList()
@@ -153,180 +303,190 @@ fun BlockEditor(
 
                 fun duplicateBlock(index: Int) {
                     val newBlocks = blocks.toMutableList()
-                    newBlocks.add(index + 1, blocks[index].copy())
+                    newBlocks.add(index + 1, blocks[index].duplicate())
                     onBlocksChange(newBlocks)
                     onActiveBlockChange(index + 1)
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .zIndex(if (isDragging) 10f else 0f)
-                        .graphicsLayer {
-                            translationY = dragOffset
-                            alpha = if (isDragging) 0.9f else 1f
-                            shadowElevation = if (isDragging) 8f else 0f
-                        }
-                        .then(
-                            if (dragViaLongPress) Modifier.pointerInput(index) {
-                                awaitBlockDragGesture(
-                                    index = index,
-                                    blockCount = blocks.size,
-                                    scrollState = scrollState,
-                                    dragState = dragState,
-                                    commitDrop = ::commitBlockDrop
-                                )
-                            } else Modifier
-                        )
-                ) {
-                    if (dropAbove) {
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(),
-                            thickness = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    val prevIndex = index - 1
-                    val nextIndex = index + 1
-
-                    BlockRow(
-                        block = block,
-                        index = index,
-                        noteId = noteId,
-                        numberIndex = numberedCounter.takeIf { block.type == BlockType.NUMBERED_LIST },
-                        onActivate = { onActiveBlockChange(index) },
-                        onNavigateToNote = onNavigateToNote,
-                        onNavigateToMediaViewer = onNavigateToMediaViewer,
-                        noteTitleById = noteTitleById,
-                        onInsertBelow = ::insertBelow,
-                        onDuplicate = ::duplicateBlock,
-                        onMoveTo = onMoveBlockTo,
-                        onConvertTo = onConvertTo,
-                        onConvertToMention = onConvertToMention,
-                        onEditPageLink = onEditPageLink,
-                        onEditImage = onEditImage,
-                        onEditVideo = onEditVideo,
-                        onEditAudio = onEditAudio,
-                        onEditFile = onEditFile,
-                        onEditBookmark = onEditBookmark,
-                        onRefreshBookmark = onRefreshBookmark,
-                        bookmarkFetchingIndexes = bookmarkFetchingIndexes,
-                        onOpenFile = onOpenFile,
-                        onChange = { newBlock ->
-                            val newBlocks = blocks.toMutableList()
-                            newBlocks[index] = newBlock
-                            onBlocksChange(newBlocks)
-                        },
-                        onDelete = {
-                            val newBlocks = blocks.toMutableList()
-                            newBlocks.removeAt(index)
-                            onBlocksChange(newBlocks)
-                            if (activeBlockIndex >= newBlocks.size && newBlocks.isNotEmpty()) {
-                                onActiveBlockChange(newBlocks.size - 1)
+                key(block.id) {
+                    val currentIndex by rememberUpdatedState(index)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { coords ->
+                                val height = coords.size.height.toFloat()
+                                if (blockHeights[block.id] != height) blockHeights[block.id] = height
                             }
-                        },
-                        
-                        onSplit = { before, after ->
-                            val newBlocks = blocks.toMutableList()
-                            if (before.isEmpty() && after.isEmpty() && block.type in exitOnEmptyTypes) {
-                                newBlocks[index] = DataBlock(type = BlockType.TEXT)
+                            .zIndex(if (dragState.draggedIndex == currentIndex) 10f else 0f)
+                        // Durante el arrastre nada del bloque puede tomar foco: ni resumen,
+                        // ni contenido, ni celdas de tabla (spec 073d).
+                        .focusProperties { canFocus = !isDragging }
+                            // Opaco mientras se arrastra: al superponerse a un vecino no se
+                            // mezclan los dos textos (spec 073b).
+                            .background(
+                                color = if (dragState.draggedIndex == currentIndex) {
+                                    MaterialTheme.colorScheme.surface
+                                } else {
+                                    Color.Transparent
+                                },
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .graphicsLayer {
+                                val draggedIndex = dragState.draggedIndex
+                                if (draggedIndex == currentIndex) {
+                                    translationY = dragState.offset
+                                    shadowElevation = 8f
+                                } else if (!dragState.settling) {
+                                    val heights = orderedHeights
+                                    val draggedHeight = heights.getOrNull(draggedIndex)
+                                        ?: UNMEASURED_BLOCK_HEIGHT
+                                    val position = draggedIndex + dragState.offset / draggedHeight
+                                    translationY = gapShift(currentIndex, draggedIndex, position, draggedHeight)
+                                }
+                            }
+                            .then(
+                                if (dragViaLongPress) Modifier.pointerInput(block.id) {
+                                    awaitBlockDragGesture(
+                                        index = { currentIndex },
+                                        measurements = { measurementsRef.value() },
+                                        contentTop = { blockTop(currentIndex, measurementsRef.value()) },
+                                        scrollState = scrollState,
+                                        dragState = dragState,
+                                        haptics = haptics,
+                                        onDragStarted = ::endTextInteraction,
+                                        onFinish = { finishDrop(currentIndex) }
+                                    )
+                                } else Modifier
+                            )
+                    ) {
+                        val prevIndex = index - 1
+                        val nextIndex = index + 1
+
+                        BlockRow(
+                            block = block,
+                            index = index,
+                            noteId = noteId,
+                            numberIndex = numberedCounter.takeIf { block.type == BlockType.NUMBERED_LIST },
+                            onActivate = { onActiveBlockChange(index) },
+                            onNavigateToNote = onNavigateToNote,
+                            onNavigateToMediaViewer = onNavigateToMediaViewer,
+                            noteTitleById = noteTitleById,
+                            onInsertBelow = ::insertBelow,
+                            onDuplicate = ::duplicateBlock,
+                            onMoveTo = onMoveBlockTo,
+                            onConvertTo = onConvertTo,
+                            onConvertToMention = onConvertToMention,
+                            onEditPageLink = onEditPageLink,
+                            onEditImage = onEditImage,
+                            onEditVideo = onEditVideo,
+                            onEditAudio = onEditAudio,
+                            onEditFile = onEditFile,
+                            onEditBookmark = onEditBookmark,
+                            onRefreshBookmark = onRefreshBookmark,
+                            bookmarkFetchingIndexes = bookmarkFetchingIndexes,
+                            onOpenFile = onOpenFile,
+                            onChange = { newBlock ->
+                                val newBlocks = blocks.toMutableList()
+                                newBlocks[index] = newBlock
                                 onBlocksChange(newBlocks)
-                                onActiveBlockChange(index)
-                            } else {
-                                newBlocks[index] = block.copy(
-                                    content = "",
-                                    richTextJson = TextSegment.serialize(before)
-                                )
-                                val splitType = if (block.type.name.startsWith("HEADING")) BlockType.TEXT else block.type
+                            },
+                            onDelete = {
+                                val newBlocks = blocks.toMutableList()
+                                newBlocks.removeAt(index)
+                                onBlocksChange(newBlocks)
+                                if (activeBlockIndex >= newBlocks.size && newBlocks.isNotEmpty()) {
+                                    onActiveBlockChange(newBlocks.size - 1)
+                                }
+                            },
+                        
+                            onSplit = { before, after ->
+                                val newBlocks = blocks.toMutableList()
+                                if (before.isEmpty() && after.isEmpty() && block.type in exitOnEmptyTypes) {
+                                    newBlocks[index] = DataBlock(type = BlockType.TEXT)
+                                    onBlocksChange(newBlocks)
+                                    onActiveBlockChange(index)
+                                } else {
+                                    newBlocks[index] = block.copy(
+                                        content = "",
+                                        richTextJson = TextSegment.serialize(before)
+                                    )
+                                    val splitType = if (block.type.name.startsWith("HEADING")) BlockType.TEXT else block.type
+                                    newBlocks.add(
+                                        index + 1,
+                                        DataBlock(
+                                            type = splitType,
+                                            content = "",
+                                            richTextJson = TextSegment.serialize(after)
+                                        )
+                                    )
+                                    onBlocksChange(newBlocks)
+                                    onActiveBlockChange(index + 1)
+                                }
+                            },
+                            onCursorChange = onActiveCursorChange,
+                            onSelectionChange = onActiveSelectionChange,
+                            onActiveFieldChange = onActiveFieldChange,
+                            onActiveTableCellChange = onActiveTableCellChange,
+                            pendingTagInsert = pendingTagInsert,
+                            pendingInsert = pendingInsert,
+                            pendingSelection = pendingSelection,
+                            pendingTypingStyle = pendingTypingStyle,
+                            onTapToEdit = { originalOffset ->
+                                if (!dragState.isDragging) {
+                                    tapFocusIndex = index
+                                    tapFocusOffset = originalOffset
+                                    onActiveBlockChange(index)
+                                }
+                            },
+                            onUrlClicked = onUrlClicked,
+                            onEquationClicked = onEquationClicked,
+                            activeBlockIndex = activeBlockIndex,
+                            groupPosition = groupPositions[index],
+                            textUndoController = textUndoController,
+                            requestFocus = !isDragging &&
+                                (index == pendingFocusBlockIndex || index == tapFocusIndex),
+                            isDragging = isDragging,
+                            initialSelection = if (!isDragging && index == tapFocusIndex) tapFocusOffset else null,
+                            onFocusRequested = {
+                                tapFocusIndex = -1
+                                onFocusHandled()
+                            },
+                            onSplitCollapsibleSummary = { before, after ->
+                                val newBlocks = blocks.toMutableList()
+                                newBlocks[index] = block.withSummarySegments(before)
                                 newBlocks.add(
                                     index + 1,
-                                    DataBlock(
-                                        type = splitType,
-                                        content = "",
-                                        richTextJson = TextSegment.serialize(after)
-                                    )
+                                    DataBlock(type = BlockType.COLLAPSIBLE, content = "").withSummarySegments(after)
                                 )
                                 onBlocksChange(newBlocks)
                                 onActiveBlockChange(index + 1)
-                            }
-                        },
-                        onCursorChange = onActiveCursorChange,
-                        onSelectionChange = onActiveSelectionChange,
-                        onActiveFieldChange = onActiveFieldChange,
-                        onActiveTableCellChange = onActiveTableCellChange,
-                        pendingTagInsert = pendingTagInsert,
-                        pendingInsert = pendingInsert,
-                        pendingSelection = pendingSelection,
-                        pendingTypingStyle = pendingTypingStyle,
-                        onTapToEdit = { originalOffset ->
-                            tapFocusIndex = index
-                            tapFocusOffset = originalOffset
-                            onActiveBlockChange(index)
-                        },
-                        onUrlClicked = onUrlClicked,
-                        onEquationClicked = onEquationClicked,
-                        activeBlockIndex = activeBlockIndex,
-                        groupPosition = groupPositions[index],
-                        textUndoController = textUndoController,
-                        requestFocus = index == pendingFocusBlockIndex || index == tapFocusIndex,
-                        initialSelection = if (index == tapFocusIndex) tapFocusOffset else null,
-                        onFocusRequested = {
-                            tapFocusIndex = -1
-                            onFocusHandled()
-                        },
-                        onSplitCollapsibleSummary = { before, after ->
-                            val newBlocks = blocks.toMutableList()
-                            newBlocks[index] = block.withSummarySegments(before)
-                            newBlocks.add(
-                                index + 1,
-                                DataBlock(type = BlockType.COLLAPSIBLE, content = "").withSummarySegments(after)
-                            )
-                            onBlocksChange(newBlocks)
-                            onActiveBlockChange(index + 1)
-                        },
-                        onMoveToPreviousBlock = {
-                            if (prevIndex >= 0) onActiveBlockChange(prevIndex)
-                        },
-                        onMoveToNextBlock = {
-                            if (nextIndex < blocks.size) onActiveBlockChange(nextIndex)
-                        },
-                        onDeleteBlock = {
-                            val newBlocks = blocks.toMutableList()
-                            if (newBlocks.size > 1) {
-                                val focusIdx = (if (index > 0) index - 1 else 0).coerceAtMost(newBlocks.size - 2)
-                                newBlocks.removeAt(index)
-                                onBlocksChange(newBlocks)
-                                onActiveBlockChange(focusIdx)
-                            }
-                        },
-                        onParseResult = onParseResult,
-                        onDragHandleStart = {
-                            dragState.value = DragState(index, 0f, 0f, scrollState.value)
-                        },
-                        onDragHandleBy = { delta ->
-                            val state = dragState.value
-                            if (state != null) {
-                                dragState.value = updateDragOffset(state, delta, index, blocks.size)
-                            }
-                        },
-                        onDragHandleEnd = {
-                            val state = dragState.value
-                            if (state != null && state.tentativeIndex != null && state.tentativeIndex != index) {
-                                commitBlockDrop(index, state.tentativeIndex)
-                            }
-                            dragState.value = null
-                        },
-                        onDragHandleCancel = { dragState.value = null }
-                    )
-
-                    if (dropBelow) {
-                        HorizontalDivider(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.BottomCenter),
-                            thickness = 2.dp,
-                            color = MaterialTheme.colorScheme.primary
+                            },
+                            onMoveToPreviousBlock = {
+                                if (prevIndex >= 0) onActiveBlockChange(prevIndex)
+                            },
+                            onMoveToNextBlock = {
+                                if (nextIndex < blocks.size) onActiveBlockChange(nextIndex)
+                            },
+                            onDeleteBlock = {
+                                val newBlocks = blocks.toMutableList()
+                                if (newBlocks.size > 1) {
+                                    val focusIdx = (if (index > 0) index - 1 else 0).coerceAtMost(newBlocks.size - 2)
+                                    newBlocks.removeAt(index)
+                                    onBlocksChange(newBlocks)
+                                    onActiveBlockChange(focusIdx)
+                                }
+                            },
+                            onParseResult = onParseResult,
+                            onDragHandleStart = {
+                                endTextInteraction()
+                                val currentHeights = measurementsRef.value()
+                                val top = blockTop(currentIndex, currentHeights)
+                                val height = currentHeights.getOrNull(currentIndex) ?: UNMEASURED_BLOCK_HEIGHT
+                                dragState.start(currentIndex, top + height - scrollState.value)
+                            },
+                            onDragHandleBy = { delta -> dragState.dragBy(delta, measurementsRef.value()) },
+                            onDragHandleEnd = { finishDrop(currentIndex) },
+                            onDragHandleCancel = { dragState.stop() }
                         )
                     }
                 }
@@ -337,77 +497,120 @@ fun BlockEditor(
                 onActiveBlockChange(blocks.size)
             })
         }
+
+        BlockDropIndicator(
+            dragState = dragState,
+            heights = { measurements() },
+            scrollState = scrollState,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
-private data class DragState(
-    val draggedIndex: Int,
-    val startOffset: Float,
-    val offset: Float,
-    val initialScrollOffset: Int,
-    val tentativeIndex: Int? = null
-)
-
-private suspend fun PointerInputScope.awaitBlockDragGesture(
-    index: Int,
-    blockCount: Int,
+/**
+ * Línea del destino del arrastre, pintada fuera del flujo del layout para no desplazar al
+ * bloque sujetado (RF-777). [dragState], [heights] y el scroll se leen en fase de dibujo:
+ * mover el dedo no recompone la lista (RNF-411).
+ */
+@Composable
+private fun BlockDropIndicator(
+    dragState: BlockDragState,
+    heights: () -> List<Float>,
     scrollState: ScrollState,
-    dragState: MutableState<DragState?>,
-    commitDrop: (Int, Int) -> Unit
+    color: Color
+) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        if (dragState.settling) return@Canvas
+        val y = dropIndicatorOffset(dragState.draggedIndex, dragState.targetIndex, heights())
+            ?.minus(scrollState.value) ?: return@Canvas
+        if (y < 0f || y > size.height) return@Canvas
+        drawLine(
+            color = color,
+            start = Offset(0f, y),
+            end = Offset(size.width, y),
+            strokeWidth = 3.dp.toPx(),
+            cap = StrokeCap.Round
+        )
+    }
+}
+
+/**
+ * Arrastre por pulsación larga de un bloque (RF-775, RF-780, RF-781).
+ *
+ * [index] es una lectura del índice actual, no el índice capturado: con `key(block.id)` el
+ * nodo viaja con el bloque y el valor viejo ya no valdría (spec 073a). [onDragStarted] cierra
+ * teclado, toolbar y selección; [measurements] da el alto real de cada bloque; [contentTop]
+ * la posición del bloque en el contenido; [onFinish] confirma el destino y arranca el
+ * asentamiento. Todo se lee en la corrutina del gesto, nunca en composición (RNF-411).
+ */
+private suspend fun PointerInputScope.awaitBlockDragGesture(
+    index: () -> Int,
+    measurements: () -> List<Float>,
+    contentTop: () -> Float,
+    scrollState: ScrollState,
+    dragState: BlockDragState,
+    haptics: HapticFeedback,
+    onDragStarted: () -> Unit,
+    onFinish: () -> Unit
 ) {
     awaitEachGesture {
-        var started = false
-        try {
-            val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
-            val startTime = System.nanoTime()
-            var lastPosition = down.position
-
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                if (!change.pressed) break
-
-                if (!started) {
-                    val elapsed = System.nanoTime() - startTime
-                    if (elapsed >= viewConfiguration.longPressTimeoutMillis * 1_000_000) {
-                        started = true
-                        change.consume()
-                        lastPosition = change.position
-                        dragState.value = DragState(
-                            draggedIndex = index,
-                            startOffset = 0f,
-                            offset = 0f,
-                            initialScrollOffset = scrollState.value
-                        )
-                    } else {
-                        val distance = (change.position - down.position).getDistance()
-                        if (distance > viewConfiguration.touchSlop) break
-                    }
-                } else {
-                    change.consume()
-                    val delta = change.position.y - lastPosition.y
-                    lastPosition = change.position
-                    val state = dragState.value
-                    if (state != null) {
-                        dragState.value = updateDragOffset(state, delta, index, blockCount)
-                    }
-                }
+        val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
+        val longPress = awaitLongPressAtInitial(down) ?: return@awaitEachGesture
+        longPress.consume()
+        onDragStarted()
+        dragState.start(index(), contentTop() - scrollState.value + longPress.position.y)
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        var completed = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) {
+                // Se consume el UP: si no, el toque del hijo (ReadOnlyTextBlock, campo de
+                // texto) lo recibe y activa el bloque al soltar (spec 073d).
+                change.consume()
+                completed = true
+                break
             }
-        } finally {
-            val state = dragState.value
-            if (state != null && state.tentativeIndex != null && state.tentativeIndex != index) {
-                commitDrop(index, state.tentativeIndex)
+            change.consume()
+            val delta = change.position.y - change.previousPosition.y
+            val before = dragState.targetIndex
+            dragState.dragBy(delta, measurements())
+            dragState.moveFingerTo(contentTop() - scrollState.value + change.position.y)
+            if (dragState.targetIndex != before) {
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
             }
-            dragState.value = null
         }
+        if (completed) onFinish() else dragState.stop()
     }
 }
 
-private fun updateDragOffset(state: DragState, deltaY: Float, index: Int, blockCount: Int): DragState {
-    val newOffset = state.offset + deltaY
-    val moveDelta = (newOffset / 72f).toInt()
-    val tentativeIndex = (index + moveDelta).coerceIn(0, blockCount - 1)
-    return state.copy(offset = newOffset, tentativeIndex = tentativeIndex)
+/**
+ * Espera la pulsación larga en el pase Initial, **por tiempo**: corre antes que los hijos y
+ * se dispara aunque el dedo no vuelva a generar eventos. Devuelve el último cambio, o `null`
+ * si el dedo se suelta, se mueve más que el slop o lo consume otro.
+ *
+ * El timeout lo pone el propio `AwaitPointerEventScope`: su expiración lanza
+ * [PointerEventTimeoutCancellationException], que no es la de kotlinx y hay que capturar aquí.
+ */
+private suspend fun AwaitPointerEventScope.awaitLongPressAtInitial(down: PointerInputChange): PointerInputChange? {
+    var last = down
+    try {
+        withTimeout(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial)
+                    .changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed ||
+                    (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                ) {
+                    return@withTimeout
+                }
+                last = change
+            }
+        }
+    } catch (_: PointerEventTimeoutCancellationException) {
+        return last
+    }
+    return null
 }
 
 private fun BlockType.dragViaLongPress(isActive: Boolean): Boolean = when (this) {
@@ -462,6 +665,7 @@ private fun BlockRow(
     onUrlClicked: (String, Int) -> Unit = { _, _ -> },
     activeBlockIndex: Int = -1,
     requestFocus: Boolean = false,
+    isDragging: Boolean = false,
     initialSelection: Int? = null,
     onFocusRequested: () -> Unit = {},
     onSplitCollapsibleSummary: (List<TextSegment>, List<TextSegment>) -> Unit = { _, _ -> },
@@ -524,6 +728,7 @@ private fun BlockRow(
                         modifier = Modifier.weight(1f),
                         numberIndex = numberIndex,
                         requestFocus = requestFocus,
+                        isDragging = isDragging,
                         onFocusRequested = onFocusRequested,
                         pendingInsert = pendingInsert,
                         initialSelection = initialSelection,
@@ -542,6 +747,7 @@ private fun BlockRow(
                         onActivate = onTapToEdit,
                         onUrlClicked = onUrlClicked,
                         modifier = Modifier.weight(1f),
+                        isDragging = isDragging,
                         shape = groupShape
                     )
                 }
@@ -673,6 +879,7 @@ private fun BlockRow(
                     onConvertToText = { onChange(block.copy(type = BlockType.TEXT)) },
                     modifier = Modifier.weight(1f),
                     requestFocus = requestFocus,
+                    isDragging = isDragging,
                     onFocusRequested = onFocusRequested,
                     textUndoController = textUndoController,
                     pendingInsert = pendingInsert,

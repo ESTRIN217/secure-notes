@@ -62,6 +62,7 @@ fun EditableCollapsibleBlock(
     onConvertToText: () -> Unit = {},
     modifier: Modifier = Modifier,
     requestFocus: Boolean = false,
+    isDragging: Boolean = false,
     onFocusRequested: () -> Unit = {},
     textUndoController: TextFieldUndoController? = null,
     pendingInsert: MutableState<String?> = remember { mutableStateOf(null) },
@@ -131,6 +132,7 @@ fun EditableCollapsibleBlock(
                     pendingTypingStyle = pendingTypingStyle,
                     textUndoController = textUndoController,
                     requestFocus = requestFocus,
+                    isDragging = isDragging,
                     onFocusRequested = onFocusRequested,
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface
@@ -166,6 +168,7 @@ fun EditableCollapsibleBlock(
                     selectionBlock = selectionBlock,
                     pendingTypingStyle = pendingTypingStyle,
                     textUndoController = textUndoController,
+                    isDragging = isDragging,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     ),

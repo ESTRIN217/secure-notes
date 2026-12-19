@@ -73,6 +73,7 @@ import com.example.ui.editor.toggleTagTransform
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
 import com.example.ui.editor.TextFieldSlot
+import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
 import com.example.ui.chat.EditorAssistantPresentation
@@ -552,6 +553,9 @@ fun NoteEditorScreen(
         // La celda activa es del bloque que se deja: al entrar en la tabla, su celda se anuncia
         // después de activar el bloque y vuelve a fijarse (spec 067).
         activeTableCell = null
+        // Con un arrastre en curso no se reenfoca ni se restaura selección: la edición
+        // queda en pausa hasta que el bloque se asiente (spec 073c).
+        if (editorInteractionState.dragging.value) return
         if (newIndex in blocks.indices) {
             val plain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[newIndex].ensureSegments())
             contentValue = TextFieldValue(text = plain, selection = TextRange(plain.length))
@@ -1367,7 +1371,7 @@ fun NoteEditorScreen(
         }
         .debounce(2000)
         .collectLatest {
-            syncActiveBlock()
+            if (!editorInteractionState.dragging.value) syncActiveBlock()
             // `draftWriteId` y no `noteId`: una nota nueva que ya tiene fila —se le adjuntó algo— se actualiza (RF-185).
             // `canPersistChanges()`: una nota vacía no se persiste en una fila que el borrador creó esta sesión,
             // pero una nota existente sí —sus tachadas tienen que llegar a la base de datos (RF-214).
@@ -2055,6 +2059,15 @@ fun NoteEditorScreen(
                         pendingTypingStyle = pendingTypingStyle,
                         onActiveCursorChange = { toolbarActiveCursorOffset = it },
                         onActiveSelectionChange = { activeSelection = it },
+                        onDragActiveChange = { dragging ->
+                            editorInteractionState.dragging.value = dragging
+                            if (dragging) {
+                                // Un arrastre empieza cerrando toda selección viva (spec 073b).
+                                pendingSelection.value = PendingTextSelectionState()
+                                activeSelection = IntRange.EMPTY
+                                contentValue = contentValue.copy(selection = TextRange(contentValue.selection.end))
+                            }
+                        },
                         onActiveFieldChange = { activeField = it },
                         onActiveTableCellChange = { activeTableCell = it },
                         onParseResult = { toolbarParseResult = it },

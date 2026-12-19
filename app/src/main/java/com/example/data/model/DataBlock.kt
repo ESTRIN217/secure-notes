@@ -223,8 +223,33 @@ data class DataBlock(
     val type: BlockType,
     val content: String = "",
     val meta: Map<String, String> = emptyMap(),
-    val richTextJson: String? = null
+    val richTextJson: String? = null,
+    /**
+     * Identidad de la instancia en memoria (spec 073a): `copy()` la conserva, así que editar
+     * un bloque no le cambia la clave de composición; cargar la nota la renueva. No se
+     * serializa y no participa en la igualdad.
+     */
+    val id: Long = nextBlockId()
 ) {
+    /** Un duplicado es otro bloque: mismo contenido, identidad nueva. */
+    fun duplicate(): DataBlock = copy(id = nextBlockId())
+
+    // El id queda fuera de la igualdad: los bloques se comparan por contenido como siempre.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is DataBlock) return false
+        return type == other.type && content == other.content &&
+            meta == other.meta && richTextJson == other.richTextJson
+    }
+
+    override fun hashCode(): Int {
+        var result = type.hashCode()
+        result = 31 * result + content.hashCode()
+        result = 31 * result + meta.hashCode()
+        result = 31 * result + (richTextJson?.hashCode() ?: 0)
+        return result
+    }
+
     fun toJson(): JSONObject {
         val obj = JSONObject()
         obj.put("type", type.name)
@@ -259,6 +284,11 @@ data class DataBlock(
     }
 
     companion object {
+        private val idCounter = java.util.concurrent.atomic.AtomicLong(1)
+
+        /** Identidad nueva para un bloque; nunca se serializa. */
+        fun nextBlockId(): Long = idCounter.getAndIncrement()
+
         val segmentsBlockTypes = setOf(
             BlockType.TEXT, BlockType.HEADING1, BlockType.HEADING2, BlockType.HEADING3, BlockType.HEADING4,
             BlockType.BULLET_LIST, BlockType.NUMBERED_LIST, BlockType.CHECKLIST_ITEM,

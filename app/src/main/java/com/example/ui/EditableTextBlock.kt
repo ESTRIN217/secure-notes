@@ -43,6 +43,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
@@ -85,6 +86,11 @@ fun EditableTextBlock(
     modifier: Modifier = Modifier,
     numberIndex: Int? = null,
     requestFocus: Boolean = false,
+    /**
+     * Hay un arrastre de bloques en curso: el campo colapsa su selección y no pide foco ni
+     * reabre la barra de selección mientras dure (spec 073b).
+     */
+    isDragging: Boolean = false,
     onFocusRequested: () -> Unit = {},
     pendingInsert: MutableState<String?> = remember { mutableStateOf(null) },
     initialSelection: Int? = null,
@@ -146,16 +152,28 @@ fun EditableTextBlock(
     val latestBlockType by rememberUpdatedState(blockType)
     val latestPendingTypingStyle by rememberUpdatedState(pendingTypingStyle)
     val latestForcePlain by rememberUpdatedState(forcePlain)
+    val latestIsDragging by rememberUpdatedState(isDragging)
+    val textToolbar = LocalTextToolbar.current
 
     val parseResult = remember(annotated) {
         RichTextConverter.parseResultFor(RichTextConverter.annotatedStringToSegments(annotated))
     }
 
     LaunchedEffect(requestFocus) {
-        if (requestFocus) {
+        if (requestFocus && !latestIsDragging) {
             focusRequester.requestFocus()
             onFocusRequested()
         }
+    }
+
+    // Durante el arrastre la selección no puede quedar viva: se colapsa a un cursor y no
+    // se deja reabrir la barra de selección (spec 073b).
+    LaunchedEffect(isDragging) {
+        if (!isDragging) return@LaunchedEffect
+        textState.edit {
+            if (!selection.collapsed) selection = TextRange(selection.max.coerceIn(0, length))
+        }
+        textToolbar.hide()
     }
 
     // `rememberTextFieldState` sí se restaura (rotación o muerte de proceso) y `annotated` no:
@@ -200,6 +218,7 @@ fun EditableTextBlock(
     }
 
     LaunchedEffect(pendingSelection.value, selectionNoteId, selectionBlockIndex, selectionBlock) {
+        if (latestIsDragging) return@LaunchedEffect
         if (selectionNoteId == null || selectionBlockIndex == null || selectionBlock == null) {
             return@LaunchedEffect
         }
@@ -288,6 +307,12 @@ fun EditableTextBlock(
         var last = textState.selection
         snapshotFlow { textState.selection }.collect { selection ->
             if (selection == last) return@collect
+            if (latestIsDragging) {
+                last = selection
+                if (!selection.collapsed) textState.edit { this.selection = TextRange(selection.max) }
+                textToolbar.hide()
+                return@collect
+            }
             val collapsedFromSelection = selection.collapsed && !last.collapsed
             last = selection
             if (collapsedFromSelection) {
@@ -423,6 +448,7 @@ fun EditableTextBlock(
 
         BasicTextField(
             state = textState,
+            readOnly = latestIsDragging,
             cursorBrush = textCursorBrush(),
             outputTransformation = outputTransformation,
             modifier = blockModifier
@@ -436,8 +462,12 @@ fun EditableTextBlock(
                     onFocusChange(focusState.isFocused)
                     if (focusState.isFocused) {
                         textUndoController?.attach(textState.undoState)
-                        onCursorChange(textState.selection.start)
-                        onSelectionChange(orderedSelection(textState.selection.start, textState.selection.end))
+                        // Durante el arrastre el campo no publica cursor ni selección: la
+                        // barra de formato no debe despertar (spec 073c).
+                        if (!latestIsDragging) {
+                            onCursorChange(textState.selection.start)
+                            onSelectionChange(orderedSelection(textState.selection.start, textState.selection.end))
+                        }
                     } else {
                         textUndoController?.detach(textState.undoState)
                     }

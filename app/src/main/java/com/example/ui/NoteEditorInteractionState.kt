@@ -19,6 +19,9 @@ internal class NoteEditorInteractionState {
     val pendingTypingStyle = mutableStateOf<TextSegment?>(null)
     val pendingFocusBlockIndex = mutableIntStateOf(-1)
     val pendingSelection = mutableStateOf(PendingTextSelectionState())
+
+    /** Hay un arrastre (o asentamiento) de bloques en curso: el debounce no debe pisarlo. */
+    val dragging = mutableStateOf(false)
     val toolbarParseResult = mutableStateOf(RichTextConverter.parseResultFor(emptyList()))
 
     /** Campo del bloque activo que tiene la barra: resumen o contenido (spec 065). */
@@ -28,6 +31,9 @@ internal class NoteEditorInteractionState {
     val activeTableCell = mutableStateOf<CellKey?>(null)
 
     fun setContentValue(value: TextFieldValue, noteId: Int, blockIndex: Int, blocks: List<DataBlock>) {
+        // Mientras hay un arrastre no se publica cursor ni selección: pisarían el
+        // reordenamiento y podrían reabrir la barra de selección (spec 073c).
+        if (dragging.value) return
         contentValue.value = value
         activeSelection.value = value.selection.start..value.selection.end
         publishPendingSelection(noteId, blockIndex, blocks, value.selection.start..value.selection.end)
@@ -41,6 +47,7 @@ internal class NoteEditorInteractionState {
         slot: TextFieldSlot = TextFieldSlot.CONTENT,
         cell: CellKey? = null
     ) {
+        if (dragging.value) return
         val block = blocks.getOrNull(blockIndex)
         pendingSelection.value = block?.let {
             PendingTextSelectionState(PendingTextSelection(noteId, blockIndex, it, range, slot, cell))
