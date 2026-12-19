@@ -489,6 +489,7 @@ Que souhaitez-vous faire ?</string>
     <string name="code_editor_desc">Ouvrir et éditer des fichiers de code ou de configuration avec coloration syntaxique</string>
     <string name="settings_tools">Outils</string>
     <string name="ai_assistant">Assistant IA</string>
+    <string name="ai_selection_attachment">Sélection</string>
     <string name="ai_enabled">Activer l\'Assistant IA</string>
     <string name="ai_enabled_desc">Utiliser des modèles IA locaux pour l\'aide à l\'écriture</string>
     <string name="ai_backend">Moteur IA</string>

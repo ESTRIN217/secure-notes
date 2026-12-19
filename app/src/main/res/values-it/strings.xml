@@ -488,6 +488,7 @@ Cosa vuoi fare?</string>
     <string name="code_editor_desc">Apri e modifica file di codice o configurazione con evidenziazione della sintassi</string>
     <string name="settings_tools">Strumenti</string>
     <string name="ai_assistant">Assistente IA</string>
+    <string name="ai_selection_attachment">Selezione</string>
     <string name="ai_enabled">Attiva Assistente IA</string>
     <string name="ai_enabled_desc">Utilizza modelli IA locali per assistenza alla scrittura</string>
     <string name="ai_backend">Motore IA</string>

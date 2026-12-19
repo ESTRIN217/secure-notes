@@ -633,6 +633,7 @@ Diferencia: %3$s
     <string name="code_editor_desc">Abre y edita archivos de código o configuración con resaltado de sintaxis</string>
     <string name="settings_tools">Herramientas</string>
     <string name="ai_assistant">Asistente IA</string>
+    <string name="ai_selection_attachment">Selección</string>
     <string name="ai_enabled">Activar Asistente IA</string>
     <string name="ai_enabled_desc">Usa modelos locales de IA para asistencia de escritura</string>
     <string name="ai_backend">Motor IA</string>

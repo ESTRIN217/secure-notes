@@ -25,3 +25,14 @@ Tests primero (rojo→verde). Cada tarea verificable.
 **Ejecutado (autorizado):** `:app:compileIndependentDebugKotlin` ✅; `:app:testIndependentDebugUnitTest --tests com.example.ui.chat.EditorAssistantPresentationTest` ✅; `--tests "*Invariant*"` 126/127 ✅ salvo **`EditorInvariantsTest` `el editor no supera su presupuesto de lineas`** que **ya está rojo en HEAD limpio** (2472 > `MAX_LINEAS=2283`; no es regresión; esta spec añade +32 líneas en `NoteEditorScreen.kt`). `Modifier.align`→`Box` anidado. **No** se añaden strings; `ChatWindowLayoutTest` reutilizado. Suite completa **no** ejecutada (este host aarch64 aborta `GreetingScreenshotTest`; CI x86_64).
 
 **Cerrada**: spec verificada por el usuario. Panel hermano del `Scaffold`, `DockedAiPanelHeader` visible + `statusBarsPadding`, `TopAppBar` interna oculta en `forceCompact`, botones historial/compartir/cerrar; `AiChatScreen` `forceCompact`. Compila ✅. `EditorInvariantsTest` presupuesto-líneas rojo **preexistente** en HEAD (no regresión).
+
+## Enmienda 050a
+
+- [x] **T16. La presentación depende solo del ancho.** RF-767
+  - Hecho cuando: `EditorAssistantPresentationTest` espera navegación en móvil con y sin selección.
+
+- [x] **T17. La selección se adjunta con la nota.** RF-765, RF-766, RF-768, RNF-406
+  - Hecho cuando: la lista pura conserva lo manual, sustituye lo automático y añade la selección solo si hay texto, con pruebas en JVM.
+
+- [x] **T18. La hoja de contexto se retira.** RF-767
+  - Hecho cuando: `NoteEditorAiContextSheet` no tiene llamadores ni queda declarada.

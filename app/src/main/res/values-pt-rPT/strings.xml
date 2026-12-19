@@ -546,6 +546,7 @@ O que deseja fazer?</string>
     <string name="code_editor_desc">Abra e edite ficheiros de código ou configuração com realce de sintaxe</string>
     <string name="settings_tools">Ferramentas</string>
     <string name="ai_assistant">Assistente de IA</string>
+    <string name="ai_selection_attachment">Seleção</string>
     <string name="ai_enabled">Ativar Assistente de IA</string>
     <string name="ai_enabled_desc">Utilize modelos locais de IA para assistência na escrita</string>
     <string name="ai_backend">Motor de IA</string>

@@ -3,7 +3,6 @@ package com.example.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,14 +16,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -44,15 +40,15 @@ import com.example.data.ai.AiAction
 /**
  * La superficie de IA del editor de notas (spec 014, T7, RNF-43).
  *
- * Son tres cosas distintas que el editor pintaba en su propio cuerpo y que no tienen ninguna razón
- * para estar ahí: el **panel flotante** que se abre desde la barra, la **hoja de contexto** con las
- * acciones rápidas, y el **diálogo de progreso** que aparece mientras el modelo responde.
+ * Son dos cosas distintas que el editor pintaba en su propio cuerpo y que no tienen ninguna razón
+ * para estar ahí: el **panel flotante** que se abre desde la barra y el **diálogo de progreso** que
+ * aparece mientras el modelo responde.
  *
  * **Ninguna declara estado.** Reciben lo que pintan por parámetro con nombre y devuelven lo que el
  * usuario hace como eventos; qué se hace con ellos —qué se le pasa al motor, a qué nota se guarda—
  * es cosa de la pantalla, que es quien tiene el estado.
  *
- * Los tres conservan el `if` de visibilidad **en el punto de llamada**, no aquí dentro. Es lo mismo
+ * Los dos conservan el `if` de visibilidad **en el punto de llamada**, no aquí dentro. Es lo mismo
  * que se hizo con las hojas y por el mismo motivo: si el hijo se autocondicionara, su composición
  * seguiría viva con la superficie cerrada.
  */
@@ -62,7 +58,7 @@ fun NoteEditorAiPanel(
     onPromptChange: (String) -> Unit,
     /** Acción sobre **toda** la nota: resumen o corrección. Cierra el panel. */
     onRunOverWholeNote: (AiAction) -> Unit,
-    /** Abre el chat con la nota adjunta. Cierra el panel. */
+    /** Abre el chat con el contexto del editor adjunto (nota y selección). Cierra el panel. */
     onOpenChat: () -> Unit,
     /** Lo pendiente de escribir, con lo seleccionado como destino. Cierra el panel. */
     onRunPrompt: () -> Unit,
@@ -136,56 +132,6 @@ fun NoteEditorAiPanel(
                         Text(stringResource(R.string.ai_generate), fontSize = 13.sp)
                     }
                 }
-            }
-        }
-    }
-}
-
-/**
- * La hoja de contexto: las dos acciones rápidas, resumir y corregir.
- *
- * Solo pinta dos botones. Lo que haya que pasarle al motor es cosa de la pantalla.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun NoteEditorAiContextSheet(
-    onRunAction: (AiAction) -> Unit,
-    onDismiss: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-        ) {
-            Text(
-                "✨ ${stringResource(R.string.ai_assistant)}",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.height(4.dp))
-            Spacer(Modifier.height(16.dp))
-
-            Text(stringResource(R.string.ai_context_quick_actions), style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(8.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                AssistChip(
-                    onClick = { onRunAction(AiAction.SUMMARIZE) },
-                    label = { Text(stringResource(R.string.ai_chip_summarize), fontSize = 12.sp) },
-                    leadingIcon = { }
-                )
-                AssistChip(
-                    onClick = { onRunAction(AiAction.FIX_GRAMMAR) },
-                    label = { Text(stringResource(R.string.ai_chip_fix_grammar), fontSize = 12.sp) },
-                    leadingIcon = { }
-                )
             }
         }
     }

@@ -697,6 +697,7 @@
     <!-- AI Assistant -->
     <string name="ai_section">AI Assistant</string>
     <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_selection_attachment">Selection</string>
     <string name="fab_text">Text</string>
     <string name="fab_audio">Audio</string>
     <string name="fab_drawing">Drawing</string>

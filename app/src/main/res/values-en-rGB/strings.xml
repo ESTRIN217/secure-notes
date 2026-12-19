@@ -547,6 +547,7 @@ What would you like to do?</string>
     <string name="code_editor_desc">Open and edit code or config files with syntax highlighting</string>
     <string name="settings_tools">Tools</string>
     <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_selection_attachment">Selection</string>
     <string name="ai_enabled">Enable AI Assistant</string>
     <string name="ai_enabled_desc">Use local AI models for writing assistance</string>
     <string name="ai_backend">AI Backend</string>

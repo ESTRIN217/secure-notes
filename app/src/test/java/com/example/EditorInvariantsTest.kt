@@ -63,11 +63,12 @@ class EditorInvariantsTest {
          * La spec 052 sube el techo a **2502** al integrar la importación de modelos GGUF
          * y sus controles de almacenamiento en el flujo del editor.
          */
-        // La spec 052 lo subió a 2502. La spec 066/067 lo fijó en 2579 y la 070 lo sube a 2600:
-        // el comando de convertir texto en tabla, su disponibilidad y el enrutado. La medida
-        // previa a la 066 (2541) ya superaba el presupuesto de 2502, así que el invariante estaba
-        // rojo de partida; ahora dice la verdad.
-        const val MAX_LINEAS = 2600
+        // La spec 052 lo subió a 2502. La spec 066/067 lo fijó en 2579, la 070 lo subió a 2600 y
+        // la enmienda 050a lo deja en 2612: leer la selección del bloque activo (celda incluida)
+        // y adjuntarla con la nota al abrir el asistente. La medida previa a la 066 (2541) ya
+        // superaba el presupuesto de 2502, así que el invariante estaba rojo de partida; ahora
+        // dice la verdad.
+        const val MAX_LINEAS = 2612
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0

@@ -53,6 +53,7 @@ import org.json.JSONObject
 // GgufMetadataReader es solo full (:lib); ver GgufModelMetadata en source sets.
 import com.example.ui.chat.LLAMA_CPP_CONTEXT_TOKENS
 import com.example.ui.chat.buildContextUsage
+import com.example.ui.chat.editorContextAttachments
 import com.example.ui.chat.ContextUsage
 import java.io.FileInputStream
 import java.io.IOException
@@ -1027,6 +1028,7 @@ class AiViewModel(
         _pendingAttachments.update { it.toMutableList().apply { removeAt(index) } }
     }
 
+    /** Adjunta solo la nota, para el selector de notas del chat. */
     fun attachNoteAsAttachment(noteId: Int, title: String, content: String) {
         val source = "note:$noteId"
         _pendingAttachments.update { list ->
@@ -1035,6 +1037,24 @@ class AiViewModel(
                 content = content,
                 source = source
             )
+        }
+    }
+
+    /**
+     * Adjunta el contexto del editor: la nota y, si hay, la selección (enmienda 050a).
+     *
+     * La lista resultante la decide `editorContextAttachments`, que es pura y tiene sus pruebas:
+     * aquí solo se aplica al estado.
+     */
+    fun attachEditorContext(
+        noteId: Int,
+        title: String,
+        content: String,
+        selection: String,
+        selectionLabel: String
+    ) {
+        _pendingAttachments.update { list ->
+            editorContextAttachments(list, noteId, title, content, selection, selectionLabel)
         }
     }
 

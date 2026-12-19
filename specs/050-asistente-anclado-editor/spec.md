@@ -127,3 +127,14 @@ para el asistente a pantalla completa y para `Screen.AiChatStandalone`.
 - [DECISIÓN DE PLAN] Destinos secundarios del embebido: `onNavigateToSettings` se cablea si hay
   navegación disponible; `onNavigateToChatSearch`/`onNavigateToMain` no rompen el editor (no-op o
   cerrar panel). Ver `plan.md`.
+
+### Enmienda 050a — la selección viaja como adjunto (2026-12-18)
+
+Revisa RF-406, RF-407 y RF-408: la selección deja de cambiar la superficie y pasa a ser un
+adjunto del chat, junto a la nota.
+
+- RF-765. CUANDO se abre el asistente desde el editor, EL SISTEMA adjunta la nota y, si hay texto seleccionado, también la selección.
+- RF-766. CUANDO se abre el asistente sin selección, EL SISTEMA adjunta solo la nota.
+- RF-767. EL SISTEMA abre el chat del asistente en móvil aunque haya selección, sin la hoja de acciones rápidas.
+- RF-768. EL SISTEMA nombra el adjunto de la selección y sustituye los adjuntos automáticos anteriores de la misma nota, sin tocar los manuales.
+- RNF-406. La lista de adjuntos de contexto es una función pura con pruebas en JVM.

@@ -300,7 +300,6 @@ fun NoteEditorScreen(
     val editorFocusRequester = remember { FocusRequester() }
 
     // ── AI Integration State ─────────────────────────────────
-    var showAiContextSheet by remember { mutableStateOf(false) }
     var showAiPanel by remember { mutableStateOf(false) }
     // Spec 050: asistente IA anclado a la derecha en tablet/PC (RF-405…RF-415).
     var showDockedAssistant by remember { mutableStateOf(false) }
@@ -324,21 +323,37 @@ fun NoteEditorScreen(
         if (!isLargeScreen) showDockedAssistant = false
     }
 
-    // Spec 050: decisión de presentación (función pura) + adjunto de nota. ≤20 líneas.
+    // Texto seleccionado del bloque activo, con la celda de tabla si toca (enmienda 050a).
+    fun activeSelectionText(): String {
+        val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return ""
+        val segments = if (block.type == BlockType.TABLE) {
+            tableActiveSegments(block, activeTableCell)
+        } else {
+            block.ensureSegments()
+        }
+        return selectedRangeText(
+            segments.joinToString(separator = "") { it.text },
+            activeSelection.first,
+            activeSelection.last
+        )
+    }
+
+    // Spec 050 + enmienda 050a: la superficie la decide una función pura y el contexto del
+    // editor (nota + selección) se adjunta antes de abrirla.
     fun openAiAssistant() {
-        val hasSelection = activeSelection.first != activeSelection.last
+        val selection = activeSelectionText()
         aiSelectionStart = activeSelection.first
         aiSelectionEnd = activeSelection.last
-        when (editorAssistantPresentation(isLargeScreen, hasSelection)) {
-            EditorAssistantPresentation.DOCKED_PANEL -> {
-                aiViewModel.attachNoteAsAttachment(noteId, title, content)
-                showDockedAssistant = true
-            }
-            EditorAssistantPresentation.CONTEXT_SHEET -> showAiContextSheet = true
-            EditorAssistantPresentation.FULLSCREEN_NAV -> {
-                aiViewModel.attachNoteAsAttachment(noteId, title, content)
-                onNavigateToAiChat(noteId)
-            }
+        aiViewModel.attachEditorContext(
+            noteId,
+            title,
+            content,
+            selection,
+            context.getString(R.string.ai_selection_attachment)
+        )
+        when (editorAssistantPresentation(isLargeScreen)) {
+            EditorAssistantPresentation.DOCKED_PANEL -> showDockedAssistant = true
+            EditorAssistantPresentation.FULLSCREEN_NAV -> onNavigateToAiChat(noteId)
         }
     }
 
@@ -351,7 +366,6 @@ fun NoteEditorScreen(
         val text = contentValue.text.substring(aiSelectionStart, aiSelectionEnd)
             .takeIf { aiSelectionStart != aiSelectionEnd } ?: allContent
         aiViewModel.executeInPlace(action, text)
-        showAiContextSheet = false
     }
 
     // El resaltado es lógica pura (`buildMatchRanges`); aquí solo se le pasa el texto limpio y la
@@ -2386,7 +2400,13 @@ fun NoteEditorScreen(
                     showAiPanel = false
                 },
                 onOpenChat = {
-                    aiViewModel.attachNoteAsAttachment(noteId, title, content)
+                    aiViewModel.attachEditorContext(
+                        noteId,
+                        title,
+                        content,
+                        activeSelectionText(),
+                        context.getString(R.string.ai_selection_attachment)
+                    )
                     showAiPanel = false
                     onNavigateToAiChat(noteId)
                 },
@@ -2471,14 +2491,6 @@ fun NoteEditorScreen(
                     showVoiceFileSheet = false
                     audioDialogMode = -1
                 }
-            )
-        }
-
-        // ── Level 1: AI Context Actions Bottom Sheet ──────────
-        if (showAiContextSheet) {
-            NoteEditorAiContextSheet(
-                onRunAction = { action -> executeAiAction(action) },
-                onDismiss = { showAiContextSheet = false }
             )
         }
 

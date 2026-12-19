@@ -105,3 +105,11 @@ when (editorAssistantPresentation(isLargeScreen, hasSel)) {
 
 `./gradlew :app:compileIndependentDebugKotlin` + `:app:testIndependentDebugUnitTest` (este host
 aarch64 aborta la suite completa; CI x86_64). Confirmar con `grep` RF-405…415 libre.
+
+### Enmienda 050a
+
+- `editorAssistantPresentation(isLargeScreen)` vuelve a depender solo del ancho: ≥600 dp anclado,
+  menos navegación. La hoja `NoteEditorAiContextSheet` queda sin llamadores y se retira.
+- `editorContextAttachments` construye la lista: conserva los adjuntos manuales, sustituye
+  `note:<id>` y `note:<id>:selection`, añade la nota y la selección si no está vacía.
+- La selección se lee de `activeSegments()` para que valga también dentro de una celda de tabla.
