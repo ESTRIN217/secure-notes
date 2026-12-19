@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Today
@@ -112,7 +111,6 @@ fun EditorToolbarContainer(
     activeTextStyles: Set<String>,
     isSpeaking: Boolean,
     aiEnabled: Boolean,
-    showAiPanel: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
     onUndo: () -> Unit,
@@ -125,7 +123,6 @@ fun EditorToolbarContainer(
     onOpenDrawing: () -> Unit,
     onOpenAttachments: () -> Unit,
     onOpenAi: () -> Unit,
-    onToggleAiPanel: () -> Unit,
     onToggleKeyboard: () -> Unit,
     onOpenbgFontColor: () -> Unit,
     onOpenInlineLink: () -> Unit,
@@ -164,7 +161,6 @@ fun EditorToolbarContainer(
             activeTextStyles = activeTextStyles,
             isSpeaking = isSpeaking,
             aiEnabled = aiEnabled,
-            showAiPanel = showAiPanel,
             canUndo = canUndo,
             canRedo = canRedo,
             onUndo = onUndo,
@@ -177,7 +173,6 @@ fun EditorToolbarContainer(
             onOpenDrawing = onOpenDrawing,
             onOpenAttachments = onOpenAttachments,
             onOpenAi = onOpenAi,
-            onToggleAiPanel = onToggleAiPanel,
             onToggleKeyboard = onToggleKeyboard,
             onOpenbgFontColor = onOpenbgFontColor,
             onOpenInlineLink = onOpenInlineLink,
@@ -215,7 +210,6 @@ fun EditorToolbarContent(
     activeTextStyles: Set<String>,
     isSpeaking: Boolean,
     aiEnabled: Boolean,
-    showAiPanel: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
     onUndo: () -> Unit,
@@ -228,7 +222,6 @@ fun EditorToolbarContent(
     onOpenDrawing: () -> Unit,
     onOpenAttachments: () -> Unit,
     onOpenAi: () -> Unit,
-    onToggleAiPanel: () -> Unit,
     onToggleKeyboard: () -> Unit,
     onOpenbgFontColor: () -> Unit,
     onOpenInlineLink: () -> Unit,
@@ -259,7 +252,6 @@ fun EditorToolbarContent(
         when (currentMode) {
             EditorToolbarMode.MAIN -> FloatingEditorToolbar(
                 aiEnabled = aiEnabled,
-                showAiPanel = showAiPanel,
                 canUndo = canUndo,
                 canRedo = canRedo,
                 isSpeaking = isSpeaking,
@@ -274,7 +266,6 @@ fun EditorToolbarContent(
                 onOpenDrawing = onOpenDrawing,
                 onOpenAttachments = onOpenAttachments,
                 onOpenAi = onOpenAi,
-                onToggleAiPanel = onToggleAiPanel,
                 onToggleKeyboard = onToggleKeyboard,
                 onToggleTag = onToggleTag,
                 decreaseIndent = decreaseIndent,
@@ -317,7 +308,6 @@ fun EditorToolbarContent(
 @Composable
 private fun FloatingEditorToolbar(
     aiEnabled: Boolean,
-    showAiPanel: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
     isSpeaking: Boolean,
@@ -332,7 +322,6 @@ private fun FloatingEditorToolbar(
     onOpenDrawing: () -> Unit,
     onOpenAttachments: () -> Unit,
     onOpenAi: () -> Unit,
-    onToggleAiPanel: () -> Unit,
     onToggleKeyboard: () -> Unit,
     onToggleTag: (String) -> Unit,
     decreaseIndent: () -> Unit,
@@ -459,15 +448,6 @@ private fun FloatingEditorToolbar(
                 tint = MaterialTheme.colorScheme.primary,
                 onClick = onOpenAttachments
             )
-
-            if (aiEnabled) {
-                ToolbarIconButton(
-                    icon = if (showAiPanel) Icons.Default.Close else Icons.Default.RateReview,
-                    contentDescription = stringResource(R.string.panel_ia),
-                    tint = MaterialTheme.colorScheme.primary,
-                    onClick = onToggleAiPanel
-                )
-            }
 
             ToolbarDivider()
 
@@ -801,7 +781,6 @@ fun FloatingToolbarContainerPreview() {
             activeTextStyles = setOf("b", "i"),
             isSpeaking = false,
             aiEnabled = true,
-            showAiPanel = false,
             canUndo = true,
             canRedo = false,
             onUndo = {},
@@ -814,7 +793,6 @@ fun FloatingToolbarContainerPreview() {
             onOpenDrawing = {},
             onOpenAttachments = {},
             onOpenAi = {},
-            onToggleAiPanel = {},
             onToggleKeyboard = {},
             onOpenbgFontColor = {},
             onOpenInlineLink = {},

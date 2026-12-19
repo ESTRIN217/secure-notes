@@ -402,18 +402,6 @@ class AiViewModel(
     private val _pendingAttachments = MutableStateFlow<List<FileAttachment>>(emptyList())
     val pendingAttachments: StateFlow<List<FileAttachment>> = _pendingAttachments.asStateFlow()
 
-    private val _inPlaceStreamingText = MutableStateFlow<String?>(null)
-    val inPlaceStreamingText: StateFlow<String?> = _inPlaceStreamingText.asStateFlow()
-
-    private val _inPlaceResult = MutableStateFlow<String?>(null)
-    val inPlaceResult: StateFlow<String?> = _inPlaceResult.asStateFlow()
-
-    private val _inPlaceProcessing = MutableStateFlow(false)
-    val inPlaceProcessing: StateFlow<Boolean> = _inPlaceProcessing.asStateFlow()
-
-    private val _inPlaceAction = MutableStateFlow<AiAction?>(null)
-    val inPlaceAction: StateFlow<AiAction?> = _inPlaceAction.asStateFlow()
-
     private val _connectionState = MutableStateFlow<ConnectionState>(ConnectionState.Unknown)
     val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
@@ -645,65 +633,6 @@ class AiViewModel(
 
     fun clearInsertResult() {
         _pendingInsert.value = null
-    }
-
-    fun executeInPlace(
-        action: AiAction,
-        text: String,
-        targetLanguage: String = "en"
-    ) {
-        currentJob?.cancel()
-        _inPlaceResult.value = null
-        _inPlaceStreamingText.value = ""
-        _inPlaceProcessing.value = true
-        _inPlaceAction.value = action
-
-        val resolvedPrompt = _systemPrompt.value.ifBlank {
-            AiPromptBuilder.resolveSystemPromptResource(getApplication(), action, "")
-        }
-        val request = AiRequest(
-            action = action,
-            selectedText = text,
-            context = text,
-            targetLanguage = targetLanguage,
-            customSystemPrompt = resolvedPrompt,
-            temperature = _temperature.value,
-            topK = _topK.value,
-            topP = _topP.value,
-            repetitionPenalty = _repetitionPenalty.value,
-            maxTokens = _maxTokens.value.coerceAtMost(512)
-        )
-
-        currentJob = viewModelScope.launch {
-            if (!ensureOnDeviceReady()) {
-                _inPlaceStreamingText.value = null
-                _inPlaceProcessing.value = false
-                return@launch
-            }
-            try {
-                val fullText = StringBuilder()
-                val pacer = TokenPacer(performanceProfile.frameBudgetMs)
-                currentService.executeStreaming(request).collect { token ->
-                    fullText.append(token)
-                    if (pacer.shouldPublish()) _inPlaceStreamingText.value = fullText.toString()
-                }
-                _inPlaceResult.value = fullText.toString()
-                _inPlaceStreamingText.value = null
-            } catch (e: Exception) {
-                _inPlaceResult.value = null
-                _errorMessage.value = e.message ?: getApplication<android.app.Application>().getString(com.example.R.string.ai_error_inplace)
-            } finally {
-                _inPlaceStreamingText.value = null
-                _inPlaceProcessing.value = false
-            }
-        }
-    }
-
-    fun clearInPlaceResult() {
-        _inPlaceResult.value = null
-        _inPlaceStreamingText.value = null
-        _inPlaceProcessing.value = false
-        _inPlaceAction.value = null
     }
 
     fun setBackend(backend: AiBackend) {

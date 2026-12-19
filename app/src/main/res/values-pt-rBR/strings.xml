@@ -556,7 +556,6 @@ O que deseja fazer?</string>
     <string name="ai_ondevice_desc">Execute o modelo diretamente neste dispositivo (requer download)</string>
     <string name="ai_endpoint_url">URL do Servidor</string>
     <string name="ai_model_name">Nome do Modelo</string>
-    <string name="ai_generate">Gerar</string>
     <string name="ai_summarize">Resumir</string>
     <string name="ai_insert">Inserir</string>
     <string name="ai_resend">Reenviar</string>
@@ -629,16 +628,12 @@ O que deseja fazer?</string>
     <string name="ai_chat_prompt_summarize">Resumir o seguinte texto</string>
     <string name="ai_chat_title">Chat IA</string>
     <string name="ai_chat_you">Você</string>
-    <string name="ai_chip_fix_grammar">✅ Corrigir</string>
-    <string name="ai_chip_summarize">📝 Resumir</string>
-    <string name="ai_context_quick_actions">Ações rápidas</string>
     <string name="ai_error_connection">Erro de conexão</string>
     <string name="ai_error_inplace">Erro durante o processamento da IA</string>
     <string name="ai_error_load_model">Erro ao carregar modelo</string>
     <string name="ai_error_no_session">Nenhuma sessão ativa</string>
     <string name="ai_error_unexpected">Erro inesperado</string>
     <string name="ai_error_unknown">Erro desconhecido</string>
-    <string name="ai_fix_grammar">Corrigir gramática</string>
     <string name="ai_generating">Gerando…</string>
     <string name="ai_generation_failed">Falha ao gerar resposta</string>
     <string name="ai_max_tokens">Máx. tokens</string>
@@ -683,8 +678,6 @@ O que deseja fazer?</string>
     <string name="ai_ondevice_status_error">Erro ao carregar modelo</string>
     <string name="ai_ondevice_status_ready">Modelo carregado e pronto</string>
     <string name="ai_ondevice_unload">Descarregar</string>
-    <string name="ai_panel_chat">Chat</string>
-    <string name="ai_panel_placeholder">Peça à IA para gerar, reescrever ou sugerir…</string>
     <string name="ai_progress_fixing_grammar">Corrigindo gramática…</string>
     <string name="ai_progress_summarizing">Resumindo…</string>
     <string name="ai_progress_title">Processando IA…</string>
@@ -1039,7 +1032,6 @@ O que deseja fazer?</string>
     <string name="leer_en_voz_alta">Ler em voz alta</string>
     <string name="anadir_dibujo">Adicionar desenho</string>
     <string name="adjuntar_archivo">Anexar arquivo</string>
-    <string name="panel_ia">Painel de IA</string>
     <string name="pegar_con_formato">Colar com formatação</string>
     <string name="insertar_fecha">Inserir data</string>
     <string name="alternar_teclado">Alternar teclado</string>

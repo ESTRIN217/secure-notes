@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.CodeEditorActivity
 import com.example.R
-import com.example.data.ai.AiAction
 import com.example.data.model.Attachment
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
@@ -300,18 +299,10 @@ fun NoteEditorScreen(
     val editorFocusRequester = remember { FocusRequester() }
 
     // ── AI Integration State ─────────────────────────────────
-    var showAiPanel by remember { mutableStateOf(false) }
     // Spec 050: asistente IA anclado a la derecha en tablet/PC (RF-405…RF-415).
     var showDockedAssistant by remember { mutableStateOf(false) }
-    var aiPromptInput by remember { mutableStateOf("") }
     var aiSelectionStart by remember { mutableIntStateOf(0) }
     var aiSelectionEnd by remember { mutableIntStateOf(0) }
-    
-
-    val inPlaceResult by aiViewModel.inPlaceResult.collectAsStateWithLifecycle()
-    val inPlaceStreamingText by aiViewModel.inPlaceStreamingText.collectAsStateWithLifecycle()
-    val inPlaceProcessing by aiViewModel.inPlaceProcessing.collectAsStateWithLifecycle()
-    val inPlaceAction by aiViewModel.inPlaceAction.collectAsStateWithLifecycle()
 
     val isKeyboardVisible = WindowInsets.isImeVisible
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -355,17 +346,6 @@ fun NoteEditorScreen(
             EditorAssistantPresentation.DOCKED_PANEL -> showDockedAssistant = true
             EditorAssistantPresentation.FULLSCREEN_NAV -> onNavigateToAiChat(noteId)
         }
-    }
-
-    fun executeAiAction(
-        action: AiAction
-    ) {
-        val allContent = blocks.joinToString("\n") {
-            com.example.util.RichTextConverter.segmentsToMarkdown(it.ensureSegments())
-        }
-        val text = contentValue.text.substring(aiSelectionStart, aiSelectionEnd)
-            .takeIf { aiSelectionStart != aiSelectionEnd } ?: allContent
-        aiViewModel.executeInPlace(action, text)
     }
 
     // El resaltado es lógica pura (`buildMatchRanges`); aquí solo se le pasa el texto limpio y la
@@ -923,22 +903,6 @@ fun NoteEditorScreen(
         viewModel.launchInViewModelScope {
             onWritten(draftWrite.write { destino -> guardarConId(destino, content) })
         }
-    }
-
-    // Replace selection with AI in-place result
-    LaunchedEffect(inPlaceResult, contentLoaded) {
-        val result = inPlaceResult ?: return@LaunchedEffect
-        if (!contentLoaded) return@LaunchedEffect
-        val selStart = aiSelectionStart
-        val selEnd = aiSelectionEnd
-        val currentText = contentValue.text
-        val newText = currentText.substring(0, selStart) + result + currentText.substring(selEnd)
-        val newCursor = selStart + result.length
-        setContentValue(TextFieldValue(text = newText, selection = TextRange(newCursor)))
-        syncActiveBlock(); saveBlocksToHistory()
-        editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, newCursor..newCursor)
-        persistNote(contentForSave())
-        aiViewModel.clearInPlaceResult()
     }
 
     // Level 3: Streaming insertion — animate segment insertion char by char
@@ -1526,7 +1490,6 @@ fun NoteEditorScreen(
                                 activeTextStyles = activeTextStyles,
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
-                                showAiPanel = showAiPanel,
                                 canUndo = historyIndex > 0 || textUndoController.canUndo,
                                 canRedo = historyIndex < history.lastIndex || textUndoController.canRedo,
                                 onUndo = {
@@ -1628,7 +1591,6 @@ fun NoteEditorScreen(
                                 },
                                 onOpenAttachments = { showVoiceFileSheet = true },
                                 onOpenAi = { openAiAssistant() },
-                                onToggleAiPanel = { showAiPanel = !showAiPanel },
                                 onToggleKeyboard = {
                                     if (isKeyboardVisible) {
                                         keyboardController?.hide()
@@ -1695,7 +1657,6 @@ fun NoteEditorScreen(
                                 activeTextStyles = activeTextStyles,
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
-                                showAiPanel = showAiPanel,
                                 canUndo = historyIndex > 0 || textUndoController.canUndo,
                                 canRedo = historyIndex < history.lastIndex || textUndoController.canRedo,
                                 onUndo = {
@@ -1797,7 +1758,6 @@ fun NoteEditorScreen(
                                 },
                                 onOpenAttachments = { showVoiceFileSheet = true },
                                 onOpenAi = { openAiAssistant() },
-                                onToggleAiPanel = { showAiPanel = !showAiPanel },
                                 onToggleKeyboard = {
                                     if (isKeyboardVisible) {
                                         keyboardController?.hide()
@@ -2387,43 +2347,6 @@ fun NoteEditorScreen(
         }
         }
 
-        // ── Level 2: Floating AI Panel ──────────────────────────
-        // El `if` se queda aquí y no dentro del panel: quien tiene la bandera decide si la superficie
-        // existe (decisión 7 del plan), igual que con las hojas.
-        if (showAiPanel) {
-            NoteEditorAiPanel(
-                prompt = aiPromptInput,
-                onPromptChange = { aiPromptInput = it },
-                onRunOverWholeNote = { action ->
-                    aiSelectionStart = 0; aiSelectionEnd = contentValue.text.length
-                    executeAiAction(action)
-                    showAiPanel = false
-                },
-                onOpenChat = {
-                    aiViewModel.attachEditorContext(
-                        noteId,
-                        title,
-                        content,
-                        activeSelectionText(),
-                        context.getString(R.string.ai_selection_attachment)
-                    )
-                    showAiPanel = false
-                    onNavigateToAiChat(noteId)
-                },
-                onRunPrompt = {
-                    aiSelectionStart = activeSelection.first
-                    aiSelectionEnd = activeSelection.last
-                    val target = contentValue.text.substring(aiSelectionStart, aiSelectionEnd)
-                        .takeIf { aiSelectionStart != aiSelectionEnd } ?: content
-                    aiViewModel.executeInPlace(AiAction.GENERATE, "$target\n\n$aiPromptInput")
-                    aiPromptInput = ""
-                    showAiPanel = false
-                },
-                processing = inPlaceProcessing,
-                onDismiss = { showAiPanel = false }
-            )
-        }
-
         // Palette Bottom Sheet
         if (showPaletteSheet) {
             NoteEditorPaletteSheet(
@@ -2491,18 +2414,6 @@ fun NoteEditorScreen(
                     showVoiceFileSheet = false
                     audioDialogMode = -1
                 }
-            )
-        }
-
-        // ── AI Streaming / Result Indicator ───────────────────
-        // `inPlaceAction` es una propiedad delegada, y Kotlin no hace smart cast sobre las delegadas:
-        // se lee una vez a un `val` y se pasa ese.
-        val accionEnCurso = inPlaceAction
-        if (accionEnCurso != null && inPlaceProcessing) {
-            NoteEditorAiProgressDialog(
-                action = accionEnCurso,
-                streamingText = inPlaceStreamingText,
-                onCancel = { aiViewModel.cancelGeneration() }
             )
         }
 

@@ -37,7 +37,7 @@ import com.example.ui.viewmodel.ChatHistoryViewModel
  * completa. Reutiliza `AiSurfaceLifecycle` (RF-411). **No declara estado**; lo que hace el usuario
  * sale por callbacks. Sin strings nuevos (`R.string.ai_assistant`, `R.string.close`).
  *
- * El `if (showDockedAssistant)` queda **en el punto de llamada**, como con `NoteEditorAiPanel`.
+ * El `if (showDockedAssistant)` queda **en el punto de llamada**, como con las hojas.
  */
 @Composable
 fun NoteEditorDockedAiPanel(

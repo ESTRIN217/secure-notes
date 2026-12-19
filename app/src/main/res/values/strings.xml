@@ -713,7 +713,6 @@
     <string name="ai_ondevice_desc">Run a model directly on this device (requires download)</string>
     <string name="ai_endpoint_url">Server URL</string>
     <string name="ai_model_name">Model Name</string>
-    <string name="ai_generate">Generate</string>
     <string name="ai_summarize">Summarize</string>
     <string name="ai_insert">Insert</string>
     <string name="ai_chat_you">You</string>
@@ -893,17 +892,11 @@
     <string name="ai_prompt_fix_grammar">You are a careful editor. Correct only grammar, spelling, and punctuation errors. Preserve the original meaning, tone, and structure without rewriting or adding content.</string>
 
     <!-- AI In-Editor Actions (added by integration) -->
-    <string name="ai_fix_grammar">Fix Grammar</string>
     <string name="ai_chat_hint_fix_grammar">Text to fix</string>
     <string name="ai_chat_prompt_fix_grammar">Fix grammar and spelling</string>
-    <string name="ai_chip_summarize">📝 Summarize</string>
-    <string name="ai_chip_fix_grammar">✅ Fix Grammar</string>
-    <string name="ai_panel_chat">Chat</string>
-    <string name="ai_panel_placeholder">Ask AI to generate, rewrite, or suggest…</string>
     <string name="ai_progress_title">AI Processing…</string>
     <string name="ai_progress_summarizing">Summarizing…</string>
     <string name="ai_progress_fixing_grammar">Fixing grammar…</string>
-    <string name="ai_context_quick_actions">Quick actions</string>
     <string name="ai_error_inplace">Error during AI processing</string>
     <string name="ai_error_no_session">No active session</string>
     <string name="ai_error_load_model">Error loading model</string>
@@ -1067,7 +1060,6 @@
     <string name="leer_en_voz_alta">Read aloud</string>
     <string name="anadir_dibujo">Add drawing</string>
     <string name="adjuntar_archivo">Attach file</string>
-    <string name="panel_ia">AI panel</string>
     <string name="pegar_con_formato">Paste with formatting</string>
     <string name="insertar_fecha">Insert date</string>
     <string name="alternar_teclado">Toggle keyboard</string>

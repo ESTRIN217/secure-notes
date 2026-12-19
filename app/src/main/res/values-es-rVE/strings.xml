@@ -643,7 +643,6 @@ Diferencia: %3$s
     <string name="ai_ondevice_desc">Ejecuta el modelo en el dispositivo con llama.cpp (requiere descarga)</string>
     <string name="ai_endpoint_url">URL del servidor</string>
     <string name="ai_model_name">Nombre del modelo</string>
-    <string name="ai_generate">Generar</string>
     <string name="ai_summarize">Resumir</string>
     <string name="ai_insert">Insertar</string>
     <string name="ai_resend">Reenviar</string>
@@ -710,16 +709,12 @@ Diferencia: %3$s
     <string name="ai_chat_prompt_summarize">Resumir el siguiente texto</string>
     <string name="ai_chat_title">Chat IA</string>
     <string name="ai_chat_you">Tú</string>
-    <string name="ai_chip_fix_grammar">✅ Acomodar</string>
-    <string name="ai_chip_summarize">📝 Resumir</string>
-    <string name="ai_context_quick_actions">Acciones rápidas</string>
     <string name="ai_error_connection">Error de conexión</string>
     <string name="ai_error_inplace">Error durante el procesamiento de IA</string>
     <string name="ai_error_load_model">Hubo un rollo al cargar el modelo</string>
     <string name="ai_error_no_session">No hay sesión activa</string>
     <string name="ai_error_unexpected">Error inesperado</string>
     <string name="ai_error_unknown">Error desconocido</string>
-    <string name="ai_fix_grammar">Corregir gramática</string>
     <string name="ai_generating">Generando…</string>
     <string name="ai_generation_failed">Hubo un rollo al generar la respuesta</string>
     <string name="ai_max_tokens">Máx. tokens</string>
@@ -764,8 +759,6 @@ Diferencia: %3$s
     <string name="ai_ondevice_status_error">Error al cargar modelo</string>
     <string name="ai_ondevice_status_ready">Modelo cargado y listo</string>
     <string name="ai_ondevice_unload">Descargar</string>
-    <string name="ai_panel_chat">Chat</string>
-    <string name="ai_panel_placeholder">Pídele a la IA que genere, reescriba o sugiera…</string>
     <string name="ai_progress_fixing_grammar">Corrigiendo gramática…</string>
     <string name="ai_progress_summarizing">Resumiendo…</string>
     <string name="ai_progress_title">Procesando IA…</string>
@@ -867,7 +860,6 @@ Diferencia: %3$s
     <string name="leer_en_voz_alta">Leer en voz alta</string>
     <string name="anadir_dibujo">Añadir dibujo</string>
     <string name="adjuntar_archivo">Adjuntar archivo</string>
-    <string name="panel_ia">Panel IA</string>
     <string name="buscar">Buscar</string>
     <string name="pegar_con_formato">Pegar con formato</string>
     <string name="insertar_fecha">Insertar fecha</string>
