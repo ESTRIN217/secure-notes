@@ -87,6 +87,7 @@ import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.BlockDragState
 import com.example.ui.editor.BlockFocusRequest
+import com.example.ui.editor.EditorScrollbar
 import com.example.ui.editor.JumpDirection
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
@@ -98,6 +99,7 @@ import com.example.ui.editor.dropIndicatorOffset
 import com.example.ui.editor.gapShift
 import com.example.ui.editor.movedHeights
 import com.example.ui.editor.nearestTextBlock
+import com.example.ui.input.rememberPrecisionInput
 import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
@@ -228,6 +230,8 @@ fun BlockEditor(
     }
 
     val isDragging = dragState.isDragging
+    // La barra de desplazamiento solo existe con ratón, touchpad o teclado (spec 076).
+    val preciseInput = rememberPrecisionInput()
 
     /**
      * Salto de flecha entre bloques (spec 074): mueve el foco de verdad, no solo el índice activo.
@@ -300,7 +304,7 @@ fun BlockEditor(
         blockHeights.keys.filterNot { it in present }.forEach { blockHeights.remove(it) }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize().then(preciseInput.modifier)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -521,6 +525,13 @@ fun BlockEditor(
             heights = { measurements() },
             scrollState = scrollState,
             color = MaterialTheme.colorScheme.primary
+        )
+
+        // Overlay en el borde: no reserva ancho, así que aparecer no re-mide los bloques.
+        EditorScrollbar(
+            scrollState = scrollState,
+            visible = preciseInput.detected,
+            modifier = Modifier.align(Alignment.CenterEnd)
         )
     }
 }
