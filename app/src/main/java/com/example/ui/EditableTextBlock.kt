@@ -59,11 +59,14 @@ import com.estrin217.tema.LocalAppTheme
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
+import com.example.ui.editor.MarkdownShortcut
 import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.arrowLeavesBlock
 import com.example.ui.editor.consumePendingTextSelection
+import com.example.ui.editor.markdownShortcutAfterEdit
+import com.example.ui.editor.mayCompleteMarkdownMarker
 import com.example.ui.editor.orderedSelection
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.table.CellKey
@@ -83,6 +86,12 @@ fun EditableTextBlock(
     onMoveToNextBlock: () -> Unit = {},
     onDeleteBlock: () -> Unit = {},
     onConvertToText: () -> Unit = {},
+    /**
+     * Aplica una marca de bloque completa (`# `, `- `, `[ ] `…) cuando el bloque acaba de
+     * recibirla (spec 078). El padre actualiza el bloque entero en una sola operación; sin
+     * este callback solo se convierten las marcas inline.
+     */
+    onMarkdownBlock: ((MarkdownShortcut.Block) -> Unit)? = null,
     onUrlClicked: (String, Int) -> Unit = { _, _ -> },
     onEquationClicked: (latex: String, range: IntRange) -> Unit = { _, _ -> },
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
@@ -157,6 +166,7 @@ fun EditableTextBlock(
     val latestOnCursorChange by rememberUpdatedState(onCursorChange)
     val latestOnSelectionChange by rememberUpdatedState(onSelectionChange)
     val latestOnSplit by rememberUpdatedState(onSplit)
+    val latestOnMarkdownBlock by rememberUpdatedState(onMarkdownBlock)
     val latestBlockType by rememberUpdatedState(blockType)
     val latestPendingTypingStyle by rememberUpdatedState(pendingTypingStyle)
     val latestForcePlain by rememberUpdatedState(forcePlain)
@@ -278,6 +288,52 @@ fun EditableTextBlock(
         pendingInsert.value = null
     }
 
+    /** Lleva [newSegments] al campo sin reenviarlo como edición: el aviso lo decide quien llama. */
+    fun replaceFieldText(newSegments: List<TextSegment>, newCursor: Int) {
+        annotated = RichTextConverter.segmentsToAnnotatedString(newSegments)
+        textState.edit {
+            replace(0, length, annotated.text)
+            selection = TextRange(newCursor.coerceIn(0, annotated.text.length))
+        }
+    }
+
+    /**
+     * La marca que completa esta edición (spec 078), con las guardas del campo: no se
+     * convierte mientras el IME compone, en modo plano ni en un bloque de código.
+     */
+    fun markdownShortcutFor(decision: TextFieldEditDecision.Apply): MarkdownShortcut {
+        if (latestForcePlain || latestBlockType == BlockType.CODE_BLOCK) return MarkdownShortcut.None
+        if (textState.composition != null) return MarkdownShortcut.None
+        if (!mayCompleteMarkdownMarker(decision.annotated.text, decision.inserted)) return MarkdownShortcut.None
+        return markdownShortcutAfterEdit(
+            segments = RichTextConverter.annotatedStringToSegments(decision.annotated),
+            cursor = textState.selection.start,
+            inserted = decision.inserted,
+            blockType = latestBlockType,
+            canConvertBlock = latestOnMarkdownBlock != null
+        )
+    }
+
+    /** Aplica la conversión: inline por `onChange`, de bloque por su callback entero. */
+    fun applyMarkdownShortcut(decision: TextFieldEditDecision.Apply) {
+        when (val shortcut = markdownShortcutFor(decision)) {
+            MarkdownShortcut.None -> {
+                annotated = decision.annotated
+                latestOnChange(RichTextConverter.annotatedStringToSegments(decision.annotated))
+            }
+            is MarkdownShortcut.Inline -> {
+                replaceFieldText(shortcut.segments, shortcut.cursor)
+                latestOnChange(shortcut.segments)
+            }
+            is MarkdownShortcut.Block -> {
+                replaceFieldText(shortcut.segments, shortcut.cursor)
+                latestOnMarkdownBlock?.invoke(shortcut)
+                // El deshacer del editor restaura tipo y texto juntos (spec 078, D8).
+                textState.undoState.clearHistory()
+            }
+        }
+    }
+
     // Puente de contenido: sustituye al antiguo onValueChange. Solo actúa sobre texto que no
     // venga ya de la sincronización externa (annotated es la última edición procesada).
     LaunchedEffect(textState) {
@@ -305,10 +361,7 @@ fun EditableTextBlock(
                         )
                     )
                 }
-                is TextFieldEditDecision.Apply -> {
-                    annotated = decision.annotated
-                    latestOnChange(RichTextConverter.annotatedStringToSegments(decision.annotated))
-                }
+                is TextFieldEditDecision.Apply -> applyMarkdownShortcut(decision)
             }
         }
     }
@@ -564,7 +617,12 @@ fun EditableTextBlock(
 internal sealed interface TextFieldEditDecision {
     data object NoChange : TextFieldEditDecision
     data class Split(val at: Int) : TextFieldEditDecision
-    data class Apply(val annotated: AnnotatedString) : TextFieldEditDecision
+    /**
+     * [inserted] es el tramo añadido por esta edición, en coordenadas del texto nuevo: lo usa
+     * el atajo Markdown para saber qué marca se acaba de completar (spec 078, RF-839).
+     * Queda vacío al borrar.
+     */
+    data class Apply(val annotated: AnnotatedString, val inserted: IntRange) : TextFieldEditDecision
 }
 
 /**
@@ -584,12 +642,16 @@ internal fun decideTextFieldEdit(
     if (canSplit && newText.length > old.text.length && diffStart < newText.length && newText[diffStart] == '\n') {
         return TextFieldEditDecision.Split(diffStart)
     }
-    return TextFieldEditDecision.Apply(applyPlainEdit(old, newText, pendingTypingStyle, forcePlain))
+    val edit = applyPlainEdit(old, newText, pendingTypingStyle, forcePlain)
+    return TextFieldEditDecision.Apply(edit.annotated, edit.inserted)
 }
 
-private fun applyPlainEdit(old: AnnotatedString, newText: String, pendingTypingStyle: TextSegment? = null, forcePlain: Boolean = false): AnnotatedString {
+/** Resultado del diff: el texto con estilos y el tramo que la edición añadió. */
+private data class PlainEdit(val annotated: AnnotatedString, val inserted: IntRange)
+
+private fun applyPlainEdit(old: AnnotatedString, newText: String, pendingTypingStyle: TextSegment? = null, forcePlain: Boolean = false): PlainEdit {
     val oldText = old.text
-    if (oldText == newText) return old
+    if (oldText == newText) return PlainEdit(old, IntRange.EMPTY)
     val prefix = commonPrefixLen(oldText, newText)
     var oldEnd = oldText.length
     var newEnd = newText.length
@@ -599,7 +661,10 @@ private fun applyPlainEdit(old: AnnotatedString, newText: String, pendingTypingS
     }
     val inserted = newText.substring(prefix, newEnd)
     if (inserted.isEmpty()) {
-        return old.subSequence(0, prefix) + old.subSequence(oldEnd, old.text.length)
+        return PlainEdit(
+            old.subSequence(0, prefix) + old.subSequence(oldEnd, old.text.length),
+            IntRange.EMPTY
+        )
     }
     val inheritIdx = if (prefix > 0) prefix - 1 else 0
     val inherited = inheritedStyleAtSkippingEquations(old, inheritIdx, prefix)
@@ -610,9 +675,10 @@ private fun applyPlainEdit(old: AnnotatedString, newText: String, pendingTypingS
         pendingTypingStyle?.let { inherited.merge(it.toSpanStyle()) }
             ?: if (atEnd) SpanStyle() else inherited
     }
-    return old.subSequence(0, prefix) +
+    val annotated = old.subSequence(0, prefix) +
         AnnotatedString(inserted, spanStyle = base) +
         old.subSequence(oldEnd, old.text.length)
+    return PlainEdit(annotated, prefix until newEnd)
 }
 
 private fun inheritedStyleAtSkippingEquations(old: AnnotatedString, inheritIdx: Int, prefix: Int): SpanStyle {

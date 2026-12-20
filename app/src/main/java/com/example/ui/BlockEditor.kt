@@ -461,6 +461,9 @@ fun BlockEditor(
                                     onActiveBlockChange(index)
                                 }
                             },
+                            onRequestFieldFocus = { offset ->
+                                focusRequest = BlockFocusRequest(index, offset = offset)
+                            },
                             onUrlClicked = onUrlClicked,
                             onEquationClicked = onEquationClicked,
                             activeBlockIndex = activeBlockIndex,
@@ -699,6 +702,8 @@ private fun BlockRow(
     isDragging: Boolean = false,
     initialSelection: Int? = null,
     onFocusRequested: () -> Unit = {},
+    /** Vuelve a pedir el foco (y el cursor) cuando la conversión cambia el campo de composable. */
+    onRequestFieldFocus: (Int) -> Unit = {},
     onSplitCollapsibleSummary: (List<TextSegment>, List<TextSegment>) -> Unit = { _, _ -> },
     onMoveToPreviousBlock: () -> Unit = {},
     onMoveToNextBlock: () -> Unit = {},
@@ -753,6 +758,26 @@ private fun BlockRow(
                         onMoveToNextBlock = onMoveToNextBlock,
                         onDeleteBlock = onDeleteBlock,
                         onConvertToText = { onChange(block.copy(type = BlockType.TEXT)) },
+                        onMarkdownBlock = { atajo ->
+                            val meta = if (atajo.type == BlockType.CHECKLIST_ITEM) {
+                                (block.meta - "checked") + atajo.meta
+                            } else {
+                                block.meta
+                            }
+                            onChange(
+                                block.copy(
+                                    type = atajo.type,
+                                    content = "",
+                                    richTextJson = TextSegment.serialize(atajo.segments),
+                                    meta = meta
+                                )
+                            )
+                            // La tarea vive en otro composable: sin volver a pedir el foco (y el
+                            // cursor) se cerraría el teclado al convertir la viñeta (spec 078).
+                            if (atajo.type == BlockType.CHECKLIST_ITEM) {
+                                onRequestFieldFocus(atajo.cursor)
+                            }
+                        },
                         onUrlClicked = onUrlClicked,
                         onEquationClicked = { latex, range -> onEquationClicked(index, latex, range) },
                         onParseResult = onParseResult,

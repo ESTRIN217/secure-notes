@@ -87,6 +87,34 @@ class TextFieldEditDecisionTest {
         val decision = decideTextFieldEdit(old, "hla", canSplit = false) as TextFieldEditDecision.Apply
 
         assertEquals("hla", decision.annotated.text)
+        assertTrue(decision.inserted.isEmpty())
+    }
+
+    @Test
+    fun `el rango insertado apunta a lo tecleado en medio`() {
+        val old = annotated("hola")
+
+        val decision = decideTextFieldEdit(old, "hoXla", canSplit = false) as TextFieldEditDecision.Apply
+
+        assertEquals(2..2, decision.inserted)
+    }
+
+    @Test
+    fun `el rango insertado cubre el pegado completo al final`() {
+        val old = annotated("hola")
+
+        val decision = decideTextFieldEdit(old, "hola mundo", canSplit = false) as TextFieldEditDecision.Apply
+
+        assertEquals(4..9, decision.inserted)
+    }
+
+    @Test
+    fun `el rango insertado cubre el texto que sustituye a la seleccion`() {
+        val old = annotated("hola")
+
+        val decision = decideTextFieldEdit(old, "hXYa", canSplit = false) as TextFieldEditDecision.Apply
+
+        assertEquals(1..2, decision.inserted)
     }
 
     @Test

@@ -134,6 +134,11 @@ El cuerpo de cada bloque de texto usa tags tipo HTML que parsea `RichTextParser`
 ~~tachado~~        [texto](url)
 ```
 
+Al **completar** una marca (el `**` de cierre, el espacio tras `# `…) el editor la traduce a
+formato nativo y consume las marcas: `**palabra**` queda en negrita y `# Título` convierte el
+bloque en título. También `- `, `1. `, `> ` y `[ ] ` dentro de una viñeta. Nada se convierte a
+medio escribir: `2 * 3 * 4` o `a*b*c` siguen literales (spec 078).
+
 ### Persistencia y migración
 
 - **Fuente de verdad** → `richTextJson` (`TextSegment.serialize/deserialize`).
