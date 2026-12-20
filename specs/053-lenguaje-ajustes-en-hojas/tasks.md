@@ -105,3 +105,12 @@ código, después la prueba en verde, y se marca aquí.
 - [x] **T20. (Enmienda 053d) Invariante y verificación.** RNF-279
   - `FontSizeSheet.kt` entra en `SheetsSettingsLanguageInvariantsTest`.
   - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.
+
+- [x] **T21. (Enmienda 053e) Selector de notas compartido.** RF-506…RF-510, RNF-280, RNF-281
+  - `NotePickerSheet.kt` con la UI única y los dos envoltorios; fuera `PageLinkNotePickerSheet.kt`
+    y la hoja duplicada de `AiChatScreen.kt`.
+  - Hecho cuando: el enlace inline usa buscador y filas agrupadas, y `NotePickerFilterTest` queda en verde.
+
+- [x] **T22. (Enmienda 053e) Invariante y verificación.** RNF-282
+  - `SheetsSettingsLanguageInvariantsTest` apunta al archivo nuevo y cubre las dos hojas.
+  - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.

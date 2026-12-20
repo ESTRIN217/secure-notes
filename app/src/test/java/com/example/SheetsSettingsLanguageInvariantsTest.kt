@@ -388,14 +388,19 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
-    fun `the note attachment sheet follows the settings language`() {
-        val body = functionBody(aiChatPath, "fun NoteAttachmentSheet(")
-        assertTrue(body.contains("SettingsSearchBar"), "adjuntar nota no usa el buscador compartido")
-        assertTrue(body.contains("SettingsActionRow"), "adjuntar nota no usa las filas compartidas")
-        assertTrue(body.contains("groupedCardShape"), "adjuntar nota no agrupa sus notas")
-        assertTrue(body.contains("itemsIndexed"), "adjuntar nota no agrupa su lista")
-        assertFalse(body.contains("OutlinedTextField"), "adjuntar nota volvió al campo con borde")
-        assertFalse(body.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
+    fun `the note picker sheets follow the settings language`() {
+        val body = functionBody(notePickerPath, "fun NotePickerSheet(")
+        assertTrue(body.contains("SettingsSearchBar"), "el selector no usa el buscador compartido")
+        assertTrue(body.contains("NotePickerRow("), "el selector no delega en su fila común")
+        assertTrue(body.contains("itemsIndexed"), "el selector no agrupa su lista")
+        val source = sinComentariosNiTextos(notePickerPath)
+        assertTrue(source.contains("SettingsActionRow"), "el selector no usa las filas compartidas")
+        assertTrue(source.contains("groupedCardShape"), "el selector no agrupa sus notas")
+        assertTrue(source.contains("filterPickerNotes"), "el enlace inline no filtra con la función pura")
+        assertTrue(source.contains("fun PageLinkNotePickerSheet("), "la hoja del enlace no vive en el archivo compartido")
+        assertTrue(source.contains("fun NoteAttachmentSheet("), "la hoja del asistente no vive en el archivo compartido")
+        assertFalse(source.contains("OutlinedTextField"), "el enlace inline volvió al campo con borde")
+        assertFalse(source.contains("RoundedCornerShape(12.dp)"), "volvió la forma literal de la fila")
     }
 
     @Test
@@ -479,7 +484,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val modelManagerPath = "src/main/java/com/example/ui/ModelManagerPanel.kt"
         const val reasoningEffortPath = "src/main/java/com/example/ui/ReasoningEffortSheet.kt"
         const val contextDetailCardPath = "src/main/java/com/example/ui/chat/ContextDetailCard.kt"
-        const val aiChatPath = "src/main/java/com/example/ui/AiChatScreen.kt"
+        const val notePickerPath = "src/main/java/com/example/ui/NotePickerSheet.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada; enmiendas 053a, 053c y 053d verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
+Estado: implementada; enmiendas 053a, 053c, 053d y 053e verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
 
 ## Contexto y objetivo
 
@@ -94,6 +94,16 @@ Mismo lenguaje de ajustes para la hoja que abre la familia tipográfica y el tam
 - RF-504. EL SISTEMA dibuja el nombre de cada familia en su propia tipografía y deja el resto de títulos con la del tema.
 - RF-505. EL SISTEMA conserva que elegir una familia o un tamaño aplique el valor y cierre la hoja, con los mismos textos y eventos.
 
+### Enmienda 053e — selector de notas compartido (2026-12-20)
+
+Mismo lenguaje de ajustes para el selector de notas del enlace inline y una sola implementación con el de adjuntar nota del asistente IA.
+
+- RF-506. CUANDO se abre el selector de notas del enlace inline, EL SISTEMA lo muestra con el lenguaje de ajustes: forma de hoja de 28 dp, título de hoja, buscador redondeado y notas como filas agrupadas separadas 2 dp.
+- RF-507. EL SISTEMA muestra en cada nota su icono (favorita o nota), su título y un adelanto del contenido en texto plano; una nota que no se pudo descifrar se muestra bloqueada y en el color de error.
+- RF-508. EL SISTEMA conserva en el selector del enlace inline el filtro de la nota actual y de las borradas, la búsqueda por título o contenido, el estado vacío y la selección de una nota.
+- RF-509. CUANDO se abre la hoja de adjuntar nota del asistente IA, EL SISTEMA la muestra con la misma implementación compartida del selector de notas.
+- RF-510. EL SISTEMA aloja las dos hojas en un único archivo propio, conservando sus textos, eventos y flujos de datos: filtro local en el enlace inline y búsqueda del ViewModel en el asistente.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -113,6 +123,9 @@ Mismo lenguaje de ajustes para la hoja que abre la familia tipográfica y el tam
 - RNF-277. La fila de acción compartida admite una familia tipográfica opcional para el título, con la del tema por defecto, sin cambiar la salida de las filas existentes.
 - RNF-278. Sin cadenas ni dependencias nuevas en la enmienda 053d.
 - RNF-279. La invariante de fuentes cubre la hoja de fuente: sin divisor y con filas agrupadas.
+- RNF-280. Sin cadenas ni dependencias nuevas en la enmienda 053e.
+- RNF-281. El filtro local del selector es una función pura con su test JVM.
+- RNF-282. La invariante de fuentes cubre las dos hojas en su nueva ubicación y el selector de enlace no vuelve al campo con borde.
 
 ## Casos límite
 
@@ -125,6 +138,7 @@ Mismo lenguaje de ajustes para la hoja que abre la familia tipográfica y el tam
 - Cuadrícula de comandos con un número impar de elementos en la última fila: la tarjeta sobrante conserva su forma exterior completa.
 - Muestra de color blanca o muy clara: conserva su anillo de contorno para no desaparecer sobre la tarjeta.
 - Familia «default» en la hoja de fuente: la fila usa la tipografía del tema.
+- Ninguna nota coincide en el selector: el buscador sigue visible y se muestra el estado vacío.
 
 ## Fuera de alcance
 

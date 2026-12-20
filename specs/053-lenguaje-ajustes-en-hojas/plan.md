@@ -254,3 +254,29 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `:app:compileIndependentDebugKotlin`.
 - Revisión visual en dispositivo verificada por el usuario (2026-12-20).
 
+
+## Enmienda 053e — selector de notas compartido (2026-12-20)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/NotePickerSheet.kt` (nuevo) | Una sola UI de selección de notas: hoja, buscador, filas agrupadas y envoltorios del enlace inline y del asistente; filtro local puro. | RF-506…510 |
+| `app/src/main/java/com/example/ui/PageLinkNotePickerSheet.kt` | Se elimina: su contenido se mueve al archivo compartido. | RF-510 |
+| `app/src/main/java/com/example/ui/AiChatScreen.kt` | Se retiran `NoteAttachmentSheet` y su constante de lista. | RF-509, RF-510 |
+| `app/src/test/java/com/example/NotePickerFilterTest.kt` (nuevo) | Casos del filtro puro (nota actual, borradas, título, contenido y sin coincidencias). | RNF-281 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante actualizada a la ruta nueva y al enlace inline. | RNF-282 |
+
+### Decisiones
+
+- **D23. UI compartida con envoltorios que conservan las firmas.** El llamante del enlace inline no cambia y cada hoja mantiene su flujo de datos. Alternativa descartada: que los llamantes usen directamente la hoja compartida, que obligaría a repetir parámetros en tres usos.
+- **D24. El filtro del enlace inline se extrae a una función pura.** Se prueba sin Robolectric y el envoltorio la usa con `remember`. Alternativa descartada: filtrar dentro de la hoja compartida, que mezclaría el flujo local con el del ViewModel.
+- **D25. Una sola hoja de estado, solo oculto o expandido.** Unifica el comportamiento del asistente y evita la API obsoleta `rememberModalBottomSheetState`. Alternativa descartada: parametrizar el estado, que mantiene dos comportamientos distintos.
+- **D26. La vista previa se muestra en las dos hojas.** El enlace inline gana el subtítulo del asistente y las dos quedan idénticas. Alternativa descartada: ocultar el subtítulo en el enlace inline.
+
+### Estrategia de tests
+
+- `NotePickerFilterTest` (JVM) en rojo → verde.
+- `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest" --tests "com.example.SettingsComponentsInvariantsTest"`.
+- `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo verificada por el usuario (2026-12-20).
