@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada; enmiendas 053a, 053c, 053d, 053e y 053f verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
+Estado: implementada; enmiendas 053a, 053c, 053d, 053e, 053f y 053g verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
 
 ## Contexto y objetivo
 
@@ -114,6 +114,17 @@ Mismo lenguaje de ajustes para el diálogo que inserta o edita una ecuación.
 - RF-514. EL SISTEMA alinea al pie las acciones de cancelar e insertar o guardar, con el texto que corresponde a insertar o editar.
 - RF-515. EL SISTEMA conserva la regla de confirmación: recorta el LaTeX, solo confirma si no está en blanco y cierra por confirmar, cancelar o tocar fuera.
 
+### Enmienda 053g — diálogo de más opciones de la nota (2026-12-20)
+
+Mismo lenguaje de ajustes para el diálogo que reúne las opciones de una nota en el editor.
+
+- RF-516. CUANDO se abre el diálogo de más opciones de una nota, EL SISTEMA lo muestra como superficie redondeada de 28 dp sobre el contenedor bajo, sin borde y con el título en tipografía de título grande.
+- RF-517. EL SISTEMA muestra la fecha de última modificación como texto discreto en el color secundario, sin chip ni contenedor propio.
+- RF-518. EL SISTEMA conserva el interruptor de cifrado y la fila de acciones rápidas (fijar, favorita, archivar y paleta) en tarjetas agrupadas.
+- RF-519. EL SISTEMA encabeza la sección de compartir con la cabecera de sección compartida y mantiene cada formato como fila de acción agrupada.
+- RF-520. EL SISTEMA presenta borrar como una fila de acción agrupada propia en el color de error, con su icono y sin flecha, en lugar del botón con borde y el divisor.
+- RF-521. EL SISTEMA conserva los textos, eventos, identificadores de prueba y exportaciones del diálogo.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -139,6 +150,9 @@ Mismo lenguaje de ajustes para el diálogo que inserta o edita una ecuación.
 - RNF-283. El shell del diálogo es uno solo para etiquetas y ecuación (`SettingsDialogShell`), sin duplicar la superficie.
 - RNF-284. Sin cadenas ni dependencias nuevas en la enmienda 053f.
 - RNF-285. La invariante de fuentes cubre el diálogo de ecuación y los de etiqueta tras el renombrado.
+- RNF-286. Sin cadenas ni dependencias nuevas en la enmienda 053g.
+- RNF-287. Ningún borde de tarjeta ni divisor en el diálogo; la superficie sale del shell compartido.
+- RNF-288. La invariante de fuentes cubre el diálogo: sin `OutlinedCard`, sin `HorizontalDivider` y con las filas compartidas.
 
 ## Casos límite
 
@@ -153,6 +167,7 @@ Mismo lenguaje de ajustes para el diálogo que inserta o edita una ecuación.
 - Familia «default» en la hoja de fuente: la fila usa la tipografía del tema.
 - Ninguna nota coincide en el selector: el buscador sigue visible y se muestra el estado vacío.
 - Ecuación vacía: no se muestra la vista previa y el botón de insertar no confirma.
+- Exportación HTML en curso: el progreso sigue en su tarjeta agrupada y el resto de formatos no cambia.
 
 ## Fuera de alcance
 

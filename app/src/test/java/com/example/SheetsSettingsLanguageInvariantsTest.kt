@@ -108,6 +108,20 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
+    fun `the more options dialog follows the settings language`() {
+        val body = functionBody(
+            moreOptionsPath,
+            "fun MoreOptionsDialog("
+        )
+        assertTrue(body.contains("SettingsDialogShell("), "el diálogo no usa la superficie compartida")
+        assertTrue(body.contains("SettingsSectionHeader("), "compartir no usa la cabecera compartida")
+        assertTrue(body.contains("SettingsActionRow("), "las acciones no usan las filas compartidas")
+        assertFalse(body.contains("OutlinedCard("), "volvió la tarjeta con borde")
+        assertFalse(body.contains("HorizontalDivider"), "volvió el divisor")
+        assertFalse(body.contains("SuggestionChip("), "volvió el chip de la fecha")
+    }
+
+    @Test
     fun `the equation dialog follows the settings language`() {
         val body = functionBody(noteEditorDialogsPath, "fun EquationDialog(")
         assertTrue(body.contains("SettingsDialogShell("), "la ecuación no usa la superficie compartida")
@@ -496,6 +510,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val contextDetailCardPath = "src/main/java/com/example/ui/chat/ContextDetailCard.kt"
         const val notePickerPath = "src/main/java/com/example/ui/NotePickerSheet.kt"
         const val noteEditorDialogsPath = "src/main/java/com/example/ui/NoteEditorDialogs.kt"
+        const val moreOptionsPath = "src/main/java/com/example/ui/MoreOptionsDialog.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

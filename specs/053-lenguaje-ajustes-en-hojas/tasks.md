@@ -122,3 +122,11 @@ código, después la prueba en verde, y se marca aquí.
 - [x] **T24. (Enmienda 053f) Diálogo de ecuación con el lenguaje de ajustes.** RF-511…RF-515, RNF-284, RNF-285
   - Campo redondeado, vista previa agrupada, acciones al pie y fuera el `AlertDialog`.
   - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.
+
+- [x] **T25. (Enmienda 053g) Diálogo de más opciones con el lenguaje de ajustes.** RF-516…RF-521, RNF-286, RNF-287
+  - `SettingsDialogShell`, fecha como texto, cabecera de compartir y borrar como fila de error agrupada; fuera borde, chip y divisor.
+  - Hecho cuando: los textos, eventos, testTag y exportaciones se conservan y el diálogo compila.
+
+- [x] **T26. (Enmienda 053g) Invariante y verificación.** RNF-288
+  - `MoreOptionsDialog.kt` entra en `SheetsSettingsLanguageInvariantsTest`.
+  - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.

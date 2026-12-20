@@ -303,3 +303,24 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest"` (rojo → verde).
 - `:app:compileIndependentDebugKotlin`.
 - Revisión visual en dispositivo verificada por el usuario (2026-12-20).
+
+## Enmienda 053g — diálogo de más opciones de la nota (2026-12-20)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/MoreOptionsDialog.kt` | Shell compartido, fecha como texto, cabecera de compartir y borrar como fila de error; fuera borde, chip y divisor. | RF-516…521 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante del diálogo de más opciones. | RNF-288 |
+
+### Decisiones
+
+- **D30. El título y la superficie salen de `SettingsDialogShell`.** Es el mismo shell de los diálogos de etiqueta y ecuación, así que no hay un tercer estilo de diálogo. Alternativa descartada: mantener el `OutlinedCard` quitándole solo el borde.
+- **D31. La fecha pasa a texto secundario.** El chip no pertenece al lenguaje y la fecha es información de apoyo. Alternativa descartada: `SettingsBadge`, pensada para valores compactos dentro de filas.
+- **D32. Las acciones rápidas se quedan como botones de icono en su tarjeta.** Es contenido especial y convertir cada una en fila triplicaría la altura del diálogo. Alternativa descartada: `SettingsSwitchRow` para fijar, favorita y archivar.
+
+### Estrategia de tests
+
+- `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest"` (rojo → verde).
+- `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo verificada por el usuario (2026-12-20).
