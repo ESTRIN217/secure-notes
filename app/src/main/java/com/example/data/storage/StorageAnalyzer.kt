@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.StatFs
 import android.util.Log
 import com.estrin217.editordecodigo.CodeEditor
+import com.example.crash.CrashReporter
 import com.example.data.local.NoteDatabase
 import com.example.data.model.Note
 import com.example.util.BackupAttachmentHelper
@@ -20,7 +21,8 @@ object StorageAnalyzer {
         val dbPath = context.getDatabasePath("secure_notes_database")
 
         val allItems = mutableListOf<StorageItem>()
-        val referencedPaths = collectReferencedPaths(database) + collectEditorPaths(context)
+        val referencedPaths = collectReferencedPaths(database) + collectEditorPaths(context) +
+            CrashReporter.directorioDeInformes(context).absolutePath
 
         scanDirectory(filesDir, StorageCategory.OTHER, allItems, referencedPaths, isCache = false)
         scanDirectory(cacheDir, StorageCategory.CACHE, allItems, referencedPaths, isCache = true)
@@ -173,7 +175,7 @@ object StorageAnalyzer {
     }
 
     private fun isReferenced(absolutePath: String, referencedPaths: Set<String>): Boolean {
-        return referencedPaths.contains(absolutePath)
+        return estaReferenciada(absolutePath, referencedPaths)
     }
 
     private fun computeOverview(items: List<StorageItem>, filesDirPath: String): StorageOverview {

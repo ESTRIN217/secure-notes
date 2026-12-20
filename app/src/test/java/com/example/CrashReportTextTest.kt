@@ -44,6 +44,20 @@ class CrashReportTextTest {
     }
 
     @Test
+    fun `el motivo del sistema aparece cuando lo hay`() {
+        val texto = CrashReportText.construir(datos.copy(motivo = "ANR"))
+
+        assertTrue(texto.contains("Reason: ANR"), texto)
+    }
+
+    @Test
+    fun `sin motivo no se inventa la linea`() {
+        val texto = CrashReportText.construir(datos)
+
+        assertFalse(texto.contains("Reason:"), texto)
+    }
+
+    @Test
     fun `el informe lleva la traza entera`() {
         val texto = CrashReportText.construir(datos)
 

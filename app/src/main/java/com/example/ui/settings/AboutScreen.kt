@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.BuildConfig
+import com.example.CrashReportActivity
 import com.example.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -116,6 +118,23 @@ fun AboutScreen(
                         icon = Icons.Default.Lock,
                         shape = groupedCardShape(0, 1),
                         onClick = {}
+                    )
+                }
+            }
+
+            item {
+                // El informe de fallos, siempre accesible: el aviso de arranque puede no verse si la
+                // app se cerró antes de pintarlo. Su pantalla es una Activity propia y no toca la bóveda.
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SettingsActionRow(
+                        title = stringResource(R.string.crash_report_title),
+                        subtitle = stringResource(R.string.about_crash_report_desc),
+                        icon = Icons.Default.Warning,
+                        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        shape = groupedCardShape(0, 1),
+                        onClick = {
+                            context.startActivity(Intent(context, CrashReportActivity::class.java))
+                        }
                     )
                 }
             }

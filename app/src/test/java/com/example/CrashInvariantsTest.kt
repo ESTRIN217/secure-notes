@@ -34,11 +34,13 @@ class CrashInvariantsTest {
         const val ACTIVIDAD = "$JAVA/CrashReportActivity.kt"
         const val PANTALLA = "$JAVA/ui/crash/CrashReportScreen.kt"
 
-        /** Los tres ficheros que **no** pueden importar `android` (RNF-64). */
+        /** Los ficheros del paquete que **no** pueden importar `android` (RNF-64). */
         val PUROS = listOf(
             "$JAVA/crash/CrashReportText.kt",
             "$JAVA/crash/CrashIssueUrl.kt",
-            "$JAVA/crash/CrashStore.kt"
+            "$JAVA/crash/CrashStore.kt",
+            "$JAVA/crash/CrashMarker.kt",
+            "$JAVA/crash/SalidaDelSistema.kt"
         )
 
         const val MANIFIESTO = "$APP/AndroidManifest.xml"
@@ -152,7 +154,7 @@ class CrashInvariantsTest {
     // ── RNF-64: lo puro, sin android ────────────────────────────────────────────────────────
 
     @Test
-    fun `los tres ficheros puros NO importan android`() {
+    fun `los ficheros puros NO importan android`() {
         PUROS.forEach { ruta ->
             val codigo = leerCodigoComprobando(ruta, ruta)
             assertFalse(codigo.contains("import android"), "$ruta importa android: sus pruebas no correrían sin Robolectric")

@@ -1090,6 +1090,7 @@ Diferencia: %3$s
     <string name="crash_notification_title">Secure Notes se cerró de repente</string>
     <string name="crash_notification_text">Toca para ver qué pasó y mandarlo a GitHub</string>
     <string name="crash_report_title">Reporte de fallo</string>
+    <string name="about_crash_report_desc">Ver el último fallo registrado</string>
     <string name="crash_copy">Copiar</string>
     <string name="crash_share">Compartir</string>
     <string name="crash_send_github">Mandar reporte</string>

@@ -104,7 +104,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.data.ai.OllamaService
 import com.example.data.ai.ModelDownloader
+import com.example.crash.CrashNotifier
 import com.example.crash.CrashReporter
+import com.example.crash.SystemExitReports
 import com.example.perf.DisplayRefreshRate
 import com.example.perf.FrameMetricsMonitor
 import com.example.perf.ProvidePerformanceProfile
@@ -430,6 +432,8 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
     var avisoDeFallo by remember { mutableStateOf(false) }
     val avisoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
+        val nuevaSalida = SystemExitReports.recoger(context.applicationContext)
+        if (nuevaSalida) CrashNotifier.anunciar(context.applicationContext)
         avisoDeFallo = CrashReporter.hayInformePendiente(context.applicationContext)
     }
 

@@ -65,7 +65,8 @@ private val DETAIL_TERMS: Map<SettingsDestination, List<Int>> = mapOf(
     ),
     SettingsDestination.ABOUT to listOf(
         R.string.settings_about, R.string.about_title, R.string.about_github,
-        R.string.about_website, R.string.about_developer
+        R.string.about_website, R.string.about_developer,
+        R.string.crash_report_title, R.string.about_crash_report_desc
     )
 )
 

@@ -21,8 +21,10 @@ object CrashReporter {
 
     private const val TAG = "CrashReporter"
 
-    /** Ruta del informe, dentro de `filesDir`. */
-    private const val RUTA_INFORME = "crash/last_crash.txt"
+    /** Carpeta de los informes, dentro de `filesDir`. */
+    private const val DIRECTORIO = "crash"
+
+    private const val NOMBRE_INFORME = "last_crash.txt"
 
     private var instalado = false
 
@@ -69,7 +71,17 @@ object CrashReporter {
      * hace que sus pruebas corran sin Robolectric. La ruta la pone quien sabe de `filesDir`, y este es el
      * único sitio que lo sabe.
      */
-    fun almacenDe(context: Context): CrashStore = CrashStore(File(context.filesDir, RUTA_INFORME))
+    fun almacenDe(context: Context): CrashStore =
+        CrashStore(File(directorioDeInformes(context), NOMBRE_INFORME))
+
+    /**
+     * La carpeta donde viven el informe y la marca de lo ya visto.
+     *
+     * La expone porque el administrador de almacenamiento tiene que saber que esa carpeta **no** es
+     * basura: sin esto la clasificaba como huérfana y la limpieza automática borraba el informe antes
+     * de que nadie lo leyera.
+     */
+    fun directorioDeInformes(context: Context): File = File(context.filesDir, DIRECTORIO)
 
     /**
      * ¿Hay un informe sin mirar todavía?

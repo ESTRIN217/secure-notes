@@ -1049,6 +1049,7 @@ Que souhaitez-vous faire ?</string>
     <string name="crash_notification_title">Secure Notes s\'est fermée de façon inattendue</string>
     <string name="crash_notification_text">Touchez pour voir l\'erreur et l\'envoyer à GitHub</string>
     <string name="crash_report_title">Rapport d\'erreur</string>
+    <string name="about_crash_report_desc">Voir le dernier plantage enregistré</string>
     <string name="crash_copy">Copier</string>
     <string name="crash_share">Partager</string>
     <string name="crash_send_github">Envoyer</string>

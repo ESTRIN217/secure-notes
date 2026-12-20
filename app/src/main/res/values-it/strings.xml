@@ -1048,6 +1048,7 @@ Cosa vuoi fare?</string>
     <string name="crash_notification_title">Secure Notes si è chiuso in modo inatteso</string>
     <string name="crash_notification_text">Tocca per vedere l\'errore e inviarlo a GitHub</string>
     <string name="crash_report_title">Rapporto di errore</string>
+    <string name="about_crash_report_desc">Vedi l\'ultimo arresto anomalo registrato</string>
     <string name="crash_copy">Copia</string>
     <string name="crash_share">Condividi</string>
     <string name="crash_send_github">Invia</string>

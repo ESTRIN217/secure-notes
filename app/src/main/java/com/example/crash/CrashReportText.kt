@@ -16,7 +16,12 @@ data class DatosInforme(
     val tipoBuild: String,
     val hilo: String,
     val marcaTiempo: Long,
-    val traza: String
+    val traza: String,
+    /**
+     * Por qué murió el proceso cuando lo sabe el sistema (`ANR`, `Native crash`…), no una excepción.
+     * `null` en un fallo capturado por el manejador: ahí la traza ya dice todo.
+     */
+    val motivo: String? = null
 )
 
 /** Una traza que puede no ser la traza entera. [recortada] dice si le falta algo. */
@@ -65,6 +70,7 @@ object CrashReportText {
             appendLine("Android: ${datos.versionAndroid}")
             appendLine("Device: ${datos.dispositivo}")
             appendLine("Thread: ${datos.hilo}")
+            datos.motivo?.takeIf { it.isNotBlank() }?.let { appendLine("Reason: $it") }
             appendLine()
             appendLine("Stack trace:")
             appendLine(recortada.texto)

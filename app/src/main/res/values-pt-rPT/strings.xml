@@ -1112,6 +1112,7 @@ O que deseja fazer?</string>
     <string name="crash_notification_title">O Secure Notes terminou inesperadamente</string>
     <string name="crash_notification_text">Toque para ver o erro e enviá-lo para o GitHub</string>
     <string name="crash_report_title">Relatório de erro</string>
+    <string name="about_crash_report_desc">Ver a última falha registada</string>
     <string name="crash_copy">Copiar</string>
     <string name="crash_share">Partilhar</string>
     <string name="crash_send_github">Enviar</string>
