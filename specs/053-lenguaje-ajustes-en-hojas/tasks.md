@@ -85,3 +85,13 @@ código, después la prueba en verde, y se marca aquí.
   - `./gradlew :app:compileIndependentDebugKotlin`
   - Hecho cuando: ambas órdenes terminan en verde, el usuario revisa las hojas en dispositivo y
     `MEMORY.md` queda actualizado.
+
+- [x] **T17. (Enmienda 053c) Hoja de color con el lenguaje de ajustes.** RF-495…RF-500, RNF-274, RNF-275
+  - Cabeceras de sección, paleta en tarjeta agrupada con muestras de 48 dp descritas con su hex,
+    «Color Picker» y «Use Default» como filas de acción, y selector HSV en tarjeta de contenido
+    especial; fuera el divisor y los `OutlinedButton`.
+  - Hecho cuando: la hoja compila y conserva la paleta, los textos, los eventos y que elegir un color no la cierre.
+
+- [x] **T18. (Enmienda 053c) Invariante y verificación.** RNF-276
+  - `TextBgColorSheet.kt` entra en `SheetsSettingsLanguageInvariantsTest`.
+  - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.

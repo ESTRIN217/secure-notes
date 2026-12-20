@@ -61,6 +61,19 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
+    fun `the color sheet follows the settings language`() {
+        val source = sinComentariosNiTextos(textBgColorSheetPath)
+        assertTrue(source.contains("SettingsSectionHeader("), "la hoja de color no usa la cabecera de sección")
+        assertTrue(source.contains("SettingsGroupedCard("), "la paleta no va en tarjeta agrupada")
+        assertTrue(source.contains("SettingsActionRow("), "las acciones no usan las filas compartidas")
+        assertFalse(source.contains("HorizontalDivider"), "la hoja de color volvió al divisor")
+        assertFalse(source.contains("OutlinedButton"), "la hoja de color volvió al botón con borde")
+        val swatch = functionBody(textBgColorSheetPath, "private fun ColorSwatch(")
+        assertTrue(swatch.contains("size(48.dp)"), "las muestras no tienen objetivo de 48 dp")
+        assertTrue(swatch.contains("contentDescription"), "las muestras no se anuncian al lector de pantalla")
+    }
+
+    @Test
     fun `session cards and their menu follow the settings language`() {
         val card = functionBody(chatHistoryPath, "fun ChatSessionCard(")
         assertTrue(card.contains("shape: RoundedCornerShape"), "ChatSessionCard no recibe la forma del grupo")
@@ -430,6 +443,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val blockOptionsPath = "src/main/java/com/example/ui/BlockOptionsSheet.kt"
         const val moreFormattingPath = "src/main/java/com/example/ui/MoreFormattingSheet.kt"
         const val noteEditorSheetsPath = "src/main/java/com/example/ui/NoteEditorSheets.kt"
+        const val textBgColorSheetPath = "src/main/java/com/example/ui/TextBgColorSheet.kt"
         const val chatHistoryPath = "src/main/java/com/example/ui/ChatHistoryScreen.kt"
         const val chatSearchPath = "src/main/java/com/example/ui/ChatSearchScreen.kt"
         const val assistantRailPath = "src/main/java/com/example/ui/chat/AssistantRail.kt"

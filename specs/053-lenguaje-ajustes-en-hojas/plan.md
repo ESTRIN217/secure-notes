@@ -209,3 +209,26 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `:app:testIndependentDebugUnitTest --tests "com.example.SettingsComponentsInvariantsTest"` con `ManageTagsDialog.kt` en la lista.
 - `:app:compileIndependentDebugKotlin` + revisión visual en dispositivo.
 
+## Enmienda 053c — hoja de color de texto y fondo (2026-12-20)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/TextBgColorSheet.kt` | Hoja con cabeceras de sección, paleta agrupada, filas de acción y selector HSV en tarjeta; sin divisor ni botones con borde. | RF-495…500 |
+| `app/src/main/res/values*/strings.xml` (9 idiomas) | Descripción accesible de la muestra con su hex. | RNF-274 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de la enmienda. | RNF-276 |
+
+### Decisiones
+
+- **D16. La paleta es contenido de una tarjeta agrupada, no filas de selección.** Las 16 muestras caben en una rejilla y una fila por color haría la hoja larguísima; la tarjeta conserva el aspecto de ajustes sin cambiar la interacción (pulsar aplica el color). Alternativa descartada: `SettingsSelectionRow` por color.
+- **D17. El selector HSV se expande desde una fila de acción.** La fila alterna el selector y su chevron anuncia el estado; el picker vive en una tarjeta de contenido especial como el grabador de voz de la hoja de adjuntos. Alternativa descartada: una hoja aparte, que perdería la continuidad con la paleta.
+- **D18. La muestra conserva un anillo de contorno.** El blanco y los tonos muy claros desaparecerían sobre la tarjeta; el anillo usa `outlineVariant` del tema, no un color literal. Alternativa descartada: sin anillo y con un fondo de contraste fijo.
+- **D19. Objetivo de 48 dp con círculo interior de 36 dp.** El mínimo táctil M3 no cambia el tamaño visible del color. Alternativa descartada: agrandar el círculo a 48 dp, que dejaría 2 dp entre muestras.
+
+### Estrategia de tests
+
+- `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest"` (rojo → verde).
+- `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo verificada por el usuario (2026-12-20).
+

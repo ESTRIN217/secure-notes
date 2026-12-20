@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada; enmienda 053a verificada en dispositivo (2026-12-11) y enmienda 053b implementada (2026-12-12), pendiente de verificación visual
+Estado: implementada; enmienda 053a verificada en dispositivo (2026-12-11), enmienda 053b implementada (2026-12-12) y enmienda 053c verificada en dispositivo (2026-12-20); la 053b sigue pendiente de verificación visual
 
 ## Contexto y objetivo
 
@@ -73,6 +73,17 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - RF-493. CUANDO se abre el diálogo de crear una etiqueta, EL SISTEMA lo muestra como superficie redondeada sin borde, con el nombre en un campo redondeado y los colores en una tarjeta agrupada.
 - RF-494. EL SISTEMA aplica el mismo lenguaje al diálogo de editar una etiqueta, que se abre desde la gestión de etiquetas.
 
+### Enmienda 053c — hoja de color de texto y fondo (2026-12-20)
+
+Mismo lenguaje de ajustes para la hoja que abre el formato de color de texto y de fondo del editor.
+
+- RF-495. CUANDO se abre la hoja de color de texto o de fondo, EL SISTEMA la muestra con la forma de hoja del lenguaje de ajustes, la superficie del tema y sin divisor entre secciones.
+- RF-496. EL SISTEMA encabeza cada sección de la hoja de color con la cabecera de sección compartida.
+- RF-497. EL SISTEMA aloja la paleta de 16 colores en una tarjeta agrupada y da a cada muestra un objetivo de pulsación de 48 dp con su círculo de color interior.
+- RF-498. EL SISTEMA presenta las acciones de abrir el selector y de usar el color por defecto como filas de acción agrupadas, separadas 2 dp, con el icono en el color primario; la del selector alterna el selector HSV y anuncia si está expandido.
+- RF-499. CUANDO el selector HSV está visible, EL SISTEMA lo aloja en una tarjeta agrupada de contenido especial con la vista previa, el código hex, los sliders etiquetados y la acción de aplicar.
+- RF-500. EL SISTEMA conserva en la hoja la paleta, los textos, los eventos, el estado independiente del selector de cada sección y que elegir un color no cierre la hoja.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -86,6 +97,9 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - RNF-271. Sin cadenas ni dependencias nuevas en la enmienda 053b.
 - RNF-272. La invariante de `:app` cubre el diálogo de gestionar etiquetas.
 - RNF-273. La invariante de `:app` cubre también los diálogos de crear y editar etiqueta.
+- RNF-274. Cada muestra de color se anuncia a los servicios de accesibilidad con su código hex, leído de una cadena de `strings.xml` presente en los 9 idiomas.
+- RNF-275. Sin dependencias nuevas; la interfaz usa solo colores del tema (la paleta es contenido) y no se añaden cadenas salvo la descripción de la muestra.
+- RNF-276. El cambio es solo visual: mismos eventos, textos e identificadores; un invariante de fuentes impide volver a los divisores, a los botones con borde o a muestras sin objetivo de 48 dp.
 
 ## Casos límite
 
@@ -96,6 +110,7 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - Grabación en curso: el cambio de estilo no reinicia el grabador ni el reproductor.
 - Acción deshabilitada dentro de un grupo: el resto del grupo no cambia de forma.
 - Cuadrícula de comandos con un número impar de elementos en la última fila: la tarjeta sobrante conserva su forma exterior completa.
+- Muestra de color blanca o muy clara: conserva su anillo de contorno para no desaparecer sobre la tarjeta.
 
 ## Fuera de alcance
 
@@ -103,6 +118,7 @@ Mismo lenguaje de ajustes para las tarjetas de sesión de chat y su menú de má
 - Las hojas que ya usan el lenguaje de ajustes (adjuntos del chat, compartir, idioma, backend, notas de release, etc.).
 - Rediseñar la navegación o los flujos que abren estas hojas.
 - Añadir o quitar opciones, iconos o textos.
+- La hoja de tamaño y familia de fuente (`FontSizeSheet`), que conserva su diseño actual.
 
 ## Criterios de finalización
 

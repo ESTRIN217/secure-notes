@@ -137,6 +137,7 @@
     <string name="dialog_font_color_title">Couleur de la police</string>
     <string name="dialog_bg_color_title">Couleur de fond</string>
     <string name="color_option_material">Couleurs Material</string>
+    <string name="color_swatch_description">Couleur %1$s</string>
     <string name="color_option_picker">Sélecteur de couleur</string>
     <string name="color_option_default">Option par défaut</string>
     <string name="color_default">Utiliser la valeur par défaut</string>

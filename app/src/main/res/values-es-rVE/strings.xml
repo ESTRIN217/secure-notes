@@ -178,6 +178,7 @@
     <string name="dialog_font_color_title">Color de fuente</string>
     <string name="dialog_bg_color_title">Color de fondo</string>
     <string name="color_option_material">Colores Material</string>
+    <string name="color_swatch_description">Color %1$s</string>
     <string name="color_option_picker">Selector de color</string>
     <string name="color_option_default">Predeterminado</string>
     <string name="color_default">Predeterminado</string>

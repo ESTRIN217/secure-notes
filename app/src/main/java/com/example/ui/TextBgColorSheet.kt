@@ -2,7 +2,6 @@
 
 package com.example.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FormatClear
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.*
@@ -22,10 +23,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsGroupedCard
+import com.example.ui.settings.SettingsSectionHeader
+import com.example.ui.settings.groupedCardShape
 
 private val materialPalette = listOf(
     "#D32F2F", "#E64A19", "#F57C00", "#FBC02D",
@@ -43,50 +50,39 @@ fun TextBgColorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp)
         ) {
-            Text(
-                text = stringResource(id = R.string.dialog_font_color_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
+            ColorSection(
+                title = stringResource(id = R.string.dialog_font_color_title),
+                onColorSelected = onTextColorSelected
             )
-            ColorPickerSection(onColorSelected = onTextColorSelected)
-
-            HorizontalDivider()
-
-            Text(
-                text = stringResource(id = R.string.dialog_bg_color_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
+            ColorSection(
+                title = stringResource(id = R.string.dialog_bg_color_title),
+                onColorSelected = onBgColorSelected
             )
-            ColorPickerSection(onColorSelected = onBgColorSelected)
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun ColorPickerSection(onColorSelected: (String) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+private fun ColorSection(title: String, onColorSelected: (String) -> Unit) {
+    var showCustom by remember { mutableStateOf(false) }
+    SettingsSectionHeader(title = title)
+    SettingsGroupedCard(shape = groupedCardShape(0, 1)) {
         Text(
             text = stringResource(id = R.string.color_option_material),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-
+        Spacer(modifier = Modifier.height(12.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -95,39 +91,29 @@ private fun ColorPickerSection(onColorSelected: (String) -> Unit) {
                 ColorSwatch(hex = hex, onClick = { onColorSelected(hex) })
             }
         }
-
-        var showCustom by remember { mutableStateOf(false) }
-        OutlinedButton(
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        SettingsActionRow(
+            title = stringResource(R.string.color_option_picker),
             onClick = { showCustom = !showCustom },
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Palette,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(id = R.string.color_option_picker))
-        }
-        if (showCustom) {
-            HsvPicker(onColorSelected = onColorSelected)
-        }
-
-        OutlinedButton(
+            shape = groupedCardShape(0, 2),
+            icon = Icons.Default.Palette,
+            trailingIcon = if (showCustom) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+            trailingArrow = false
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.color_default),
             onClick = { onColorSelected("default") },
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.FormatClear,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(id = R.string.color_default))
+            shape = groupedCardShape(1, 2),
+            icon = Icons.Default.FormatClear,
+            trailingArrow = false
+        )
+    }
+    if (showCustom) {
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsGroupedCard(shape = groupedCardShape(0, 1)) {
+            HsvPicker(onColorSelected = onColorSelected)
         }
     }
 }
@@ -137,14 +123,23 @@ private fun ColorSwatch(hex: String, onClick: () -> Unit) {
     val color = remember(hex) {
         runCatching { Color(("FF" + hex.removePrefix("#")).toLong(16).toInt()) }.getOrNull()
     } ?: return
+    val description = stringResource(R.string.color_swatch_description, hex)
     Box(
         modifier = Modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(color)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-            .clickable(onClick = onClick)
-    )
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(color)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+        )
+    }
 }
 
 @Composable
