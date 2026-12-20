@@ -17,6 +17,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.animation.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -78,6 +80,8 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.isDark
 import com.example.ui.NoteEditorScreen
 import com.example.ui.DrawingCanvasScreen
+import com.example.ui.isMainEditorPair
+import com.example.ui.slideDirection
 import com.example.ui.settings.AboutScreen
 import com.example.ui.settings.BackupRestoreScreen
 import com.example.ui.settings.PrivacySettingsScreen
@@ -543,7 +547,18 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         AnimatedContent(
             targetState = currentScreen,
             transitionSpec = {
-                if (isBackNavigation) {
+                val direction = slideDirection(isBackNavigation)
+                if (isMainEditorPair(initialState, targetState)) {
+                    // Shared axis X más marcado para lista ↔ editor (spec 075): la pantalla que
+                    // sale se desplaza un tercio, no el ancho entero, para que las dos capas no
+                    // se separen del todo.
+                    val slide = tween<IntOffset>(durationMillis = 350, easing = FastOutSlowInEasing)
+                    val enter = slideInHorizontally(slide) { direction * it } +
+                        fadeIn(tween(durationMillis = 350, easing = FastOutSlowInEasing))
+                    val exit = slideOutHorizontally(slide) { -direction * it / 3 } +
+                        fadeOut(tween(durationMillis = 200))
+                    enter togetherWith exit
+                } else if (isBackNavigation) {
                     slideInHorizontally { -it } + fadeIn() togetherWith
                             slideOutHorizontally { it } + fadeOut()
                 } else {
