@@ -114,3 +114,11 @@ código, después la prueba en verde, y se marca aquí.
 - [x] **T22. (Enmienda 053e) Invariante y verificación.** RNF-282
   - `SheetsSettingsLanguageInvariantsTest` apunta al archivo nuevo y cubre las dos hojas.
   - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.
+
+- [x] **T23. (Enmienda 053f) Shell de diálogo compartido.** RNF-283
+  - `TagDialogShell` → `SettingsDialogShell` en las partes de etiqueta y sus dos diálogos.
+  - Hecho cuando: etiquetas compilan y el invariante apunta al nombre nuevo.
+
+- [x] **T24. (Enmienda 053f) Diálogo de ecuación con el lenguaje de ajustes.** RF-511…RF-515, RNF-284, RNF-285
+  - Campo redondeado, vista previa agrupada, acciones al pie y fuera el `AlertDialog`.
+  - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.

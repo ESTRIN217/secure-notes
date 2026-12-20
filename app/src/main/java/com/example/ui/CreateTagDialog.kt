@@ -24,7 +24,7 @@ fun CreateTagDialog(viewModel: NotesViewModel, onDismiss: () -> Unit) {
     var tagName by remember { mutableStateOf("") }
     var selectedColor by remember { mutableStateOf(TAG_COLORS[0]) }
 
-    TagDialogShell(
+    SettingsDialogShell(
         title = stringResource(id = R.string.dialog_create_tag),
         onDismiss = onDismiss
     ) {

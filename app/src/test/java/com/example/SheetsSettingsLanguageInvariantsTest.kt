@@ -101,10 +101,20 @@ class SheetsSettingsLanguageInvariantsTest {
     fun `tag dialogs use the shared settings shell`() {
         for (path in listOf(createTagPath, editTagPath)) {
             val source = sinComentariosNiTextos(path)
-            assertTrue(source.contains("TagDialogShell("), "$path no usa la superficie compartida")
+            assertTrue(source.contains("SettingsDialogShell("), "$path no usa la superficie compartida")
             assertTrue(source.contains("TagColorPicker("), "$path no usa el selector agrupado")
             assertFalse(source.contains("OutlinedCard"), "$path volvió a la tarjeta con borde")
         }
+    }
+
+    @Test
+    fun `the equation dialog follows the settings language`() {
+        val body = functionBody(noteEditorDialogsPath, "fun EquationDialog(")
+        assertTrue(body.contains("SettingsDialogShell("), "la ecuación no usa la superficie compartida")
+        assertFalse(body.contains("AlertDialog("), "la ecuación volvió al AlertDialog")
+        val source = sinComentariosNiTextos(noteEditorDialogsPath)
+        assertTrue(source.contains("OutlinedTextFieldDefaults.colors("), "el campo no usa la superficie redondeada")
+        assertTrue(source.contains("SettingsGroupedCard("), "la vista previa no va en tarjeta agrupada")
     }
 
     @Test
@@ -485,6 +495,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val reasoningEffortPath = "src/main/java/com/example/ui/ReasoningEffortSheet.kt"
         const val contextDetailCardPath = "src/main/java/com/example/ui/chat/ContextDetailCard.kt"
         const val notePickerPath = "src/main/java/com/example/ui/NotePickerSheet.kt"
+        const val noteEditorDialogsPath = "src/main/java/com/example/ui/NoteEditorDialogs.kt"
         const val noteContentRendererPath = "src/main/java/com/example/ui/NoteContentBlockRenderer.kt"
 
         /** Cuerpo de la función desde su firma hasta su llave de cierre, ya sin comentarios. */

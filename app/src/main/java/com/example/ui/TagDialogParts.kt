@@ -35,11 +35,11 @@ import com.example.ui.settings.SettingsGroupedCard
 internal val TAG_COLORS = listOf("#42A5F5", "#66BB6A", "#EC407A", "#AB47BC", "#FFA726", "#26A69A")
 
 /**
- * Superficie común de los diálogos de etiqueta: redondeada de 28 dp sobre `surfaceContainerLow`,
- * sin borde, con título `titleLarge` y una acción opcional a la derecha.
+ * Superficie común de los diálogos del lenguaje de ajustes: redondeada de 28 dp sobre
+ * `surfaceContainerLow`, sin borde, con título `titleLarge` y una acción opcional a la derecha.
  */
 @Composable
-internal fun TagDialogShell(
+internal fun SettingsDialogShell(
     title: String,
     onDismiss: () -> Unit,
     headerAction: @Composable (() -> Unit)? = null,

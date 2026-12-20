@@ -65,7 +65,7 @@ fun EditTagDialog(
         )
     }
 
-    TagDialogShell(
+    SettingsDialogShell(
         title = stringResource(id = R.string.dialog_edit_tag),
         onDismiss = onDismiss,
         headerAction = {

@@ -27,16 +27,19 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.settings.SettingsGroupedCard
 
 /**
  * Los diálogos del editor de notas (spec 014, RNF-43).
@@ -321,60 +324,77 @@ fun EquationDialog(
     onConfirm: (String) -> Unit,
     onCerrar: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onCerrar,
-        title = {
-            Text(
-                stringResource(
-                    id = if (isEdit) R.string.dialog_edit_equation_title
-                    else R.string.dialog_insert_equation_title
-                )
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = latex,
-                    onValueChange = onLatexChange,
-                    label = { Text(stringResource(id = R.string.label_equation_latex)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (latex.isNotBlank()) EquationPreview(latex)
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val limpio = latex.trim()
-                    if (limpio.isNotBlank()) onConfirm(limpio)
-                    onCerrar()
-                }
-            ) {
-                Text(stringResource(id = if (isEdit) R.string.btn_save else R.string.btn_insert))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onCerrar) {
-                Text(stringResource(id = R.string.btn_cancel))
-            }
+    SettingsDialogShell(
+        title = stringResource(
+            id = if (isEdit) R.string.dialog_edit_equation_title
+            else R.string.dialog_insert_equation_title
+        ),
+        onDismiss = onCerrar
+    ) {
+        EquationLatexField(latex = latex, onLatexChange = onLatexChange)
+        if (latex.isNotBlank()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            EquationPreview(latex)
         }
+        Spacer(modifier = Modifier.height(24.dp))
+        EquationActions(latex = latex, isEdit = isEdit, onConfirm = onConfirm, onCerrar = onCerrar)
+    }
+}
+
+@Composable
+private fun EquationLatexField(latex: String, onLatexChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = latex,
+        onValueChange = onLatexChange,
+        label = { Text(stringResource(id = R.string.label_equation_latex)) },
+        singleLine = true,
+        shape = RoundedCornerShape(16.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = Color.Transparent
+        ),
+        modifier = Modifier.fillMaxWidth()
     )
 }
 
-/** La ecuación tal como se verá, con el tema del editor y sin impedir que se pueda desplazar. */
+@Composable
+private fun EquationActions(
+    latex: String,
+    isEdit: Boolean,
+    onConfirm: (String) -> Unit,
+    onCerrar: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        TextButton(onClick = onCerrar) {
+            Text(stringResource(id = R.string.btn_cancel))
+        }
+        Button(
+            onClick = {
+                val limpio = latex.trim()
+                if (limpio.isNotBlank()) onConfirm(limpio)
+                onCerrar()
+            }
+        ) {
+            Text(stringResource(id = if (isEdit) R.string.btn_save else R.string.btn_insert))
+        }
+    }
+}
+
+/** La ecuación tal como se verá, en la tarjeta agrupada y sin impedir que se pueda desplazar. */
 @Composable
 private fun EquationPreview(latex: String) {
-    Text(
-        text = stringResource(id = R.string.rich_live_preview),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    SettingsGroupedCard(index = 0, count = 1) {
+        Text(
+            text = stringResource(id = R.string.rich_live_preview),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(12.dp))
         com.hrm.latex.renderer.Latex(
             latex = latex.trim(),
             config = com.hrm.latex.renderer.model.LatexConfig(
@@ -387,7 +407,6 @@ private fun EquationPreview(latex: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(8.dp)
         )
     }
 }

@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada; enmiendas 053a, 053c, 053d y 053e verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
+Estado: implementada; enmiendas 053a, 053c, 053d, 053e y 053f verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
 
 ## Contexto y objetivo
 
@@ -104,6 +104,16 @@ Mismo lenguaje de ajustes para el selector de notas del enlace inline y una sola
 - RF-509. CUANDO se abre la hoja de adjuntar nota del asistente IA, EL SISTEMA la muestra con la misma implementación compartida del selector de notas.
 - RF-510. EL SISTEMA aloja las dos hojas en un único archivo propio, conservando sus textos, eventos y flujos de datos: filtro local en el enlace inline y búsqueda del ViewModel en el asistente.
 
+### Enmienda 053f — diálogo de ecuación (2026-12-20)
+
+Mismo lenguaje de ajustes para el diálogo que inserta o edita una ecuación.
+
+- RF-511. CUANDO se abre el diálogo de insertar o editar ecuación, EL SISTEMA lo muestra como superficie redondeada de 28 dp sobre el contenedor bajo, sin borde y con el título de la acción en tipografía de título grande.
+- RF-512. EL SISTEMA presenta el campo LaTeX con la forma redondeada y el contenedor alto del lenguaje de ajustes, sin borde visible cuando no tiene el foco.
+- RF-513. MIENTRAS el campo tiene LaTeX, EL SISTEMA muestra la vista previa dentro de una tarjeta agrupada con la etiqueta de vista en vivo y desplazamiento horizontal.
+- RF-514. EL SISTEMA alinea al pie las acciones de cancelar e insertar o guardar, con el texto que corresponde a insertar o editar.
+- RF-515. EL SISTEMA conserva la regla de confirmación: recorta el LaTeX, solo confirma si no está en blanco y cierra por confirmar, cancelar o tocar fuera.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -126,6 +136,9 @@ Mismo lenguaje de ajustes para el selector de notas del enlace inline y una sola
 - RNF-280. Sin cadenas ni dependencias nuevas en la enmienda 053e.
 - RNF-281. El filtro local del selector es una función pura con su test JVM.
 - RNF-282. La invariante de fuentes cubre las dos hojas en su nueva ubicación y el selector de enlace no vuelve al campo con borde.
+- RNF-283. El shell del diálogo es uno solo para etiquetas y ecuación (`SettingsDialogShell`), sin duplicar la superficie.
+- RNF-284. Sin cadenas ni dependencias nuevas en la enmienda 053f.
+- RNF-285. La invariante de fuentes cubre el diálogo de ecuación y los de etiqueta tras el renombrado.
 
 ## Casos límite
 
@@ -139,6 +152,7 @@ Mismo lenguaje de ajustes para el selector de notas del enlace inline y una sola
 - Muestra de color blanca o muy clara: conserva su anillo de contorno para no desaparecer sobre la tarjeta.
 - Familia «default» en la hoja de fuente: la fila usa la tipografía del tema.
 - Ninguna nota coincide en el selector: el buscador sigue visible y se muestra el estado vacío.
+- Ecuación vacía: no se muestra la vista previa y el botón de insertar no confirma.
 
 ## Fuera de alcance
 

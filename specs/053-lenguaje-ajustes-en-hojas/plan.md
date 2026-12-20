@@ -280,3 +280,26 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest" --tests "com.example.SettingsComponentsInvariantsTest"`.
 - `:app:compileIndependentDebugKotlin`.
 - Revisión visual en dispositivo verificada por el usuario (2026-12-20).
+
+## Enmienda 053f — diálogo de ecuación (2026-12-20)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/TagDialogParts.kt` | `TagDialogShell` pasa a llamarse `SettingsDialogShell`, con la misma superficie genérica. | RNF-283 |
+| `app/src/main/java/com/example/ui/CreateTagDialog.kt` / `EditTagDialog.kt` | Llamada al shell renombrado. | RNF-283 |
+| `app/src/main/java/com/example/ui/NoteEditorDialogs.kt` | `EquationDialog` deja `AlertDialog`: campo redondeado, vista previa en tarjeta y acciones al pie. | RF-511…515 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Renombrado y cobertura del diálogo de ecuación. | RNF-285 |
+
+### Decisiones
+
+- **D27. Un solo shell para los diálogos del lenguaje.** `SettingsDialogShell` vive en `TagDialogParts.kt` y lo usan etiquetas y ecuación; renombrarlo no cambia su cuerpo. Alternativa descartada: duplicar la superficie en `NoteEditorDialogs.kt`.
+- **D28. El campo usa el contenedor alto y el borde solo con foco.** Igual que el campo de etiqueta: forma de 16 dp, `surfaceContainerHigh` y borde no enfocado transparente. Alternativa descartada: el `OutlinedTextField` por defecto.
+- **D29. La vista previa va en la tarjeta agrupada, sin recuadro interior.** El LaTeX se pinta directamente sobre la tarjeta con scroll horizontal. Alternativa descartada: conservar la `Surface` con `surfaceVariant` dentro de la tarjeta.
+
+### Estrategia de tests
+
+- `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest"` (rojo → verde).
+- `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo verificada por el usuario (2026-12-20).
