@@ -79,10 +79,12 @@ object SystemExitReports {
         else -> null
     }
 
-    /** La traza que guardó el sistema, si la hay. Puede lanzar o ser enorme: se protege y se corta. */
+    /** La traza que guardó el sistema, si la hay. Puede lanzar o ser enorme: se protege, se corta y se limpia. */
     private fun trazaDe(info: ApplicationExitInfo): String? = runCatching {
         info.traceInputStream?.bufferedReader()?.use { it.readText() }
-    }.getOrNull()?.take(MAX_CARACTERES_TRAZA)
+    }.getOrNull()
+        ?.take(MAX_CARACTERES_TRAZA)
+        ?.let(SalidasDelSistema::textoImprimible)
 
     private fun datosDe(salida: SalidaDelSistema) = DatosInforme(
         versionApp = BuildConfig.VERSION_NAME,

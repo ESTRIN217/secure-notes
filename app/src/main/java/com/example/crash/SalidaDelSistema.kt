@@ -41,4 +41,33 @@ object SalidasDelSistema {
         }
         append(salida.traza?.takeIf { it.isNotBlank() } ?: SIN_TRAZA)
     }
+
+    /**
+     * Deja solo lo imprimible de una traza del sistema.
+     *
+     * El tombstone de un crash nativo llega como protobuf: bytes binarios mezclados con los textos
+     * útiles. Sin esto el informe no se puede ni copiar ni pegar en una incidencia. Se conserva
+     * ASCII imprimible, tabulador y salto de línea, y cada racha de ruido se vuelve un espacio.
+     *
+     * **Pura** y sin `android`: se prueba con textos de verdad.
+     */
+    fun textoImprimible(texto: String): String = buildString(texto.length) {
+        var ruido = false
+        for (c in texto) {
+            when {
+                c == '\n' || c == '\t' -> {
+                    append(c)
+                    ruido = false
+                }
+                c in ' '..'~' -> {
+                    append(c)
+                    ruido = false
+                }
+                !ruido && c != '\r' -> {
+                    append(' ')
+                    ruido = true
+                }
+            }
+        }
+    }
 }

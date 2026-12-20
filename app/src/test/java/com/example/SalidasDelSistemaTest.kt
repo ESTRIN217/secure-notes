@@ -55,4 +55,28 @@ class SalidasDelSistemaTest {
 
         assertEquals(SalidasDelSistema.SIN_TRAZA, traza)
     }
+
+    @Test
+    fun `una traza de texto normal no se toca`() {
+        val texto = "\"main\" prio=5 tid=1 Native\n  #00 pc 1234 libc.so"
+
+        assertEquals(texto, SalidasDelSistema.textoImprimible(texto))
+    }
+
+    @Test
+    fun `el ruido binario se vuelve un espacio y lo legible se queda`() {
+        val tombstone = "SIGABRT\u0000\u0001\u007fterminating due to uncaught exception\uFFFD\u0002 #00 pc 1234 libc.so"
+
+        val limpio = SalidasDelSistema.textoImprimible(tombstone)
+
+        assertTrue(limpio.contains("SIGABRT"), limpio)
+        assertTrue(limpio.contains("terminating due to uncaught exception"), limpio)
+        assertTrue(limpio.contains("#00 pc 1234 libc.so"), limpio)
+        assertTrue(limpio.none { it.isISOControl() && it != '\n' && it != '\t' }, limpio)
+    }
+
+    @Test
+    fun `una racha de ruido no deja cien espacios`() {
+        assertEquals("a b", SalidasDelSistema.textoImprimible("a\u0000\u0001\u0002b"))
+    }
 }

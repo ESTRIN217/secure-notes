@@ -300,15 +300,37 @@ static void shift_context() {
     LOGi("%s: Context shifting done! Current position: %d", __func__, current_position);
 }
 
-static std::string chat_add_and_format(const std::string &role, const std::string &content) {
+/**
+ * Formats a message with the model chat template and appends it to the history.
+ *
+ * `use_jinja` is true because the model template is a Jinja template: the legacy path only
+ * understands a closed list of built-in templates and throws for the rest (seen in the field as
+ * "this custom template is not supported, try using --jinja" → SIGABRT).
+ *
+ * A native exception must never escape: std::terminate would abort the whole app. Returns false
+ * when the template could not be applied; the message is kept in the history anyway so the next
+ * turn stays consistent.
+ */
+static bool chat_add_and_format(const std::string &role, const std::string &content, std::string &formatted) {
     common_chat_msg new_msg;
     new_msg.role = role;
     new_msg.content = content;
-    auto formatted = common_chat_format_single(
-            g_chat_templates.get(), chat_msgs, new_msg, role == ROLE_USER, /* use_jinja */ false);
+    bool ok = true;
+    try {
+        formatted = common_chat_format_single(
+                g_chat_templates.get(), chat_msgs, new_msg, role == ROLE_USER, /* use_jinja */ true);
+    } catch (const std::exception &e) {
+        LOGe("%s: chat template failed for %s: %s", __func__, role.c_str(), e.what());
+        ok = false;
+    } catch (...) {
+        LOGe("%s: chat template failed for %s: unknown error", __func__, role.c_str());
+        ok = false;
+    }
     chat_msgs.push_back(new_msg);
-    LOGi("%s: Formatted and added %s message: \n%s\n", __func__, role.c_str(), formatted.c_str());
-    return formatted;
+    if (ok) {
+        LOGi("%s: Formatted and added %s message: \n%s\n", __func__, role.c_str(), formatted.c_str());
+    }
+    return ok;
 }
 
 /**
@@ -408,10 +430,16 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_processSystemPrompt(
 
     // Format system prompt if applicable
     const bool has_chat_template = common_chat_templates_was_explicit(g_chat_templates.get());
+    bool template_ok = true;
     if (has_chat_template) {
-        formatted_system_prompt = chat_add_and_format(ROLE_SYSTEM, system_prompt);
+        template_ok = chat_add_and_format(ROLE_SYSTEM, system_prompt, formatted_system_prompt);
     }
     env->ReleaseStringUTFChars(jsystem_prompt, system_prompt);
+    if (!template_ok) {
+        // The chat template of this model could not be applied; the Kotlin side turns this into
+        // an error state instead of the process aborting.
+        return 3;
+    }
 
     // Tokenize system prompt
     const auto system_tokens = common_tokenize(g_context, formatted_system_prompt,
@@ -460,10 +488,14 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_processUserPrompt(
 
     // Format user prompt if applicable
     const bool has_chat_template = common_chat_templates_was_explicit(g_chat_templates.get());
+    bool template_ok = true;
     if (has_chat_template) {
-        formatted_user_prompt = chat_add_and_format(ROLE_USER, user_prompt);
+        template_ok = chat_add_and_format(ROLE_USER, user_prompt, formatted_user_prompt);
     }
     env->ReleaseStringUTFChars(juser_prompt, user_prompt);
+    if (!template_ok) {
+        return 3;
+    }
 
     // Decode formatted user prompts
     auto user_tokens = common_tokenize(g_context, formatted_user_prompt, has_chat_template, has_chat_template);
@@ -570,7 +602,8 @@ Java_com_arm_aichat_internal_InferenceEngineImpl_generateNextToken(
     // Stop if next token is EOG
     if (llama_vocab_is_eog(llama_model_get_vocab(g_model), new_token_id)) {
         LOGd("id: %d,\tIS EOG!\nSTOP.", new_token_id);
-        chat_add_and_format(ROLE_ASSISTANT, assistant_ss.str());
+        std::string formatted_assistant;
+        chat_add_and_format(ROLE_ASSISTANT, assistant_ss.str(), formatted_assistant);
         finalize_metrics();
         return nullptr;
     }
