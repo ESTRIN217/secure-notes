@@ -380,13 +380,17 @@ object SyntaxHighlighter {
     }
 
     private fun AnnotatedString.Builder.highlightJson(code: String, theme: SyntaxTheme) {
-        applyRegex(code, "\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"(?=\\s*:)", theme.propertyKey, FontWeight.SemiBold)
-        applyRegex(code, "(?<=:\\s{0,5})\".*?\"(?=[,\\s\\]\\}]|$)", theme.string)
-        applyRegex(code, "\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"", theme.string)
-        applyRegex(code, "\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\"(?=\\s*:)", theme.propertyKey, FontWeight.SemiBold)
-        applyRegex(code, "-?\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b", theme.number)
-        applyRegex(code, "\\b(true|false|null)\\b", theme.booleanNull, FontWeight.Bold)
-        applyRegex(code, "[\\[\\]\\{\\}]", theme.keyword, FontWeight.Bold)
+        JsonSyntax.tokenize(code).forEach { token ->
+            addStyle(estiloJson(token.kind, theme), token.start, token.end)
+        }
+    }
+
+    private fun estiloJson(kind: JsonTokenKind, theme: SyntaxTheme): SpanStyle = when (kind) {
+        JsonTokenKind.KEY -> SpanStyle(color = theme.propertyKey, fontWeight = FontWeight.SemiBold)
+        JsonTokenKind.STRING -> SpanStyle(color = theme.string)
+        JsonTokenKind.NUMBER -> SpanStyle(color = theme.number)
+        JsonTokenKind.LITERAL -> SpanStyle(color = theme.booleanNull, fontWeight = FontWeight.Bold)
+        JsonTokenKind.PUNCTUATION -> SpanStyle(color = theme.keyword, fontWeight = FontWeight.Bold)
     }
 
     private fun AnnotatedString.Builder.highlightYaml(code: String, theme: SyntaxTheme) {
@@ -496,18 +500,31 @@ private fun AnnotatedString.Builder.highlightMarkdown(code: String, theme: Synta
     }
 }
 
+/**
+ * Pinta el texto con el último resaltado disponible.
+ *
+ * El resaltado lo calcula [CodeEditorView] fuera del hilo principal; aquí solo se aplica. [resaltado]
+ * se lee en cada `filter` (que Compose llama muchas veces por fotograma), y por eso el resultado se
+ * memoriza: mismo texto y mismo resaltado no se vuelven a mapear.
+ */
 class SyntaxVisualTransformation(
-    private val language: SupportedLanguage,
-    private val theme: SyntaxTheme,
-    private val searchQuery: String = ""
+    private val resaltado: () -> AnnotatedString? = { null }
 ) : VisualTransformation {
+
+    private var ultimoBase: AnnotatedString? = null
+    private var ultimoTexto: String? = null
+    private var ultimoResultado: AnnotatedString? = null
+
     override fun filter(text: AnnotatedString): TransformedText {
-        val highlighted = SyntaxHighlighter.highlight(
-            code = text.text,
-            language = language,
-            theme = theme,
-            searchQuery = searchQuery
-        )
-        return TransformedText(highlighted, OffsetMapping.Identity)
+        val base = resaltado()
+        val memo = ultimoResultado
+        if (memo != null && base === ultimoBase && text.text == ultimoTexto) {
+            return TransformedText(memo, OffsetMapping.Identity)
+        }
+        val mostrado = estilosVigentes(text, base)
+        ultimoBase = base
+        ultimoTexto = text.text
+        ultimoResultado = mostrado
+        return TransformedText(mostrado, OffsetMapping.Identity)
     }
 }

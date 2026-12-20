@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -45,6 +46,12 @@ import com.estrin217.editordecodigo.syntax.SyntaxHighlighter
 import com.estrin217.tema.SyntaxTheme
 import com.estrin217.editordecodigo.syntax.SyntaxVisualTransformation
 import com.estrin217.editordecodigo.ui.theme.JetBrainsMono
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** Espera antes de resaltar mientras se teclea: teclas seguidas no pagan un resaltado cada una. */
+private const val RESALTADO_DEBOUNCE_MS = 120L
 
 @Composable
 fun CodeEditorView(
@@ -84,26 +91,22 @@ fun CodeEditorView(
         color = theme.text
     )
 
-    val visualTransformation = remember(language, theme, searchQuery) {
-        SyntaxVisualTransformation(
-            language = language,
-            theme = theme,
-            searchQuery = searchQuery
-        )
-    }
-
-    val highlightedViewerText = remember(codeText, language, theme, searchQuery, isEditable) {
-        if (!isEditable) {
-            SyntaxHighlighter.highlight(
-                code = codeText,
-                language = language,
-                theme = theme,
-                searchQuery = searchQuery
-            )
-        } else {
-            AnnotatedString("")
+    // El resaltado se calcula FUERA del hilo principal: `filter` corre muchas veces por fotograma y
+    // recorrer todo el documento con regex allí bloqueaba la app (ANR real de 8 s en este editor).
+    // Mientras el nuevo resultado llega, la transformación reutiliza los estilos anteriores recortados.
+    val resaltadoState = produceState<AnnotatedString?>(null, codeText, language, theme, searchQuery) {
+        val previo = value
+        value = withContext(Dispatchers.Default) {
+            if (previo != null) delay(RESALTADO_DEBOUNCE_MS)
+            SyntaxHighlighter.highlight(codeText, language, theme, searchQuery)
         }
     }
+
+    val visualTransformation = remember {
+        SyntaxVisualTransformation { resaltadoState.value }
+    }
+
+    val highlightedViewerText = resaltadoState.value ?: AnnotatedString(codeText)
 
     // Number of characters in lineCount for gutter width
     val gutterDigits = remember(lineCount) {
