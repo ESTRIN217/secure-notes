@@ -42,7 +42,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +86,8 @@ import com.example.data.model.NoteContentBlock
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import com.example.ui.editor.BlockDragState
+import com.example.ui.editor.BlockFocusRequest
+import com.example.ui.editor.JumpDirection
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.UNMEASURED_BLOCK_HEIGHT
@@ -96,6 +97,7 @@ import com.example.ui.editor.blockTop
 import com.example.ui.editor.dropIndicatorOffset
 import com.example.ui.editor.gapShift
 import com.example.ui.editor.movedHeights
+import com.example.ui.editor.nearestTextBlock
 import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
@@ -157,8 +159,8 @@ fun BlockEditor(
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
     var viewportHeight by remember { mutableFloatStateOf(0f) }
-    var tapFocusIndex by remember { mutableIntStateOf(-1) }
-    var tapFocusOffset by remember { mutableIntStateOf(0) }
+    // Petición de foco pendiente (toque o salto): la consume el campo destino al enfocarse.
+    var focusRequest by remember { mutableStateOf<BlockFocusRequest?>(null) }
 
     fun measurements(): List<Float> =
         blockHeightsInOrder(blocks.map { it.id }, blockHeights)
@@ -198,7 +200,7 @@ fun BlockEditor(
     // no debe competir con el campo de texto ni con el menú de selección que abre Gboard.
     fun endTextInteraction() {
         onDragActiveChange(true)
-        tapFocusIndex = -1
+        focusRequest = null
         dismissTextSelection()
         onActiveBlockChange(-1) // sincroniza el texto antes de perder el foco
         focusManager.clearFocus(force = true)
@@ -226,6 +228,27 @@ fun BlockEditor(
     }
 
     val isDragging = dragState.isDragging
+
+    /**
+     * Salto de flecha entre bloques (spec 074): mueve el foco de verdad, no solo el índice activo.
+     *
+     * El destino es el bloque de texto más cercano en la dirección; el cursor entra al inicio si
+     * se baja y al final si se sube. La tabla y el desplegable reciben la petición sin offset y
+     * deciden su celda o su campo.
+     */
+    fun jumpFrom(from: Int, direction: JumpDirection) {
+        if (dragState.isDragging) return
+        val target = nearestTextBlock(blocks.map { it.type }, from, direction) ?: return
+        val fromBelow = direction == JumpDirection.PREVIOUS
+        val targetBlock = blocks[target]
+        val offset = when {
+            targetBlock.type == BlockType.TABLE || targetBlock.type == BlockType.COLLAPSIBLE -> null
+            fromBelow -> RichTextConverter.segmentsToPlainText(targetBlock.ensureSegments()).length
+            else -> 0
+        }
+        focusRequest = BlockFocusRequest(target, offset = offset, fromBelow = fromBelow)
+        onActiveBlockChange(target)
+    }
 
     // Desplaza la lista mientras el dedo está cerca del borde y compensa el offset con lo
     // consumido, para que el bloque sujetado no se escape (RF-779).
@@ -359,9 +382,6 @@ fun BlockEditor(
                                 } else Modifier
                             )
                     ) {
-                        val prevIndex = index - 1
-                        val nextIndex = index + 1
-
                         BlockRow(
                             block = block,
                             index = index,
@@ -433,8 +453,7 @@ fun BlockEditor(
                             pendingTypingStyle = pendingTypingStyle,
                             onTapToEdit = { originalOffset ->
                                 if (!dragState.isDragging) {
-                                    tapFocusIndex = index
-                                    tapFocusOffset = originalOffset
+                                    focusRequest = BlockFocusRequest(index, offset = originalOffset)
                                     onActiveBlockChange(index)
                                 }
                             },
@@ -444,11 +463,14 @@ fun BlockEditor(
                             groupPosition = groupPositions[index],
                             textUndoController = textUndoController,
                             requestFocus = !isDragging &&
-                                (index == pendingFocusBlockIndex || index == tapFocusIndex),
+                                (index == pendingFocusBlockIndex || index == focusRequest?.blockIndex),
+                            fromBelow = focusRequest?.takeIf { it.blockIndex == index }?.fromBelow == true,
                             isDragging = isDragging,
-                            initialSelection = if (!isDragging && index == tapFocusIndex) tapFocusOffset else null,
+                            initialSelection = if (!isDragging && index == focusRequest?.blockIndex) {
+                                focusRequest?.offset
+                            } else null,
                             onFocusRequested = {
-                                tapFocusIndex = -1
+                                focusRequest = null
                                 onFocusHandled()
                             },
                             onSplitCollapsibleSummary = { before, after ->
@@ -461,12 +483,8 @@ fun BlockEditor(
                                 onBlocksChange(newBlocks)
                                 onActiveBlockChange(index + 1)
                             },
-                            onMoveToPreviousBlock = {
-                                if (prevIndex >= 0) onActiveBlockChange(prevIndex)
-                            },
-                            onMoveToNextBlock = {
-                                if (nextIndex < blocks.size) onActiveBlockChange(nextIndex)
-                            },
+                            onMoveToPreviousBlock = { jumpFrom(index, JumpDirection.PREVIOUS) },
+                            onMoveToNextBlock = { jumpFrom(index, JumpDirection.NEXT) },
                             onDeleteBlock = {
                                 val newBlocks = blocks.toMutableList()
                                 if (newBlocks.size > 1) {
@@ -665,6 +683,8 @@ private fun BlockRow(
     onUrlClicked: (String, Int) -> Unit = { _, _ -> },
     activeBlockIndex: Int = -1,
     requestFocus: Boolean = false,
+    /** La petición de foco llega subiendo: los bloques compuestos entran por el final. */
+    fromBelow: Boolean = false,
     isDragging: Boolean = false,
     initialSelection: Int? = null,
     onFocusRequested: () -> Unit = {},
@@ -813,6 +833,11 @@ private fun BlockRow(
                     onSelectionChange = onSelectionChange,
                     onParseResult = onParseResult,
                     textUndoController = textUndoController,
+                    requestFocus = requestFocus,
+                    fromBelow = fromBelow,
+                    onFocusRequestConsumed = onFocusRequested,
+                    onMoveToPreviousBlock = onMoveToPreviousBlock,
+                    onMoveToNextBlock = onMoveToNextBlock,
                     shape = groupShape,
                     modifier = Modifier.weight(1f)
                 )
@@ -879,6 +904,7 @@ private fun BlockRow(
                     onConvertToText = { onChange(block.copy(type = BlockType.TEXT)) },
                     modifier = Modifier.weight(1f),
                     requestFocus = requestFocus,
+                    fromBelow = fromBelow,
                     isDragging = isDragging,
                     onFocusRequested = onFocusRequested,
                     textUndoController = textUndoController,

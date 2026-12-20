@@ -18,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,8 @@ fun EditableCollapsibleBlock(
     onConvertToText: () -> Unit = {},
     modifier: Modifier = Modifier,
     requestFocus: Boolean = false,
+    /** La petición de foco llega subiendo: se entra por el último campo (spec 074). */
+    fromBelow: Boolean = false,
     isDragging: Boolean = false,
     onFocusRequested: () -> Unit = {},
     textUndoController: TextFieldUndoController? = null,
@@ -82,6 +85,42 @@ fun EditableCollapsibleBlock(
     var expanded by remember { mutableStateOf(false) }
     var isSummaryFocused by remember { mutableStateOf(false) }
     var isContentFocused by remember { mutableStateOf(false) }
+    // Campo que debe recibir el foco y posición del cursor dentro de él (spec 074).
+    var focusField by remember { mutableStateOf<TextFieldSlot?>(null) }
+    var focusOffset by remember { mutableStateOf(0) }
+    // Distingue la petición externa (salto entre bloques) del enrutado interno resumen ↔
+    // contenido: solo la primera debe consumirse en `BlockEditor`.
+    var externalPending by remember { mutableStateOf(false) }
+
+    fun summaryLength(): Int = summary.joinToString("") { it.text }.length
+    fun contentLength(): Int = content.joinToString("") { it.text }.length
+
+    // Al llegar subiendo se entra por el contenido si está abierto; si no, por el resumen.
+    // Si el campo pedido ya tiene el foco, no hay nada que mover: solo se consume la petición.
+    LaunchedEffect(requestFocus) {
+        if (!requestFocus) return@LaunchedEffect
+        val wantContent = fromBelow && expanded
+        val alreadyFocused = if (wantContent) isContentFocused else isSummaryFocused
+        if (alreadyFocused) {
+            onFocusRequested()
+            return@LaunchedEffect
+        }
+        externalPending = true
+        focusField = if (wantContent) TextFieldSlot.CONTENT else TextFieldSlot.SUMMARY
+        focusOffset = when {
+            !fromBelow -> 0
+            wantContent -> contentLength()
+            else -> summaryLength()
+        }
+    }
+
+    fun consumeFocusRequest() {
+        focusField = null
+        if (externalPending) {
+            externalPending = false
+            onFocusRequested()
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -121,7 +160,16 @@ fun EditableCollapsibleBlock(
                     onSelectionChange = onSelectionChange,
                     onSplit = onSplitSummary,
                     onMoveToPreviousBlock = onMoveToPreviousBlock,
-                    onMoveToNextBlock = onMoveToNextBlock,
+                    // Dentro del desplegable, bajar del resumen pasa al contenido antes que al
+                    // bloque siguiente; si está cerrado, sale del bloque (spec 074, RF-815).
+                    onMoveToNextBlock = {
+                        if (expanded) {
+                            focusField = TextFieldSlot.CONTENT
+                            focusOffset = 0
+                        } else {
+                            onMoveToNextBlock()
+                        }
+                    },
                     onEmptyBackspace = onConvertToText,
                     pendingInsert = pendingInsert,
                     pendingSelection = pendingSelection,
@@ -131,9 +179,12 @@ fun EditableCollapsibleBlock(
                     selectionBlock = selectionBlock,
                     pendingTypingStyle = pendingTypingStyle,
                     textUndoController = textUndoController,
-                    requestFocus = requestFocus,
+                    requestFocus = focusField == TextFieldSlot.SUMMARY,
+                    initialSelection = focusOffset.takeIf { focusField == TextFieldSlot.SUMMARY },
                     isDragging = isDragging,
-                    onFocusRequested = onFocusRequested,
+                    onFocusRequested = {
+                        consumeFocusRequest()
+                    },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
@@ -156,7 +207,11 @@ fun EditableCollapsibleBlock(
                     },
                     onCursorChange = onCursorChange,
                     onSelectionChange = onSelectionChange,
-                    onMoveToPreviousBlock = onMoveToPreviousBlock,
+                    // Subir desde el contenido vuelve al resumen antes que al bloque anterior.
+                    onMoveToPreviousBlock = {
+                        focusField = TextFieldSlot.SUMMARY
+                        focusOffset = summaryLength()
+                    },
                     onMoveToNextBlock = onMoveToNextBlock,
                     onUrlClicked = onUrlClicked,
                     onEquationClicked = onEquationClicked,
@@ -168,6 +223,11 @@ fun EditableCollapsibleBlock(
                     selectionBlock = selectionBlock,
                     pendingTypingStyle = pendingTypingStyle,
                     textUndoController = textUndoController,
+                    requestFocus = focusField == TextFieldSlot.CONTENT,
+                    initialSelection = focusOffset.takeIf { focusField == TextFieldSlot.CONTENT },
+                    onFocusRequested = {
+                        consumeFocusRequest()
+                    },
                     isDragging = isDragging,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface

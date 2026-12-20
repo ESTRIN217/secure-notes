@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -46,6 +47,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +62,7 @@ import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingSelectionDecision
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
+import com.example.ui.editor.arrowLeavesBlock
 import com.example.ui.editor.consumePendingTextSelection
 import com.example.ui.editor.orderedSelection
 import com.example.ui.settings.groupedCardShape
@@ -125,9 +128,10 @@ fun EditableTextBlock(
     /**
      * Última palabra sobre las teclas, antes que la navegación propia del campo. La usa la tabla
      * para mover el foco entre celdas con la misma decisión de siempre ([cellMoveFor] en su
-     * archivo) sin que el campo se lleve la tecla.
+     * archivo) sin que el campo se lleve la tecla. Recibe la selección viva del campo, no un
+     * espejo compartido que puede ir un paso por detrás (spec 074a).
      */
-    onKeyEvent: ((KeyEvent) -> Boolean)? = null
+    onKeyEvent: ((KeyEvent, TextRange, Int) -> Boolean)? = null
 ) {
     var annotated by remember {
         mutableStateOf(RichTextConverter.segmentsToAnnotatedString(segments))
@@ -142,6 +146,10 @@ fun EditableTextBlock(
     var fieldWidthPx by remember { mutableStateOf(0) }
     val focusRequester = remember { FocusRequester() }
     val scrollState = rememberScrollState()
+    // Layout vigente y foto de la flecha: los dos los lee el manejador de teclas en el momento
+    // del evento, nunca la composición, así que escribirlos no recompone (spec 074, RNF-415).
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var arrowSnapshot by remember { mutableStateOf<ArrowKeySnapshot?>(null) }
 
     // Las props que leen los puentes (que viven en corrutinas de larga vida) se leen siempre al día.
     val latestOnChange by rememberUpdatedState(onChange)
@@ -162,6 +170,11 @@ fun EditableTextBlock(
     LaunchedEffect(requestFocus) {
         if (requestFocus && !latestIsDragging) {
             focusRequester.requestFocus()
+            // El campo ya puede estar compuesto (celda de tabla, contenido del desplegable):
+            // enfocar no basta para dejar el cursor donde pidió el salto o el toque (spec 074).
+            initialSelection?.let { offset ->
+                textState.edit { selection = TextRange(offset.coerceIn(0, length)) }
+            }
             onFocusRequested()
         }
     }
@@ -328,6 +341,46 @@ fun EditableTextBlock(
         }
     }
 
+    // La flecha decide con la foto de ANTES de la tecla: si se mira después, bajar del segundo
+    // renglón al primero parecería «ya estoy en el borde» (spec 074).
+    fun arrowKeyEvent(event: KeyEvent, up: Boolean): Boolean {
+        when (event.type) {
+            KeyEventType.KeyDown -> {
+                val layoutResult = textLayout
+                val cursor = textState.selection.start
+                arrowSnapshot = ArrowKeySnapshot(
+                    up = up,
+                    line = layoutResult?.getLineForOffset(
+                        cursor.coerceIn(0, layoutResult.layoutInput.text.length)
+                    ),
+                    lineCount = layoutResult?.lineCount,
+                    offset = cursor,
+                    collapsed = textState.selection.collapsed,
+                    shiftPressed = event.isShiftPressed
+                )
+            }
+            KeyEventType.KeyUp -> {
+                val snapshot = arrowSnapshot
+                arrowSnapshot = null
+                if (snapshot == null || snapshot.up != up) return false
+                val leaves = arrowLeavesBlock(
+                    up = up,
+                    wasCollapsed = snapshot.collapsed,
+                    lineBefore = snapshot.line,
+                    lineCount = snapshot.lineCount,
+                    offsetBefore = snapshot.offset,
+                    textLength = textState.text.length,
+                    shiftPressed = snapshot.shiftPressed || event.isShiftPressed
+                )
+                if (!leaves) return false
+                if (up) onMoveToPreviousBlock() else onMoveToNextBlock()
+                return true
+            }
+            else -> Unit
+        }
+        return false
+    }
+
     // La paleta del tema **va en la clave del remember**: sin ella, cambiar de tema no repinta el bloque y el
     // texto se queda con los colores del tema anterior hasta que se vuelva a teclear.
     val appTheme = LocalAppTheme.current
@@ -473,22 +526,17 @@ fun EditableTextBlock(
                     }
                 }
                 .onPreviewKeyEvent { event ->
-                    if (onKeyEvent?.invoke(event) == true) return@onPreviewKeyEvent true
+                    if (onKeyEvent?.invoke(event, textState.selection, textState.text.length) == true) {
+                        return@onPreviewKeyEvent true
+                    }
+                    val up = when (event.key) {
+                        Key.DirectionUp -> true
+                        Key.DirectionDown -> false
+                        else -> null
+                    }
+                    if (up != null) return@onPreviewKeyEvent arrowKeyEvent(event, up)
                     if (event.type != KeyEventType.KeyUp) return@onPreviewKeyEvent false
                     when (event.key) {
-                        Key.DirectionUp -> {
-                            if (textState.selection.start == 0 && textState.selection.end == 0) {
-                                onMoveToPreviousBlock()
-                                true
-                            } else false
-                        }
-                        Key.DirectionDown -> {
-                            val len = textState.text.length
-                            if (textState.selection.start == len && textState.selection.end == len) {
-                                onMoveToNextBlock()
-                                true
-                            } else false
-                        }
                         Key.Backspace -> {
                             if (textState.text.isEmpty()) {
                                 when {
@@ -502,6 +550,7 @@ fun EditableTextBlock(
                         else -> false
                     }
                 },
+            onTextLayout = { getResult -> textLayout = getResult() },
             textStyle = textStyle
         )
     }
@@ -595,3 +644,16 @@ private fun TextRange.clampedTo(length: Int): TextRange {
     val start = start.coerceIn(0, length)
     return TextRange(start, end.coerceIn(start, length))
 }
+
+/**
+ * Foto de la flecha vertical tomada antes de procesarla (spec 074): con ella se decide si la
+ * tecla sale del bloque, porque después del movimiento ya no se sabe en qué línea estaba.
+ */
+private data class ArrowKeySnapshot(
+    val up: Boolean,
+    val line: Int?,
+    val lineCount: Int?,
+    val offset: Int,
+    val collapsed: Boolean,
+    val shiftPressed: Boolean
+)

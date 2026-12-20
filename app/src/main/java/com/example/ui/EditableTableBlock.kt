@@ -94,6 +94,8 @@ import com.example.data.model.richRowRemoved
 import com.example.data.model.serializedRichCell
 import com.example.data.model.tableCellSegments
 import com.example.ui.editor.PendingTextSelectionState
+import com.example.ui.editor.TableMove
+import com.example.ui.editor.tableMove
 import com.example.ui.settings.SettingsGroupedCard
 import com.example.ui.settings.SettingsSectionHeader
 import com.example.ui.settings.groupedCardShape
@@ -231,12 +233,13 @@ class TableBlockState(initialData: TableData) {
     // Conjunto de celdas con foco, no una celda: el desenfoque de una puede llegar
     // después del foco de la siguiente y con un solo valor se borrarían entre ellas.
     var focusedCells by mutableStateOf(emptySet<CellKey>())
-    // Selección de la celda enfocada: con ella la flecha izquierda/derecha decide entre mover el
-    // cursor o saltar de celda, igual que antes se decidía dentro de la celda (spec 066).
-    var activeSelection by mutableStateOf(0..0)
     // Celda a la que llevar el foco. El campo compartido lo pide en un efecto y lo limpia al
     // recibirlo; así la tabla no necesita un FocusRequester por celda.
     var focusTarget by mutableStateOf<CellKey?>(null)
+    // Posición del cursor dentro de la celda que recibe el foco externo (spec 074): al entrar
+    // desde abajo, al final del texto; al entrar desde arriba, al inicio. `null` en los
+    // movimientos internos de la tabla, que no deben teletransportar el cursor.
+    var focusOffset by mutableStateOf<Int?>(null)
     // Última celda tocada. No se limpia nunca: alimenta las acciones contextuales de
     // la hoja, que es la única vía para añadir o quitar filas y columnas.
     private var lastFocused by mutableStateOf<CellKey?>(null)
@@ -349,9 +352,6 @@ class TableBlockState(initialData: TableData) {
         richRows.getOrNull(row)?.getOrNull(col).orEmpty()
 
     /** La selección de una celda solo manda si esa celda tiene el foco. */
-    fun onCellSelection(cell: CellKey, range: IntRange) {
-        if (cell in focusedCells) activeSelection = range
-    }
 
     /**
      * Una celda editada: el plano y el enriquecido se escriben juntos.
@@ -511,7 +511,22 @@ fun moveColumn(from: Int, to: Int) {
         val newRow = (cur.row + dRow).coerceIn(0, rows.lastIndex)
         val newCol = (cur.col + dCol).coerceIn(0, columnCount - 1)
         if (newRow == cur.row && newCol == cur.col) return
+        focusOffset = null
         focusTarget = CellKey(newRow, newCol)
+    }
+
+    /**
+     * Lleva el foco a una celda concreta. [atEnd] coloca el cursor al final del texto (al entrar
+     * desde la derecha), al inicio (al entrar desde la izquierda) o donde estaba (null, en los
+     * movimientos verticales) (spec 074a).
+     */
+    fun focusCell(row: Int, col: Int, atEnd: Boolean?) {
+        focusOffset = when (atEnd) {
+            true -> rows.getOrNull(row)?.getOrNull(col)?.length ?: 0
+            false -> 0
+            null -> null
+        }
+        focusTarget = CellKey(row, col)
     }
 }
 
@@ -583,6 +598,13 @@ fun EditableTableBlock(
     onSelectionChange: (IntRange) -> Unit = {},
     onParseResult: ((RichTextParser.ParseResult) -> Unit)? = null,
     textUndoController: TextFieldUndoController? = null,
+    /** Petición de foco externa (salto de flecha): entra por la primera o la última celda. */
+    requestFocus: Boolean = false,
+    /** La petición llega subiendo: se entra por la última celda con el cursor al final. */
+    fromBelow: Boolean = false,
+    onFocusRequestConsumed: () -> Unit = {},
+    onMoveToPreviousBlock: () -> Unit = {},
+    onMoveToNextBlock: () -> Unit = {},
     shape: RoundedCornerShape = groupedCardShape(0, 1),
     modifier: Modifier = Modifier
 ) {
@@ -590,6 +612,19 @@ fun EditableTableBlock(
     var showMoreMenu by remember { mutableStateOf(false) }
     val tableBg = parseHex(state.bgColorHex) ?: Color.Transparent
     val primary = MaterialTheme.colorScheme.primary
+
+    // Entrada al bloque con flecha (spec 074, RF-812): primera celda al bajar, última al subir.
+    LaunchedEffect(requestFocus) {
+        if (!requestFocus) return@LaunchedEffect
+        val row = if (fromBelow) state.rows.lastIndex else 0
+        val col = if (fromBelow) state.columnCount - 1 else 0
+        if (row < 0 || col < 0) {
+            onFocusRequestConsumed()
+            return@LaunchedEffect
+        }
+        state.focusOffset = if (fromBelow) state.rows[row].getOrNull(col)?.length ?: 0 else 0
+        state.focusTarget = CellKey(row, col)
+    }
 
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // El carril se descuenta del ancho de las columnas: si no, la tabla se saldría
@@ -684,8 +719,7 @@ fun EditableTableBlock(
                                             }
                                         },
                                         onCellCursorChange = onCursorChange,
-                                        onCellSelectionChange = { col, range ->
-                                            state.onCellSelection(CellKey(rowIndex, col), range)
+                                        onCellSelectionChange = { _, range ->
                                             onSelectionChange(range)
                                         },
                                         onResizeColumn = { col, delta -> state.adjustColumnWidth(col, delta, colUnitPx) },
@@ -696,12 +730,18 @@ fun EditableTableBlock(
                                                     if (rowIndex in lista.indices) lista[rowIndex] = alto
                                                 }
                                         },
-                                        activeSelection = state.activeSelection,
                                         focusTarget = state.focusTarget,
+                                        focusTargetOffset = state.focusOffset,
+                                        rowCount = state.rows.size,
                                         onFocusRequested = { cell ->
                                             if (state.focusTarget == cell) state.focusTarget = null
+                                            // La petición externa (salto) se consume con la celda.
+                                            if (requestFocus) onFocusRequestConsumed()
                                         },
                                         onMoveFocus = state::moveFocus,
+                                        onFocusCell = state::focusCell,
+                                        onMoveToPreviousBlock = onMoveToPreviousBlock,
+                                        onMoveToNextBlock = onMoveToNextBlock,
                                         pendingInsert = pendingInsert,
                                         pendingSelection = pendingSelection,
                                         pendingTypingStyle = pendingTypingStyle,
@@ -879,10 +919,14 @@ private fun TableRow(
     onResizeColumn: (Int, Float) -> Unit,
     rowHeightPx: Float,
     onRowHeight: (Float) -> Unit,
-    activeSelection: IntRange,
     focusTarget: CellKey?,
+    focusTargetOffset: Int?,
+    rowCount: Int,
     onFocusRequested: (CellKey) -> Unit,
     onMoveFocus: (Int, Int) -> Unit,
+    onFocusCell: (Int, Int, Boolean?) -> Unit,
+    onMoveToPreviousBlock: () -> Unit,
+    onMoveToNextBlock: () -> Unit,
     pendingInsert: MutableState<String?>,
     pendingSelection: MutableState<PendingTextSelectionState>,
     pendingTypingStyle: TextSegment?,
@@ -928,17 +972,37 @@ private fun TableRow(
                     onCursorChange = onCellCursorChange,
                     onSelectionChange = { onCellSelectionChange(col, it) },
                     // La navegación es la misma de siempre: la decisión pura de `cellMoveFor`
-                    // dice si la tecla mueve de celda o le toca al campo.
-                    onKeyEvent = keyEvent@{ event ->
-                        val dir = cellMoveFor(
-                            event,
-                            TextRange(activeSelection.first, activeSelection.last),
-                            cell.length
-                        ) ?: return@keyEvent false
-                        onMoveFocus(dir.first, dir.second)
+                    // dice si la tecla mueve de celda o le toca al campo. Con las flechas,
+                    // `tableMove` envuelve entre filas y solo sale del bloque en los extremos;
+                    // Enter y Tab conservan el recorte dentro de la tabla (spec 074a).
+                    onKeyEvent = keyEvent@{ event, selection, textLength ->
+                        val dir = cellMoveFor(event, selection, textLength)
+                            ?: return@keyEvent false
+                        val isArrow = event.key == Key.DirectionUp || event.key == Key.DirectionDown ||
+                            event.key == Key.DirectionLeft || event.key == Key.DirectionRight
+                        // Con Shift la flecha sigue siendo del campo: no se sale de la tabla.
+                        if (!isArrow || event.isShiftPressed) {
+                            onMoveFocus(dir.first, dir.second)
+                            return@keyEvent true
+                        }
+                        when (val move = tableMove(rowIndex, col, dir.first, dir.second, rowCount, columnCount)) {
+                            is TableMove.ToCell -> onFocusCell(
+                                move.row,
+                                move.col,
+                                when {
+                                    dir.second < 0 -> true
+                                    dir.second > 0 -> false
+                                    else -> null
+                                }
+                            )
+                            TableMove.ExitPrevious -> onMoveToPreviousBlock()
+                            TableMove.ExitNext -> onMoveToNextBlock()
+                            TableMove.Stay -> Unit
+                        }
                         true
                     },
                     requestFocus = focusTarget == cellKey,
+                    initialSelection = if (focusTarget == cellKey) focusTargetOffset else null,
                     onFocusRequested = { onFocusRequested(cellKey) },
                     pendingInsert = pendingInsert,
                     pendingSelection = pendingSelection,
@@ -1171,8 +1235,9 @@ private fun TableCell(
     onFocusChange: (Boolean) -> Unit,
     onCursorChange: (Int) -> Unit,
     onSelectionChange: (IntRange) -> Unit,
-    onKeyEvent: (KeyEvent) -> Boolean,
+    onKeyEvent: (KeyEvent, TextRange, Int) -> Boolean,
     requestFocus: Boolean,
+    initialSelection: Int? = null,
     onFocusRequested: () -> Unit,
     pendingInsert: MutableState<String?>,
     pendingSelection: MutableState<PendingTextSelectionState>,
@@ -1222,6 +1287,7 @@ private fun TableCell(
             ),
             showPrefix = false,
             requestFocus = requestFocus,
+            initialSelection = initialSelection,
             onFocusRequested = onFocusRequested,
             onKeyEvent = onKeyEvent,
             preserveSelectionOnReload = true,
