@@ -74,6 +74,16 @@ class SheetsSettingsLanguageInvariantsTest {
     }
 
     @Test
+    fun `the font sheet follows the settings language`() {
+        val source = sinComentariosNiTextos(fontSizeSheetPath)
+        assertTrue(source.contains("SettingsSectionHeader("), "la hoja de fuente no usa la cabecera de sección")
+        assertTrue(source.contains("SettingsActionRow("), "la hoja de fuente no usa las filas compartidas")
+        assertTrue(source.contains("groupedCardShape("), "la hoja de fuente no usa la forma agrupada")
+        assertTrue(source.contains("titleFontFamily"), "la familia no se previsualiza en su fila")
+        assertFalse(source.contains("HorizontalDivider"), "la hoja de fuente volvió al divisor")
+    }
+
+    @Test
     fun `session cards and their menu follow the settings language`() {
         val card = functionBody(chatHistoryPath, "fun ChatSessionCard(")
         assertTrue(card.contains("shape: RoundedCornerShape"), "ChatSessionCard no recibe la forma del grupo")
@@ -444,6 +454,7 @@ class SheetsSettingsLanguageInvariantsTest {
         const val moreFormattingPath = "src/main/java/com/example/ui/MoreFormattingSheet.kt"
         const val noteEditorSheetsPath = "src/main/java/com/example/ui/NoteEditorSheets.kt"
         const val textBgColorSheetPath = "src/main/java/com/example/ui/TextBgColorSheet.kt"
+        const val fontSizeSheetPath = "src/main/java/com/example/ui/FontSizeSheet.kt"
         const val chatHistoryPath = "src/main/java/com/example/ui/ChatHistoryScreen.kt"
         const val chatSearchPath = "src/main/java/com/example/ui/ChatSearchScreen.kt"
         const val assistantRailPath = "src/main/java/com/example/ui/chat/AssistantRail.kt"

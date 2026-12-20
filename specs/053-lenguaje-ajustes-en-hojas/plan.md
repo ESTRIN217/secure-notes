@@ -232,3 +232,25 @@ Aprobada tras la verificación de la spec. Mismo lenguaje, ahora en las tarjetas
 - `:app:compileIndependentDebugKotlin`.
 - Revisión visual en dispositivo verificada por el usuario (2026-12-20).
 
+## Enmienda 053d — hoja de fuente y tamaño (2026-12-20)
+
+### Archivos y responsabilidades
+
+| Archivo | Responsabilidad | RF |
+|---|---|---|
+| `app/src/main/java/com/example/ui/FontSizeSheet.kt` | Secciones con cabecera compartida, familias y tamaños como filas agrupadas a 2 dp; fuera el divisor y los textos pulsables. | RF-501…505 |
+| `app/src/main/java/com/example/ui/settings/SettingsComponents.kt` | `SettingsActionRow` gana `titleFontFamily` opcional para previsualizar la familia en el título. | RNF-277 |
+| `app/src/test/java/com/example/SheetsSettingsLanguageInvariantsTest.kt` | Invariante de la enmienda. | RNF-279 |
+
+### Decisiones
+
+- **D20. La familia se previsualiza en el título de la fila.** El nombre «Serif» se ve en serif; el parámetro es opcional y el resto de filas conserva la tipografía del tema. Alternativa descartada: un «Aa» líder, que exigía otro hueco en la fila y no probaba la familia sobre el texto real.
+- **D21. Sin marca de selección.** La hoja no conoce la familia ni el tamaño activos; derivarlos del texto en el cursor sería otro cambio de comportamiento. Alternativa descartada: `SettingsSelectionRow` con `selected = false` en todas, que mentiría al lector de pantalla.
+- **D22. Filas de acción, no de selección.** Cada fila aplica y cierra, como hoy; el grupo usa `groupedCardShape(index, count)` para que solo los extremos conserven las esquinas exteriores.
+
+### Estrategia de tests
+
+- `:app:testIndependentDebugUnitTest --tests "com.example.SheetsSettingsLanguageInvariantsTest"` (rojo → verde).
+- `:app:compileIndependentDebugKotlin`.
+- Revisión visual en dispositivo verificada por el usuario (2026-12-20).
+

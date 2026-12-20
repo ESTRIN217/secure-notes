@@ -1,6 +1,6 @@
 # Spec 053 — Lenguaje visual de ajustes en las hojas modales
 
-Estado: implementada; enmienda 053a verificada en dispositivo (2026-12-11), enmienda 053b implementada (2026-12-12) y enmienda 053c verificada en dispositivo (2026-12-20); la 053b sigue pendiente de verificación visual
+Estado: implementada; enmiendas 053a, 053c y 053d verificadas en dispositivo (2026-12-11 y 2026-12-20), enmienda 053b implementada (2026-12-12), pendiente de verificación visual
 
 ## Contexto y objetivo
 
@@ -84,6 +84,16 @@ Mismo lenguaje de ajustes para la hoja que abre el formato de color de texto y d
 - RF-499. CUANDO el selector HSV está visible, EL SISTEMA lo aloja en una tarjeta agrupada de contenido especial con la vista previa, el código hex, los sliders etiquetados y la acción de aplicar.
 - RF-500. EL SISTEMA conserva en la hoja la paleta, los textos, los eventos, el estado independiente del selector de cada sección y que elegir un color no cierre la hoja.
 
+### Enmienda 053d — hoja de fuente y tamaño (2026-12-20)
+
+Mismo lenguaje de ajustes para la hoja que abre la familia tipográfica y el tamaño de letra del editor.
+
+- RF-501. CUANDO se abre la hoja de fuente, EL SISTEMA la muestra con la forma de hoja del lenguaje de ajustes, la superficie del tema y sin divisor entre las secciones de familia y tamaño.
+- RF-502. EL SISTEMA encabeza las secciones de familia y tamaño con la cabecera de sección compartida.
+- RF-503. EL SISTEMA presenta cada familia y cada tamaño como filas de acción agrupadas con la forma compartida, separadas 2 dp y sin bordes.
+- RF-504. EL SISTEMA dibuja el nombre de cada familia en su propia tipografía y deja el resto de títulos con la del tema.
+- RF-505. EL SISTEMA conserva que elegir una familia o un tamaño aplique el valor y cierre la hoja, con los mismos textos y eventos.
+
 ## Requisitos no funcionales
 
 - RNF-263. Sin cadenas nuevas: se reutilizan las existentes y no se añaden traducciones.
@@ -100,6 +110,9 @@ Mismo lenguaje de ajustes para la hoja que abre el formato de color de texto y d
 - RNF-274. Cada muestra de color se anuncia a los servicios de accesibilidad con su código hex, leído de una cadena de `strings.xml` presente en los 9 idiomas.
 - RNF-275. Sin dependencias nuevas; la interfaz usa solo colores del tema (la paleta es contenido) y no se añaden cadenas salvo la descripción de la muestra.
 - RNF-276. El cambio es solo visual: mismos eventos, textos e identificadores; un invariante de fuentes impide volver a los divisores, a los botones con borde o a muestras sin objetivo de 48 dp.
+- RNF-277. La fila de acción compartida admite una familia tipográfica opcional para el título, con la del tema por defecto, sin cambiar la salida de las filas existentes.
+- RNF-278. Sin cadenas ni dependencias nuevas en la enmienda 053d.
+- RNF-279. La invariante de fuentes cubre la hoja de fuente: sin divisor y con filas agrupadas.
 
 ## Casos límite
 
@@ -111,6 +124,7 @@ Mismo lenguaje de ajustes para la hoja que abre el formato de color de texto y d
 - Acción deshabilitada dentro de un grupo: el resto del grupo no cambia de forma.
 - Cuadrícula de comandos con un número impar de elementos en la última fila: la tarjeta sobrante conserva su forma exterior completa.
 - Muestra de color blanca o muy clara: conserva su anillo de contorno para no desaparecer sobre la tarjeta.
+- Familia «default» en la hoja de fuente: la fila usa la tipografía del tema.
 
 ## Fuera de alcance
 
@@ -118,7 +132,7 @@ Mismo lenguaje de ajustes para la hoja que abre el formato de color de texto y d
 - Las hojas que ya usan el lenguaje de ajustes (adjuntos del chat, compartir, idioma, backend, notas de release, etc.).
 - Rediseñar la navegación o los flujos que abren estas hojas.
 - Añadir o quitar opciones, iconos o textos.
-- La hoja de tamaño y familia de fuente (`FontSizeSheet`), que conserva su diseño actual.
+- Cambiar qué valores de fuente o tamaño existen o cómo se aplican al texto.
 
 ## Criterios de finalización
 

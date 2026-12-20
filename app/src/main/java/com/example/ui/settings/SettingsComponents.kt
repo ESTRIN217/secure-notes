@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -416,13 +417,15 @@ private fun SettingsRowLabels(
     subtitle: String?,
     modifier: Modifier = Modifier,
     subtitleColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    titleFontFamily: FontFamily? = null
 ) {
     Column(modifier) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             color = titleColor,
+            fontFamily = titleFontFamily,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -524,6 +527,7 @@ fun SettingsActionRow(
     trailingIcon: ImageVector? = null,
     enabled: Boolean = true,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    titleFontFamily: FontFamily? = null,
     trailingArrow: Boolean = true,
     modifier: Modifier = Modifier
 ) {
@@ -554,7 +558,8 @@ fun SettingsActionRow(
                 subtitle,
                 Modifier.weight(1f),
                 subtitleColor,
-                if (enabled) titleColor else titleColor.copy(alpha = 0.38f)
+                if (enabled) titleColor else titleColor.copy(alpha = 0.38f),
+                titleFontFamily
             )
             Spacer(modifier = Modifier.width(8.dp))
             SettingsRowTrailing(trailingBadge, trailingIcon, trailingArrow)

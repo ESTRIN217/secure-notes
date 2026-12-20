@@ -95,3 +95,13 @@ código, después la prueba en verde, y se marca aquí.
 - [x] **T18. (Enmienda 053c) Invariante y verificación.** RNF-276
   - `TextBgColorSheet.kt` entra en `SheetsSettingsLanguageInvariantsTest`.
   - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.
+
+- [x] **T19. (Enmienda 053d) Hoja de fuente con el lenguaje de ajustes.** RF-501…RF-505, RNF-277, RNF-278
+  - `FontSizeSheet` con cabeceras de sección, familias y tamaños como `SettingsActionRow` agrupadas
+    a 2 dp, y `titleFontFamily` opcional en la fila compartida para previsualizar la familia; fuera
+    el divisor y los `Text` pulsables.
+  - Hecho cuando: la hoja compila y elegir familia o tamaño sigue aplicando y cerrando.
+
+- [x] **T20. (Enmienda 053d) Invariante y verificación.** RNF-279
+  - `FontSizeSheet.kt` entra en `SheetsSettingsLanguageInvariantsTest`.
+  - Hecho cuando: la prueba dirigida y la compilación del flavor independent quedan en verde.
