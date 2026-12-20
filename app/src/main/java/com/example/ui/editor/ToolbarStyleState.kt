@@ -3,47 +3,82 @@ package com.example.ui.editor
 import com.example.data.model.BlockType
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
+import com.example.util.RichTextConverter
 
 /**
- * Los estilos que la barra de herramientas tiene que mostrar encendidos (spec 014, RF-87).
+ * Los estilos que la barra de herramientas tiene que mostrar (spec 014, RF-87; spec 077).
  *
- * Es el cálculo que se hace **en cada recomposición** para saber qué botones están pulsados, así
- * que vive aquí como función pura y la pantalla solo la llama. Antes lo calculaba el composable
- * entero, y además calculaba dos colores que **nadie leía**: cuatro conversiones por recomposición
- * para nada (RF-86).
- *
- * Devuelve solo el conjunto de estilos. Lo que la barra pinte con ellos es cosa de la pantalla.
- *
- * **Los estilos se suman, no se pisan.** Con el cursor encima de un tramo en negrita y pendiente de
- * escribir en cursiva, los dos están encendidos: lo pendiente se *añade* a lo que hay debajo. Se
- * documenta porque es contraintuitivo y porque es el comportamiento que había.
+ * [active] son las etiquetas que tiene **todo** lo seleccionado (o el tramo bajo el cursor, con
+ * el cursor suelto) y [mixed] las que solo tiene una parte. La barra enciende un botón solo con
+ * [active]: con una selección mixta el botón no puede prometer «quítalo» mirando el primer
+ * carácter.
  */
+data class ToolbarStyleState(
+    val active: Set<String> = emptySet(),
+    val mixed: Set<String> = emptySet()
+) {
+    fun isActive(tag: String): Boolean = tag in active
+    fun isMixed(tag: String): Boolean = tag in mixed
+}
+
+/** Las etiquetas conmutables que la barra pinta encendidas o a medias. */
+private val toggleTags = listOf("b", "i", "u", "s", "code", "sub", "sup")
 
 /**
  * @param blockType tipo del bloque activo; de él salen las etiquetas de título.
  * @param segments los tramos del bloque activo.
- * @param cursor dónde está el cursor, en caracteres del texto plano.
- * @param collapsed si la selección está vacía. Solo entonces pesa lo pendiente de escribir.
- * @param pending estilo con el que se está escribiendo, o `null` si no hay ninguno.
+ * @param selection rango seleccionado, con el final **inclusivo** como lo guarda el editor. Con
+ *   `first == last` es un cursor suelto.
+ * @param pending estilo con el que se está escribiendo, o `null` si no hay ninguno. Solo pesa
+ *   con el cursor suelto.
  */
 fun computeToolbarStyle(
     blockType: BlockType?,
     segments: List<TextSegment>,
-    cursor: Int,
-    collapsed: Boolean,
+    selection: IntRange,
     pending: TextSegment?
-): Set<String> {
-    val estilos = mutableSetOf<String>()
+): ToolbarStyleState {
+    val active = mutableSetOf<String>()
+    val mixed = mutableSetOf<String>()
     when (blockType) {
-        BlockType.HEADING1 -> estilos.add("h1")
-        BlockType.HEADING2 -> estilos.add("h2")
-        BlockType.HEADING3 -> estilos.add("h3")
-        BlockType.HEADING4 -> estilos.add("h4")
+        BlockType.HEADING1 -> active.add("h1")
+        BlockType.HEADING2 -> active.add("h2")
+        BlockType.HEADING3 -> active.add("h3")
+        BlockType.HEADING4 -> active.add("h4")
         else -> {}
     }
-    collectStyles(segmentUnderCursor(segments, cursor, pending), estilos)
-    if (collapsed) collectStyles(pending, estilos)
-    return estilos
+    if (selection.first == selection.last) {
+        collectStyles(segmentUnderCursor(segments, selection.first, pending), active)
+        collectStyles(pending, active)
+    } else {
+        collectRangeStyles(segments, selection, active, mixed)
+    }
+    return ToolbarStyleState(active, mixed)
+}
+
+/**
+ * Recorre **todos** los tramos que pisan el rango, no solo el primero (spec 077, RF-833).
+ *
+ * Las ecuaciones quedan fuera de la cuenta porque no toman estilos inline: contarlas como «no
+ * tiene negrita» convertiría en mixto lo que la operación de formato ni siquiera toca.
+ */
+private fun collectRangeStyles(
+    segments: List<TextSegment>,
+    selection: IntRange,
+    active: MutableSet<String>,
+    mixed: MutableSet<String>
+) {
+    val inRange = RichTextConverter.rangeSegments(segments, selection.first, selection.last)
+        .filter { it.equationLatex == null && it.text.isNotEmpty() }
+    if (inRange.isEmpty()) return
+    for (tag in toggleTags) {
+        val present = inRange.count { styleApplies(tag, it) }
+        when {
+            present == 0 -> Unit
+            present == inRange.size -> active.add(tag)
+            else -> mixed.add(tag)
+        }
+    }
 }
 
 /**

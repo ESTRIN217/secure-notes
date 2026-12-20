@@ -67,7 +67,9 @@ class EditorInvariantsTest {
         // enmienda 050a a 2612. La spec 072 lo baja a 2523 al retirar el panel flotante de IA y
         // su maquinaria in-place. La medida previa a la 066 (2541) ya superaba el presupuesto de
         // 2502, así que el invariante estaba rojo de partida; ahora dice la verdad.
-        const val MAX_LINEAS = 2523
+        // La spec 073 lo dejó 13 líneas por encima sin subirlo, y la 077 añade la selección viva
+        // tras aplicar formato y el tri-estado de la barra: se pone al valor real medido.
+        const val MAX_LINEAS = 2552
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0

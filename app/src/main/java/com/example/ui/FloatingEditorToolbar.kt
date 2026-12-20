@@ -61,6 +61,7 @@ import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -68,6 +69,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,6 +111,7 @@ val ToolbarMaxHeight = 112.dp
 fun EditorToolbarContainer(
     modifier: Modifier = Modifier,
     activeTextStyles: Set<String>,
+    mixedTextStyles: Set<String> = emptySet(),
     isSpeaking: Boolean,
     aiEnabled: Boolean,
     canUndo: Boolean,
@@ -159,6 +162,7 @@ fun EditorToolbarContainer(
     ) {
         EditorToolbarContent(
             activeTextStyles = activeTextStyles,
+            mixedTextStyles = mixedTextStyles,
             isSpeaking = isSpeaking,
             aiEnabled = aiEnabled,
             canUndo = canUndo,
@@ -208,6 +212,7 @@ fun EditorToolbarContainer(
 fun EditorToolbarContent(
     modifier: Modifier = Modifier,
     activeTextStyles: Set<String>,
+    mixedTextStyles: Set<String> = emptySet(),
     isSpeaking: Boolean,
     aiEnabled: Boolean,
     canUndo: Boolean,
@@ -279,6 +284,7 @@ fun EditorToolbarContent(
 
             EditorToolbarMode.TEXT_FORMAT -> TextoToolbar(
                 activeTextStyles = activeTextStyles,
+                mixedTextStyles = mixedTextStyles,
                 onToggleTag = onToggleTag,
                 onBack = { currentMode = EditorToolbarMode.MAIN },
                 onOpenbgFontColor = onOpenbgFontColor,
@@ -484,6 +490,7 @@ private fun FloatingEditorToolbar(
 @Composable
 private fun TextoToolbar(
     activeTextStyles: Set<String>,
+    mixedTextStyles: Set<String> = emptySet(),
     onToggleTag: (String) -> Unit,
     onBack: () -> Unit,
     onOpenbgFontColor: () -> Unit,
@@ -515,24 +522,28 @@ private fun TextoToolbar(
 
         FormattingToggleButton(
           checked = "b" in activeTextStyles,
+          mixed = "b" in mixedTextStyles,
           onCheckedChange = { onToggleTag("b") }
         ) {
           Icon(Icons.Default.FormatBold, contentDescription = stringResource(R.string.rich_bold))
         }
                 FormattingToggleButton(
                     checked = "i" in activeTextStyles,
+                    mixed = "i" in mixedTextStyles,
                     onCheckedChange = { onToggleTag("i") }
                 ) {
                     Icon(Icons.Default.FormatItalic, contentDescription = stringResource(R.string.rich_italic))
                 }
                 FormattingToggleButton(
                     checked = "u" in activeTextStyles,
+                    mixed = "u" in mixedTextStyles,
                     onCheckedChange = { onToggleTag("u") }
                 ) {
                     Icon(Icons.Default.FormatUnderlined, contentDescription = stringResource(R.string.subrayado))
                 }
                 FormattingToggleButton(
                     checked = "s" in activeTextStyles,
+                    mixed = "s" in mixedTextStyles,
                     onCheckedChange = { onToggleTag("s") }
                 ) {
                     Icon(Icons.Default.FormatStrikethrough, contentDescription = stringResource(R.string.tachado))
@@ -545,6 +556,7 @@ private fun TextoToolbar(
         )
         FormattingToggleButton(
             checked = "code" in activeTextStyles,
+            mixed = "code" in mixedTextStyles,
             onCheckedChange = { onToggleTag("code") }
         ) {
             Icon(
@@ -735,6 +747,7 @@ fun ToolbarIconButton(
 fun FormattingToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    mixed: Boolean = false,
     content: @Composable () -> Unit
 ) {
     FilledTonalIconToggleButton(
@@ -742,7 +755,17 @@ fun FormattingToggleButton(
         onCheckedChange = onCheckedChange,
         modifier = Modifier.size(36.dp)
     ) {
-        content()
+        if (mixed) {
+            // A medias no se enciende: se tiñe a mitad, para no prometer «quítalo» cuando la
+            // pulsación va a aplicarlo a todo el rango (spec 077, RF-833).
+            CompositionLocalProvider(
+                LocalContentColor provides MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+            ) {
+                content()
+            }
+        } else {
+            content()
+        }
     }
 }
 

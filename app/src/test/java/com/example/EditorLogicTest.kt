@@ -123,17 +123,17 @@ class EditorLogicTest {
 
     @Test
     fun `el tipo del bloque se refleja como estilo activo`() {
-        assertTrue(computeToolbarStyle(BlockType.HEADING1, emptyList(), 0, true, null).contains("h1"))
-        assertTrue(computeToolbarStyle(BlockType.HEADING3, emptyList(), 0, true, null).contains("h3"))
-        assertTrue(computeToolbarStyle(BlockType.TEXT, emptyList(), 0, true, null).none { it.startsWith("h") }, "un bloque normal no enciende ninguna etiqueta de título")
+        assertTrue(computeToolbarStyle(BlockType.HEADING1, emptyList(), 0..0, null).isActive("h1"))
+        assertTrue(computeToolbarStyle(BlockType.HEADING3, emptyList(), 0..0, null).isActive("h3"))
+        assertTrue(computeToolbarStyle(BlockType.TEXT, emptyList(), 0..0, null).active.none { it.startsWith("h") }, "un bloque normal no enciende ninguna etiqueta de título")
     }
 
     @Test
     fun `el estilo activo es el del tramo donde esta el cursor`() {
         val tramos = listOf(TextSegment("ab"), TextSegment("cd", bold = true))
-        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 0, true, null).contains("b"), "el cursor está en el primer tramo, que no es negrita")
-        assertTrue(computeToolbarStyle(BlockType.TEXT, tramos, 3, true, null).contains("b"))
-        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 4, true, null).contains("b"), "con el cursor justo detrás del último carácter y nada pendiente, el tramo no pesa: " +
+        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 0..0, null).isActive("b"), "el cursor está en el primer tramo, que no es negrita")
+        assertTrue(computeToolbarStyle(BlockType.TEXT, tramos, 3..3, null).isActive("b"))
+        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 4..4, null).isActive("b"), "con el cursor justo detrás del último carácter y nada pendiente, el tramo no pesa: " +
                 "es el comportamiento que había, y sorprende")
     }
 
@@ -144,12 +144,11 @@ class EditorLogicTest {
         val estilos = computeToolbarStyle(
             BlockType.TEXT,
             tramos,
-            0,
-            collapsed = true,
+            0..0,
             pending = TextSegment(italic = true)
         )
-        assertTrue(estilos.contains("b"), "el tramo bajo el cursor debe seguir pesando")
-        assertTrue(estilos.contains("i"), "lo pendiente debe añadirse")
+        assertTrue(estilos.isActive("b"), "el tramo bajo el cursor debe seguir pesando")
+        assertTrue(estilos.isActive("i"), "lo pendiente debe añadirse")
     }
 
     @Test
@@ -158,24 +157,23 @@ class EditorLogicTest {
         val estilos = computeToolbarStyle(
             BlockType.TEXT,
             tramos,
-            0,
-            collapsed = false,
+            0..2,
             pending = TextSegment(bold = true)
         )
-        assertTrue(estilos.contains("i"))
-        assertFalse(estilos.contains("b"), "con selección el estilo pendiente no se aplica")
+        assertTrue(estilos.isActive("i"))
+        assertFalse(estilos.isActive("b"), "con selección el estilo pendiente no se aplica")
     }
 
     @Test
     fun `un cursor mas alla del texto no enciende estilos por el tramo`() {
         val tramos = listOf(TextSegment("ab", bold = true))
-        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 99, true, null).contains("b"))
+        assertFalse(computeToolbarStyle(BlockType.TEXT, tramos, 99..99, null).isActive("b"))
     }
 
     @Test
     fun `el estado de la barra no calcula colores`() {
         // RF-86: se calculaban dos colores que nadie leía, con cuatro conversiones por recomposición.
-        assertEquals(setOf("h1"), computeToolbarStyle(BlockType.HEADING1, emptyList(), 0, true, null))
+        assertEquals(setOf("h1"), computeToolbarStyle(BlockType.HEADING1, emptyList(), 0..0, null).active)
     }
 
     // ── Resaltado de la búsqueda ─────────────────────────────────────────────────────────
@@ -348,7 +346,7 @@ class EditorLogicTest {
     fun `con el cursor encima de una letra se pone la etiqueta`() {
         val r = conmutable.aplica(listOf(TextSegment("hola")), 4, 0, 0)
         assertEquals("hola", RichTextConverter.segmentsToPlainText(r.segments!!))
-        assertTrue(styleApplies("b", r.segments!!.first()), "la letra del cursor queda en negrita")
+        assertTrue(styleApplies("b", r.segments.first()), "la letra del cursor queda en negrita")
         assertTrue(r.pending.bold, "y se recuerda para lo que se escriba después")
     }
 

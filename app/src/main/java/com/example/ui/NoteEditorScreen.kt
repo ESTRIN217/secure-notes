@@ -401,15 +401,16 @@ fun NoteEditorScreen(
 
     var convertBlockMode by remember { mutableStateOf(false) }
     var showFontSizeSheet by remember { mutableStateOf(false) }
-    val activeTextStyles = remember(activeSegments(), activeSelection, toolbarActiveBlockIndex, pendingTypingStyle) {
+    val toolbarStyleState = remember(activeSegments(), activeSelection, toolbarActiveBlockIndex, pendingTypingStyle) {
         computeToolbarStyle(
             blockType = blocks.getOrNull(toolbarActiveBlockIndex)?.type,
             segments = activeSegments(),
-            cursor = activeSelection.first,
-            collapsed = activeSelection.first == activeSelection.last,
+            selection = activeSelection,
             pending = pendingTypingStyle
         )
     }
+    val activeTextStyles = toolbarStyleState.active
+    val mixedTextStyles = toolbarStyleState.mixed
 
     fun adjustIndent(delta: Int) {
         if (toolbarActiveBlockIndex !in blocks.indices) return
@@ -471,33 +472,46 @@ fun NoteEditorScreen(
         }
     }
 
-    fun commitSegmentsWithSelection(newSegs: List<com.example.data.model.TextSegment>, cursor: Int) {
+    /**
+     * Aplica [newSegs] y deja la selección [selection] viva en el campo.
+     *
+     * Conservarla es lo que hace que una segunda pulsación de formato actúe sobre el mismo rango:
+     * antes se colapsaba al inicio y el segundo toque solo cambiaba un carácter (spec 077,
+     * RF-836).
+     */
+    fun commitSegmentsWithSelection(newSegs: List<com.example.data.model.TextSegment>, selection: IntRange) {
         commitSegments(newSegs)
         val plain = com.example.util.RichTextConverter.segmentsToPlainText(newSegs)
-        val clamped = cursor.coerceIn(0, plain.length)
+        val start = selection.first.coerceIn(0, plain.length)
+        val end = selection.last.coerceIn(start, plain.length)
+        val range = start..end
         if (activeField == TextFieldSlot.SUMMARY) {
             // El resumen no toca `contentValue`, que es la sombra del contenido: si la
             // escribiera, `syncActiveBlock` acabaría llevando el título al cuerpo.
-            activeSelection = clamped..clamped
+            activeSelection = range
             editorInteractionState.publishPendingSelection(
-                noteId, toolbarActiveBlockIndex, blocks, clamped..clamped, TextFieldSlot.SUMMARY
+                noteId, toolbarActiveBlockIndex, blocks, range, TextFieldSlot.SUMMARY
             )
             return
         }
         if (blocks.getOrNull(toolbarActiveBlockIndex)?.type == BlockType.TABLE) {
             // La celda es la que recibe el cursor: `contentValue` es la sombra del bloque, y la
             // tabla no tiene texto de bloque (spec 067).
-            activeSelection = clamped..clamped
+            activeSelection = range
             editorInteractionState.publishPendingSelection(
-                noteId, toolbarActiveBlockIndex, blocks, clamped..clamped,
+                noteId, toolbarActiveBlockIndex, blocks, range,
                 TextFieldSlot.CONTENT, activeTableCell
             )
             return
         }
-        contentValue = TextFieldValue(text = plain, selection = TextRange(clamped))
-        activeSelection = clamped..clamped
-        editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, clamped..clamped)
+        contentValue = TextFieldValue(text = plain, selection = TextRange(start, end))
+        activeSelection = range
+        editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, range)
     }
+
+    /** La misma escritura con el cursor suelto, que es el caso de casi todas las llamadas. */
+    fun commitSegmentsWithSelection(newSegs: List<com.example.data.model.TextSegment>, cursor: Int) =
+        commitSegmentsWithSelection(newSegs, cursor..cursor)
 
     fun applyEquationEdit(blockIndex: Int, offset: Int, latex: String) {
         val block = blocks.getOrNull(blockIndex) ?: return
@@ -1460,7 +1474,7 @@ fun NoteEditorScreen(
             transform = { seg, yaEstaba -> toggleTagTransform(tag, seg, yaEstaba) }
         )
         pendingTypingStyle = r.pending.takeIf { it.hasTypingStyle }
-        if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection.first)
+        if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection)
     }
 
     fun applyTagWithVal(tag: String, value: String) {
@@ -1483,7 +1497,7 @@ fun NoteEditorScreen(
             }
         )
         pendingTypingStyle = r.pending.takeIf { it.hasTypingStyle }
-        if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection.first)
+        if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection)
     }
 
     @Composable
@@ -1492,6 +1506,7 @@ fun NoteEditorScreen(
                                 EditorToolbarContent(
                                     modifier = toolbarModifier,
                                 activeTextStyles = activeTextStyles,
+                                mixedTextStyles = mixedTextStyles,
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
                                 canUndo = historyIndex > 0 || textUndoController.canUndo,
@@ -1659,6 +1674,7 @@ fun NoteEditorScreen(
                                 EditorToolbarContainer(
                                     modifier = toolbarModifier,
                                 activeTextStyles = activeTextStyles,
+                                mixedTextStyles = mixedTextStyles,
                                 isSpeaking = isSpeaking,
                                 aiEnabled = aiEnabled,
                                 canUndo = historyIndex > 0 || textUndoController.canUndo,

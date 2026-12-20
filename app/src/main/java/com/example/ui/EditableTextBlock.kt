@@ -222,6 +222,10 @@ fun EditableTextBlock(
                 }
                 this.selection = selection
             }
+            // La edición externa deja de pertenecer al historial del campo: se deshace por el de
+            // bloques, y tenerla en los dos haría que deshacer deshiciera cosas distintas
+            // (spec 077, RF-837).
+            textState.undoState.clearHistory()
             latestOnCursorChange(selection.start)
         }
     }
