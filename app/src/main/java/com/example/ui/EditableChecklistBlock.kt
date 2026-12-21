@@ -64,7 +64,8 @@ fun EditableChecklistBlock(
     onDeleteBlock: () -> Unit = {}
 ) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
+        // La casilla acompaña a la primera línea del texto, no al centro del bloque (spec 079).
+        verticalAlignment = Alignment.Top,
         modifier = modifier.fillMaxWidth()
     ) {
         Icon(

@@ -175,7 +175,8 @@ private fun NoteContentBlock.ChecklistItemBlock.renderChecklistItemBlock(
     val block = this
     Box(modifier = modifier) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            // La casilla acompaña a la primera línea del texto (spec 079).
+            verticalAlignment = Alignment.Top,
             modifier = Modifier.clickable {
                 context.onChecklistToggle?.invoke(globalIndex, isChecked)
             }

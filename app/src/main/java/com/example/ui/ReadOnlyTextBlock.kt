@@ -165,10 +165,11 @@ fun ReadOnlyTextBlock(
 
     Row(
         modifier = rowModifier,
-        verticalAlignment = if (showLineNumbers && blockType == BlockType.CODE_BLOCK) {
-            Alignment.Top
-        } else {
-            Alignment.CenterVertically
+        // Mismo criterio que el campo editable (spec 079): el prefijo de lista va a la primera línea.
+        verticalAlignment = when {
+            blockType == BlockType.BULLET_LIST || blockType == BlockType.NUMBERED_LIST -> Alignment.Top
+            showLineNumbers && blockType == BlockType.CODE_BLOCK -> Alignment.Top
+            else -> Alignment.CenterVertically
         }
     ) {
         if (showLineNumbers && blockType == BlockType.CODE_BLOCK) {

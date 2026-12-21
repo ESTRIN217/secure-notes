@@ -511,10 +511,13 @@ fun EditableTextBlock(
         modifier.fillMaxWidth()
     }
 
-    val rowAlignment = if (showLineNumbers && blockType == BlockType.CODE_BLOCK) {
-        Alignment.Top
-    } else {
-        Alignment.CenterVertically
+    // El prefijo de una lista acompaña a su primera línea, no al centro del bloque (spec 079):
+    // en un elemento de varios renglones, centrarlo lo despega del texto al que pertenece.
+    // La cita y la llamada no entran: su icono acompaña a la tarjeta entera.
+    val rowAlignment = when {
+        blockType == BlockType.BULLET_LIST || blockType == BlockType.NUMBERED_LIST -> Alignment.Top
+        showLineNumbers && blockType == BlockType.CODE_BLOCK -> Alignment.Top
+        else -> Alignment.CenterVertically
     }
 
     Row(
