@@ -618,6 +618,26 @@ class AiViewModel(
 
     fun isAvailable(): Boolean = currentService.isAvailable
 
+    /**
+     * Resumen de una reunión (spec 080, RF-899): un tiro de texto sin sesión de chat.
+     *
+     * No escribe en el historial ni toca la conversación abierta; el bloque solo recibe el
+     * texto o el fallo. La llama `NoteEditorScreen`, que es quien tiene el ViewModel.
+     */
+    suspend fun summarizeMeeting(prompt: String): Result<String> {
+        if (!_aiEnabled.value) return Result.failure(IllegalStateException("AI is disabled"))
+        if (!ensureOnDeviceReady(reportError = false)) {
+            return Result.failure(IllegalStateException("on-device model not ready"))
+        }
+        val request = AiRequest(
+            action = AiAction.SUMMARIZE,
+            prompt = prompt,
+            temperature = 0.3f,
+            maxTokens = 512
+        )
+        return currentService.execute(request).map { it.trim() }
+    }
+
     fun getConversationHistory(sessionId: Int): List<ConversationTurn> {
         return _conversationHistory.value[sessionId] ?: emptyList()
     }

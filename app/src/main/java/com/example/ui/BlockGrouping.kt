@@ -25,7 +25,8 @@ private val expressiveBlockTypes = setOf(
     BlockType.AUDIO,
     BlockType.CODE_BLOCK,
     BlockType.FILE,
-    BlockType.BOOKMARK
+    BlockType.BOOKMARK,
+    BlockType.MEETING
 )
 
 internal fun BlockType.isExpressiveSurface(): Boolean = this in expressiveBlockTypes

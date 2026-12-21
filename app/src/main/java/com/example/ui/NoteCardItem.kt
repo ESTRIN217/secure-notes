@@ -235,6 +235,14 @@ fun NoteCardItem(
                                 numberedCounter = 0
                                 textParts.add(blockText)
                             }
+                            com.example.data.model.BlockType.MEETING -> {
+                                numberedCounter = 0
+                                com.example.data.model.MeetingNote
+                                    .fromJson(block.meta[com.example.data.model.MeetingNote.META_KEY])
+                                    .plainText()
+                                    .takeIf { it.isNotBlank() }
+                                    ?.let { textParts.add(it) }
+                            }
                             else -> numberedCounter = 0
                         }
                     }

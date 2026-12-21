@@ -15,6 +15,7 @@ import com.example.R
 import com.example.data.model.BlockType
 import com.estrin217.visormedia.util.VideoUrlHelper
 import com.example.data.model.DataBlock
+import com.example.data.model.MeetingNote
 import com.example.data.model.TableData
 import com.example.data.model.TextBaseline
 import com.example.data.model.TextSegment
@@ -640,6 +641,13 @@ object RichTextConverter {
                     if (summary.isNullOrBlank().not() && text.isNotBlank()) sb.append('\n')
                     if (text.isNotBlank()) sb.append(text)
                 }
+                BlockType.MEETING -> {
+                    numberedCounter = 0
+                    val meeting = MeetingNote.fromJson(block.meta[MeetingNote.META_KEY])
+                    if (meeting.title.isNotBlank()) sb.append(meeting.title).append('\n')
+                    if (meeting.summary.isNotBlank()) sb.append(meeting.summary).append('\n')
+                    if (meeting.transcript.isNotBlank()) sb.append(meeting.transcript)
+                }
                 BlockType.IMAGE, BlockType.VIDEO, BlockType.AUDIO, BlockType.DRAWING,
                 BlockType.VOICE, BlockType.FILE, BlockType.PAGE -> {
                     numberedCounter = 0
@@ -762,6 +770,17 @@ object RichTextConverter {
                         .append(blocksToMarkdown(listOf(block.copy(type = BlockType.TEXT)), media, context))
                         .append("</details>")
                 }
+                BlockType.MEETING -> {
+                    val meeting = MeetingNote.fromJson(block.meta[MeetingNote.META_KEY])
+                    if (meeting.title.isNotBlank()) sb.append("## ").append(meeting.title).append("\n\n")
+                    if (meeting.summary.isNotBlank()) sb.append(meeting.summary).append("\n\n")
+                    if (meeting.notes.isNotBlank()) sb.append(meeting.notes).append("\n\n")
+                    if (meeting.transcript.isNotBlank()) {
+                        val label = context?.getString(R.string.meeting_transcript_tab) ?: "Transcript"
+                        sb.append("<details><summary>").append(label).append("</summary>\n\n")
+                            .append(meeting.transcript).append("\n\n</details>")
+                    }
+                }
             }
             sb.append('\n')
         }
@@ -817,6 +836,17 @@ object RichTextConverter {
                     sb.append("<details><summary style=\"font-weight:normal\">")
                         .append(segmentsToHtml(block.summarySegments())).append("</summary>")
                         .append(blocksToHtml(listOf(block.copy(type = BlockType.TEXT)), media, context)).append("</details>")
+                }
+                BlockType.MEETING -> {
+                    val meeting = MeetingNote.fromJson(block.meta[MeetingNote.META_KEY])
+                    if (meeting.title.isNotBlank()) sb.append("<h2>").append(htmlEscape(meeting.title)).append("</h2>")
+                    if (meeting.summary.isNotBlank()) sb.append("<p>").append(htmlEscape(meeting.summary)).append("</p>")
+                    if (meeting.notes.isNotBlank()) sb.append("<p>").append(htmlEscape(meeting.notes)).append("</p>")
+                    if (meeting.transcript.isNotBlank()) {
+                        val label = context?.getString(R.string.meeting_transcript_tab) ?: "Transcript"
+                        sb.append("<details><summary>").append(htmlEscape(label)).append("</summary><pre>")
+                            .append(htmlEscape(meeting.transcript)).append("</pre></details>")
+                    }
                 }
                 BlockType.IMAGE, BlockType.VIDEO, BlockType.AUDIO, BlockType.DRAWING,
                 BlockType.VOICE, BlockType.FILE -> {

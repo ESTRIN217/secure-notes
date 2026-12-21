@@ -49,6 +49,11 @@ import com.example.R
 import com.example.data.model.Attachment
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
+import com.example.data.model.MeetingFormat
+import com.example.data.model.MeetingFormats
+import com.example.data.model.MeetingLink
+import com.example.data.model.MeetingNote
+import com.example.data.model.MeetingNoteContent
 import com.example.data.model.DecryptedNote
 import com.example.data.model.Note
 import com.example.data.model.NoteContentBlock
@@ -83,6 +88,7 @@ import com.example.ui.editor.buildMatchRanges
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
 import com.example.ui.editor.deleteBlockAt
+import com.example.ui.editor.deleteBlockWithUndo
 import com.example.ui.editor.headingTypeForTag
 import com.example.ui.editor.insertPlanFor
 import com.example.ui.editor.insertionIndex
@@ -90,6 +96,11 @@ import com.example.ui.editor.selectSlashCommand
 import com.example.ui.editor.moveBlockBy
 import com.example.ui.editor.prepareNoteBlockMove
 import com.example.ui.editor.styleApplies
+import com.example.ui.meeting.MeetingFormatUi
+import com.example.ui.meeting.MeetingNotesHost
+import com.example.ui.meeting.createCustomMeetingFormatNote
+import com.example.ui.meeting.openMeetingFormatNote
+import com.example.ui.settings.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.getNoteBackgroundColor
 import com.example.util.exportMultipleToHtml
@@ -238,6 +249,18 @@ fun NoteEditorScreen(
             }
         }
         isSpeaking = true
+    }
+
+    /** Mensaje de consentimiento del Anotador (spec 080, RF-876): corta lo que se esté leyendo. */
+    fun speakConsent(text: String) {
+        val engine = tts
+        if (engine == null || !ttsReady) {
+            ttsMissingFeedback()
+            return
+        }
+        if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "meeting-consent") == TextToSpeech.ERROR) {
+            Log.e("NoteEditorScreen", "consent message could not be spoken")
+        }
     }
     
     var title by remember { mutableStateOf("") }
@@ -817,14 +840,15 @@ fun NoteEditorScreen(
     val allTags by viewModel.availableTags.collectAsState()
     val allNotes by viewModel.notesList.collectAsState()
 
-    fun moveBlockToAnotherNote(index: Int, targetNoteId: Int): DataBlock? {
-        if (index !in blocks.indices) return null
-        val target = allNotes.find { it.note.id == targetNoteId } ?: return null
-        val move = prepareNoteBlockMove(blocks, index, target.content) ?: return null
+    /**
+     * Guarda **otra** nota con sus propios campos: mover un bloque y actualizar la reunión
+     * enlazada pasan por aquí. Es el único `saveNote` de la pantalla (RF-85).
+     */
+    fun saveOtherNote(target: com.example.data.model.DecryptedNote, content: String, title: String = target.title) {
         viewModel.saveNote(
             id = target.note.id,
-            title = target.title,
-            content = move.destinationContent,
+            title = title,
+            content = content,
             isEncrypted = target.note.isEncrypted,
             tagsList = target.note.parseTags(),
             backgroundColor = target.note.backgroundColor,
@@ -833,6 +857,13 @@ fun NoteEditorScreen(
             isFavorite = target.note.isFavorite,
             isArchived = target.note.isArchived
         )
+    }
+
+    fun moveBlockToAnotherNote(index: Int, targetNoteId: Int): DataBlock? {
+        if (index !in blocks.indices) return null
+        val target = allNotes.find { it.note.id == targetNoteId } ?: return null
+        val move = prepareNoteBlockMove(blocks, index, target.content) ?: return null
+        saveOtherNote(target, move.destinationContent)
         applyBlocksChange(move.sourceBlocks)
         Toast.makeText(context, context.getString(R.string.toast_block_moved, target.title), Toast.LENGTH_SHORT).show()
         return move.movedBlock
@@ -1208,7 +1239,7 @@ fun NoteEditorScreen(
         saveBlocksToHistory()
     }
 
-    LaunchedEffect(title, content, attachments.size, noteId, draftWrite.state) {
+    LaunchedEffect(title, content, attachments.size, noteId, draftWrite.state, blocks) {
         draftGuard?.hasUnsaved = isDraftUnsaved(noteId, draftWrite.state, hasContentToSave())
     }
 
@@ -1381,7 +1412,7 @@ fun NoteEditorScreen(
 
     LaunchedEffect(Unit) {
         snapshotFlow {
-            listOf(contentValue.text, content, title, selectedNoteTags.size, selectedBgColorId)
+            listOf(contentValue.text, content, title, selectedNoteTags.size, selectedBgColorId, blocks)
         }
         .debounce(2000)
         .collectLatest {
@@ -1407,6 +1438,7 @@ fun NoteEditorScreen(
         onBack()
     }
     val clipboard = LocalClipboard.current
+    val snackbarHostState = remember { SnackbarHostState() }
             val pasteFromClipboard: () -> Unit = {
                 scope.launch {
                 val clipText = clipboard.getClipEntry()?.clipData?.getItemAt(0)?.text?.toString() ?: ""
@@ -1874,6 +1906,7 @@ fun NoteEditorScreen(
             )            
           }
         },
+      snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
       bottomBar = {
         if (!isLargeScreen && isKeyboardVisible) {
             NoteEditorToolbar(
@@ -1978,6 +2011,109 @@ fun NoteEditorScreen(
                 
                 Spacer(modifier = Modifier.height(8.dp))
 
+                val meetingFormatStore = remember { com.example.data.meeting.MeetingFormatStore(context) }
+                var meetingFormatEntries by remember { mutableStateOf(meetingFormatStore.entries()) }
+                var meetingDefaultFormatId by remember { mutableStateOf(meetingFormatStore.defaultFormatId()) }
+                val meetingBuiltInFormats = listOf(
+                    MeetingFormat(MeetingFormats.AUTO, stringResource(R.string.meeting_format_auto), stringResource(R.string.meeting_format_auto_instruction), true),
+                    MeetingFormat(MeetingFormats.INTERVIEW, stringResource(R.string.meeting_format_interview), stringResource(R.string.meeting_format_interview_instruction), true),
+                    MeetingFormat(MeetingFormats.CLIENT_CALL, stringResource(R.string.meeting_format_client_call), stringResource(R.string.meeting_format_client_call_instruction), true),
+                    MeetingFormat(MeetingFormats.STANDUP, stringResource(R.string.meeting_format_standup), stringResource(R.string.meeting_format_standup_instruction), true)
+                )
+                val meetingFormats = MeetingFormats.merge(
+                    meetingBuiltInFormats,
+                    meetingFormatEntries.map { entry ->
+                        val note = allNotes.find { it.note.id == entry.noteId }
+                        val fallback = meetingBuiltInFormats.firstOrNull { it.id == entry.id }
+                        MeetingFormat(
+                            id = entry.id,
+                            name = note?.title?.takeIf { it.isNotBlank() } ?: entry.name.ifBlank { fallback?.name.orEmpty() },
+                            instruction = note?.summary?.takeIf { it.isNotBlank() } ?: fallback?.instruction.orEmpty(),
+                            builtIn = fallback != null
+                        )
+                    }
+                )
+                val meetingDefaultId = MeetingFormats.effectiveDefault(meetingFormats, meetingDefaultFormatId)
+                val isMeetingFormatNote = meetingFormatEntries.any { it.noteId == noteId && noteId != 0 }
+
+                fun openMeetingFormat(format: MeetingFormat) {
+                    scope.launch {
+                        val target = openMeetingFormatNote(format, meetingFormatStore, context, allNotes) { title, body ->
+                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, emptyList())
+                        } ?: return@launch
+                        meetingFormatEntries = meetingFormatStore.entries()
+                        onNavigateToNote(target)
+                    }
+                }
+
+                fun addMeetingFormat() {
+                    scope.launch {
+                        val name = context.getString(R.string.meeting_custom_format_name)
+                        val target = createCustomMeetingFormatNote(meetingFormatStore, context, name) { title, body ->
+                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, emptyList())
+                        } ?: return@launch
+                        meetingFormatEntries = meetingFormatStore.entries()
+                        onNavigateToNote(target)
+                    }
+                }
+
+                val meetingFormatUi = MeetingFormatUi(
+                    formats = meetingFormats,
+                    defaultId = meetingDefaultId,
+                    onSetDefault = { id ->
+                        meetingDefaultFormatId = id
+                        meetingFormatStore.saveDefaultFormatId(id)
+                    },
+                    onOpen = { format -> openMeetingFormat(format) },
+                    onAdd = { addMeetingFormat() }
+                )
+
+                val meetingDefaultTitle = stringResource(R.string.meeting_default_title)
+
+                suspend fun createMeetingNote(meeting: MeetingNote): Int? {
+                    val owner = DataBlock(BlockType.MEETING, meta = MeetingLink.ownerMeta(meeting))
+                    val newId = viewModel.saveNoteAndGetId(
+                        id = 0,
+                        title = meeting.title.ifBlank { meetingDefaultTitle },
+                        content = DataBlock.serialize(listOf(owner)),
+                        isEncrypted = isEncrypted,
+                        tagsList = emptyList()
+                    )
+                    return newId.takeIf { it != 0 }
+                }
+
+                fun updateMeetingNote(noteId: Int, meeting: MeetingNote) {
+                    val target = allNotes.find { it.note.id == noteId } ?: return
+                    val content = MeetingNoteContent.update(target.content, meeting) ?: return
+                    saveOtherNote(target, content, title = meeting.title.ifBlank { target.title })
+                }
+
+                val meetingNotesHost = MeetingNotesHost(
+                    read = { id ->
+                        allNotes.find { it.note.id == id }?.let { MeetingNoteContent.meetingIn(it.content) }
+                    },
+                    exists = { id -> allNotes.any { it.note.id == id } },
+                    update = { id, meeting -> updateMeetingNote(id, meeting) },
+                    create = { meeting -> createMeetingNote(meeting) }
+                )
+
+                if (isMeetingFormatNote) {
+                    Surface(
+                        shape = groupedCardShape(0, 1),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.meeting_format_note_notice),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                        )
+                    }
+                }
+
                 Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     BlockEditor(
                         blocks = blocks,
@@ -2013,6 +2149,35 @@ fun NoteEditorScreen(
                         onMoveBlockTo = { index ->
                             moveBlockIndex = index
                             showMoveBlockPicker = true
+                        },
+                        onDeleteBlockWithUndo = { index ->
+                            scope.deleteBlockWithUndo(
+                                blocks = { blocks },
+                                onBlocksChange = { blocks = it },
+                                index = index,
+                                message = context.getString(R.string.meeting_deleted),
+                                actionLabel = context.getString(R.string.meeting_undo),
+                                snackbarHostState = snackbarHostState,
+                                onChanged = {
+                                    saveBlocksToHistory()
+                                    toolbarActiveBlockIndex = toolbarActiveBlockIndex
+                                        .coerceIn(0, (blocks.size - 1).coerceAtLeast(0))
+                                }
+                            )
+                        },
+                        onMeetingSpeakConsent = { text -> speakConsent(text) },
+                        onMeetingSummarize = { prompt -> aiViewModel.summarizeMeeting(prompt) },
+                        meetingFormatUi = meetingFormatUi,
+                        meetingNotesHost = meetingNotesHost,
+                        onShowMessage = { message, actionLabel, action ->
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = message,
+                                    actionLabel = actionLabel,
+                                    duration = SnackbarDuration.Short
+                                )
+                                if (result == SnackbarResult.ActionPerformed) action?.invoke()
+                            }
                         },
                         onConvertTo = { _ ->
                             convertBlockMode = true

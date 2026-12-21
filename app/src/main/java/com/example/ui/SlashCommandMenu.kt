@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Videocam
@@ -52,7 +53,7 @@ import com.example.data.model.BlockType
 
 enum class BlockAction { NONE, URL_DIALOG, TABLE_DIALOG, TEXT_TO_TABLE, IMAGE_DIALOG, VIDEO_DIALOG, VOICE_FILE_DIALOG, FILE_DIALOG, BOOKMARK_DIALOG, INSERT_PAGE, LINK_PAGE, LINK_INLINE, EQUATION_DIALOG, DRAWING_DIALOG }
 
-enum class BlockSection { BASIC, BLOCKS, LINK, MEDIA }
+enum class BlockSection { BASIC, ADVANCED, LINK, MEDIA }
 
 data class BlockCommand(
     @StringRes val labelRes: Int,
@@ -75,6 +76,7 @@ val BLOCK_COMMANDS: List<BlockCommand> = listOf(
     BlockCommand(R.string.block_numbered, R.string.block_numbered_desc, Icons.Default.FormatListNumbered, BlockSection.BASIC, BlockType.NUMBERED_LIST),
     BlockCommand(R.string.block_checklist, R.string.block_checklist_desc, Icons.Default.CheckBox, BlockSection.BASIC, BlockType.CHECKLIST_ITEM, meta = mapOf("checked" to "false")),
     BlockCommand(R.string.block_collapsible, R.string.block_collapsible_desc, Icons.Default.KeyboardArrowDown, BlockSection.BASIC, BlockType.COLLAPSIBLE),
+    BlockCommand(R.string.block_meeting, R.string.block_meeting_desc, Icons.Default.RecordVoiceOver, BlockSection.ADVANCED, BlockType.MEETING),
     BlockCommand(R.string.block_page, R.string.block_page_desc, Icons.Default.Description, BlockSection.BASIC, action = BlockAction.INSERT_PAGE),
     BlockCommand(R.string.block_highlight, R.string.block_highlight_desc, Icons.Default.Lightbulb, BlockSection.BASIC, BlockType.CALLOUT),
     BlockCommand(R.string.block_quote, R.string.block_quote_desc, Icons.Default.FormatQuote, BlockSection.BASIC, BlockType.QUOTE),

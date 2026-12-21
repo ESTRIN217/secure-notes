@@ -145,6 +145,11 @@ class JsonExporter : Exporter {
                 BlockType.DRAWING ->
                     block.content.takeIf { block.isLegacyDrawing && it.isNotEmpty() }
 
+                BlockType.MEETING -> com.example.data.model.MeetingNote
+                    .fromJson(block.meta[com.example.data.model.MeetingNote.META_KEY])
+                    .audioPath
+                    .takeIf { it.isNotEmpty() && !it.startsWith("http") }
+
                 else -> null
             }
             candidate?.let { if (it !in blockPaths) blockPaths.add(it) }

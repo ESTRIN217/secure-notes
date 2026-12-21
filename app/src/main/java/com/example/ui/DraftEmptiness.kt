@@ -3,6 +3,7 @@ package com.example.ui
 import com.example.data.model.Attachment
 import com.example.data.model.BlockType
 import com.example.data.model.DataBlock
+import com.example.data.model.MeetingNote
 import com.example.data.model.TableData
 import com.example.data.model.TextSegment
 import org.json.JSONArray
@@ -34,6 +35,10 @@ fun blockHasContent(block: DataBlock): Boolean = when (block.type) {
     BlockType.PAGE, BlockType.PAGE_LINK -> block.meta["noteId"]?.isNotBlank() == true
     BlockType.TABLE -> tableHasCell(block.meta["table"])
     BlockType.DRAWING -> drawingHasStrokes(block)
+    BlockType.MEETING -> {
+        val raw = block.meta[MeetingNote.META_KEY]
+        MeetingNote.isCorrupt(raw) || MeetingNote.fromJson(raw).hasContent
+    }
     else -> textBlockHasContent(block)
 }
 

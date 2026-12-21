@@ -69,7 +69,9 @@ class EditorInvariantsTest {
         // 2502, así que el invariante estaba rojo de partida; ahora dice la verdad.
         // La spec 073 lo dejó 13 líneas por encima sin subirlo, y la 077 añade la selección viva
         // tras aplicar formato y el tri-estado de la barra: se pone al valor real medido.
-        const val MAX_LINEAS = 2552
+        // La spec 080 suma el cableado del Anotador (TTS del consentimiento, resumen IA,
+        // borrado con deshacer y formatos resueltos desde notas): vuelve al valor real medido.
+        const val MAX_LINEAS = 2717
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0
@@ -321,7 +323,7 @@ class EditorInvariantsTest {
         val plan = File("src/main/java/com/example/ui/editor/NoteBlockMovePlan.kt")
         assertTrue(plan.exists(), "Falta el plan puro de movimiento entre notas")
         assertTrue(fuente.contains("prepareNoteBlockMove(blocks, index, target.content)"))
-        assertTrue(fuente.contains("content = move.destinationContent"))
+        assertTrue(fuente.contains("saveOtherNote(target, move.destinationContent)"))
         assertTrue(fuente.contains("applyBlocksChange(move.sourceBlocks)"))
         assertTrue(fuente.contains("return move.movedBlock"))
     }

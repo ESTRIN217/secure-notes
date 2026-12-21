@@ -72,10 +72,10 @@ fun MoreFormattingSheet(
                 onCommandSelected = onCommandSelected
             )
 
-            val blocks = BLOCK_COMMANDS.filter { it.section == BlockSection.BLOCKS }
+            val blocks = BLOCK_COMMANDS.filter { it.section == BlockSection.ADVANCED }
             if (blocks.isNotEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    SettingsSectionHeader(title = stringResource(R.string.block_section_blocks))
+                    SettingsSectionHeader(title = stringResource(R.string.block_section_advanced))
                 }
                 commandItems(commands = blocks, onCommandSelected = onCommandSelected)
             }

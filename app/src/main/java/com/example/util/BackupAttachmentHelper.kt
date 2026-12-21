@@ -110,6 +110,10 @@ object BackupAttachmentHelper {
                 BlockType.IMAGE, BlockType.VIDEO, BlockType.AUDIO, BlockType.FILE, BlockType.VOICE ->
                     block.content.takeIf { it.isNotEmpty() && !it.startsWith("http") }
                 BlockType.DRAWING -> block.content.takeIf { block.isLegacyDrawing && it.isNotEmpty() }
+                BlockType.MEETING -> com.example.data.model.MeetingNote
+                    .fromJson(block.meta[com.example.data.model.MeetingNote.META_KEY])
+                    .audioPath
+                    .takeIf { it.isNotEmpty() && !it.startsWith("http") }
                 else -> null
             }
             candidate?.let { if (it !in paths) paths.add(it) }

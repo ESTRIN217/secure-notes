@@ -95,6 +95,18 @@ class PdfBlockRenderer {
             BlockType.TABLE -> drawTable(canvas, block, x, y, maxWidth)
             BlockType.PAGE, BlockType.PAGE_LINK ->
                 drawTextBlock(canvas, block, x, y, maxWidth, textPaint(TEXT_SIZE, color = Color.parseColor("#1565C0")), TEXT_SIZE, 4f)
+            BlockType.MEETING -> {
+                val meeting = com.example.data.model.MeetingNote
+                    .fromJson(block.meta[com.example.data.model.MeetingNote.META_KEY])
+                val projected = block.copy(
+                    type = BlockType.TEXT,
+                    content = "",
+                    richTextJson = com.example.data.model.TextSegment.serialize(
+                        listOf(com.example.data.model.TextSegment(text = meeting.plainText()))
+                    )
+                )
+                drawTextBlock(canvas, projected, x, y, maxWidth, textPaint(TEXT_SIZE), TEXT_SIZE, 6f)
+            }
             BlockType.IMAGE, BlockType.DRAWING -> drawMedia(canvas, block, embedder, x, y, maxWidth, maxHeight, context)
             else -> 0f
         }

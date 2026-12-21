@@ -100,6 +100,9 @@ import com.example.ui.editor.gapShift
 import com.example.ui.editor.movedHeights
 import com.example.ui.editor.nearestTextBlock
 import com.example.ui.input.rememberPrecisionInput
+import com.example.ui.meeting.MeetingFormatUi
+import com.example.ui.meeting.MeetingNotesHost
+import com.example.ui.meeting.MeetingNoteBlock
 import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
@@ -120,6 +123,20 @@ fun BlockEditor(
     onNavigateToNote: (Int) -> Unit = { _ -> },
     noteTitleById: (Int) -> String = { "" },
     onMoveBlockTo: (Int) -> Unit = {},
+    /** Borra un bloque ofreciendo deshacer (Snackbar); si falta, se borra sin más. */
+    onDeleteBlockWithUndo: ((Int) -> Unit)? = null,
+    /** Reproductor del mensaje de consentimiento del Anotador (TTS de la pantalla). */
+    onMeetingSpeakConsent: (String) -> Unit = {},
+    /** Resumen de la reunión: lo ejecuta el ViewModel de IA, nunca el bloque. */
+    onMeetingSummarize: suspend (prompt: String) -> Result<String> = {
+        Result.failure(IllegalStateException("no AI available"))
+    },
+    /** Formatos resueltos y sus acciones (notas de formato), entregados por la pantalla. */
+    meetingFormatUi: MeetingFormatUi = MeetingFormatUi(),
+    /** Acceso a las notas enlazadas de las reuniones, entregado por la pantalla. */
+    meetingNotesHost: MeetingNotesHost = MeetingNotesHost(),
+    /** Aviso con acción opcional (Snackbar) para deshacer desde el bloque. */
+    onShowMessage: (String, String?, (() -> Unit)?) -> Unit = { _, _, _ -> },
     onConvertTo: (Int) -> Unit = {},
     onConvertToMention: (Int) -> Unit = {},
     onEditPageLink: (Int) -> Unit = {},
@@ -398,6 +415,12 @@ fun BlockEditor(
                             onInsertBelow = ::insertBelow,
                             onDuplicate = ::duplicateBlock,
                             onMoveTo = onMoveBlockTo,
+                            onDeleteBlockWithUndo = onDeleteBlockWithUndo,
+                            onMeetingSpeakConsent = onMeetingSpeakConsent,
+                            onMeetingSummarize = onMeetingSummarize,
+                            meetingFormatUi = meetingFormatUi,
+                            meetingNotesHost = meetingNotesHost,
+                            onShowMessage = onShowMessage,
                             onConvertTo = onConvertTo,
                             onConvertToMention = onConvertToMention,
                             onEditPageLink = onEditPageLink,
@@ -667,6 +690,12 @@ private fun BlockRow(
     onInsertBelow: (Int) -> Unit = {},
     onDuplicate: (Int) -> Unit = {},
     onMoveTo: (Int) -> Unit = {},
+    onDeleteBlockWithUndo: ((Int) -> Unit)? = null,
+    onMeetingSpeakConsent: (String) -> Unit = {},
+    onMeetingSummarize: suspend (String) -> Result<String> = { Result.failure(IllegalStateException("no AI available")) },
+    meetingFormatUi: MeetingFormatUi = MeetingFormatUi(),
+    meetingNotesHost: MeetingNotesHost = MeetingNotesHost(),
+    onShowMessage: (String, String?, (() -> Unit)?) -> Unit = { _, _, _ -> },
     onConvertTo: (Int) -> Unit = {},
     onConvertToMention: (Int) -> Unit = {},
     onEditPageLink: (Int) -> Unit = {},
@@ -1201,6 +1230,23 @@ private fun BlockRow(
                     modifier = Modifier.weight(1f)
                 )
             }
+            BlockType.MEETING -> {
+                MeetingNoteBlock(
+                    block = block,
+                    noteId = noteId,
+                    formatUi = meetingFormatUi,
+                    meetingNotesHost = meetingNotesHost,
+                    speakConsent = onMeetingSpeakConsent,
+                    summarize = onMeetingSummarize,
+                    onUpdate = onChange,
+                    onDelete = { onDeleteBlockWithUndo?.invoke(index) ?: onDelete() },
+                    onMoveTo = { onMoveTo(index) },
+                    onShowMessage = onShowMessage,
+                    onNavigateToNote = onNavigateToNote,
+                    modifier = Modifier.weight(1f),
+                    shape = groupShape
+                )
+            }
             else -> {
                 val renderingBlock = block.toRenderingBlock()
                 var showBlockOptions by remember { mutableStateOf(false) }
@@ -1292,6 +1338,7 @@ private val BlockType.displayNameRes: Int
         BlockType.BOOKMARK -> R.string.bookmark
         BlockType.TABLE -> R.string.table
         BlockType.COLLAPSIBLE -> R.string.collapsible
+        BlockType.MEETING -> R.string.block_meeting
     }
 
 /**
@@ -1355,7 +1402,7 @@ private val exitOnEmptyTypes = setOf(BlockType.BULLET_LIST, BlockType.NUMBERED_L
 private fun BlockType.blockVerticalMargins(): Pair<Dp, Dp> = when (this) {
     BlockType.HEADING1, BlockType.HEADING2, BlockType.HEADING3, BlockType.HEADING4 -> 24.dp to 8.dp
     BlockType.PAGE, BlockType.PAGE_LINK, BlockType.TABLE, BlockType.COLLAPSIBLE, BlockType.CALLOUT,
-    BlockType.HORIZONTAL_RULE -> 8.dp to 8.dp
+    BlockType.MEETING, BlockType.HORIZONTAL_RULE -> 8.dp to 8.dp
     BlockType.TEXT, BlockType.BULLET_LIST, BlockType.NUMBERED_LIST, BlockType.CHECKLIST_ITEM,
     BlockType.QUOTE, BlockType.CODE_BLOCK -> 8.dp to 8.dp
     else -> 0.dp to 0.dp
@@ -1406,6 +1453,13 @@ internal fun DataBlock.toRenderingBlock(): NoteContentBlock {
             summary = com.example.util.RichTextConverter.segmentsToAnnotatedString(summarySegments()),
             content = com.example.util.RichTextConverter.segmentsToMarkup(ensureSegments())
         )
+        BlockType.MEETING -> {
+            val text = com.example.data.model.MeetingNote
+                .fromJson(meta[com.example.data.model.MeetingNote.META_KEY])
+                .plainText()
+            val parseResult = com.example.util.RichTextParser.parseWithMapping(text, hideTags = true)
+            NoteContentBlock.TextBlock(parseResult = parseResult, rawStart = 0)
+        }
         else -> {
             val parseResult = com.example.util.RichTextParser.parseWithMapping(
                 com.example.util.RichTextConverter.segmentsToMarkup(ensureSegments()),
