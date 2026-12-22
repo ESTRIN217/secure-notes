@@ -1,10 +1,5 @@
-# Entrevistas con candidatos
-
 <aside>
-💡
-
 **Consejo de Secure Notes:** Edita esta página si quieres personalizar el comportamiento de la IA de Secure Notes a la hora de generar resúmenes de reuniones. Puedes agregar contexto e incluso incluir referencias a otras páginas en tu espacio de trabajo.
-
 </aside>
 
 ## **📖** Contexto

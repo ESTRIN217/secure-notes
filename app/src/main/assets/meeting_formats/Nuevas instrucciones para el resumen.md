@@ -1,5 +1,3 @@
-# Nuevas instrucciones para el resumen
-
 ## **📖** Contexto
 
 *Bríndale a la IA de Notion contexto sobre la reunión y cuándo usar esta página.*

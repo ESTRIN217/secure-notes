@@ -97,6 +97,7 @@ import com.example.ui.editor.selectSlashCommand
 import com.example.ui.editor.moveBlockBy
 import com.example.ui.editor.prepareNoteBlockMove
 import com.example.ui.editor.styleApplies
+import com.example.data.meeting.formatInstruction
 import com.example.ui.meeting.MeetingFormatUi
 import com.example.ui.meeting.MeetingNotesHost
 import com.example.ui.meeting.createCustomMeetingFormatNote
@@ -2029,7 +2030,7 @@ fun NoteEditorScreen(
                         MeetingFormat(
                             id = entry.id,
                             name = note?.title?.takeIf { it.isNotBlank() } ?: entry.name.ifBlank { fallback?.name.orEmpty() },
-                            instruction = note?.summary?.takeIf { it.isNotBlank() } ?: fallback?.instruction.orEmpty(),
+                            instruction = formatInstruction(note?.content.orEmpty(), note?.title.orEmpty()).takeIf { it.isNotBlank() } ?: fallback?.instruction.orEmpty(),
                             builtIn = fallback != null
                         )
                     }
@@ -2039,7 +2040,8 @@ fun NoteEditorScreen(
 
                 fun openMeetingFormat(format: MeetingFormat) {
                     scope.launch {
-                        val target = openMeetingFormatNote(format, meetingFormatStore, context, allNotes) { title, body ->
+                        val target = openMeetingFormatNote(format, meetingFormatStore, context, allNotes,
+                            updateNote = { targetNote, repaired -> saveOtherNote(targetNote, repaired) }) { title, body ->
                             viewModel.saveNoteAndGetId(0, title, body, isEncrypted, listOf(MeetingTags.FORMAT))
                         } ?: return@launch
                         meetingFormatEntries = meetingFormatStore.entries()

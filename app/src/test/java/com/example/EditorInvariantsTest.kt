@@ -71,7 +71,9 @@ class EditorInvariantsTest {
         // tras aplicar formato y el tri-estado de la barra: se pone al valor real medido.
         // La spec 080 suma el cableado del Anotador (TTS del consentimiento, resumen IA,
         // borrado con deshacer y formatos resueltos desde notas): vuelve al valor real medido.
-        const val MAX_LINEAS = 2719
+        // Después, la instrucción de formato sin callouts ni título duplicado y la reparación al
+        // abrir su nota suman dos líneas (import + llamada): 2721.
+        const val MAX_LINEAS = 2721
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0
