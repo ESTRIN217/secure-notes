@@ -817,6 +817,10 @@ Cosa vuoi fare?</string>
     <string name="block_drawing_caption_hint">Aggiungi una didascalia…</string>
     <string name="block_meeting">Note riunione</string>
     <string name="block_meeting_desc">Trascrivi e riassumi una riunione</string>
+    <string name="meeting_error_ai_disabled">L\'assistente IA è disattivato.</string>
+    <string name="meeting_error_language">Il servizio vocale non supporta la lingua scelta.</string>
+    <string name="meeting_error_network">Il servizio vocale non ha connessione.</string>
+    <string name="meeting_error_audio">Il servizio vocale non ha potuto usare il microfono.</string>
     <string name="meeting_date_label">Data</string>
     <string name="meeting_date_today">Oggi</string>
     <string name="meeting_date_yesterday">Ieri</string>
@@ -864,7 +868,7 @@ Cosa vuoi fare?</string>
     <string name="meeting_format_interview">Colloqui con candidati</string>
     <string name="meeting_format_client_call">Chiamate con clienti</string>
     <string name="meeting_format_standup">Standup</string>
-    <string name="meeting_format_auto_instruction">Riassumi la riunione: punti chiave, decisioni e attività.</string>
+    <string name="meeting_format_auto_instruction">Riassumi la riunione con parole tue. Inizia con una breve panoramica, poi elenca i punti chiave come voci con sotto-voci per i dettagli, le decisioni, le attività (responsabile e data se menzionati) e le domande aperte. Sii breve e non inventare dettagli.</string>
     <string name="meeting_format_interview_instruction">Riassumi ogni candidato: punti di forza, dubbi e decisione.</string>
     <string name="meeting_format_client_call_instruction">Riassumi le esigenze del cliente, le obiezioni, gli accordi e i prossimi passi.</string>
     <string name="meeting_format_standup_instruction">Riassumi cosa ha fatto ciascuno, i blocchi e i prossimi passi.</string>

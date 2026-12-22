@@ -102,7 +102,7 @@ class OnDeviceService(
                 return@withContext Result.failure(Exception(context.getString(R.string.ai_err_no_model)))
             }
             try {
-                val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt)
+                val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt, request.noSystemPrompt)
                 val userPrompt = AiPromptBuilder.buildUserPrompt(request)
                 val fullMessages = mutableListOf<ChatMessage>()
                 if (systemPrompt.isNotBlank()) {
@@ -136,7 +136,7 @@ class OnDeviceService(
         }
 
     override suspend fun executeStreaming(request: AiRequest): Flow<String> {
-        val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt)
+        val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt, request.noSystemPrompt)
         val userPrompt = AiPromptBuilder.buildUserPrompt(request)
         val fullMessages = mutableListOf<ChatMessage>()
         if (systemPrompt.isNotBlank()) {

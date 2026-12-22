@@ -625,15 +625,27 @@ class AiViewModel(
      * texto o el fallo. La llama `NoteEditorScreen`, que es quien tiene el ViewModel.
      */
     suspend fun summarizeMeeting(prompt: String): Result<String> {
-        if (!_aiEnabled.value) return Result.failure(IllegalStateException("AI is disabled"))
+        val app = getApplication<Application>()
+        if (!_aiEnabled.value) {
+            return Result.failure(IllegalStateException(app.getString(R.string.meeting_error_ai_disabled)))
+        }
         if (!ensureOnDeviceReady(reportError = false)) {
-            return Result.failure(IllegalStateException("on-device model not ready"))
+            val selected = _selectedOnDeviceModel.value
+            val missingOnDisk = selected != null && selected.id !in _downloadedModelIds.value
+            val message = app.getString(
+                if (missingOnDisk) R.string.ai_ondevice_not_downloaded else R.string.ai_error_load_model
+            )
+            return Result.failure(IllegalStateException(message))
         }
         val request = AiRequest(
             action = AiAction.SUMMARIZE,
             prompt = prompt,
             temperature = 0.3f,
-            maxTokens = 512
+            maxTokens = 2_048,
+            think = false,
+            // Algunas plantillas de chat no aceptan el rol de sistema: el prompt ya lleva la
+            // instrucción del formato, así que se manda en crudo y se evita el fallo nativo.
+            noSystemPrompt = true
         )
         return currentService.execute(request).map { it.trim() }
     }

@@ -818,6 +818,10 @@ Que souhaitez-vous faire ?</string>
     <string name="block_drawing_caption_hint">Ajouter une légende…</string>
     <string name="block_meeting">Notes de réunion</string>
     <string name="block_meeting_desc">Transcrire et résumer une réunion</string>
+    <string name="meeting_error_ai_disabled">L\'assistant IA est désactivé.</string>
+    <string name="meeting_error_language">Le service vocal ne prend pas en charge la langue choisie.</string>
+    <string name="meeting_error_network">Le service vocal n\'a pas de connexion.</string>
+    <string name="meeting_error_audio">Le service vocal n\'a pas pu utiliser le microphone.</string>
     <string name="meeting_date_label">Date</string>
     <string name="meeting_date_today">Aujourd\'hui</string>
     <string name="meeting_date_yesterday">Hier</string>
@@ -865,7 +869,7 @@ Que souhaitez-vous faire ?</string>
     <string name="meeting_format_interview">Entretiens avec des candidats</string>
     <string name="meeting_format_client_call">Appels clients</string>
     <string name="meeting_format_standup">Standup</string>
-    <string name="meeting_format_auto_instruction">Résume la réunion : points clés, décisions et actions.</string>
+    <string name="meeting_format_auto_instruction">Résume la réunion avec tes propres mots. Commence par un aperçu court, puis liste les points clés en puces avec des sous-puces pour les détails, les décisions, les actions (responsable et date si mentionnés) et les questions ouvertes. Sois bref et n\'invente pas de détails.</string>
     <string name="meeting_format_interview_instruction">Résume chaque candidat : points forts, doutes et décision.</string>
     <string name="meeting_format_client_call_instruction">Résume les besoins du client, les objections, les accords et les prochaines étapes.</string>
     <string name="meeting_format_standup_instruction">Résume ce que chacun a fait, ses blocages et les prochaines étapes.</string>

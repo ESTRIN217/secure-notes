@@ -15,6 +15,10 @@ import com.example.data.model.MeetingStage
 import com.example.data.model.MeetingStageState
 import com.example.data.model.RelativeDay
 import com.example.data.model.TranscriptSegment
+import com.example.data.meeting.MeetingSpeechError
+import com.example.data.meeting.meetingSpeechError
+import com.example.data.meeting.parseSpeechError
+import com.example.data.meeting.speechErrorCode
 import com.example.data.model.clipTranscript
 import com.example.data.model.formatElapsed
 import com.example.data.model.formatTimestamp
@@ -22,6 +26,7 @@ import com.example.data.model.meetingStages
 import com.example.data.model.nextMeetingPhase
 import com.example.data.model.relativeDay
 import com.example.data.model.summaryPrompt
+import com.example.data.model.summaryFromModel
 import androidx.compose.material3.SnackbarHostState
 import com.example.ui.blockHasContent
 import com.example.ui.editor.deleteBlockWithUndo
@@ -107,6 +112,43 @@ class MeetingNoteTest {
         assertEquals("0:01", formatTimestamp(1_000))
         assertEquals("1:05", formatTimestamp(65_000))
         assertEquals("1:00:00", formatTimestamp(3_600_000))
+    }
+
+    @Test
+    fun `speech errors keep their reason`() {
+        assertEquals(MeetingSpeechError.PERMISSION, meetingSpeechError(9))
+        assertEquals(MeetingSpeechError.LANGUAGE, meetingSpeechError(12))
+        assertEquals(MeetingSpeechError.LANGUAGE, meetingSpeechError(13))
+        assertEquals(MeetingSpeechError.NETWORK, meetingSpeechError(2))
+        assertEquals(MeetingSpeechError.NETWORK, meetingSpeechError(4))
+        assertEquals(MeetingSpeechError.AUDIO, meetingSpeechError(3))
+        assertEquals(MeetingSpeechError.OTHER, meetingSpeechError(5))
+
+        val stored = speechErrorCode(MeetingSpeechError.LANGUAGE)
+        assertEquals(MeetingSpeechError.LANGUAGE, parseSpeechError(stored))
+        assertEquals(null, parseSpeechError("no-summary"))
+        assertEquals(null, parseSpeechError("speech:NOPE"))
+    }
+
+    @Test
+    fun `the model reasoning never becomes the summary`() {
+        assertEquals("hola", summaryFromModel("hola"))
+        assertEquals("## Summary\nPuntos", summaryFromModel("## Summary\nPuntos"))
+        assertEquals("", summaryFromModel("Thinking Process: bla bla"))
+        assertEquals("", summaryFromModel("Thinking: bla\nmás bla"))
+        assertEquals("## Summary\nPuntos", summaryFromModel("Thinking Process: bla\nmás\n## Summary\nPuntos"))
+        assertEquals("hola", summaryFromModel("Thinking: x\nFinal Answer: hola"))
+        assertEquals("hola", summaryFromModel("<|think|>x<|/think|> hola"))
+    }
+
+    @Test
+    fun `a stored reasoning summary is cleaned before showing it`() {
+        assertEquals("", MeetingNote(summary = "Thinking Process: bla").withCleanSummary().summary)
+        assertEquals(
+            "## Summary\nok",
+            MeetingNote(summary = "Thinking Process: bla\n## Summary\nok").withCleanSummary().summary
+        )
+        assertEquals("hola", MeetingNote(summary = "hola").withCleanSummary().summary)
     }
 
     @Test

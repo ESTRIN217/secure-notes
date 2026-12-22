@@ -54,7 +54,7 @@ internal fun buildOllamaChatBody(request: AiRequest, stream: Boolean, modelName:
     }.toString()
 
 private fun buildOllamaMessages(request: AiRequest): JSONArray {
-    val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt)
+    val systemPrompt = AiPromptBuilder.resolveSystemPrompt(request.action, request.customSystemPrompt, request.noSystemPrompt)
     val userPrompt = AiPromptBuilder.buildUserPrompt(request)
     val mensajes = JSONArray()
     if (systemPrompt.isNotBlank()) {

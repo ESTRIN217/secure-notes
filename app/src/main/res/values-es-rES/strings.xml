@@ -816,6 +816,10 @@ Diferencia: %3$s
     <string name="block_drawing_caption_hint">Añade una descripción…</string>
     <string name="block_meeting">Notas de reunión</string>
     <string name="block_meeting_desc">Transcribe y resume una reunión</string>
+    <string name="meeting_error_ai_disabled">El asistente de IA está desactivado.</string>
+    <string name="meeting_error_language">El servicio de voz no admite el idioma elegido.</string>
+    <string name="meeting_error_network">El servicio de voz no tiene conexión.</string>
+    <string name="meeting_error_audio">El servicio de voz no pudo usar el micrófono.</string>
     <string name="meeting_date_label">Fecha</string>
     <string name="meeting_date_today">Hoy</string>
     <string name="meeting_date_yesterday">Ayer</string>
@@ -863,7 +867,7 @@ Diferencia: %3$s
     <string name="meeting_format_interview">Entrevistas con candidatos</string>
     <string name="meeting_format_client_call">Llamadas con clientes</string>
     <string name="meeting_format_standup">Standup</string>
-    <string name="meeting_format_auto_instruction">Resume la reunión con sus puntos clave, decisiones y tareas.</string>
+    <string name="meeting_format_auto_instruction">Resume la reunión con tus palabras. Empieza con una visión breve y después lista los puntos clave en viñetas con sub-viñetas para los detalles, las decisiones, las tareas (responsable y fecha si se mencionan) y las preguntas abiertas. Sé breve y no inventes detalles.</string>
     <string name="meeting_format_interview_instruction">Resume cada candidato: fortalezas, dudas y la decisión.</string>
     <string name="meeting_format_client_call_instruction">Resume las necesidades del cliente, sus objeciones, los acuerdos y los próximos pasos.</string>
     <string name="meeting_format_standup_instruction">Resume qué hizo cada persona, sus bloqueos y los próximos pasos.</string>

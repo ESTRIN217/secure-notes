@@ -333,6 +333,10 @@
     <string name="block_drawing_caption_hint">Add a caption…</string>
     <string name="block_meeting">Meeting notes</string>
     <string name="block_meeting_desc">Transcribe and summarize a meeting</string>
+    <string name="meeting_error_ai_disabled">The AI assistant is disabled.</string>
+    <string name="meeting_error_language">The speech service does not support the selected language.</string>
+    <string name="meeting_error_network">The speech service has no connection.</string>
+    <string name="meeting_error_audio">The speech service could not use the microphone.</string>
     <string name="meeting_date_label">Date</string>
     <string name="meeting_date_today">Today</string>
     <string name="meeting_date_yesterday">Yesterday</string>
@@ -380,7 +384,7 @@
     <string name="meeting_format_interview">Candidate interviews</string>
     <string name="meeting_format_client_call">Client calls</string>
     <string name="meeting_format_standup">Standup</string>
-    <string name="meeting_format_auto_instruction">Summarize the meeting with its key points, decisions and action items.</string>
+    <string name="meeting_format_auto_instruction">Summarize the meeting in your own words. Start with a short overview, then list the key points as bullets with sub-bullets for details, the decisions, the action items (owner and date when mentioned) and any open questions. Be brief and never invent details.</string>
     <string name="meeting_format_interview_instruction">Summarize each candidate: strengths, concerns and the decision.</string>
     <string name="meeting_format_client_call_instruction">Summarize the client\'s needs, objections, agreements and next steps.</string>
     <string name="meeting_format_standup_instruction">Summarize what each person did, their blockers and the next steps.</string>

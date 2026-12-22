@@ -3,6 +3,7 @@ package com.example.ui.meeting
 import android.Manifest
 import android.content.ClipData
 import android.content.pm.PackageManager
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -74,7 +74,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.data.meeting.MeetingCapabilities
+import com.example.data.meeting.MeetingSpeechError
 import com.example.data.meeting.MeetingSpeechTranscriber
+import com.example.data.meeting.meetingSpeechError
+import com.example.data.meeting.parseSpeechError
+import com.example.data.meeting.speechErrorCode
 import com.example.data.model.DataBlock
 import com.example.data.model.MeetingFormats
 import com.example.data.model.MeetingLink
@@ -87,8 +91,11 @@ import com.example.data.model.formatTimestamp
 import com.example.data.model.meetingStages
 import com.example.data.model.relativeDay
 import com.example.data.model.summaryPrompt
+import com.example.ui.markdown.markdownColors
 import com.example.ui.settings.groupedCardShape
 import com.example.util.CachedDateFormatters
+import com.estrin217.markdown.MarkdownEngine
+import com.estrin217.markdown.MarkdownText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -143,7 +150,7 @@ fun MeetingNoteBlock(
         linkedMeeting ?: MeetingLink.cached(block.meta)
     }
 
-    var meeting by remember(block.id) { mutableStateOf(initialMeeting.restoredForDisplay()) }
+    var meeting by remember(block.id) { mutableStateOf(initialMeeting.restoredForDisplay().withCleanSummary()) }
     val latestMeeting by rememberUpdatedState(meeting)
     val latestBlock = rememberUpdatedState(block)
     val latestOnUpdate by rememberUpdatedState(onUpdate)
@@ -257,15 +264,22 @@ fun MeetingNoteBlock(
                 val current = latestMeeting
                 result.fold(
                     onSuccess = { text ->
-                        if (text.isBlank()) {
+                        val cleaned = com.example.data.model.summaryFromModel(text)
+                        if (cleaned.isBlank()) {
                             persist(current.copy(phase = MeetingPhase.ERROR, error = MeetingNote.ERROR_NO_SUMMARY))
                         } else {
-                            val done = current.withSummary(text.trim()).copy(phase = MeetingPhase.COMPLETED)
+                            val done = current.withSummary(cleaned).copy(phase = MeetingPhase.COMPLETED)
                             persist(if (done.title.isBlank()) done.copy(title = done.autoTitle()) else done)
                         }
                     },
-                    onFailure = {
-                        persist(current.copy(phase = MeetingPhase.ERROR, error = MeetingNote.ERROR_NO_SUMMARY))
+                    onFailure = { error ->
+                        Log.w("Meeting", "summary failed", error)
+                        persist(
+                            current.copy(
+                                phase = MeetingPhase.ERROR,
+                                error = error.message ?: MeetingNote.ERROR_NO_SUMMARY
+                            )
+                        )
                     }
                 )
             }
@@ -300,7 +314,7 @@ fun MeetingNoteBlock(
                     persist(
                         latestMeeting.copy(
                             phase = MeetingPhase.ERROR,
-                            error = context.getString(R.string.meeting_error_recognizer)
+                            error = speechErrorCode(meetingSpeechError(errorCode))
                         )
                     )
                 }
@@ -309,11 +323,20 @@ fun MeetingNoteBlock(
     }
 
     val beginCapture: (Boolean) -> Unit = { resume ->
-        if (!resume) meeting = meeting.copy(elapsedMs = 0)
-        meeting = meeting.copy(phase = MeetingPhase.RECORDING, error = "")
-        partial = ""
-        if (!resume && meeting.autoPlayConsent) speakConsent(consentMessage)
-        listen()
+        if (!transcriber.isRecognitionAvailable) {
+            persist(
+                meeting.copy(
+                    phase = MeetingPhase.ERROR,
+                    error = speechErrorCode(MeetingSpeechError.NOT_AVAILABLE)
+                )
+            )
+        } else {
+            if (!resume) meeting = meeting.copy(elapsedMs = 0)
+            meeting = meeting.copy(phase = MeetingPhase.RECORDING, error = "")
+            partial = ""
+            if (!resume && meeting.autoPlayConsent) speakConsent(consentMessage)
+            listen()
+        }
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -333,6 +356,12 @@ fun MeetingNoteBlock(
             PackageManager.PERMISSION_GRANTED
         when {
             !granted -> permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            !transcriber.isRecognitionAvailable -> persist(
+                meeting.copy(
+                    phase = MeetingPhase.ERROR,
+                    error = speechErrorCode(MeetingSpeechError.NOT_AVAILABLE)
+                )
+            )
             !transcriber.isOnDeviceAvailable -> showNetworkConsent = true
             else -> beginCapture(false)
         }
@@ -1026,18 +1055,20 @@ private fun MeetingViewContent(
 ) {
     when (view) {
         MeetingView.SUMMARY -> {
-            if (meeting.summary.isBlank()) {
+            val cleanSummary = com.example.data.model.summaryFromModel(meeting.summary)
+            if (cleanSummary.isBlank()) {
                 Text(
                     text = stringResource(R.string.meeting_summary_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                SelectionContainer {
-                    Text(
-                        text = meeting.summary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                MarkdownEngine.ProvidesMarkdownEngine(colores = markdownColors()) {
+                    MarkdownText(
+                        markdown = cleanSummary,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -1233,9 +1264,21 @@ private fun languageLabel(tag: String): String {
 }
 
 @Composable
-private fun meetingErrorLabel(code: String): String = when (code) {
-    MeetingNote.ERROR_NO_SUMMARY -> stringResource(R.string.meeting_error_no_summary)
-    MeetingNote.ERROR_EMPTY_TRANSCRIPT -> stringResource(R.string.meeting_error_empty_transcript)
-    MeetingNote.ERROR_INTERRUPTED -> stringResource(R.string.meeting_error_interrupted)
-    else -> code
+private fun meetingErrorLabel(code: String): String {
+    parseSpeechError(code)?.let { error ->
+        return when (error) {
+            MeetingSpeechError.NOT_AVAILABLE, MeetingSpeechError.OTHER ->
+                stringResource(R.string.meeting_error_recognizer)
+            MeetingSpeechError.PERMISSION -> stringResource(R.string.meeting_error_permission)
+            MeetingSpeechError.LANGUAGE -> stringResource(R.string.meeting_error_language)
+            MeetingSpeechError.NETWORK -> stringResource(R.string.meeting_error_network)
+            MeetingSpeechError.AUDIO -> stringResource(R.string.meeting_error_audio)
+        }
+    }
+    return when (code) {
+        MeetingNote.ERROR_NO_SUMMARY -> stringResource(R.string.meeting_error_no_summary)
+        MeetingNote.ERROR_EMPTY_TRANSCRIPT -> stringResource(R.string.meeting_error_empty_transcript)
+        MeetingNote.ERROR_INTERRUPTED -> stringResource(R.string.meeting_error_interrupted)
+        else -> code
+    }
 }

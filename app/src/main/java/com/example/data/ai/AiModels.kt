@@ -43,7 +43,9 @@ data class AiRequest(
     val repetitionPenalty: Float = 1.1f,
     val maxTokens: Int = 256,
     /** `think` top-level de `/api/chat` (RF-219): `null` = campo ausente. Solo lo usa Ollama. */
-    val think: Boolean? = null
+    val think: Boolean? = null,
+    /** Pide el prompt en crudo, sin la persona de sistema (útil con plantillas de chat estrictas). */
+    val noSystemPrompt: Boolean = false
 )
 
 data class ToolResult(

@@ -267,6 +267,10 @@ data class MeetingNote(
 
     fun withSummary(text: String): MeetingNote = copy(summary = text, error = "")
 
+    /** Copia con el resumen saneado: nunca se enseña el razonamiento del modelo como resumen. */
+    fun withCleanSummary(): MeetingNote =
+        if (summary.isBlank()) this else copy(summary = summaryFromModel(summary))
+
     /** Título corto a partir del resumen (o de la transcripción) para la cabecera. */
     fun autoTitle(): String {
         val source = summary.ifBlank { transcript }
@@ -412,6 +416,8 @@ fun summaryPrompt(format: MeetingFormat?, title: String, notes: String, transcri
         }
         append("\n\nTranscript:\n").append(clipped)
         append("\n\nWrite the summary in the same language as the transcript.")
+        append("\nRespond only with the final summary in Markdown.")
+        append(" Do not include your reasoning, analysis or a \"Thinking Process\" section.")
         if (clipped.length < transcript.length) {
             append("\nThe transcript was truncated; summarize what is available.")
         }
@@ -423,6 +429,40 @@ const val MAX_PROMPT_TRANSCRIPT_CHARS = 12_000
 
 /** Tope de las notas manuales dentro del prompt. */
 const val MAX_PROMPT_NOTES_CHARS = 4_000
+
+/**
+ * Se queda con la respuesta final del modelo, sin su razonamiento (RF-899).
+ *
+ * Un modelo de razonamiento puede escribir su análisis en el mismo texto que la respuesta.
+ * Nunca se enseña ese análisis como resumen: si hay un bloque de pensamiento, solo se conserva
+ * lo que venga tras un marcador de respuesta; si no hay marcador, no hay resumen.
+ */
+fun summaryFromModel(text: String): String {
+    val cleaned = text
+        .replace(Regex("(?is)<\\|?think\\|?>.*?<\\|?/think\\|?>"), "")
+        .trim()
+    val thinks = Regex("(?i)\\b(thinking process|razonamiento|thinking)\\b\\s*:").containsMatchIn(cleaned)
+    if (!thinks) return cleaned
+    val headings = listOf("## Summary", "# Summary", "## Resumen", "# Resumen")
+    val labels = listOf("Final Answer:", "Respuesta final:", "Summary:", "Resumen:")
+    val candidates = listOfNotNull(
+        firstMarker(cleaned, headings)?.let { Triple(it.first, it.second, true) },
+        firstMarker(cleaned, labels)?.let { Triple(it.first, it.second, false) }
+    )
+    val chosen = candidates.minByOrNull { it.first } ?: return ""
+    return if (chosen.third) {
+        cleaned.substring(chosen.first).trim()
+    } else {
+        cleaned.substring(chosen.first + chosen.second).trim()
+    }
+}
+
+private fun firstMarker(text: String, markers: List<String>): Pair<Int, Int>? =
+    markers.mapNotNull { marker ->
+        text.indexOf(marker, ignoreCase = true)
+            .takeIf { it >= 0 }
+            ?.let { index -> index to marker.length }
+    }.minByOrNull { it.first }
 
 /** Largo máximo del título autogenerado (RF-868). */
 const val MAX_AUTO_TITLE = 60

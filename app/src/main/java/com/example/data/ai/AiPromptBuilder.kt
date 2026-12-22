@@ -10,7 +10,8 @@ object AiPromptBuilder {
         AiAction.FIX_GRAMMAR to "You are a careful editor. Correct only grammar, spelling, and punctuation errors. Preserve the original meaning, tone, and structure without rewriting or adding content.",
     )
 
-    fun resolveSystemPrompt(action: AiAction, customPrompt: String): String {
+    fun resolveSystemPrompt(action: AiAction, customPrompt: String, noSystemPrompt: Boolean = false): String {
+        if (noSystemPrompt) return ""
         return customPrompt.ifBlank { systemPrompts[action] ?: "" }
     }
 
@@ -35,7 +36,8 @@ object AiPromptBuilder {
                 "${contextPrefix}${request.prompt}"
             }
             AiAction.SUMMARIZE -> {
-                "Summarize the following text:\n\n${mdSelectedText.ifBlank { mdContext }}"
+                val source = mdSelectedText.ifBlank { mdContext.ifBlank { request.prompt } }
+                "Summarize the following text:\n\n$source"
             }
             AiAction.FIX_GRAMMAR -> {
                 "Fix grammar and spelling in the following text:\n\n${mdSelectedText.ifBlank { mdContext }}"

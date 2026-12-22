@@ -104,7 +104,6 @@ class MeetingSpeechTranscriber(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
         }
         try {
@@ -147,6 +146,7 @@ class MeetingSpeechTranscriber(private val context: Context) {
         }
 
         override fun onError(error: Int) {
+            Log.w("MeetingSpeech", "recognition error $error (onDevice=$isOnDeviceAvailable)")
             when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH,
                 SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
