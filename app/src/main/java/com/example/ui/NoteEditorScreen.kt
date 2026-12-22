@@ -1953,8 +1953,8 @@ fun NoteEditorScreen(
                 TextField(
                     value = title,
                     onValueChange = { title = it },
-                    placeholder = { Text(stringResource(id = R.string.label_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                    textStyle = MaterialTheme.typography.titleLarge,
+                    placeholder = { Text(stringResource(id = R.string.label_title), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                    textStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("note_title_input"),
