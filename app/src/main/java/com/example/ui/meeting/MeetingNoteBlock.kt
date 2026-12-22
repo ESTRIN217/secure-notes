@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
@@ -80,11 +81,14 @@ import com.example.data.model.MeetingLink
 import com.example.data.model.MeetingNote
 import com.example.data.model.MeetingPhase
 import com.example.data.model.MeetingStage
+import com.example.data.model.RelativeDay
 import com.example.data.model.formatElapsed
 import com.example.data.model.formatTimestamp
 import com.example.data.model.meetingStages
+import com.example.data.model.relativeDay
 import com.example.data.model.summaryPrompt
 import com.example.ui.settings.groupedCardShape
+import com.example.util.CachedDateFormatters
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -118,6 +122,8 @@ fun MeetingNoteBlock(
     onMoveTo: () -> Unit,
     onShowMessage: (String, String?, (() -> Unit)?) -> Unit,
     onNavigateToNote: (Int) -> Unit = {},
+    /** Título de la nota en la que se está editando; en la página de la reunión manda sobre el del bloque. */
+    noteTitle: String = "",
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
@@ -159,7 +165,9 @@ fun MeetingNoteBlock(
 
     val recreateLinkedNote: () -> Unit = {
         scope.launch {
-            val value = latestMeeting
+            val value = latestMeeting.let {
+                if (it.createdAt == 0L) it.copy(createdAt = System.currentTimeMillis()) else it
+            }
             val newId = meetingNotesHost.create(value)
             if (newId != null) {
                 linkedId = newId
@@ -179,6 +187,10 @@ fun MeetingNoteBlock(
     // El bloque incrustado nace con su nota: se crea al insertarlo (RF-917 de la 080b).
     LaunchedEffect(block.id) {
         if (!isOwner && linkedId == null) recreateLinkedNote()
+    }
+
+    LaunchedEffect(block.id) {
+        if (meeting.createdAt == 0L) persist(meeting.copy(createdAt = System.currentTimeMillis()))
     }
 
     LaunchedEffect(linkedMeeting) {
@@ -240,7 +252,8 @@ fun MeetingNoteBlock(
         } else {
             val format = MeetingFormats.find(formats, note.formatId) ?: activeFormat
             scope.launch {
-                val result = summarize(summaryPrompt(format, note.title, note.notes, transcript))
+                val promptTitle = if (isOwner) noteTitle.ifBlank { note.title } else note.title
+                val result = summarize(summaryPrompt(format, promptTitle, note.notes, transcript))
                 val current = latestMeeting
                 result.fold(
                     onSuccess = { text ->
@@ -392,90 +405,90 @@ fun MeetingNoteBlock(
         }
     }
 
-    Surface(
-        modifier = modifier,
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp)
+    if (isOwner) {
+        MeetingPage(
+            modifier = modifier,
+            meeting = meeting,
+            view = view,
+            showViewMenu = showViewMenu,
+            onExpandedChange = { showViewMenu = it },
+            onSelectView = { view = it },
+            partial = partial,
+            rms = rms,
+            dateLabel = meetingDateLabel(meeting.createdAt),
+            onNotesChange = { persist(meeting.withNotes(it)) },
+            onRetry = regenerateSummary,
+            onActions = { showActions = true },
+            onStart = requestStart,
+            onPause = pauseCapture,
+            onResume = resumeCapture,
+            onStop = stopCapture
+        )
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
-            MeetingHeader(
-                meeting = meeting,
-                defaultTitle = defaultTitle,
-                showEditMenu = showEditMenu,
-                onShowEditMenu = { showEditMenu = it },
-                onTitleChange = { persist(meeting.withTitle(it)) },
-                onCopyContents = {
-                    showEditMenu = false
-                    copyToClipboard(meeting.contentsText(), "meeting")
-                }
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
-                MeetingViewSelector(
-                    view = view,
-                    expanded = showViewMenu,
-                    onExpandedChange = { showViewMenu = it },
-                    onSelect = { view = it }
-                )
-                Spacer(Modifier.weight(1f))
-                if (!isOwner && linkedForOpen != null && linkedExists) {
-                    IconButton(onClick = { onNavigateToNote(linkedForOpen) }) {
-                        Icon(
-                            Icons.Default.OpenInFull,
-                            contentDescription = stringResource(R.string.cd_meeting_fullscreen),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                IconButton(onClick = { showActions = true }) {
-                    Icon(
-                        Icons.Default.Tune,
-                        contentDescription = stringResource(R.string.cd_meeting_actions),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                MeetingPhaseActions(
+                MeetingHeader(
                     meeting = meeting,
+                    defaultTitle = defaultTitle,
+                    showEditMenu = showEditMenu,
+                    onShowEditMenu = { showEditMenu = it },
+                    onTitleChange = { persist(meeting.withTitle(it)) },
+                    onCopyContents = {
+                        showEditMenu = false
+                        copyToClipboard(meeting.contentsText(), "meeting")
+                    }
+                )
+                Spacer(Modifier.height(6.dp))
+                MeetingToolbar(
+                    meeting = meeting,
+                    view = view,
+                    showViewMenu = showViewMenu,
+                    onExpandedChange = { showViewMenu = it },
+                    onSelectView = { view = it },
+                    showOpenFull = linkedForOpen != null && linkedExists,
+                    onOpenFull = { linkedForOpen?.let { onNavigateToNote(it) } },
+                    onActions = { showActions = true },
                     onStart = requestStart,
                     onPause = pauseCapture,
                     onResume = resumeCapture,
                     onStop = stopCapture
                 )
-            }
-            Spacer(Modifier.height(8.dp))
-            if (!isOwner && showMissingLink) {
-                MeetingLinkWarning(onRecreate = recreateLinkedNote)
                 Spacer(Modifier.height(8.dp))
-            }
-            MeetingBody(
-                meeting = meeting,
-                view = view,
-                partial = partial,
-                rms = rms,
-                onNotesChange = { persist(meeting.withNotes(it)) },
-                onRetry = regenerateSummary,
-                expanded = false
-            )
-            if (meeting.phase != MeetingPhase.PROCESSING) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 10.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                MeetingFooter(
+                if (showMissingLink) {
+                    MeetingLinkWarning(onRecreate = recreateLinkedNote)
+                    Spacer(Modifier.height(8.dp))
+                }
+                MeetingBody(
                     meeting = meeting,
-                    formatName = activeFormat?.name ?: stringResource(R.string.meeting_format_auto),
-                    consentNotice = stringResource(R.string.meeting_consent_notice),
-                    onFormat = { showFormats = true },
-                    onSpeak = { speakConsent(consentMessage) },
-                    onCopy = { copyToClipboard(consentMessage, "consent") }
+                    view = view,
+                    partial = partial,
+                    rms = rms,
+                    onNotesChange = { persist(meeting.withNotes(it)) },
+                    onRetry = regenerateSummary,
+                    expanded = false
                 )
+                if (meeting.phase != MeetingPhase.PROCESSING) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
+                    MeetingFooter(
+                        meeting = meeting,
+                        formatName = activeFormat?.name ?: stringResource(R.string.meeting_format_auto),
+                        consentNotice = stringResource(R.string.meeting_consent_notice),
+                        onFormat = { showFormats = true },
+                        onSpeak = { speakConsent(consentMessage) },
+                        onCopy = { copyToClipboard(consentMessage, "consent") }
+                    )
+                }
             }
         }
     }
@@ -562,6 +575,146 @@ fun MeetingNoteBlock(
         )
     }
 
+}
+
+@Composable
+private fun MeetingPage(
+    modifier: Modifier,
+    meeting: MeetingNote,
+    view: MeetingView,
+    showViewMenu: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSelectView: (MeetingView) -> Unit,
+    partial: String,
+    rms: Float,
+    dateLabel: String,
+    onNotesChange: (String) -> Unit,
+    onRetry: () -> Unit,
+    onActions: () -> Unit,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onStop: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+    ) {
+        MeetingDateProperty(dateLabel)
+        Spacer(Modifier.height(10.dp))
+        MeetingToolbar(
+            meeting = meeting,
+            view = view,
+            showViewMenu = showViewMenu,
+            onExpandedChange = onExpandedChange,
+            onSelectView = onSelectView,
+            showOpenFull = false,
+            onOpenFull = {},
+            onActions = onActions,
+            onStart = onStart,
+            onPause = onPause,
+            onResume = onResume,
+            onStop = onStop
+        )
+        Spacer(Modifier.height(10.dp))
+        MeetingBody(
+            meeting = meeting,
+            view = view,
+            partial = partial,
+            rms = rms,
+            onNotesChange = onNotesChange,
+            onRetry = onRetry,
+            expanded = true
+        )
+    }
+}
+
+@Composable
+private fun MeetingToolbar(
+    meeting: MeetingNote,
+    view: MeetingView,
+    showViewMenu: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSelectView: (MeetingView) -> Unit,
+    showOpenFull: Boolean,
+    onOpenFull: () -> Unit,
+    onActions: () -> Unit,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onStop: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        MeetingViewSelector(
+            view = view,
+            expanded = showViewMenu,
+            onExpandedChange = onExpandedChange,
+            onSelect = onSelectView
+        )
+        Spacer(Modifier.weight(1f))
+        if (showOpenFull) {
+            IconButton(onClick = onOpenFull) {
+                Icon(
+                    Icons.Default.OpenInFull,
+                    contentDescription = stringResource(R.string.cd_meeting_fullscreen),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        IconButton(onClick = onActions) {
+            Icon(
+                Icons.Default.Tune,
+                contentDescription = stringResource(R.string.cd_meeting_actions),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        MeetingPhaseActions(
+            meeting = meeting,
+            onStart = onStart,
+            onPause = onPause,
+            onResume = onResume,
+            onStop = onStop
+        )
+    }
+}
+
+@Composable
+private fun MeetingDateProperty(dateLabel: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Default.Schedule,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(
+                text = stringResource(R.string.meeting_date_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = dateLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+@Composable
+private fun meetingDateLabel(createdAt: Long): String {
+    if (createdAt <= 0L) return stringResource(R.string.meeting_date_today)
+    return when (relativeDay(createdAt, System.currentTimeMillis())) {
+        RelativeDay.TODAY -> stringResource(R.string.meeting_date_today)
+        RelativeDay.YESTERDAY -> stringResource(R.string.meeting_date_yesterday)
+        RelativeDay.OTHER -> CachedDateFormatters.noteDate(createdAt)
+    }
 }
 
 @Composable

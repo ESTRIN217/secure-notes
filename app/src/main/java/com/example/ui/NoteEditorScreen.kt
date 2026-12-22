@@ -54,6 +54,7 @@ import com.example.data.model.MeetingFormats
 import com.example.data.model.MeetingLink
 import com.example.data.model.MeetingNote
 import com.example.data.model.MeetingNoteContent
+import com.example.data.model.MeetingTags
 import com.example.data.model.DecryptedNote
 import com.example.data.model.Note
 import com.example.data.model.NoteContentBlock
@@ -2039,7 +2040,7 @@ fun NoteEditorScreen(
                 fun openMeetingFormat(format: MeetingFormat) {
                     scope.launch {
                         val target = openMeetingFormatNote(format, meetingFormatStore, context, allNotes) { title, body ->
-                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, emptyList())
+                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, listOf(MeetingTags.FORMAT))
                         } ?: return@launch
                         meetingFormatEntries = meetingFormatStore.entries()
                         onNavigateToNote(target)
@@ -2050,7 +2051,7 @@ fun NoteEditorScreen(
                     scope.launch {
                         val name = context.getString(R.string.meeting_custom_format_name)
                         val target = createCustomMeetingFormatNote(meetingFormatStore, context, name) { title, body ->
-                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, emptyList())
+                            viewModel.saveNoteAndGetId(0, title, body, isEncrypted, listOf(MeetingTags.FORMAT))
                         } ?: return@launch
                         meetingFormatEntries = meetingFormatStore.entries()
                         onNavigateToNote(target)
@@ -2077,7 +2078,7 @@ fun NoteEditorScreen(
                         title = meeting.title.ifBlank { meetingDefaultTitle },
                         content = DataBlock.serialize(listOf(owner)),
                         isEncrypted = isEncrypted,
-                        tagsList = emptyList()
+                        tagsList = listOf(MeetingTags.MEETING)
                     )
                     return newId.takeIf { it != 0 }
                 }
@@ -2169,6 +2170,7 @@ fun NoteEditorScreen(
                         onMeetingSummarize = { prompt -> aiViewModel.summarizeMeeting(prompt) },
                         meetingFormatUi = meetingFormatUi,
                         meetingNotesHost = meetingNotesHost,
+                        noteTitle = title,
                         onShowMessage = { message, actionLabel, action ->
                             scope.launch {
                                 val result = snackbarHostState.showSnackbar(

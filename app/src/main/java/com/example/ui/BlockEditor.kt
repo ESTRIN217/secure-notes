@@ -135,6 +135,8 @@ fun BlockEditor(
     meetingFormatUi: MeetingFormatUi = MeetingFormatUi(),
     /** Acceso a las notas enlazadas de las reuniones, entregado por la pantalla. */
     meetingNotesHost: MeetingNotesHost = MeetingNotesHost(),
+    /** Título de la nota abierta, para la página de la reunión. */
+    noteTitle: String = "",
     /** Aviso con acción opcional (Snackbar) para deshacer desde el bloque. */
     onShowMessage: (String, String?, (() -> Unit)?) -> Unit = { _, _, _ -> },
     onConvertTo: (Int) -> Unit = {},
@@ -420,6 +422,7 @@ fun BlockEditor(
                             onMeetingSummarize = onMeetingSummarize,
                             meetingFormatUi = meetingFormatUi,
                             meetingNotesHost = meetingNotesHost,
+                            noteTitle = noteTitle,
                             onShowMessage = onShowMessage,
                             onConvertTo = onConvertTo,
                             onConvertToMention = onConvertToMention,
@@ -695,6 +698,7 @@ private fun BlockRow(
     onMeetingSummarize: suspend (String) -> Result<String> = { Result.failure(IllegalStateException("no AI available")) },
     meetingFormatUi: MeetingFormatUi = MeetingFormatUi(),
     meetingNotesHost: MeetingNotesHost = MeetingNotesHost(),
+    noteTitle: String = "",
     onShowMessage: (String, String?, (() -> Unit)?) -> Unit = { _, _, _ -> },
     onConvertTo: (Int) -> Unit = {},
     onConvertToMention: (Int) -> Unit = {},

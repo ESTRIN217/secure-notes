@@ -333,6 +333,9 @@
     <string name="block_drawing_caption_hint">Add a caption…</string>
     <string name="block_meeting">Meeting notes</string>
     <string name="block_meeting_desc">Transcribe and summarize a meeting</string>
+    <string name="meeting_date_label">Date</string>
+    <string name="meeting_date_today">Today</string>
+    <string name="meeting_date_yesterday">Yesterday</string>
     <string name="meeting_linked_deleted">The meeting note was deleted.</string>
     <string name="meeting_recreate_note">Recreate note</string>
     <string name="meeting_view_notes">Notes</string>

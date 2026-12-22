@@ -816,6 +816,9 @@ Diferencia: %3$s
     <string name="block_drawing_caption_hint">Añade una descripción…</string>
     <string name="block_meeting">Notas de reunión</string>
     <string name="block_meeting_desc">Transcribe y resume una reunión</string>
+    <string name="meeting_date_label">Fecha</string>
+    <string name="meeting_date_today">Hoy</string>
+    <string name="meeting_date_yesterday">Ayer</string>
     <string name="meeting_linked_deleted">La nota de la reunión se eliminó.</string>
     <string name="meeting_recreate_note">Recrear nota</string>
     <string name="meeting_view_notes">Notas</string>

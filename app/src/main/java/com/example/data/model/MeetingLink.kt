@@ -1,5 +1,11 @@
 package com.example.data.model
 
+/** Etiquetas que la app pone a las notas que crea el Anotador (spec 080). */
+object MeetingTags {
+    const val MEETING = "Reunión"
+    const val FORMAT = "Formato"
+}
+
 /**
  * Enlace entre un bloque Anotador incrustado y su nota (spec 080, enmienda 080b).
  *

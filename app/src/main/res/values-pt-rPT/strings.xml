@@ -881,6 +881,9 @@ O que deseja fazer?</string>
     <string name="block_drawing_caption_hint">Adicione uma legenda…</string>
     <string name="block_meeting">Notas de reunião</string>
     <string name="block_meeting_desc">Transcreva e resuma uma reunião</string>
+    <string name="meeting_date_label">Data</string>
+    <string name="meeting_date_today">Hoje</string>
+    <string name="meeting_date_yesterday">Ontem</string>
     <string name="meeting_linked_deleted">A nota da reunião foi eliminada.</string>
     <string name="meeting_recreate_note">Recriar nota</string>
     <string name="meeting_view_notes">Notas</string>

@@ -213,7 +213,9 @@ data class MeetingNote(
     /** Notas manuales del usuario; entran al resumen junto a la transcripción. */
     val notes: String = "",
     /** Transcripción por tramos con el tiempo de la reunión. */
-    val segments: List<TranscriptSegment> = emptyList()
+    val segments: List<TranscriptSegment> = emptyList(),
+    /** Fecha de la reunión (epoch ms); 0 = aún sin fijar. */
+    val createdAt: Long = 0L
 ) {
     val displayTitle: String get() = title
 
@@ -320,6 +322,7 @@ data class MeetingNote(
         put("audioPath", audioPath)
         put("notes", notes)
         put("segments", JSONArray(segments.map { it.toJson() }))
+        put("createdAt", createdAt)
     }
 
     /** Serializa para `meta["meeting"]`. */
@@ -363,7 +366,8 @@ data class MeetingNote(
                     (0 until arr.length()).mapNotNull { index ->
                         arr.optJSONObject(index)?.let { TranscriptSegment.fromJson(it) }
                     }
-                } ?: emptyList()
+                } ?: emptyList(),
+                createdAt = obj.optLong("createdAt", 0L).coerceAtLeast(0L)
             )
         }
     }
@@ -430,4 +434,22 @@ fun clipTranscript(transcript: String, maxChars: Int): String {
     var end = maxChars
     if (end > 0 && Character.isHighSurrogate(transcript[end - 1])) end--
     return transcript.substring(0, end)
+}
+
+/** Día relativo de una fecha, para la propiedad «Fecha» de la página de la reunión. */
+enum class RelativeDay { TODAY, YESTERDAY, OTHER }
+
+fun relativeDay(
+    timestampMs: Long,
+    nowMs: Long,
+    zoneId: java.time.ZoneId = java.time.ZoneId.systemDefault()
+): RelativeDay {
+    if (timestampMs <= 0) return RelativeDay.OTHER
+    val date = java.time.Instant.ofEpochMilli(timestampMs).atZone(zoneId).toLocalDate()
+    val today = java.time.Instant.ofEpochMilli(nowMs).atZone(zoneId).toLocalDate()
+    return when (date) {
+        today -> RelativeDay.TODAY
+        today.minusDays(1) -> RelativeDay.YESTERDAY
+        else -> RelativeDay.OTHER
+    }
 }

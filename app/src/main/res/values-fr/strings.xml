@@ -818,6 +818,9 @@ Que souhaitez-vous faire ?</string>
     <string name="block_drawing_caption_hint">Ajouter une légende…</string>
     <string name="block_meeting">Notes de réunion</string>
     <string name="block_meeting_desc">Transcrire et résumer une réunion</string>
+    <string name="meeting_date_label">Date</string>
+    <string name="meeting_date_today">Aujourd\'hui</string>
+    <string name="meeting_date_yesterday">Hier</string>
     <string name="meeting_linked_deleted">La note de la réunion a été supprimée.</string>
     <string name="meeting_recreate_note">Recréer la note</string>
     <string name="meeting_view_notes">Notes</string>

@@ -13,12 +13,14 @@ import com.example.data.model.MeetingNoteContent
 import com.example.data.model.MeetingPhase
 import com.example.data.model.MeetingStage
 import com.example.data.model.MeetingStageState
+import com.example.data.model.RelativeDay
 import com.example.data.model.TranscriptSegment
 import com.example.data.model.clipTranscript
 import com.example.data.model.formatElapsed
 import com.example.data.model.formatTimestamp
 import com.example.data.model.meetingStages
 import com.example.data.model.nextMeetingPhase
+import com.example.data.model.relativeDay
 import com.example.data.model.summaryPrompt
 import androidx.compose.material3.SnackbarHostState
 import com.example.ui.blockHasContent
@@ -105,6 +107,18 @@ class MeetingNoteTest {
         assertEquals("0:01", formatTimestamp(1_000))
         assertEquals("1:05", formatTimestamp(65_000))
         assertEquals("1:00:00", formatTimestamp(3_600_000))
+    }
+
+    @Test
+    fun `the relative day tells today, yesterday and the rest apart`() {
+        val zone = java.time.ZoneId.of("UTC")
+        val now = java.time.Instant.parse("2026-12-22T12:00:00Z").toEpochMilli()
+        val yesterday = java.time.Instant.parse("2026-12-21T23:00:00Z").toEpochMilli()
+        val older = java.time.Instant.parse("2026-12-01T12:00:00Z").toEpochMilli()
+        assertEquals(RelativeDay.TODAY, relativeDay(now - 1_000, now, zone))
+        assertEquals(RelativeDay.YESTERDAY, relativeDay(yesterday, now, zone))
+        assertEquals(RelativeDay.OTHER, relativeDay(older, now, zone))
+        assertEquals(RelativeDay.OTHER, relativeDay(0, now, zone))
     }
 
     @Test
