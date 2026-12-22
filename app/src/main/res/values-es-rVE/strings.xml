@@ -108,7 +108,7 @@
     <string name="menu_batch_share">Compartir</string>
     <string name="share_sheet_title">Formato para compartir</string>
     <string name="share_format_txt">Texto plano (.txt)</string>
-    <string name="share_format_md">Markdown (.md)</string>
+    <string name="share_format_md">Markdown y CSV (.md)</string>
     <string name="share_format_pdf">Documento PDF (.pdf)</string>
     <string name="share_format_html">Documento HTML (.html)</string>
     <string name="share_format_json">Formato JSON (.json)</string>
@@ -534,7 +534,7 @@ Diferencia: %3$s
     <string name="platform_unknown">DESCONOCIDO</string>
     <string name="about_repo_subtitle">ESTRIN217/secure-notes</string>
     <string name="about_developer_name">ESTRIN217</string>
-    <string name="export_title_markdown">Exportar Markdown</string>
+    <string name="export_title_markdown">Exportar Markdown y CSV</string>
     <string name="share_title_text">Compartir notas como texto</string>
     <string name="share_title_html">Compartir notas como HTML</string>
     <string name="share_title_json">Compartir notas como JSON</string>

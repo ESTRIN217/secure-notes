@@ -72,7 +72,7 @@
     
     <string name="share_sheet_title">Share Format</string>
     <string name="share_format_txt">Plain Text (.txt)</string>
-    <string name="share_format_md">Markdown (.md)</string>
+    <string name="share_format_md">Markdown and CSV (.md)</string>
     <string name="share_format_pdf">PDF Document (.pdf)</string>
     <string name="share_format_html">HTML Document (.html)</string>
     <string name="share_format_json">JSON Format (.json)</string>
@@ -419,7 +419,7 @@ What would you like to do?</string>
     <string name="about_developer_name">ESTRIN217</string>
 
     <!-- v4.0 Export / Share chooser titles -->
-    <string name="export_title_markdown">Export Markdown</string>
+    <string name="export_title_markdown">Export Markdown and CSV</string>
     <string name="share_title_text">Share Notes as Text</string>
     <string name="share_title_html">Share Notes as HTML</string>
     <string name="share_title_json">Share Notes as JSON</string>

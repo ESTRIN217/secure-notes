@@ -698,7 +698,13 @@ object RichTextConverter {
         return if (name != null) "[$label: $name]" else "[$label]"
     }
 
-    fun blocksToMarkdown(blocks: List<DataBlock>, media: MediaMarkdownResolver? = null, context: Context? = null): String {
+    /** [tablesAsCsv] las tablas salen como cercado ```csv en vez de tabla de tuberías (export Markdown). */
+    fun blocksToMarkdown(
+        blocks: List<DataBlock>,
+        media: MediaMarkdownResolver? = null,
+        context: Context? = null,
+        tablesAsCsv: Boolean = false
+    ): String {
         val sb = StringBuilder()
         for (block in blocks) {
             val segments = block.ensureSegments()
@@ -728,7 +734,8 @@ object RichTextConverter {
                 }
                 BlockType.TABLE -> {
                     TableData.fromJson(block.meta["table"])?.let { data ->
-                        sb.append(segmentsTableToMarkdown(data))
+                        if (tablesAsCsv) appendCsvBlock(sb, tableToCsv(data))
+                        else sb.append(segmentsTableToMarkdown(data))
                     }
                 }
                 BlockType.IMAGE, BlockType.DRAWING -> {
@@ -767,7 +774,7 @@ object RichTextConverter {
                         context?.getString(R.string.export_details_fallback) ?: "Details"
                     }
                     sb.append("<details><summary>").append(summary).append("</summary>")
-                        .append(blocksToMarkdown(listOf(block.copy(type = BlockType.TEXT)), media, context))
+                        .append(blocksToMarkdown(listOf(block.copy(type = BlockType.TEXT)), media, context, tablesAsCsv))
                         .append("</details>")
                 }
                 BlockType.MEETING -> {
@@ -949,12 +956,17 @@ object RichTextConverter {
         return segmentsToPlainText(markupToSegments(text))
     }
 
-    fun contentToMarkdown(raw: String, media: MediaMarkdownResolver? = null, context: Context? = null): String {
+    fun contentToMarkdown(
+        raw: String,
+        media: MediaMarkdownResolver? = null,
+        context: Context? = null,
+        tablesAsCsv: Boolean = false
+    ): String {
         val blocks = contentToBlocks(raw)
-        if (blocks != null) return blocksToMarkdown(blocks, media, context)
+        if (blocks != null) return blocksToMarkdown(blocks, media, context, tablesAsCsv)
         return try {
             val migrated = DataBlock.migrateLegacyContent(raw)
-            val md = blocksToMarkdown(migrated, media, context)
+            val md = blocksToMarkdown(migrated, media, context, tablesAsCsv)
             if (md.isNotBlank() || raw.isBlank()) md else segmentsToMarkdown(markupToSegments(raw))
         } catch (e: Exception) {
             segmentsToMarkdown(markupToSegments(raw))
@@ -1001,6 +1013,41 @@ object RichTextConverter {
             sb.append('\n')
         }
         return sb.toString()
+    }
+
+    /**
+     * CSV de una tabla (RFC 4180): todas las filas, la cabecera incluida, y la celda rica en texto
+     * plano. Es lo que el export Markdown incrusta para un bloque que Markdown no puede expresar
+     * con fidelidad (celdas con `|`, saltos de línea o formato propio).
+     */
+    private fun tableToCsv(data: TableData): String {
+        val sb = StringBuilder()
+        data.rows.forEachIndexed { index, row ->
+            if (index > 0) sb.append('\n')
+            sb.append(
+                row.mapIndexed { col, cell ->
+                    val text = data.richCell(index, col)
+                        ?.let { segmentsToPlainText(data.cellSegments(index, col)) }
+                        ?: cell
+                    csvEscape(text)
+                }.joinToString(",")
+            )
+        }
+        return sb.toString()
+    }
+
+    private fun csvEscape(value: String): String =
+        if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+            "\"" + value.replace("\"", "\"\"") + "\""
+        } else {
+            value
+        }
+
+    /** Cercado ```csv que no se cierra si el propio CSV trae una tirada de backticks. */
+    private fun appendCsvBlock(sb: StringBuilder, csv: String) {
+        val longestRun = Regex("`+").findAll(csv).maxOfOrNull { it.value.length } ?: 0
+        val fence = "`".repeat(maxOf(3, longestRun + 1))
+        sb.append(fence).append("csv\n").append(csv).append('\n').append(fence)
     }
 
     fun segmentsToMarkdown(segments: List<TextSegment>): String {

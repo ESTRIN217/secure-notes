@@ -72,7 +72,7 @@
     
     <string name="share_sheet_title">Formato de Partilha</string>
     <string name="share_format_txt">Texto simples (.txt)</string>
-    <string name="share_format_md">Markdown (.md)</string>
+    <string name="share_format_md">Markdown e CSV (.md)</string>
     <string name="share_format_pdf">Documento PDF (.pdf)</string>
     <string name="share_format_html">Documento HTML (.html)</string>
     <string name="share_format_json">Formato JSON (.json)</string>
@@ -418,7 +418,7 @@ O que deseja fazer?</string>
     <string name="about_developer_name">ESTRIN217</string>
 
     <!-- v4.0 Export / Share chooser titles -->
-    <string name="export_title_markdown">Exportar Markdown</string>
+    <string name="export_title_markdown">Exportar Markdown e CSV</string>
     <string name="share_title_text">Partilhar notas como texto</string>
     <string name="share_title_html">Partilhar notas como HTML</string>
     <string name="share_title_json">Partilhar notas como JSON</string>

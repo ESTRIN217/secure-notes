@@ -34,7 +34,7 @@ class MarkdownExporter : Exporter {
                     sb.append(context.getString(R.string.export_label_tags_md, tags.joinToString(", "))).append("\n")
                 }
                 sb.append("\n---\n\n")
-                sb.append(RichTextConverter.contentToMarkdown(dec.content, collector, context)).append("\n\n")
+                sb.append(RichTextConverter.contentToMarkdown(dec.content, collector, context, tablesAsCsv = true)).append("\n\n")
                 if (index < notes.size - 1) {
                     sb.append("\n\n---\n\n")
                 }
