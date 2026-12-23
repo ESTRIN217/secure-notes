@@ -105,4 +105,9 @@
     <string name="mode_split">Split</string>
     <string name="mode_preview">Preview</string>
     <string name="menu_send_to_notes">Send to notes</string>
+    <!-- FilesPanel (spec 081) -->
+    <string name="files_import">Import</string>
+    <string name="files_empty_title">No files yet</string>
+    <string name="files_empty_desc">Create a new file or import one to see it here.</string>
+    <string name="files_empty_filter">No files match the search</string>
 </resources>

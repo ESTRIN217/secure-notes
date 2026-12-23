@@ -105,4 +105,9 @@
     <string name="mode_split">Moitié</string>
     <string name="mode_preview">Aperçu</string>
     <string name="menu_send_to_notes">Envoyer vers les notes</string>
+    <!-- FilesPanel (spec 081) -->
+    <string name="files_import">Importer</string>
+    <string name="files_empty_title">Aucun fichier pour le moment</string>
+    <string name="files_empty_desc">Créez un nouveau fichier ou importez-en un pour le voir ici.</string>
+    <string name="files_empty_filter">Aucun fichier ne correspond à la recherche</string>
 </resources>

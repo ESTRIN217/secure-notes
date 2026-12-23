@@ -94,6 +94,12 @@ import com.example.util.borderStrokeHelper
 import com.example.util.getNoteBackgroundColor
 import com.example.util.reorderNote
 import com.example.util.swapNotes
+import com.estrin217.editormarkup.MarkupEditor
+import com.estrin217.editormarkup.data.model.CodeFile
+import com.estrin217.editormarkup.data.ExternalFileOutcome
+import com.estrin217.editormarkup.ui.components.FilesPanel
+import com.estrin217.editormarkup.ui.components.NewFileDialog
+import kotlinx.coroutines.flow.flowOf
 import org.json.JSONArray
 import java.io.File
 import java.io.FileOutputStream
@@ -123,6 +129,7 @@ fun MainListScreen(
     onLaunchNewAiChat: () -> Unit = {},
     onNavigateToNewDrawing: () -> Unit = {},
     onNavigateToMarkupEditor: () -> Unit = {},
+    onOpenMarkupFile: (Long) -> Unit = {},
     onImportFile: () -> Unit = {},
 ) {
     val currentSection by viewModel.currentSection.collectAsState()
@@ -177,9 +184,25 @@ fun MainListScreen(
     val scope = rememberCoroutineScope()
     var isFabExpanded by remember { mutableStateOf(false) }
     var selectedNoteIds by remember { mutableStateOf(emptySet<Int>()) }
+    // Alias para la píldora flotante: las tarjetas deben preguntar a la regla directamente (spec 026).
+    val isSelectionActive = NoteSelection.isActive(selectedNoteIds)
+
+    // Vista de Archivos de Main (spec 081): solo se toca el almacén del editor cuando se abre la vista.
+    var contentView by rememberSaveable { mutableStateOf(MainContentView.NOTES) }
+    val isFilesView = contentView == MainContentView.FILES
+    val appContext = context.applicationContext
+    val fileStore = remember(isFilesView) {
+        if (isFilesView) MarkupEditor.fileStore(appContext) else null
+    }
+    val filesFlow = remember(fileStore) { fileStore?.files ?: flowOf(emptyList()) }
+    val codeFiles by filesFlow.collectAsState(initial = emptyList())
+    val fabActions = mainFabActions(contentView, aiEnabled)
+    var showNewFileDialog by rememberSaveable { mutableStateOf(false) }
+    var fileToDelete by remember { mutableStateOf<CodeFile?>(null) }
 
     BackHandler(
         enabled = NoteSelection.isActive(selectedNoteIds) ||
+            isFilesView ||
             currentSection != com.example.data.model.NavigationSection.HOME ||
             isFabExpanded ||
             drawerState.isOpen
@@ -187,6 +210,10 @@ fun MainListScreen(
         if (NoteSelection.isActive(selectedNoteIds)) {
             // RF-177: el modo selección se cierra antes que la navegación; no cambia de sección ni sale
             selectedNoteIds = emptySet()
+        } else if (isFilesView) {
+            // RF-936: atrás vuelve a Notas sin salir de Main
+            contentView = MainContentView.NOTES
+            isFabExpanded = false
         } else {
             viewModel.currentSection.value = com.example.data.model.NavigationSection.HOME
             isFabExpanded = false
@@ -243,6 +270,7 @@ fun MainListScreen(
     var showImageOptionsDialog by remember { mutableStateOf(false) }
     var cameraImageUri by remember { mutableStateOf<Uri?>(null) }
     var showFloatingPermissionDialog by remember { mutableStateOf(false) }
+
 
     val startAudioRecording: () -> Unit = {
         try {
@@ -332,6 +360,50 @@ fun MainListScreen(
         }
     }
 
+    // Abrir: vincula el documento externo y lo edita en su sitio (SAF), sin copiarlo (RF-945…RF-948).
+    val filesOpenLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        val store = fileStore
+        if (uri != null && store != null) {
+            scope.launch {
+                when (val outcome = store.openInPlace(uri)) {
+                    is ExternalFileOutcome.Opened -> onOpenMarkupFile(outcome.file.id)
+                    else -> {
+                        Log.e("MainListScreen", "open in place failed: ${outcome::class.simpleName}")
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.toast_file_open_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    // Importar en la vista Archivos: copia el documento a code_files y lo abre (RF-952…RF-954).
+    val filesImportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        val store = fileStore
+        if (uri != null && store != null) {
+            scope.launch {
+                when (val outcome = store.importCopy(uri)) {
+                    is ExternalFileOutcome.Opened -> onOpenMarkupFile(outcome.file.id)
+                    else -> {
+                        Log.e("MainListScreen", "import to files failed: ${outcome::class.simpleName}")
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.file_open_import_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = !isLargeScreen,
@@ -351,6 +423,8 @@ fun MainListScreen(
                             } else {
                                 viewModel.currentSection.value = section
                                 selectedNoteIds = emptySet()
+                                contentView = MainContentView.NOTES
+                                isFabExpanded = false
                                 scope.launch { drawerState.close() }
                             }
                         },
@@ -380,6 +454,8 @@ fun MainListScreen(
                         } else {
                             viewModel.currentSection.value = section
                             selectedNoteIds = emptySet()
+                            contentView = MainContentView.NOTES
+                            isFabExpanded = false
                         }
                     },
                     isExtended = isNavExtended,
@@ -398,7 +474,15 @@ fun MainListScreen(
                     topBar = {
                         TopAppBar(
                             title = {
-                                if (NoteSelection.isActive(selectedNoteIds)) {
+                                if (isFilesView) {
+                                    // RF-940: la vista Archivos tiene su propio título
+                                    Text(
+                                        text = stringResource(id = R.string.main_view_files),
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else if (NoteSelection.isActive(selectedNoteIds)) {
                                     Text(
                                             text = selectedNoteIds.size.toString(),
                                             fontSize = 18.sp,
@@ -588,7 +672,7 @@ fun MainListScreen(
                                             )
                                         }
                                 } else {
-                                    when (currentSection) {
+                                    if (!isFilesView) when (currentSection) {
                                             com.example.data.model.NavigationSection.TRASH -> {
                                                 if (notes.isNotEmpty()) {
                                                     OutlinedButton(
@@ -680,7 +764,9 @@ fun MainListScreen(
                         )
                     },
                     floatingActionButton = {
-                        if (!NoteSelection.isActive(selectedNoteIds) && currentSection != com.example.data.model.NavigationSection.TRASH) {
+                        if (!NoteSelection.isActive(selectedNoteIds) &&
+                            (isFilesView || currentSection != com.example.data.model.NavigationSection.TRASH)
+                        ) {
                           FloatingActionButtonMenu(
                             expanded = isFabExpanded,
                             button = {
@@ -690,12 +776,14 @@ fun MainListScreen(
                               ) {
                                 Icon(
                                   if (isFabExpanded) Icons.Default.Close else Icons.Default.Add,
-                                  contentDescription = stringResource(R.string.create_note)
+                                  contentDescription = stringResource(
+                                      if (isFilesView) R.string.fab_files_actions else R.string.create_note
+                                  )
                                 )
                               }
                             }
                           ) {
-                            if (aiEnabled) {
+                            if (fabActions.aiAssistant) {
                               FloatingActionButtonMenuItem(
                                 onClick = {
                                   isFabExpanded = false
@@ -705,76 +793,126 @@ fun MainListScreen(
                                 text = { Text(stringResource(R.string.ai_assistant)) }
                               )
                             }
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          showImageOptionsDialog = true
-                        },
-                        icon = { Icon(Icons.Default.Image, contentDescription = stringResource(R.string.fab_image)) },
-                        text = { Text(stringResource(R.string.fab_image)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          onNavigateToNewDrawing()
-                        },
-                        icon = { Icon(Icons.Default.Gesture, contentDescription = stringResource(R.string.fab_drawing)) },
-                        text = { Text(stringResource(R.string.fab_drawing)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          showAudioRecorderSheet = true
-                        },
-                        icon = { Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.fab_audio)) },
-                        text = { Text(stringResource(R.string.fab_audio)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          onNavigateToEditor(0)
-                        },
-                        icon = { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.fab_text)) },
-                        text = { Text(stringResource(R.string.fab_text)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          onNavigateToMarkupEditor()
-                        },
-                        icon = { Icon(Icons.Default.Code, contentDescription = stringResource(R.string.code_editor)) },
-                        text = { Text(stringResource(R.string.code_editor)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          onImportFile()
-                        },
-                        icon = { Icon(Icons.Default.UploadFile, contentDescription = stringResource(R.string.fab_import_file)) },
-                        text = { Text(stringResource(R.string.fab_import_file)) }
-                    )
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                          isFabExpanded = false
-                          if (com.example.util.FloatingBubbleManager.isOverlayPermissionGranted(context)) {
-                            com.example.util.FloatingBubbleManager.startService(context)
-                            Toast.makeText(context, context.getString(R.string.floating_mode_started), Toast.LENGTH_SHORT).show()
-                          } else {
-                            showFloatingPermissionDialog = true
-                          }
-                        },
-                        icon = { Icon(Icons.Default.Layers, contentDescription = stringResource(R.string.fab_floating_mode)) },
-                        text = { Text(stringResource(R.string.fab_floating_mode)) }
-                    )
+                            if (fabActions.image) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  showImageOptionsDialog = true
+                                },
+                                icon = { Icon(Icons.Default.Image, contentDescription = stringResource(R.string.fab_image)) },
+                                text = { Text(stringResource(R.string.fab_image)) }
+                              )
+                            }
+                            if (fabActions.drawing) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  onNavigateToNewDrawing()
+                                },
+                                icon = { Icon(Icons.Default.Gesture, contentDescription = stringResource(R.string.fab_drawing)) },
+                                text = { Text(stringResource(R.string.fab_drawing)) }
+                              )
+                            }
+                            if (fabActions.audio) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  showAudioRecorderSheet = true
+                                },
+                                icon = { Icon(Icons.Default.Mic, contentDescription = stringResource(R.string.fab_audio)) },
+                                text = { Text(stringResource(R.string.fab_audio)) }
+                              )
+                            }
+                            if (fabActions.text) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  onNavigateToEditor(0)
+                                },
+                                icon = { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.fab_text)) },
+                                text = { Text(stringResource(R.string.fab_text)) }
+                              )
+                            }
+                            if (fabActions.open) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  filesOpenLauncher.launch(FILES_PICKER_MIME_TYPES)
+                                },
+                                icon = { Icon(Icons.Default.FileOpen, contentDescription = stringResource(R.string.fab_open_file)) },
+                                text = { Text(stringResource(R.string.fab_open_file)) }
+                              )
+                            }
+                            if (fabActions.newFile) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  showNewFileDialog = true
+                                },
+                                icon = { Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = stringResource(R.string.fab_new_file)) },
+                                text = { Text(stringResource(R.string.fab_new_file)) }
+                              )
+                            }
+                            if (fabActions.markupEditor) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  onNavigateToMarkupEditor()
+                                },
+                                icon = { Icon(Icons.Default.Code, contentDescription = stringResource(R.string.code_editor)) },
+                                text = { Text(stringResource(R.string.code_editor)) }
+                              )
+                            }
+                            if (fabActions.importFile) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  if (isFilesView) filesImportLauncher.launch(FILES_PICKER_MIME_TYPES) else onImportFile()
+                                },
+                                icon = { Icon(Icons.Default.UploadFile, contentDescription = stringResource(R.string.fab_import_file)) },
+                                text = { Text(stringResource(R.string.fab_import_file)) }
+                              )
+                            }
+                            if (fabActions.floatingMode) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  if (com.example.util.FloatingBubbleManager.isOverlayPermissionGranted(context)) {
+                                    com.example.util.FloatingBubbleManager.startService(context)
+                                    Toast.makeText(context, context.getString(R.string.floating_mode_started), Toast.LENGTH_SHORT).show()
+                                  } else {
+                                    showFloatingPermissionDialog = true
+                                  }
+                                },
+                                icon = { Icon(Icons.Default.Layers, contentDescription = stringResource(R.string.fab_floating_mode)) },
+                                text = { Text(stringResource(R.string.fab_floating_mode)) }
+                              )
+                            }
                           }
                         }
                     }
                 ) { innerPadding ->
-                    Column(
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        if (isFilesView) {
+                            FilesPanel(
+                                files = codeFiles,
+                                selectedFileId = null,
+                                onSelectFile = { file -> onOpenMarkupFile(file.id) },
+                                onDeleteFile = { file -> fileToDelete = file },
+                                onNewFile = { showNewFileDialog = true },
+                                onImportFile = { filesImportLauncher.launch(FILES_PICKER_MIME_TYPES) },
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(top = 8.dp, bottom = 76.dp)
+                            )
+                        } else {
                         // Tag filters row - only show on HOME or FAVORITES
                         if (currentSection == com.example.data.model.NavigationSection.HOME ||
                             currentSection == com.example.data.model.NavigationSection.FAVORITES) {
@@ -1077,10 +1215,26 @@ fun MainListScreen(
                                 }
                             }
                         }
+                        }
+
+                    }
+                    if (!isSelectionActive) {
+                        MainViewSwitcher(
+                            current = contentView,
+                            onSelect = {
+                                contentView = it
+                                isFabExpanded = false
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .padding(bottom = 16.dp)
+                        )
                     }
                 }
             }
         }
+    }
     }
 
     if (showCreateTagDialog) {
@@ -1481,6 +1635,45 @@ fun MainListScreen(
                 onDismiss = { showFloatingPermissionDialog = false }
             )
         }
+    }
+
+    if (showNewFileDialog) {
+        NewFileDialog(
+            onDismiss = { showNewFileDialog = false },
+            onCreate = { name, language ->
+                fileStore?.let { store ->
+                    scope.launch {
+                        val file = store.create(name, language)
+                        onOpenMarkupFile(file.id)
+                    }
+                }
+            }
+        )
+    }
+
+    fileToDelete?.let { file ->
+        AlertDialog(
+            onDismissRequest = { fileToDelete = null },
+            title = { Text(stringResource(R.string.files_delete_confirm_title)) },
+            text = { Text(stringResource(R.string.files_delete_confirm_msg, file.name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        fileToDelete = null
+                        fileStore?.let { store -> scope.launch { store.delete(file) } }
+                    },
+                    modifier = Modifier.testTag("confirm_delete_file_ok")
+                ) {
+                    Text(stringResource(R.string.btn_delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { fileToDelete = null }) {
+                    Text(stringResource(R.string.btn_cancel))
+                }
+            },
+            shape = RoundedCornerShape(12.dp)
+        )
     }
 }
 

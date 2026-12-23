@@ -1262,4 +1262,12 @@ Cosa vuoi fare?</string>
         <item quantity="one">%1$d giorno fa</item>
         <item quantity="other">%1$d giorni fa</item>
     </plurals>
+    <!-- Vista de Archivos en Main (spec 081) -->
+    <string name="main_view_notes">Note</string>
+    <string name="main_view_files">File</string>
+    <string name="fab_open_file">Apri</string>
+    <string name="fab_new_file">Nuovo</string>
+    <string name="fab_files_actions">Azioni file</string>
+    <string name="files_delete_confirm_title">Eliminare il file?</string>
+    <string name="files_delete_confirm_msg">«%1$s» verrà rimosso dallo spazio dell\'editor. Questa azione non può essere annullata.</string>
 </resources>

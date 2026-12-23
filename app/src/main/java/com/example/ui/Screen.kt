@@ -63,6 +63,7 @@ sealed class Screen {
                   context.navigator.onNavigateTo(Screen.AiChatStandalone)
                 },
                 onNavigateToMarkupEditor = { launchMarkupEditor(androidAppContext) },
+                onOpenMarkupFile = { fileId -> launchMarkupEditor(androidAppContext, fileId) },
                 onNavigateToNewDrawing = {
                     scope.launch {
                         val noteId = context.viewModel.saveNoteAndGetId(id = 0, title = "", content = "", isEncrypted = false, tagsList = emptyList())
@@ -241,6 +242,8 @@ val ScreenSaver = mapSaver(
  * `internal` y no `private` porque el atajo del lanzador lo necesita también (spec 021, RF-125) y duplicar el
  * `Intent` en dos sitios es la forma de que un día dejen de coincidir.
  */
-internal fun launchMarkupEditor(context: Context) {
-    context.startActivity(Intent(context, com.example.MarkupEditorActivity::class.java))
+internal fun launchMarkupEditor(context: Context, fileId: Long? = null) {
+    val intent = Intent(context, com.example.MarkupEditorActivity::class.java)
+    if (fileId != null) intent.putExtra(com.example.MarkupEditorActivity.EXTRA_OPEN_FILE_ID, fileId)
+    context.startActivity(intent)
 }

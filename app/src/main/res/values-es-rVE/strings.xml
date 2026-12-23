@@ -1304,4 +1304,12 @@ Diferencia: %3$s
         <item quantity="one">hace %1$d día</item>
         <item quantity="other">hace %1$d días</item>
     </plurals>
+    <!-- Vista de Archivos en Main (spec 081) -->
+    <string name="main_view_notes">Notas</string>
+    <string name="main_view_files">Archivos</string>
+    <string name="fab_open_file">Abrir</string>
+    <string name="fab_new_file">Nuevo</string>
+    <string name="fab_files_actions">Acciones de archivos</string>
+    <string name="files_delete_confirm_title">¿Borrar archivo?</string>
+    <string name="files_delete_confirm_msg">«%1$s» se va a eliminar del almacén del editor. Esto no se puede deshacer.</string>
 </resources>

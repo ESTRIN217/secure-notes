@@ -1263,4 +1263,12 @@ Que souhaitez-vous faire ?</string>
         <item quantity="one">il y a %1$d jour</item>
         <item quantity="other">il y a %1$d jours</item>
     </plurals>
+    <!-- Vista de Archivos en Main (spec 081) -->
+    <string name="main_view_notes">Notes</string>
+    <string name="main_view_files">Fichiers</string>
+    <string name="fab_open_file">Ouvrir</string>
+    <string name="fab_new_file">Nouveau</string>
+    <string name="fab_files_actions">Actions de fichiers</string>
+    <string name="files_delete_confirm_title">Supprimer le fichier ?</string>
+    <string name="files_delete_confirm_msg">« %1$s » sera supprimé du stockage de l\'éditeur. Cette action est irréversible.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.estrin217.editormarkup
 
 import android.app.Application
 import android.content.Context
+import com.estrin217.editormarkup.data.CodeFileStore
 import com.estrin217.editormarkup.data.db.AppDatabase
 import com.estrin217.editormarkup.data.repository.CodeFileRepository
 import com.estrin217.editormarkup.ui.MarkupEditorViewModelFactory
@@ -38,5 +39,17 @@ object MarkupEditor {
         if (!AppDatabase.databaseExists(appContext)) return emptySet()
         val files = AppDatabase.getInstance(appContext).codeFileDao().getAllFilesOnce()
         return CodeFilePathIndex.localPaths(files)
+    }
+
+    /**
+     * Almacén de archivos del editor para la vista de Archivos de Main (spec 081).
+     *
+     * Se construye **solo** cuando la vista se abre: tocar la base del editor al arrancar Main la crearía sin
+     * que el usuario haya pedido nada (RNF-437).
+     */
+    fun fileStore(context: Context): CodeFileStore {
+        val appContext = context.applicationContext
+        val database = AppDatabase.getInstance(appContext)
+        return CodeFileStore(CodeFileRepository(database.codeFileDao(), appContext), appContext)
     }
 }

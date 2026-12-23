@@ -1362,4 +1362,12 @@
         <item quantity="one">%1$d day ago</item>
         <item quantity="other">%1$d days ago</item>
     </plurals>
+    <!-- Vista de Archivos en Main (spec 081) -->
+    <string name="main_view_notes">Notes</string>
+    <string name="main_view_files">Files</string>
+    <string name="fab_open_file">Open</string>
+    <string name="fab_new_file">New</string>
+    <string name="fab_files_actions">File actions</string>
+    <string name="files_delete_confirm_title">Delete file?</string>
+    <string name="files_delete_confirm_msg">“%1$s” will be removed from the editor storage. This action cannot be undone.</string>
 </resources>

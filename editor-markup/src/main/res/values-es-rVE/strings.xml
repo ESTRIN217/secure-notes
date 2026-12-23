@@ -105,4 +105,9 @@
     <string name="mode_split">Mitad y mitad</string>
     <string name="mode_preview">Vista previa</string>
     <string name="menu_send_to_notes">Enviar a notas</string>
+    <!-- FilesPanel (spec 081) -->
+    <string name="files_import">Importar</string>
+    <string name="files_empty_title">No hay archivos todavía</string>
+    <string name="files_empty_desc">Crea un archivo nuevo o importa uno para verlo aquí.</string>
+    <string name="files_empty_filter">No hay archivos que coincidan con la búsqueda</string>
 </resources>

@@ -105,4 +105,9 @@
     <string name="mode_split">Metade</string>
     <string name="mode_preview">Pré-visualização</string>
     <string name="menu_send_to_notes">Enviar para notas</string>
+    <!-- FilesPanel (spec 081) -->
+    <string name="files_import">Importar</string>
+    <string name="files_empty_title">Ainda não há ficheiros</string>
+    <string name="files_empty_desc">Crie um novo ficheiro ou importe um para vê-lo aqui.</string>
+    <string name="files_empty_filter">Nenhum ficheiro corresponde à pesquisa</string>
 </resources>

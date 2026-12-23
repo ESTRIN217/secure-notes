@@ -17,6 +17,9 @@ class CodeFileRepository(
 
     val allFiles: Flow<List<CodeFile>> = dao.getAllFiles()
 
+    /** Lectura puntual de los metadatos, sin abrir el contenido de cada archivo. */
+    suspend fun allFilesOnce(): List<CodeFile> = dao.getAllFilesOnce()
+
     suspend fun getFileById(id: Long): CodeFile? {
         val meta = dao.getFileById(id) ?: return null
         return if (context != null) {

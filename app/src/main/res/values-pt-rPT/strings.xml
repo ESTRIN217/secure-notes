@@ -1326,4 +1326,12 @@ O que deseja fazer?</string>
         <item quantity="one">há %1$d dia</item>
         <item quantity="other">há %1$d dias</item>
     </plurals>
+    <!-- Vista de Archivos en Main (spec 081) -->
+    <string name="main_view_notes">Notas</string>
+    <string name="main_view_files">Ficheiros</string>
+    <string name="fab_open_file">Abrir</string>
+    <string name="fab_new_file">Novo</string>
+    <string name="fab_files_actions">Ações de ficheiros</string>
+    <string name="files_delete_confirm_title">Eliminar ficheiro?</string>
+    <string name="files_delete_confirm_msg">"%1$s" será removido do armazenamento do editor. Esta ação não pode ser desfeita.</string>
 </resources>

@@ -43,6 +43,10 @@ class MarkupEditorActivity : ComponentActivity() {
     companion object {
         /** Ruta del sobre de traspaso en `cacheDir`. La ruta viaja en el Intent, el contenido no. */
         const val EXTRA_NOTE_HANDOFF = "com.example.EXTRA_NOTE_HANDOFF"
+
+        /** Id del archivo que se quiere abrir al entrar (spec 081, RF-961). Ausente o [NO_FILE_ID] = último. */
+        const val EXTRA_OPEN_FILE_ID = "com.example.EXTRA_OPEN_FILE_ID"
+        const val NO_FILE_ID = -1L
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -71,6 +75,7 @@ class MarkupEditorActivity : ComponentActivity() {
         }
         if (savedInstanceState == null) {
           markupViewModel.handleIntent(this, intent)
+          openRequestedFile(intent)
         }
 
         setContent {
@@ -123,5 +128,11 @@ class MarkupEditorActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         markupViewModel.handleIntent(this, intent)
+        openRequestedFile(intent)
+    }
+
+    private fun openRequestedFile(intent: Intent?) {
+        val fileId = intent?.getLongExtra(EXTRA_OPEN_FILE_ID, NO_FILE_ID) ?: NO_FILE_ID
+        if (fileId != NO_FILE_ID) markupViewModel.openFileById(fileId)
     }
 }

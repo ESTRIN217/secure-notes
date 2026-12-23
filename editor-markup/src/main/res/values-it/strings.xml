@@ -105,4 +105,9 @@
     <string name="mode_split">Metà</string>
     <string name="mode_preview">Anteprima</string>
     <string name="menu_send_to_notes">Invia alle note</string>
+    <!-- FilesPanel (spec 081) -->
+    <string name="files_import">Importa</string>
+    <string name="files_empty_title">Nessun file ancora</string>
+    <string name="files_empty_desc">Crea un nuovo file o importane uno per vederlo qui.</string>
+    <string name="files_empty_filter">Nessun file corrisponde alla ricerca</string>
 </resources>
