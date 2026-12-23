@@ -53,6 +53,33 @@ fun Note.toJson(): JSONObject = JSONObject().apply {
     put("categoryId", categoryId)
 }
 
+/**
+ * La inversa de [toJson]: reconstruye la fila tal como se guardó, sin reinterpretar nada.
+ *
+ * La usa la restauración de copias: el `content` de una nota cifrada es ciphertext y hay que
+ * escribirlo igual, no volver a cifrarlo. Un campo ausente cae a su valor por defecto de la fila.
+ */
+fun noteFromJson(obj: JSONObject): Note = Note(
+    id = obj.optInt("id", 0),
+    title = obj.optString("title", ""),
+    content = obj.optString("content", ""),
+    isEncrypted = obj.optBoolean("isEncrypted", false),
+    salt = obj.optString("salt", ""),
+    iv = obj.optString("iv", ""),
+    lastModified = obj.optLong("lastModified", System.currentTimeMillis()),
+    tagsJson = obj.optString("tagsJson", "[]"),
+    backgroundColor = if (obj.has("backgroundColor") && !obj.isNull("backgroundColor")) {
+        obj.optInt("backgroundColor")
+    } else null,
+    backgroundImagePath = obj.optString("backgroundImagePath", "").ifEmpty { null },
+    isArchived = obj.optBoolean("isArchived", false),
+    isFavorite = obj.optBoolean("isFavorite", false),
+    categoryId = obj.optString("categoryId", "").ifEmpty { null },
+    isPinned = obj.optBoolean("isPinned", false),
+    isDeleted = obj.optBoolean("isDeleted", false),
+    deletedAt = obj.optLong("deletedAt", 0)
+)
+
 fun Note.cleanedTags(): List<String> = tagsJson
     .replace("[", "")
     .replace("]", "")

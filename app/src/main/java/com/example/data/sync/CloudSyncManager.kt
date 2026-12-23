@@ -38,6 +38,11 @@ interface CloudSyncManager {
         salt: String = "",
         iv: String = ""
     )
+    /**
+     * Escribe filas crudas de una restauración sin reinterpretarlas: el `content` de una nota
+     * cifrada es ciphertext y se guarda tal cual (volver a cifrarlo la dejaría ilegible).
+     */
+    suspend fun restoreRawNotes(notes: List<Note>)
     fun createTag(name: String, colorHex: String)
     fun clearStatusMessage()
     val isPasswordSet: StateFlow<Boolean>

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import com.example.data.model.noteFromJson
 import com.example.data.model.toJson
 import com.example.data.sync.CloudSyncManager
 import com.example.util.BackupAttachmentHelper
@@ -237,7 +238,8 @@ class BackupViewModel(
             val noteJson = note.toJson()
             if (pathMap.isNotEmpty()) {
                 val content = noteJson.optString("content", "")
-                if (content.isNotEmpty()) {
+                // El ciphertext no se reescribe: cambiarle bytes lo corrompe y GCM ya no autentica.
+                if (content.isNotEmpty() && !note.isEncrypted) {
                     noteJson.put("content", BackupAttachmentHelper.rewriteContentPaths(content, pathMap))
                 }
                 val bgPath = noteJson.optString("backgroundImagePath", "")
@@ -297,7 +299,7 @@ class BackupViewModel(
         return output
     }
 
-    fun restoreFromJson(json: String) {
+    suspend fun restoreFromJson(json: String) {
         val rawContainer = JSONObject(json)
         val isEncrypted = rawContainer.optBoolean("encrypted", false)
 
@@ -320,43 +322,10 @@ class BackupViewModel(
         val notesArr = container.optJSONArray("notes") ?: JSONArray()
         val tagsArr = container.optJSONArray("tags") ?: JSONArray()
 
-        // Merge notes with timestamp comparison (same as cloud restore)
-        val localNotes = mutableMapOf<Int, com.example.data.model.Note>()
-        // We cannot easily query all notes from BackupViewModel — use saveNote for id=0 path
-        // but we'll insert with backup IDs for existing notes
-        for (i in 0 until notesArr.length()) {
-            val noteObj = notesArr.getJSONObject(i)
-            val backupId = noteObj.optInt("id", 0)
-            val backupModified = noteObj.optLong("lastModified", System.currentTimeMillis())
-            val tagsJson = noteObj.optString("tagsJson", "[]")
-            val tagsList = try {
-                val arr = JSONArray(tagsJson)
-                List(arr.length()) { arr.getString(it) }
-            } catch (e: Exception) {
-                emptyList()
-            }
-
-            // Use saveNote with the backup ID — Room will REPLACE if exists
-            cloudSyncManager.saveNote(
-                id = backupId,
-                title = noteObj.getString("title"),
-                content = noteObj.getString("content"),
-                isEncrypted = noteObj.getBoolean("isEncrypted"),
-                tagsList = tagsList,
-                backgroundColor = if (noteObj.has("backgroundColor") && !noteObj.isNull("backgroundColor"))
-                    noteObj.optInt("backgroundColor") else null,
-                backgroundImagePath = noteObj.optString("backgroundImagePath", "").ifEmpty { null },
-                isPinned = noteObj.optBoolean("isPinned", false),
-                isFavorite = noteObj.optBoolean("isFavorite", false),
-                isArchived = noteObj.optBoolean("isArchived", false),
-                categoryId = noteObj.optString("categoryId", "").ifEmpty { null },
-                isDeleted = noteObj.optBoolean("isDeleted", false),
-                deletedAt = noteObj.optLong("deletedAt", 0),
-                lastModified = backupModified,
-                salt = noteObj.optString("salt", ""),
-                iv = noteObj.optString("iv", "")
-            )
-        }
+        // Reemplazo por id: una copia devuelve el estado que tenía, no fusiona. Las filas se
+        // escriben crudas (mismo ciphertext, mismas salt/iv): saveNote volvería a cifrarlas.
+        val restored = (0 until notesArr.length()).map { i -> noteFromJson(notesArr.getJSONObject(i)) }
+        cloudSyncManager.restoreRawNotes(restored)
 
         // Preserve existing tags — only add new ones (same as cloud restore)
         for (i in 0 until tagsArr.length()) {

@@ -175,15 +175,18 @@ class NotesViewModel(
         migrateToEncryptedPrefs()
         scheduleAutoLock()
 
+        // Eagerly y no Lazily: la copia de seguridad y la subida a la nube leen `.value` desde
+        // pantallas (Ajustes) donde nadie colecciona estos flujos. Con Lazily, `.value` se queda
+        // en el emptyList inicial y la copia sale sin notas ni etiquetas.
         availableTags = tagDao.getAllTagsFlow().stateIn(
             viewModelScope,
-            SharingStarted.Lazily,
+            SharingStarted.Eagerly,
             emptyList()
         )
 
         rawNotes = noteDao.getAllNotesFlow().stateIn(
             viewModelScope,
-            SharingStarted.Lazily,
+            SharingStarted.Eagerly,
             emptyList()
         )
 
@@ -645,6 +648,15 @@ class NotesViewModel(
         viewModelScope.launch {
             saveNoteAndGetId(id, title, content, isEncrypted, tagsList, backgroundColor, backgroundImagePath, isPinned, isFavorite, isArchived, categoryId, isDeleted, deletedAt, lastModified, salt, iv)
         }
+    }
+
+    /**
+     * Restaura filas crudas de una copia: se escriben tal cual (mismo id, mismo ciphertext,
+     * mismas `salt`/`iv`) y se refrescan los widgets una sola vez al final.
+     */
+    override suspend fun restoreRawNotes(notes: List<Note>) = withContext(Dispatchers.IO) {
+        notes.forEach { noteDao.insertNote(it) }
+        refreshHomeWidgets()
     }
 
     /**
