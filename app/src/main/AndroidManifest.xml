@@ -107,7 +107,7 @@
         </activity>
 
         <activity
-            android:name=".CodeEditorActivity"
+            android:name=".MarkupEditorActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:label="@string/code_editor"

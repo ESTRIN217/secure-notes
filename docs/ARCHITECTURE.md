@@ -39,8 +39,8 @@ flowchart TB
 ```
 
 Un solo módulo de app (`:app`) más módulos propios: `:visor-pdf` (PDF),
-`:visor-media` (audio/vídeo, Media3), `:editor-de-codigo` (editor de código),
-`:markdown` (motor GFM compartido por `:app` y `:editor-de-codigo`), `:tema`
+`:visor-media` (audio/vídeo, Media3), `:editor-markup` (editor Markup),
+`:markdown` (motor GFM compartido por `:app` y `:editor-markup`), `:tema`
 (catálogo de temas compartido) y `:lib` (binding `llama.android`, compilado
 desde fuente, solo `arm64-v8a`).
 

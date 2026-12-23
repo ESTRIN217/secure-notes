@@ -34,7 +34,7 @@ class CodeSyntaxInvariantsTest {
         const val EDITABLE = "$JAVA/ui/EditableTextBlock.kt"
 
         /** El módulo del editor, tal como se ve desde el directorio de `:app`. */
-        const val EDITOR = "../editor-de-codigo/src/main/java"
+        const val EDITOR = "../editor-markup/src/main/java"
 
         /** Lo que la app tenía duplicado y ya no puede volver. */
         val DUPLICADOS_QUE_SE_FUERON = listOf(

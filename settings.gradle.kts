@@ -25,12 +25,12 @@ rootProject.name = "secure-notes"
 
 include(":app")
 include(":visor-pdf")
-include(":editor-de-codigo")
+include(":editor-markup")
 include(":visor-media")
 // El motor de GFM que pintan las superficies de Markdown de la app. Existe como módulo porque lo necesitan
-// `:app` y `:editor-de-codigo`, y entre ellos la dependencia va **en un solo sentido** (spec 019).
+// `:app` y `:editor-markup`, y entre ellos la dependencia va **en un solo sentido** (spec 019).
 include(":markdown")
-// El catálogo de temas (paletas de resaltado y esquemas de color) que comparten `:app` y `:editor-de-codigo`
+// El catálogo de temas (paletas de resaltado y esquemas de color) que comparten `:app` y `:editor-markup`
 // (spec 025). Existe por la misma razón que `:markdown`: la dependencia entre los dos va en un solo sentido, y
 // un catálogo queviviera en `ui/theme/` de `:app` dejaría al editor sin él.
 include(":tema")

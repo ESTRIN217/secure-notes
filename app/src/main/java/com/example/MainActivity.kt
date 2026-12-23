@@ -473,9 +473,9 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         }
     }
 
-    fun openInCodeEditor(context: Context, info: PendingFileInfo) {
+    fun openInMarkupEditor(context: Context, info: PendingFileInfo) {
         pendingFile = null
-        val editorIntent = Intent(context, com.example.CodeEditorActivity::class.java).apply {
+        val editorIntent = Intent(context, com.example.MarkupEditorActivity::class.java).apply {
             action = Intent.ACTION_VIEW
             setDataAndType(info.uri, info.mimeType ?: "text/plain")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
@@ -578,7 +578,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
             FileImportDialog(
                 info = info,
                 onImportNote = { importAsNewNote(context, info) },
-                onOpenCodeEditor = { openInCodeEditor(context, info) },
+                onOpenMarkupEditor = { openInMarkupEditor(context, info) },
                 onViewPdf = { viewPdf(context, info) },
                 onDismiss = { pendingFile = null }
             )
@@ -615,7 +615,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
 }
 
 /**
- * Guarda el sobre de traspaso que deja `CodeEditorActivity` (spec 013, RF-81, RF-82).
+ * Guarda el sobre de traspaso que deja `MarkupEditorActivity` (spec 013, RF-81, RF-82).
  *
  * MIENTRAS la bóveda esté bloqueada **no se crea nada y no se borra el fichero**: el Markdown espera
  * en `cacheDir` hasta que la app se desbloquee. Borrarlo bloqueado perdería el trabajo del usuario;
@@ -631,7 +631,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
  * @param unlocked si la bóveda está abierta ahora mismo.
  */
 private fun deliverNoteHandoff(intent: Intent?, unlocked: Boolean, viewModel: NotesViewModel, context: Context) {
-    val path = intent?.getStringExtra(CodeEditorActivity.EXTRA_NOTE_HANDOFF) ?: return
+    val path = intent?.getStringExtra(MarkupEditorActivity.EXTRA_NOTE_HANDOFF) ?: return
     if (unlocked) consumeNoteHandoff(path, viewModel, context, null)
     else MainActivity.pendingHandoffPath = path
 }
@@ -707,7 +707,7 @@ private data class PendingFileInfo(
 private fun FileImportDialog(
     info: PendingFileInfo,
     onImportNote: () -> Unit,
-    onOpenCodeEditor: () -> Unit,
+    onOpenMarkupEditor: () -> Unit,
     onViewPdf: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -732,7 +732,7 @@ private fun FileImportDialog(
         dismissButton = {
             Row {
                 if (info.type != ImportFileType.PDF) {
-                    TextButton(onClick = onOpenCodeEditor) {
+                    TextButton(onClick = onOpenMarkupEditor) {
                         Text(stringResource(R.string.file_open_code_editor))
                     }
                 }

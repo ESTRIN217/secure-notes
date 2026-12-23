@@ -47,7 +47,7 @@
   (`createComposeRule` v1→v2).
 - Robolectric 4.19-beta-1 (4.17/4.18.1 en su día) en **Java 25** necesita que las tareas `Test` reciban
   `--add-exports=java.base/jdk.internal.access=ALL-UNNAMED`; está configurado en `:app`,
-  `:editor-de-codigo` y `:visor-pdf`. Sin esto, falla en el arranque del entorno Android antes de entrar al test.
+  `:editor-markup` y `:visor-pdf`. Sin esto, falla en el arranque del entorno Android antes de entrar al test.
 - **Robolectric 4.19-beta-1 + Roborazzi 1.80 (2026-12-01)**: el runtime nativo ya funciona en este host para
   tests aislados (`ExampleRobolectricTest` en verde), pero `GreetingScreenshotTest` (`GraphicsMode.NATIVE`)
   aborta el JVM con SIGABRT y la suite completa no termina en `aarch64`. Ni `--enable-native-access=ALL-UNNAMED`
@@ -77,16 +77,16 @@ Single-app Android project (`:app` + library modules). MVVM with Jetpack Compose
 | Preferences | `com.example.data` | `PreferencesRepository.kt` (interface), `SharedPreferencesRepository.kt` |
 | Crash log | `com.example.crash` | `CrashReportText.kt`, `CrashIssueUrl.kt`, `CrashStore.kt` (**puros**, sin `android`), `CrashReporter.kt` (manejador de excepciones), `CrashNotifier.kt`; pantalla en `com.example.ui.crash.CrashReportScreen.kt` + `com.example.CrashReportActivity.kt` (**Activity propia**, fuera del Navigator) |
 | Utils | `com.example.util` | `RichTextParser.kt`, `ExportUtils.kt`, `BiometricAuthManager.kt`, `OssLicenses.kt` (lee `assets/oss-licenses.json`), `export/` (Txt, Markdown, Pdf, Html, Json exporters) |
-| Library `:editor-de-codigo` | `com.estrin217.editordecodigo` | `CodeEditor.kt` (facade), `ui/CodeEditorApp.kt`, `ui/CodeEditorViewModel.kt`, `ui/components/` (VS Code-style tabs, welcome screen, search/replace, quick-symbol bar), `syntax/`, `formatter/`, `utils/FileStorageManager.kt` |
+| Library `:editor-markup` | `com.estrin217.editormarkup` | `MarkupEditor.kt` (facade), `ui/MarkupEditorApp.kt`, `ui/MarkupEditorViewModel.kt`, `ui/components/` (VS Code-style tabs, welcome screen, search/replace, quick-symbol bar), `syntax/`, `formatter/`, `utils/FileStorageManager.kt` |
 | Library `:visor-pdf` | `com.estrin217.pdfviewer` | `PdfViewerScreen.kt`, `PdfViewerViewModel.kt` |
 | Library `:visor-media` | `com.estrin217.visormedia` | `MediaViewerScreen.kt`, `Media3VideoPlayer.kt` |
 | Library `:tema` | `com.estrin217.tema` | `SyntaxColors.kt` (`SyntaxTheme` + `SyntaxThemes`), `AppTheme.kt` (`AppTheme` + `AppThemes`), `TonalScheme.kt` (generador OKLCH), `Contrast.kt` (WCAG), `LocalAppTheme.kt`. **Cero recursos**: los nombres visibles salen de `:app` con `ui/theme/ThemeLabels.kt` |
-| Library `:markdown` | `com.estrin217.markdown` | `MarkdownEngine.kt`, `MarkdownText.kt` (motor GFM compartido por `:app` y `:editor-de-codigo`), `LinkPolicy.kt`, `ImageSource.kt`, `LocalFileImageLoader.kt`. Existe como módulo porque la dependencia entre los dos va en un solo sentido (specs 017-019) |
+| Library `:markdown` | `com.estrin217.markdown` | `MarkdownEngine.kt`, `MarkdownText.kt` (motor GFM compartido por `:app` y `:editor-markup`), `LinkPolicy.kt`, `ImageSource.kt`, `LocalFileImageLoader.kt`. Existe como módulo porque la dependencia entre los dos va en un solo sentido (specs 017-019) |
 | Rendimiento | `com.example.perf` | `DevicePerformanceProfile.kt` (`LocalPerformanceProfile`), `DisplayRefreshRate.kt` (`requestPeak`/`reapplyPeak`), `FrameMetricsMonitor.kt` (solo DEBUG) |
 
 **Entrypoint**: `com.example.MainActivity` (package `com.example`, applicationId `com.estrin217.securenotes`).
 
-El editor de código es un módulo librería (`:editor-de-codigo`, paquete `com.estrin217.editordecodigo`, ~134 strings en 8 locales) invocado desde `com.example.CodeEditorActivity` y desde la pestaña `OpenTab.TextFile` de `NoteEditorTabsHost` (`CodeEditorApp(viewModel, topTabs)`). Su contenido vive en disco (`filesDir/code_files`, SAF opcional) y Room (`code_tools_db`, v2) solo guarda metadatos — el bump de versión usa arranque limpio (`fallbackToDestructiveMigration`).
+El editor Markup es un módulo librería (`:editor-markup`, paquete `com.estrin217.editormarkup`, ~134 strings en 8 locales) invocado desde `com.example.MarkupEditorActivity` y desde la pestaña `OpenTab.TextFile` de `NoteEditorTabsHost` (`MarkupEditorApp(viewModel, topTabs)`). Su contenido vive en disco (`filesDir/code_files`, SAF opcional) y Room (`code_tools_db`, v2) solo guarda metadatos — el bump de versión usa arranque limpio (`fallbackToDestructiveMigration`).
 
 ## Key Conventions
 
@@ -238,10 +238,10 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
   - **Las dos adaptadoras de `SharedPreferences` son fontantería y se prueban con un doble escrito a mano**
     (`PrefsFalso`, sin Robolectric). La decisión —qué viaja y qué se aplica— vive en las dos funciones puras;
     donde un error de tipos se colaría sin que ninguna prueba de arriba lo notase es justo en las adaptadoras.
-- **Archivos del editor y almacenamiento** (`StorageAnalyzer`, `CodeEditor`, `FileImportExportHelper`) — reglas permanentes:
+- **Archivos del editor y almacenamiento** (`StorageAnalyzer`, `MarkupEditor`, `FileImportExportHelper`) — reglas permanentes:
   - **El administrador de almacenamiento solo borra lo que no referencian ni las notas ni el índice de recientes
     del editor.** «Huérfano» sigue siendo «no referenciado»; lo único que cambia es **qué** cuenta como
-    referenciado, y los recientes se leen por la fachada del editor (`CodeEditor.recentLocalFilePaths`), nunca
+    referenciado, y los recientes se leen por la fachada del editor (`MarkupEditor.recentLocalFilePaths`), nunca
     abriendo `AppDatabase` desde `:app`. Quien añada otro módulo que guarde archivos propios en `filesDir`
     hereda la obligación de sumar su índice aquí (spec 024).
   - **`filesDir/code_files` cae en `OTHER`, y `OTHER` sí entra en las categorías borrables**: cualquier archivo
@@ -279,7 +279,7 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
 
 ## Temas (`:tema`, spec 025) — reglas permanentes
 - **Un catálogo que comparten dos módulos va en un módulo propio**, no en la carpeta `theme/` de `:app`: la
-  dependencia va en **un solo sentido** (`:app` → `:editor-de-codigo` → `:tema`), así que un catálogo en `:app`
+  dependencia va en **un solo sentido** (`:app` → `:editor-markup` → `:tema`), así que un catálogo en `:app`
   dejaría al editor sin él. Precedente: `:markdown` (spec 019).
 - **Un `CompositionLocal` lleva el dato, no lo derivado.** `LocalAppTheme` lleva el `AppTheme` entero porque el
   editor y el bloque de nota derivan cosas distintas de él; llevar una sola paleta ya derivada obligaría a
@@ -353,7 +353,7 @@ dejarlo en la memoria.
 - Jank: `perf/FrameMetricsMonitor` solo registra en DEBUG; para overdraw usar
   `adb shell setprop debug.hwui.overdraw show` + GPU Profiler.
 - **Markdown (cinco superficies, no solo el chat)**: el motor vive en el módulo **`:markdown`**
-  (`MarkdownEngine.kt` + `MarkdownText.kt`), no en `:app`, porque lo necesitan `:app` y `:editor-de-codigo` y entre
+  (`MarkdownEngine.kt` + `MarkdownText.kt`), no en `:app`, porque lo necesitan `:app` y `:editor-markup` y entre
   ellos la dependencia va **en un solo sentido**. Se construye **una vez por pantalla** y se reparte con
   `CompositionLocal` (`ProvidesMarkdownEngine`, **por encima** de la `LazyColumn`, nunca dentro de cada elemento).
   Las cinco superficies: chat, texto legal, changelog, pantalla de actualización y **vista previa del editor de

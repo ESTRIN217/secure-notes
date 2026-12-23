@@ -62,7 +62,7 @@ sealed class Screen {
                   context.chatHistoryViewModel.createSession(backend = context.aiViewModel.backend.value)
                   context.navigator.onNavigateTo(Screen.AiChatStandalone)
                 },
-                onNavigateToCodeEditor = { launchCodeEditor(androidAppContext) },
+                onNavigateToMarkupEditor = { launchMarkupEditor(androidAppContext) },
                 onNavigateToNewDrawing = {
                     scope.launch {
                         val noteId = context.viewModel.saveNoteAndGetId(id = 0, title = "", content = "", isEncrypted = false, tagsList = emptyList())
@@ -241,6 +241,6 @@ val ScreenSaver = mapSaver(
  * `internal` y no `private` porque el atajo del lanzador lo necesita también (spec 021, RF-125) y duplicar el
  * `Intent` en dos sitios es la forma de que un día dejen de coincidir.
  */
-internal fun launchCodeEditor(context: Context) {
-    context.startActivity(Intent(context, com.example.CodeEditorActivity::class.java))
+internal fun launchMarkupEditor(context: Context) {
+    context.startActivity(Intent(context, com.example.MarkupEditorActivity::class.java))
 }

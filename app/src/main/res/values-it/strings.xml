@@ -485,7 +485,7 @@ Cosa vuoi fare?</string>
     <string name="about_licenses_desc">Librerie di terze parti</string>
     <string name="ai_section">Assistente IA</string>
     <string name="block_code_line_numbers">Numeri di riga</string>
-    <string name="code_editor">Editor di codice</string>
+    <string name="code_editor">Editor Markup</string>
     <string name="code_editor_desc">Apri e modifica file di codice o configurazione con evidenziazione della sintassi</string>
     <string name="settings_tools">Strumenti</string>
     <string name="ai_assistant">Assistente IA</string>
@@ -666,10 +666,10 @@ Cosa vuoi fare?</string>
     <!-- v4.0 Gestione File -->
     <string name="fab_import_file">Importa file</string>
     <string name="file_open_dialog_title">Apri file: %1$s</string>
-    <string name="file_open_dialog_text">Questo file non è un documento Secure Notes. Aprilo nell\'editor di codice o importa il suo contenuto come nuova nota.</string>
+    <string name="file_open_dialog_text">Questo file non è un documento Secure Notes. Aprilo nell\'editor Markup o importa il suo contenuto come nuova nota.</string>
     <string name="file_open_dialog_pdf">Questo è un file PDF. Puoi visualizzarlo nel visualizzatore PDF integrato.</string>
     <string name="file_open_import_note">Importa come nuova nota</string>
-    <string name="file_open_code_editor">Apri nell\'editor di codice</string>
+    <string name="file_open_code_editor">Apri nell\'editor Markup</string>
     <string name="file_open_view_pdf">Visualizza PDF</string>
     <string name="file_open_import_error">Impossibile importare questo file</string>
     <string name="pdf_viewer_title">Visualizzatore PDF</string>

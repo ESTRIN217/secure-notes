@@ -1,6 +1,6 @@
 package com.example
 
-import com.estrin217.editordecodigo.syntax.SupportedLanguage
+import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.tema.AppThemes
 import com.example.util.CodeSyntax
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test
  *
  * Aquí solo se comprueba la parte que es de `:app`: que todo identificador que la app guarda hoy se resuelva
  * a un idioma, que sin idioma no se resalte, que el texto no cambie al resaltar y que las opciones del selector
- * sigan siendo las de hoy. El resaltado en sí es del módulo `:editor-de-codigo`.
+ * sigan siendo las de hoy. El resaltado en sí es del módulo `:editor-markup`.
  */
 class CodeSyntaxTest {
 

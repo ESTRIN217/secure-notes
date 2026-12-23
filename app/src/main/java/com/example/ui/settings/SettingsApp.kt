@@ -77,7 +77,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
 import com.example.R
 import com.example.data.security.CipherService
-import com.example.ui.launchCodeEditor
+import com.example.ui.launchMarkupEditor
 import com.example.ui.viewmodel.AiViewModel
 import com.example.ui.viewmodel.BackupViewModel
 import com.example.ui.viewmodel.NotesViewModel
@@ -698,7 +698,7 @@ internal fun SettingsDetailContent(
         SettingsCategoryDetail(
             category = destination,
             themeViewModel = themeViewModel,
-            onOpenCodeEditor = { launchCodeEditor(context) }
+            onOpenMarkupEditor = { launchMarkupEditor(context) }
         )
     } else {
         when (destination) {

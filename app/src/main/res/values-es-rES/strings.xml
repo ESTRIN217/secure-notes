@@ -484,7 +484,7 @@ Diferencia: %3$s
     <string name="about_licenses_desc">Librerías y software de terceros</string>
     <string name="ai_section">Asistente de IA</string>
     <string name="block_code_line_numbers">Números de línea</string>
-    <string name="code_editor">Editor de código</string>
+    <string name="code_editor">Editor Markup</string>
     <string name="code_editor_desc">Abre y edita archivos de código o configuración con resaltado sintáctico</string>
     <string name="settings_tools">Herramientas</string>
     <string name="ai_assistant">Asistente de IA</string>
@@ -665,10 +665,10 @@ Diferencia: %3$s
     <!-- v4.0 Gestor de archivos -->
     <string name="fab_import_file">Importar archivo</string>
     <string name="file_open_dialog_title">Abrir archivo: %1$s</string>
-    <string name="file_open_dialog_text">El elemento elegido no es un archivo propio de Secure Notes. Puedes optar por editarlo en el editor de código o importar sus datos como nota nueva.</string>
+    <string name="file_open_dialog_text">El elemento elegido no es un archivo propio de Secure Notes. Puedes optar por editarlo en el Editor Markup o importar sus datos como nota nueva.</string>
     <string name="file_open_dialog_pdf">Documento en formato PDF. Puedes consultarlo utilizando el visor integrado.</string>
     <string name="file_open_import_note">Importar como nueva nota</string>
-    <string name="file_open_code_editor">Abrir en el editor de código</string>
+    <string name="file_open_code_editor">Abrir en el Editor Markup</string>
     <string name="file_open_view_pdf">Ver PDF</string>
     <string name="file_open_import_error">No ha sido posible importar este elemento</string>
     <string name="pdf_viewer_title">Visor de PDF</string>

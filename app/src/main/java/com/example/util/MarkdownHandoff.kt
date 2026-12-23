@@ -8,7 +8,7 @@ import java.io.File
  *
  * ## Por qué existe
  *
- * `CodeEditorActivity` vive **fuera** del flujo de bloqueo de la bóveda y no tiene el `NotesViewModel`:
+ * `MarkupEditorActivity` vive **fuera** del flujo de bloqueo de la bóveda y no tiene el `NotesViewModel`:
  * escribir en la base de notas desde ahí saltaría la contraseña maestra (RF-81). El camino es por eso
  * escribir un fichero y arrancar `MainActivity`, que sí está dentro del flujo y sí crea la nota.
  *

@@ -2,8 +2,8 @@ package com.example.util
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import com.estrin217.editordecodigo.syntax.SupportedLanguage
-import com.estrin217.editordecodigo.syntax.SyntaxHighlighter
+import com.estrin217.editormarkup.syntax.SupportedLanguage
+import com.estrin217.editormarkup.syntax.SyntaxHighlighter
 import com.estrin217.tema.SyntaxTheme
 import com.example.R
 
@@ -18,7 +18,7 @@ data class CodeLanguageOption(
 /**
  * Pegamento entre el bloque de código de una nota y el catálogo del editor de código (spec 022).
  *
- * El bloque **no** tiene resaltador propio: [highlight] delega en el módulo `:editor-de-codigo`. Lo único que
+ * El bloque **no** tiene resaltador propio: [highlight] delega en el módulo `:editor-markup`. Lo único que
  * vive aquí es el mapeo entre el identificador que la nota guarda y el idioma del catálogo compartido, la
  * paleta del bloque y las etiquetas del selector (RF-132).
  *

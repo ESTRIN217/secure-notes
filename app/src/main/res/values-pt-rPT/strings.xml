@@ -543,7 +543,7 @@ O que deseja fazer?</string>
     <!-- AI Assistant -->
     <string name="ai_section">Assistente de IA</string>
     <string name="block_code_line_numbers">Números de linha</string>
-    <string name="code_editor">Editor de código</string>
+    <string name="code_editor">Editor Markup</string>
     <string name="code_editor_desc">Abra e edite ficheiros de código ou configuração com realce de sintaxe</string>
     <string name="settings_tools">Ferramentas</string>
     <string name="ai_assistant">Assistente de IA</string>
@@ -730,10 +730,10 @@ O que deseja fazer?</string>
     <!-- v4.0 Gestor de Ficheiros -->
     <string name="fab_import_file">Importar ficheiro</string>
     <string name="file_open_dialog_title">Abrir ficheiro: %1$s</string>
-    <string name="file_open_dialog_text">Este ficheiro não é um documento do Secure Notes. Abra-o no editor de código ou importe o seu conteúdo como uma nova nota.</string>
+    <string name="file_open_dialog_text">Este ficheiro não é um documento do Secure Notes. Abra-o no Editor Markup ou importe o seu conteúdo como uma nova nota.</string>
     <string name="file_open_dialog_pdf">Este é um ficheiro PDF. Pode visualizá-lo no visualizador de PDF integrado.</string>
     <string name="file_open_import_note">Importar como nova nota</string>
-    <string name="file_open_code_editor">Abrir no Editor de Código</string>
+    <string name="file_open_code_editor">Abrir no Editor Markup</string>
     <string name="file_open_view_pdf">Ver PDF</string>
     <string name="file_open_import_error">Não foi possível importar este ficheiro</string>
     <string name="pdf_viewer_title">Visualizador de PDF</string>

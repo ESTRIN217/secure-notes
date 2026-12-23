@@ -119,7 +119,7 @@ fun MainListScreen(
     onNavigateToChatHistory: () -> Unit = {},
     onLaunchNewAiChat: () -> Unit = {},
     onNavigateToNewDrawing: () -> Unit = {},
-    onNavigateToCodeEditor: () -> Unit = {},
+    onNavigateToMarkupEditor: () -> Unit = {},
     onImportFile: () -> Unit = {},
 ) {
     val currentSection by viewModel.currentSection.collectAsState()
@@ -739,7 +739,7 @@ fun MainListScreen(
                     FloatingActionButtonMenuItem(
                         onClick = {
                           isFabExpanded = false
-                          onNavigateToCodeEditor()
+                          onNavigateToMarkupEditor()
                         },
                         icon = { Icon(Icons.Default.Code, contentDescription = stringResource(R.string.code_editor)) },
                         text = { Text(stringResource(R.string.code_editor)) }

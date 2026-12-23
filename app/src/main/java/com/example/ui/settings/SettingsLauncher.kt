@@ -8,7 +8,7 @@ import com.example.SettingsActivity
 internal const val EXTRA_SETTINGS_DESTINATION = "com.example.EXTRA_SETTINGS_DESTINATION"
 
 /**
- * Único punto de entrada a los ajustes (RF-323). Igual que `launchCodeEditor`: si cada acceso
+ * Único punto de entrada a los ajustes (RF-323). Igual que `launchMarkupEditor`: si cada acceso
  * construyera su propio `Intent`, uno acabaría sin destino.
  */
 internal fun launchSettings(

@@ -77,7 +77,7 @@ flowchart LR
     VM --> AI["AIService<br/>(Ollama / On-Device solo full)"]
 ```
 
-MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:editor-de-codigo`, `:markdown`, `:tema` y binding `:lib` solo en `full`), DI manual por `ViewModelProvider.Factory`, sin frameworks. Detalle completo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Principios: [docs/GUIDELINES.md](docs/GUIDELINES.md).
+MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:editor-markup`, `:markdown`, `:tema` y binding `:lib` solo en `full`), DI manual por `ViewModelProvider.Factory`, sin frameworks. Detalle completo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Principios: [docs/GUIDELINES.md](docs/GUIDELINES.md).
 
 ---
 
@@ -127,7 +127,7 @@ secure-notes/
 │   └── src/main/{java/com/example/{ui,data,util},res,assets}
 ├── visor-pdf/           # :visor-pdf — visor PDF (PdfRenderer + androidx.pdf)
 ├── visor-media/         # :visor-media — galería audio/vídeo (Media3 + Coil3)
-├── editor-de-codigo/    # :editor-de-codigo — editor de código con resaltado
+├── editor-markup/    # :editor-markup — editor Markup con resaltado
 ├── markdown/            # :markdown — motor GFM compartido (chat, legal, preview)
 ├── tema/                # :tema — catálogo de temas compartido (paletas y esquemas)
 ├── public/              # raíz publicada en Firebase Hosting (página de marca, HTML/CSS)

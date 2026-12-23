@@ -12,7 +12,7 @@ import java.io.File
 /**
  * El contrato de consumo del sobre de traspaso (spec 013, arreglo del camino largo).
  *
- * El bug que motivó este fichero: «enviar a notas» desde `CodeEditorActivity` **no hacía nada**. El
+ * El bug que motivó este fichero: «enviar a notas» desde `MarkupEditorActivity` **no hacía nada**. El
  * sobre llegaba por `onNewIntent`, se guardaba en una `var` estática, y el `LaunchedEffect` que debía
  * consumirlo tenía por clave `isUnlocked` —que ya no cambiaba al llegar el Intent—, así que nunca
  * volvía a correr y el Markdown se quedaba esperando en `cacheDir` para siempre.

@@ -3,7 +3,7 @@ package com.example.data.storage
 import android.content.Context
 import android.os.StatFs
 import android.util.Log
-import com.estrin217.editordecodigo.CodeEditor
+import com.estrin217.editormarkup.MarkupEditor
 import com.example.crash.CrashReporter
 import com.example.data.local.NoteDatabase
 import com.example.data.model.Note
@@ -69,7 +69,7 @@ object StorageAnalyzer {
      * tumbar el escaneo: se registra sin datos y se sigue con cero rutas (RNF-94).
      */
     private suspend fun collectEditorPaths(context: Context): Set<String> = try {
-        CodeEditor.recentLocalFilePaths(context)
+        MarkupEditor.recentLocalFilePaths(context)
     } catch (e: Exception) {
         OpaqueTrace.registrarFallo(
             TAG, "read editor recent files", "codeFile", OpaqueTrace.isolatedNext(), e

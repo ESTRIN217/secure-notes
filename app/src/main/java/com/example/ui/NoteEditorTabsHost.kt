@@ -26,9 +26,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.estrin217.editordecodigo.CodeEditor
-import com.estrin217.editordecodigo.ui.CodeEditorApp
-import com.estrin217.editordecodigo.ui.CodeEditorViewModel
+import com.estrin217.editormarkup.MarkupEditor
+import com.estrin217.editormarkup.ui.MarkupEditorApp
+import com.estrin217.editormarkup.ui.MarkupEditorViewModel
 import com.estrin217.pdfviewer.ui.PdfViewerScreen
 import com.estrin217.pdfviewer.ui.PdfViewerViewModel
 import com.example.R
@@ -236,23 +236,23 @@ private fun TextTabContent(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val appContext = context.applicationContext
-    val codeViewModel: CodeEditorViewModel = viewModel(
+    val markupViewModel: MarkupEditorViewModel = viewModel(
         key = "tab-${tab.key}",
-        factory = CodeEditor.viewModelFactory(appContext)
+        factory = MarkupEditor.viewModelFactory(appContext)
     )
     val uri = remember(tab.uri) { runCatching { Uri.parse(tab.uri) }.getOrNull() }
     BackHandler { onClose() }
     LaunchedEffect(tab.uri) {
         if (uri == null || !importedKeys.add(tab.key)) return@LaunchedEffect
-        runCatching { codeViewModel.handleIntent(context, Intent(Intent.ACTION_VIEW, uri)) }
+        runCatching { markupViewModel.handleIntent(context, Intent(Intent.ACTION_VIEW, uri)) }
             .onFailure { Log.e("NoteEditorTabsHost", "openText failed", it) }
     }
     if (uri == null) {
         TabLoadError(tab.label, onClose)
         return
     }
-    CodeEditorApp(
-        viewModel = codeViewModel,
+    MarkupEditorApp(
+        viewModel = markupViewModel,
         topTabs = tabBar,
         // El camino corto de «Enviar a notas»: aquí ya hay `NotesViewModel` y pestañas, así que no
         // hace falta ni `startActivity` ni el sobre en `cacheDir`. La nota se abre en una pestaña de

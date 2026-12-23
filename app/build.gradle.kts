@@ -147,9 +147,9 @@ dependencies {
   rootProject.findProject(":lib")?.let { "fullImplementation"(it) }
   implementation(project(":visor-pdf"))
   // El catálogo de temas que la app y el editor de código comparten (spec 025). Tres módulos y una sola
-  // dirección: `:app` -> `:editor-de-codigo` -> `:tema`.
+  // dirección: `:app` -> `:editor-markup` -> `:tema`.
   implementation(project(":tema"))
-  implementation(project(":editor-de-codigo"))
+  implementation(project(":editor-markup"))
   implementation(project(":visor-media"))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)

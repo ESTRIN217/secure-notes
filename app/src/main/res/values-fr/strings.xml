@@ -486,7 +486,7 @@ Que souhaitez-vous faire ?</string>
     <string name="about_licenses_desc">Bibliothèques tierces</string>
     <string name="ai_section">Assistant IA</string>
     <string name="block_code_line_numbers">Numéros de ligne</string>
-    <string name="code_editor">Éditeur de code</string>
+    <string name="code_editor">Éditeur Markup</string>
     <string name="code_editor_desc">Ouvrir et éditer des fichiers de code ou de configuration avec coloration syntaxique</string>
     <string name="settings_tools">Outils</string>
     <string name="ai_assistant">Assistant IA</string>
@@ -667,10 +667,10 @@ Que souhaitez-vous faire ?</string>
     <!-- v4.0 Gestionnaire de fichiers -->
     <string name="fab_import_file">Importer un fichier</string>
     <string name="file_open_dialog_title">Ouvrir le fichier : %1$s</string>
-    <string name="file_open_dialog_text">Ce fichier n\'est pas un document Secure Notes. Ouvrez-le dans l\'éditeur de code ou importez son contenu comme nouvelle note.</string>
+    <string name="file_open_dialog_text">Ce fichier n\'est pas un document Secure Notes. Ouvrez-le dans l\'éditeur Markup ou importez son contenu comme nouvelle note.</string>
     <string name="file_open_dialog_pdf">Ceci est un fichier PDF. Vous pouvez le consulter dans la visionneuse PDF intégrée.</string>
     <string name="file_open_import_note">Importer comme nouvelle note</string>
-    <string name="file_open_code_editor">Ouvrir dans l\'éditeur de code</string>
+    <string name="file_open_code_editor">Ouvrir dans l\'éditeur Markup</string>
     <string name="file_open_view_pdf">Voir le PDF</string>
     <string name="file_open_import_error">Impossible d\'importer ce fichier</string>
     <string name="pdf_viewer_title">Visionneuse PDF</string>

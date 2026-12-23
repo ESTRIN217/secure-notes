@@ -485,7 +485,7 @@ Diferencia: %3$s
     <string name="about_licenses_desc">Bibliotecas de terceros</string>
     <string name="ai_section">Asistente IA</string>
     <string name="block_code_line_numbers">Números de línea</string>
-    <string name="code_editor">Editor de código</string>
+    <string name="code_editor">Editor Markup</string>
     <string name="code_editor_desc">Abre y edita archivos de código o configuración con resaltado de sintaxis</string>
     <string name="settings_tools">Herramientas</string>
     <string name="ai_assistant">Asistente IA</string>
@@ -666,10 +666,10 @@ Diferencia: %3$s
     <!-- v4.0 Gestor de Archivos -->
     <string name="fab_import_file">Importar archivo</string>
     <string name="file_open_dialog_title">Abrir archivo: %1$s</string>
-    <string name="file_open_dialog_text">Este archivo no es un documento de Secure Notes. Ábrelo en el editor de código o importa su contenido como una nueva nota.</string>
+    <string name="file_open_dialog_text">Este archivo no es un documento de Secure Notes. Ábrelo en el Editor Markup o importa su contenido como una nueva nota.</string>
     <string name="file_open_dialog_pdf">Este es un archivo PDF. Puedes verlo en el visor de PDF integrado.</string>
     <string name="file_open_import_note">Importar como nueva nota</string>
-    <string name="file_open_code_editor">Abrir en Editor de Código</string>
+    <string name="file_open_code_editor">Abrir en Editor Markup</string>
     <string name="file_open_view_pdf">Ver PDF</string>
     <string name="file_open_import_error">No se pudo importar este archivo</string>
     <string name="pdf_viewer_title">Visor de PDF</string>

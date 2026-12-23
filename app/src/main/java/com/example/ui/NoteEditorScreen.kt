@@ -44,7 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.CodeEditorActivity
+import com.example.MarkupEditorActivity
 import com.example.R
 import com.example.data.model.Attachment
 import com.example.data.model.BlockType

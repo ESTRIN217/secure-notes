@@ -48,7 +48,7 @@ import com.example.util.FloatingBubbleManager
 fun SettingsCategoryDetail(
     category: SettingsDestination,
     themeViewModel: ThemeViewModel,
-    onOpenCodeEditor: () -> Unit,
+    onOpenMarkupEditor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -69,7 +69,7 @@ fun SettingsCategoryDetail(
             if (enable) FloatingBubbleManager.startService(context)
             else FloatingBubbleManager.stopService(context)
         },
-        onOpenCodeEditor = onOpenCodeEditor,
+        onOpenMarkupEditor = onOpenMarkupEditor,
         onThemeSelected = { themeViewModel.setAppTheme(it) },
         onDarkModeSelected = { themeViewModel.setDarkModeOption(it) },
         onOpenOverlaySettings = { FloatingBubbleManager.openOverlaySettings(context) },
@@ -97,7 +97,7 @@ internal fun SettingsCategoryContent(
     canUseOverlay: Boolean,
     onLanguageSelected: (String) -> Unit,
     onFloatingToggle: (Boolean) -> Unit,
-    onOpenCodeEditor: () -> Unit,
+    onOpenMarkupEditor: () -> Unit,
     onThemeSelected: (AppTheme) -> Unit,
     onDarkModeSelected: (DarkModeOption) -> Unit,
     onOpenOverlaySettings: () -> Unit,
@@ -119,7 +119,7 @@ internal fun SettingsCategoryContent(
                     canUseOverlay,
                     { showFloatingPermissionDialog = true },
                     onFloatingToggle,
-                    onOpenCodeEditor
+                    onOpenMarkupEditor
                 )
                 else -> SettingsEmptyCategoryState()
             }
@@ -211,7 +211,7 @@ private fun ToolsSections(
     canUseOverlay: Boolean,
     onPermission: () -> Unit,
     onFloatingToggle: (Boolean) -> Unit,
-    onOpenCodeEditor: () -> Unit
+    onOpenMarkupEditor: () -> Unit
 ) {
     SectionRows(title = stringResource(R.string.floating_mode_title)) {
         SettingsSwitchRow(
@@ -229,7 +229,7 @@ private fun ToolsSections(
             title = stringResource(R.string.code_editor),
             subtitle = stringResource(R.string.code_editor_desc),
             icon = Icons.Default.Code,
-            onClick = onOpenCodeEditor
+            onClick = onOpenMarkupEditor
         )
     }
 }

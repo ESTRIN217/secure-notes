@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
- * El sobre de traspaso entre `CodeEditorActivity` y `MainActivity` (spec 013, T2).
+ * El sobre de traspaso entre `MarkupEditorActivity` y `MainActivity` (spec 013, T2).
  *
  * Es lo que permite que el editor de código, que vive **fuera** del flujo de bloqueo de la bóveda,
  * llegue a crear una nota sin escribir nunca en la base de notas.

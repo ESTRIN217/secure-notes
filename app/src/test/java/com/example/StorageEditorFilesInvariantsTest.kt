@@ -22,13 +22,13 @@ class StorageEditorFilesInvariantsTest {
 
     private companion object {
         const val APP_JAVA = "src/main/java/com/example"
-        const val EDITOR_JAVA = "../editor-de-codigo/src/main/java/com/estrin217/editordecodigo"
+        const val EDITOR_JAVA = "../editor-markup/src/main/java/com/estrin217/editormarkup"
 
         const val ANALIZADOR = "$APP_JAVA/data/storage/StorageAnalyzer.kt"
         const val INDICE_DE_RUTAS = "$EDITOR_JAVA/utils/CodeFilePathIndex.kt"
         const val PERMISO_PURO = "$EDITOR_JAVA/utils/PersistablePermission.kt"
         const val LECTOR_EXTERNO = "$EDITOR_JAVA/utils/FileImportExportHelper.kt"
-        const val FACHADA_EDITOR = "$EDITOR_JAVA/CodeEditor.kt"
+        const val FACHADA_EDITOR = "$EDITOR_JAVA/MarkupEditor.kt"
 
         /** Piso de cualquier recorrido: si baja de aquí, el recorrido está roto, no el código. */
         const val MINIMO_DE_LINEAS = 12
@@ -57,7 +57,7 @@ class StorageEditorFilesInvariantsTest {
     fun `el administrador suma los recientes del editor a lo referenciado`() {
         val codigo = leerCodigo(ANALIZADOR, "el analizador")
 
-        assertTrue(codigo.contains("CodeEditor.recentLocalFilePaths(context)"), "el escaneo no consulta al editor")
+        assertTrue(codigo.contains("MarkupEditor.recentLocalFilePaths(context)"), "el escaneo no consulta al editor")
         assertTrue(codigo.contains("collectReferencedPaths(database) + collectEditorPaths(context)"), "las rutas del editor no se suman a las referenciadas")
     }
 

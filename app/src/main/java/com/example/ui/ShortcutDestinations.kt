@@ -28,7 +28,7 @@ fun ejecutarDestino(
     when (destino) {
         ShortcutDestination.NEW_NOTE -> navigator.onNavigateTo(Screen.NoteEditor(0))
         ShortcutDestination.SEARCH -> navigator.onNavigateTo(Screen.Search)
-        ShortcutDestination.CODE_EDITOR -> launchCodeEditor(context)
+        ShortcutDestination.CODE_EDITOR -> launchMarkupEditor(context)
         ShortcutDestination.AI_CHAT -> abrirChatNuevo(chatHistoryViewModel, backend, navigator)
     }
 }

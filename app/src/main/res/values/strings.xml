@@ -299,7 +299,7 @@
     <string name="block_code_adjust">Adjust code</string>
     <string name="block_code_line_numbers">Line numbers</string>
     <string name="block_options">Block options</string>
-    <string name="code_editor">Code Editor</string>
+    <string name="code_editor">Markup Editor</string>
     <string name="code_editor_desc">Open and edit code or config files with syntax highlighting</string>
     <string name="settings_tools">Tools</string>
     <string name="block_file">File</string>
@@ -1001,10 +1001,10 @@
     <!-- v4.0 File Manager -->
     <string name="fab_import_file">Import file</string>
     <string name="file_open_dialog_title">Open file: %1$s</string>
-    <string name="file_open_dialog_text">This file is not a Secure Notes document. Open it in the code editor or import its contents as a new note.</string>
+    <string name="file_open_dialog_text">This file is not a Secure Notes document. Open it in the Markup Editor or import its contents as a new note.</string>
     <string name="file_open_dialog_pdf">This is a PDF file. You can view it in the built-in PDF viewer.</string>
     <string name="file_open_import_note">Import as new note</string>
-    <string name="file_open_code_editor">Open in Code Editor</string>
+    <string name="file_open_code_editor">Open in Markup Editor</string>
     <string name="file_open_view_pdf">View PDF</string>
     <string name="file_open_import_error">Could not import this file</string>
     <string name="pdf_viewer_title">PDF Viewer</string>

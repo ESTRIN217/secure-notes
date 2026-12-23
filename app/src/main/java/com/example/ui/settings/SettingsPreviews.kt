@@ -91,7 +91,7 @@ private fun PreviewDetailPane(
                     canUseOverlay = true,
                     onLanguageSelected = {},
                     onFloatingToggle = {},
-                    onOpenCodeEditor = {},
+                    onOpenMarkupEditor = {},
                     onThemeSelected = {},
                     onDarkModeSelected = {},
                     onOpenOverlaySettings = {}
