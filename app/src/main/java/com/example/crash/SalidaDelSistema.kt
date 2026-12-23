@@ -19,9 +19,42 @@ data class SalidaDelSistema(
     val traza: String?
 )
 
+/** Tipo de cierre del sistema, sin depender de los enteros de `ApplicationExitInfo`. */
+enum class TipoDeSalida {
+    ANR, CRASH, CRASH_NATIVE, SIGNALED, LOW_MEMORY,
+    EXCESSIVE_RESOURCE_USAGE, DEPENDENCY_DIED, INITIALIZATION_FAILURE, OTHER
+}
+
 object SalidasDelSistema {
 
     const val SIN_TRAZA = "The system did not keep a trace for this exit."
+
+    /** `SIGKILL`: muerte forzada del proceso (asesino de memoria, «matar app»). No es un fallo. */
+    const val SENAL_SIGKILL = 9
+
+    /**
+     * Motivo legible si esa salida merece un informe, o `null` si no.
+     *
+     * Se informa lo que puede ser un fallo de la app: crash de app, crash nativo, ANR (el diálogo
+     * «la app no responde» que sí se ve), fallo de inicialización y señales distintas de `SIGKILL`.
+     * **No** se informa la muerte por falta de memoria ni una señal `SIGKILL`: el sistema cerrando
+     * la app no es un fallo suyo, y meterlo en la bandeja convierte el aviso en ruido.
+     */
+    fun motivoInformable(tipo: TipoDeSalida, senal: Int = 0): String? = when (tipo) {
+        TipoDeSalida.CRASH -> "App crash"
+        TipoDeSalida.CRASH_NATIVE -> "Native crash"
+        TipoDeSalida.ANR -> "ANR"
+        TipoDeSalida.INITIALIZATION_FAILURE -> "Initialization failure"
+        TipoDeSalida.SIGNALED -> when {
+            senal == SENAL_SIGKILL -> null
+            senal > 0 -> "Killed by signal ($senal)"
+            else -> "Killed by signal"
+        }
+        TipoDeSalida.LOW_MEMORY,
+        TipoDeSalida.EXCESSIVE_RESOURCE_USAGE,
+        TipoDeSalida.DEPENDENCY_DIED,
+        TipoDeSalida.OTHER -> null
+    }
 
     /**
      * La salida más nueva que no se ha informado todavía, o `null` si no hay ninguna.

@@ -2,6 +2,8 @@ package com.example
 
 import com.example.crash.SalidaDelSistema
 import com.example.crash.SalidasDelSistema
+import com.example.crash.TipoDeSalida
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -78,5 +80,38 @@ class SalidasDelSistemaTest {
     @Test
     fun `una racha de ruido no deja cien espacios`() {
         assertEquals("a b", SalidasDelSistema.textoImprimible("a\u0000\u0001\u0002b"))
+    }
+
+    // ── Qué cierres se informan ───────────────────────────────────────────────────────────
+
+    @Test
+    fun `una muerte por falta de memoria no se informa`() {
+        assertNull(SalidasDelSistema.motivoInformable(TipoDeSalida.LOW_MEMORY))
+    }
+
+    @Test
+    fun `una senal SIGKILL no se informa`() {
+        assertNull(SalidasDelSistema.motivoInformable(TipoDeSalida.SIGNALED, SalidasDelSistema.SENAL_SIGKILL))
+    }
+
+    @Test
+    fun `una senal que no es SIGKILL se informa con su numero`() {
+        assertEquals("Killed by signal (11)", SalidasDelSistema.motivoInformable(TipoDeSalida.SIGNALED, 11))
+    }
+
+    @Test
+    fun `un crash de app, uno nativo y un ANR si se informan`() {
+        assertNotNull(SalidasDelSistema.motivoInformable(TipoDeSalida.CRASH))
+        assertNotNull(SalidasDelSistema.motivoInformable(TipoDeSalida.CRASH_NATIVE))
+        assertNotNull(SalidasDelSistema.motivoInformable(TipoDeSalida.ANR))
+    }
+
+    @Test
+    fun `el uso excesivo, la dependencia muerta y lo desconocido no se informan`() {
+        listOf(
+            TipoDeSalida.EXCESSIVE_RESOURCE_USAGE,
+            TipoDeSalida.DEPENDENCY_DIED,
+            TipoDeSalida.OTHER
+        ).forEach { tipo -> assertNull(SalidasDelSistema.motivoInformable(tipo), tipo.name) }
     }
 }

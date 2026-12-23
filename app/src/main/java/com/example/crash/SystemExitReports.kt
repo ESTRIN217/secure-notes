@@ -12,11 +12,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * Convierte en informe los cierres que **el sistema ya conoce** y que el manejador de excepciones
- * no puede ver (spec 020): ANR, crash nativo, señal, muerte por falta de memoria.
+ * no puede ver (spec 020): ANR, crash nativo, crash de app, señal o muerte por falta de memoria.
  *
  * Es la mitad Android de la decisión: lee `ApplicationExitInfo` (API 30+, y aquí el mínimo es 33),
  * elige con [SalidasDelSistema] y escribe con [CrashStore]. El motivo por el que existe es real: un
- * ANR no es una excepción, así que la app se cerraba sin dejar ni rastro que enviar.
+ * ANR no es una excepción, así que la app se cerraba sin dejar ni rastro que enviar. No todo cierre
+ * se informa: una muerte forzada por el sistema no es un fallo ([SalidasDelSistema.motivoInformable]).
  */
 object SystemExitReports {
 
@@ -54,11 +55,14 @@ object SystemExitReports {
     /**
      * Traduce una salida del sistema a [SalidaDelSistema], o `null` si no es un fallo.
      *
-     * Lo que se descarta a propósito: cierres pedidos por el usuario, actualizaciones, cambios de
+     * La decisión de qué se informa vive en [SalidasDelSistema.motivoInformable]: aquí solo se
+     * traduce el entero de Android a [TipoDeSalida]. Lo que se descarta a propósito: muertes por
+     * falta de memoria o `SIGKILL`, cierres pedidos por el usuario, actualizaciones, cambios de
      * permiso y los procesos vacíos que el sistema libera. Informarlos convertiría el aviso en ruido.
      */
     private fun salidaDe(info: ApplicationExitInfo): SalidaDelSistema? {
-        val motivo = motivoDe(info.reason) ?: return null
+        val senal = if (info.reason == ApplicationExitInfo.REASON_SIGNALED) info.status else 0
+        val motivo = SalidasDelSistema.motivoInformable(tipoDe(info.reason), senal) ?: return null
         return SalidaDelSistema(
             motivo = motivo,
             marcaTiempo = info.timestamp,
@@ -67,16 +71,16 @@ object SystemExitReports {
         )
     }
 
-    private fun motivoDe(reason: Int): String? = when (reason) {
-        ApplicationExitInfo.REASON_ANR -> "ANR"
-        ApplicationExitInfo.REASON_CRASH -> "App crash"
-        ApplicationExitInfo.REASON_CRASH_NATIVE -> "Native crash"
-        ApplicationExitInfo.REASON_LOW_MEMORY -> "Low memory kill"
-        ApplicationExitInfo.REASON_SIGNALED -> "Killed by signal"
-        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "Initialization failure"
-        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Excessive resource usage"
-        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "Dependency died"
-        else -> null
+    private fun tipoDe(reason: Int): TipoDeSalida = when (reason) {
+        ApplicationExitInfo.REASON_ANR -> TipoDeSalida.ANR
+        ApplicationExitInfo.REASON_CRASH -> TipoDeSalida.CRASH
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> TipoDeSalida.CRASH_NATIVE
+        ApplicationExitInfo.REASON_LOW_MEMORY -> TipoDeSalida.LOW_MEMORY
+        ApplicationExitInfo.REASON_SIGNALED -> TipoDeSalida.SIGNALED
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> TipoDeSalida.INITIALIZATION_FAILURE
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> TipoDeSalida.EXCESSIVE_RESOURCE_USAGE
+        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> TipoDeSalida.DEPENDENCY_DIED
+        else -> TipoDeSalida.OTHER
     }
 
     /** La traza que guardó el sistema, si la hay. Puede lanzar o ser enorme: se protege, se corta y se limpia. */
