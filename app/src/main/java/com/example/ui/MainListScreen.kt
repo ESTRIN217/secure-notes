@@ -81,6 +81,8 @@ import com.example.data.model.parseNoteContentAndAttachments
 import com.example.data.model.DecryptedNote
 import com.example.data.model.NavigationSection
 import com.example.data.model.parseTags
+import com.example.data.model.sectionFilters
+import com.example.data.model.visibleTagFilters
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.settings.groupedCardShape
 import com.example.ui.settings.groupedRowShape
@@ -129,6 +131,12 @@ fun MainListScreen(
     val tags by viewModel.availableTags.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedTagFilter by viewModel.selectedTagFilter.collectAsState()
+    val rawNotes by viewModel.rawNotes.collectAsState()
+    // Notas de la sección sin búsqueda ni filtro de etiqueta: deciden si los chips de la app se ven.
+    val sectionNotes = remember(rawNotes, currentSection) {
+        sectionFilters[currentSection]?.let { sectionFilter -> rawNotes.filter(sectionFilter::matches) }.orEmpty()
+    }
+    val tagFilters = remember(tags, sectionNotes) { visibleTagFilters(tags, sectionNotes) }
     val syncState by viewModel.syncState.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val isDriveLinked = syncState.isDriveLinked
@@ -780,19 +788,22 @@ fun MainListScreen(
                                     TagFilterChip(
                                         label = stringResource(R.string.all_notes),
                                         selected = selectedTagFilter == null,
-                                        shape = groupedRowShape(0, tags.size + 1),
+                                        shape = groupedRowShape(0, tagFilters.size + 1),
                                         tagColor = null,
                                         onClick = { viewModel.selectedTagFilter.value = null }
                                     )
                                 }
-                                itemsIndexed(tags, key = { _, tag -> tag.name }) { index, tag ->
+                                itemsIndexed(tagFilters, key = { _, tag -> tag.name }) { index, tag ->
                                     TagFilterChip(
                                         label = tag.name,
                                         selected = selectedTagFilter == tag.name,
-                                        shape = groupedRowShape(index + 1, tags.size + 1),
+                                        shape = groupedRowShape(index + 1, tagFilters.size + 1),
                                         tagColor = Color(android.graphics.Color.parseColor(tag.colorHex)),
                                         onClick = { viewModel.selectedTagFilter.value = tag.name },
-                                        onLongClick = { tagToEdit = tag }
+                                        // Una etiqueta sintética no está en la tabla: editarla la desincronizaría de las notas.
+                                        onLongClick = if (tags.any { it.name == tag.name }) {
+                                            { tagToEdit = tag }
+                                        } else null
                                     )
                                 }
                             }

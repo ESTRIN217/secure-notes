@@ -4,6 +4,21 @@ package com.example.data.model
 object MeetingTags {
     const val MEETING = "Reunión"
     const val FORMAT = "Formato"
+
+    /** Las que gestiona la app; el resto de etiquetas son del usuario. */
+    val all = listOf(MEETING, FORMAT)
+
+    /**
+     * Color del chip cuando la etiqueta todavía no está en la tabla `tags`.
+     *
+     * Se guarda aquí y no en la tabla porque la app no debe escribir etiquetas que el usuario
+     * no creó: en cuanto él las cree (o edite), manda su color.
+     */
+    fun defaultColor(name: String): String = when (name) {
+        MEETING -> "#26A69A"
+        FORMAT -> "#AB47BC"
+        else -> "#7E57C2"
+    }
 }
 
 /**
