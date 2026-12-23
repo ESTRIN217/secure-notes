@@ -78,7 +78,11 @@ fun NotePickerSheet(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             )
-            SettingsSearchBar(query = searchQuery, onQueryChange = onSearchQueryChange)
+            SettingsSearchBar(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                placeholder = stringResource(R.string.search_placeholder)
+            )
             Spacer(modifier = Modifier.height(8.dp))
             if (notes.isEmpty()) {
                 Box(

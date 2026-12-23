@@ -134,6 +134,7 @@ fun ModelSelectorSheet(
                 SettingsSearchBar(
                     query = query,
                     onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.chat_model_search_hint),
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }

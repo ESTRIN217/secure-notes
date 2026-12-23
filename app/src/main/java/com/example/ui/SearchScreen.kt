@@ -47,6 +47,7 @@ import com.example.ui.NoteCardItem
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
+import com.example.data.model.visibleTagFilters
 import com.example.ui.settings.SettingsSearchBar
 import com.example.ui.settings.SettingsSectionHeader
 import com.example.ui.settings.groupedCardShape
@@ -86,6 +87,10 @@ fun SearchScreen(
     var filterColorId by remember { mutableStateOf<Int?>(null) }
 
     val allTags by viewModel.availableTags.collectAsState()
+    // Mismas etiquetas de app que en la lista principal: solo mientras alguna nota las lleve.
+    val tagFilters = remember(allTags, searchResults) {
+        visibleTagFilters(allTags, searchResults.map { it.note })
+    }
 
     var showTagDropdown by remember { mutableStateOf(false) }
     var showColorDropdown by remember { mutableStateOf(false) }
@@ -154,6 +159,7 @@ fun SearchScreen(
                         modifier = Modifier
                             .focusRequester(focusRequester)
                             .testTag("search_input_field"),
+                        placeholder = stringResource(R.string.search_placeholder),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { addRecentSearch(searchQuery) })
                     )
@@ -259,7 +265,7 @@ fun SearchScreen(
                                 showTagDropdown = false
                             }
                         )
-                        allTags.forEach { tag ->
+                        tagFilters.forEach { tag ->
                             DropdownMenuItem(
                                 text = { Text(tag.name) },
                                 onClick = {

@@ -153,10 +153,10 @@ fun SettingsSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.settings_search_placeholder),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
-    val hint = stringResource(R.string.settings_search_placeholder)
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -183,7 +183,7 @@ fun SettingsSearchBar(
             ) {
                 if (query.isEmpty()) {
                     Text(
-                        text = hint,
+                        text = placeholder,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clearAndSetSemantics {}
@@ -201,7 +201,7 @@ fun SettingsSearchBar(
                     keyboardActions = keyboardActions,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = hint }
+                        .semantics { contentDescription = placeholder }
                 )
             }
             if (query.isNotEmpty()) {

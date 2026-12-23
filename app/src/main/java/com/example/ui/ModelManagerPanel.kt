@@ -164,6 +164,7 @@ fun ModelManagerPanel(
                 SettingsSearchBar(
                     query = query,
                     onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.chat_model_search_hint),
                     modifier = Modifier.padding(vertical = 6.dp)
                 )
                 ImportProgressRow(importState = importState, onCancel = onCancelImport)

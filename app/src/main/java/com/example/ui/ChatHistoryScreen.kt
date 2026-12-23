@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
+import com.example.ui.settings.SettingsSearchBar
 import com.example.ui.settings.groupedCardShape
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.viewmodel.AiViewModel
@@ -83,27 +84,14 @@ fun ChatHistoryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {                     
-                  OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                    modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.chat_search_hint)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                        ),
-                    trailingIcon = {
-                      if (searchQuery.isNotEmpty()) {
-                      IconButton(onClick = {
-                        searchQuery = ""
-                      }) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
-                      } }
-                    }
-                    ) },
+                title = {
+                    SettingsSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = stringResource(R.string.chat_search_hint),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
