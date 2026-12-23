@@ -79,9 +79,9 @@ import com.example.ui.chat.loadedContextLabel
 import com.example.ui.settings.SettingsActionRow
 import com.estrin217.tema.components.SettingsBadge
 import com.estrin217.tema.components.SettingsGroupedCard
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.groupedCardShape
 import java.util.Locale
+import com.estrin217.tema.components.SettingsSearchBar
 
 /**
  * Panel de gestión de modelos (spec 033, RF-238…RF-247): se monta dentro del assistant en
@@ -164,6 +164,7 @@ fun ModelManagerPanel(
                 SettingsSearchBar(
                     query = query,
                     onQueryChange = { query = it },
+                    clearContentDescription = stringResource(R.string.clear_search),
                     placeholder = stringResource(R.string.chat_model_search_hint),
                     modifier = Modifier.padding(vertical = 6.dp)
                 )

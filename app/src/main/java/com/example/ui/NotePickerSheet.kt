@@ -37,10 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.viewmodel.AiViewModel
 import com.example.util.RichTextConverter
+import com.estrin217.tema.components.SettingsSearchBar
 
 /**
  * Selector de notas compartido por el enlace inline del editor y por el adjunto de nota del
@@ -81,6 +81,7 @@ fun NotePickerSheet(
             SettingsSearchBar(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
+                clearContentDescription = stringResource(R.string.clear_search),
                 placeholder = stringResource(R.string.search_placeholder)
             )
             Spacer(modifier = Modifier.height(8.dp))

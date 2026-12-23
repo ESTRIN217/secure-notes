@@ -28,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.groupedCardShape
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.viewmodel.AiViewModel
@@ -37,6 +36,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.estrin217.tema.components.SettingsSearchBar
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -88,6 +88,7 @@ fun ChatHistoryScreen(
                     SettingsSearchBar(
                         query = searchQuery,
                         onQueryChange = { searchQuery = it },
+                        clearContentDescription = stringResource(R.string.clear_search),
                         placeholder = stringResource(R.string.chat_search_hint),
                         modifier = Modifier.fillMaxWidth()
                     )

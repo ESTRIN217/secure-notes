@@ -48,7 +48,6 @@ import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
 import com.example.data.model.visibleTagFilters
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.groupedRowShape
@@ -56,6 +55,7 @@ import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.getColorName
 import com.example.util.getNoteBackgroundColor
 import org.json.JSONArray
+import com.estrin217.tema.components.SettingsSearchBar
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -156,6 +156,7 @@ fun SearchScreen(
               SettingsSearchBar(
                         query = searchQuery,
                         onQueryChange = { viewModel.searchQuery.value = it },
+                        clearContentDescription = stringResource(R.string.clear_search),
                         modifier = Modifier
                             .focusRequester(focusRequester)
                             .testTag("search_input_field"),

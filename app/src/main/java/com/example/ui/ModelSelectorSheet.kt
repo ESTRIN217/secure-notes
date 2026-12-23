@@ -44,10 +44,10 @@ import com.example.ui.chat.favoritesFirst
 import com.example.ui.chat.filterOllamaModels
 import com.example.ui.chat.filterOnDeviceModels
 import com.estrin217.tema.components.SettingsGroupedCard
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.example.ui.settings.SettingsSelectionRow
 import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSearchBar
 
 /**
  * Estado del selector de modelo (spec 033, RF-223): plano, ya recolectado por la pantalla.
@@ -134,6 +134,7 @@ fun ModelSelectorSheet(
                 SettingsSearchBar(
                     query = query,
                     onQueryChange = { query = it },
+                    clearContentDescription = stringResource(R.string.clear_search),
                     placeholder = stringResource(R.string.chat_model_search_hint),
                     modifier = Modifier.padding(bottom = 8.dp)
                 )

@@ -90,6 +90,7 @@ import com.example.ui.viewmodel.storageViewModelFactory
 import com.example.ui.viewmodel.themeViewModelFactory
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSearchBar
 
 /**
  * Vista principal de Ajustes, responsiva para Móvil, Tablet y PC en Material 3 Expressive.
@@ -593,6 +594,8 @@ internal fun SettingsCategoryListBody(
             SettingsSearchBar(
                 query = searchQuery,
                 onQueryChange = onSearchQueryChange,
+                placeholder = stringResource(R.string.settings_search_placeholder),
+                clearContentDescription = stringResource(R.string.clear_search),
                 modifier = Modifier.padding(bottom = 12.dp)
             )
         }

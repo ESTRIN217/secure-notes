@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
-import com.example.ui.settings.SettingsSearchBar
 import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.viewmodel.ChatHistoryViewModel
+import com.estrin217.tema.components.SettingsSearchBar
 
 /**
  * Búsqueda de conversaciones (spec 046 enmienda: `AssistantDestination.SEARCH`, como Modelos).
@@ -138,6 +138,7 @@ private fun SearchBarRow(
         SettingsSearchBar(
             query = query,
             onQueryChange = onQueryChange,
+            clearContentDescription = stringResource(R.string.clear_search),
             placeholder = stringResource(R.string.chat_search_hint),
             modifier = Modifier
                 .weight(1f)

@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -25,17 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.filled.Note
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.automirrored.filled.WrapText
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
@@ -43,23 +37,13 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FormatListNumbered
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VerticalSplit
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
@@ -72,8 +56,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,16 +67,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estrin217.editormarkup.R
@@ -102,6 +81,7 @@ import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.tema.AppThemes
 import com.estrin217.tema.LocalAppTheme
 import com.estrin217.tema.SyntaxTheme
+import com.estrin217.editormarkup.ui.components.MarkupEditorTopBar
 import com.estrin217.editormarkup.ui.components.MarkupEditorView
 import com.estrin217.editormarkup.ui.components.FilesDrawerSheet
 import com.estrin217.editormarkup.ui.components.JumpToLineDialog
@@ -239,338 +219,173 @@ fun MarkupEditorApp(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(theme.gutterBackground)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 topTabs()
-
-                // Redesigned Top Bar: VS Code Titlebar / Command Center
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            // Left Brand & Breadcrumb
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier
-                                    .clickable { showFilesSheet = true }
-                                    .padding(vertical = 4.dp)
-                            ) {
-                                if (currentFile != null) {
-                                    Text(
-                                        text = " › ",
-                                        color = theme.lineNumber.copy(alpha = 0.5f),
-                                        fontSize = 12.sp
-                                    )
-                                    Text(
-                                        text = currentFile?.name ?: "",
-                                        color = theme.lineNumber,
-                                        fontSize = 12.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.widthIn(max = 110.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(6.dp))
-
-                            // Center Command Center search pill (VS Code style)
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(6.dp))
-                                    .background(theme.activeLineBackground.copy(alpha = 0.85f))
-                                    .border(
-                                        BorderStroke(1.dp, theme.lineNumber.copy(alpha = 0.22f)),
-                                        RoundedCornerShape(6.dp)
-                                    )
-                                    .clickable { viewModel.toggleSearch() }
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
-                                    .testTag("topbar_command_center"),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Search,
-                                        contentDescription = stringResource(R.string.cd_search_or_replace),
-                                        tint = if (isSearchVisible) MaterialTheme.colorScheme.primary else theme.lineNumber,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = when {
-                                            isSearchVisible && searchQuery.isNotBlank() -> stringResource(
-                                                R.string.topbar_search_query,
-                                                searchQuery
-                                            )
-
-                                            currentFile != null -> stringResource(
-                                                R.string.topbar_search_file,
-                                                currentFile?.name.orEmpty()
-                                            )
-
-                                            else -> stringResource(R.string.topbar_search_command)
-                                        },
-                                        fontSize = 11.sp,
-                                        color = if (isSearchVisible) theme.text else theme.lineNumber,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { showFilesSheet = true },
-                            modifier = Modifier.testTag("appbar_files_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Folder,
-                                contentDescription = stringResource(R.string.cd_view_files),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    },
-                    actions = {
-                        // Selector de modo: el chip muestra el modo actual y abre la lista.
-                        //
-                        // No es una barra segmentada de cuatro botones: la barra superior ya lleva
-                        // chip, deshacer, rehacer, guardar y menú, y cuatro botones desbordarían en
-                        // pantalla estrecha. El chip además no cambia de ancho al cambiar de modo,
-                        // que es justo lo que hace falta para que quepa.
-                        ModeSelector(
-                            mode = viewMode,
-                            availableModes = availableModes,
-                            onSelect = { viewModel.setViewMode(it) },
-                            onToggleEdit = { viewModel.toggleEditMode() }
-                        )
-
-                        Spacer(modifier = Modifier.width(2.dp))
-
-                        // Undo button (Deshacer)
-                        IconButton(
-                            onClick = { viewModel.undo() },
-                            enabled = canUndo,
-                            modifier = Modifier.testTag("appbar_undo_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Undo,
-                                contentDescription = stringResource(R.string.cd_undo),
-                                tint = if (canUndo) theme.text else theme.comment.copy(alpha = 0.4f)
-                            )
-                        }
-
-                        // Redo button (Rehacer)
-                        IconButton(
-                            onClick = { viewModel.redo() },
-                            enabled = canRedo,
-                            modifier = Modifier.testTag("appbar_redo_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Redo,
-                                contentDescription = stringResource(R.string.cd_redo),
-                                tint = if (canRedo) theme.text else theme.comment.copy(alpha = 0.4f)
-                            )
-                        }
-
-                        // Save button with unsaved modifications indicator
-                        val isCurrentModified = currentFile != null && dirtyFileIds.contains(currentFile?.id)
-                        IconButton(
-                            onClick = { viewModel.saveCurrentFile() },
-                            modifier = Modifier.testTag("appbar_save_btn")
-                        ) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                Icon(
-                                    imageVector = Icons.Default.Save,
-                                    contentDescription = stringResource(R.string.save),
-                                    tint = if (isCurrentModified) MaterialTheme.colorScheme.primary else theme.text
-                                )
-                                if (isCurrentModified) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(7.dp)
-                                            .background(MaterialTheme.colorScheme.primary, CircleShape)
-                                    )
-                                }
-                            }
-                        }
-
-                        // Overflow Menu
-                        Box {
-                            IconButton(
-                                onClick = { showOverflowMenu = true },
-                                modifier = Modifier.testTag("appbar_overflow_btn")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = stringResource(R.string.more_options),
-                                    tint = theme.text
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = showOverflowMenu,
-                                onDismissRequest = { showOverflowMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.menu_open_external)) },
-                                    leadingIcon = { Icon(Icons.Default.FileOpen, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        openDocumentLauncher.launch(arrayOf("*/*"))
-                                    },
-                                    modifier = Modifier.testTag("menu_open_external_file")
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.menu_open_folder)) },
-                                    leadingIcon = { Icon(Icons.Default.Folder, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        openDirectoryLauncher.launch(null)
-                                    },
-                                    modifier = Modifier.testTag("menu_open_folder")
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.menu_jump_line)) },
-                                    leadingIcon = { Icon(Icons.Default.FormatListNumbered, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        showJumpToLineDialog = true
-                                    },
-                                    modifier = Modifier.testTag("menu_jump_line")
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            if (showLineNumbers) stringResource(R.string.menu_hide_lines) else stringResource(
-                                                R.string.menu_show_lines
-                                            )
-                                        )
-                                    },
-                                    leadingIcon = { Icon(Icons.Default.FormatListNumbered, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        viewModel.toggleLineNumbers()
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            if (wordWrap) stringResource(R.string.menu_wrap_off) else stringResource(
-                                                R.string.menu_wrap_on
-                                            )
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.WrapText,
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        viewModel.toggleWordWrap()
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.format_code)) },
-                                    leadingIcon = { Icon(Icons.Default.AutoFixHigh, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        viewModel.formatCode()
-                                    },
-                                    modifier = Modifier.testTag("menu_format_code")
-                                )
-                                if (language == SupportedLanguage.JSON) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_minify)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.AutoMirrored.Filled.FormatAlignLeft,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            showOverflowMenu = false
-                                            viewModel.minifyJson()
-                                        }
-                                    )
-                                }
-                                HorizontalDivider()
-                                // «Enviar a notas» solo existe si hay anfitrión Y el archivo es
-                                // Markdown: una acción que la librería no puede cumplir no debe
-                                // llegar a la pantalla (RF-76).
-                                val sender = onSendToNotes
-                                if (sender != null && EditorModes.canSendToNotes(true, language, currentFile != null)) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.menu_send_to_notes)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.AutoMirrored.Filled.Note,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            showOverflowMenu = false
-                                            // Se guarda **antes** de enviar, y se envía el texto en
-                                            // memoria, no lo releído de disco: sin carrera posible
-                                            // aunque `saveCurrentFile` sea asíncrono (RF-77).
-                                            viewModel.saveCurrentFile()
-                                            sender.invoke(
-                                                currentFile?.name.orEmpty(),
-                                                textFieldValue.text
-                                            )
-                                        },
-                                        modifier = Modifier.testTag("menu_send_to_notes")
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.copy_code)) },
-                                    leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        val clipboard =
-                                            context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("Code", textFieldValue.text))
-                                        scope.launch {
-                                            snackbarHostState.showSnackbar(context.getString(R.string.copied_clipboard))
-                                        }
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.share_script)) },
-                                    leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        val sendIntent = Intent().apply {
-                                            action = Intent.ACTION_SEND
-                                            putExtra(Intent.EXTRA_TEXT, textFieldValue.text)
-                                            putExtra(Intent.EXTRA_SUBJECT, currentFile?.name ?: shareSubjectDefault)
-                                            type = "text/plain"
-                                        }
-                                        context.startActivity(
-                                            Intent.createChooser(
-                                                sendIntent,
-                                                context.getString(R.string.share_chooser)
-                                            )
-                                        )
-                                    }
-                                )
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = theme.gutterBackground,
-                        titleContentColor = theme.text,
-                        navigationIconContentColor = theme.text,
-                        actionIconContentColor = theme.text
+                MarkupEditorTopBar(
+                    currentFileName = currentFile?.name,
+                    isSearchVisible = isSearchVisible,
+                    searchQuery = searchQuery,
+                    viewMode = viewMode,
+                    availableModes = availableModes,
+                    canUndo = canUndo,
+                    canRedo = canRedo,
+                    isCurrentModified = currentFile != null && dirtyFileIds.contains(currentFile?.id),
+                    onOpenFiles = { showFilesSheet = true },
+                    onToggleSearch = { viewModel.toggleSearch() },
+                    onSelectMode = { viewModel.setViewMode(it) },
+                    onToggleEdit = { viewModel.toggleEditMode() },
+                    onUndo = { viewModel.undo() },
+                    onRedo = { viewModel.redo() },
+                    onSave = { viewModel.saveCurrentFile() },
+                    showOverflowMenu = showOverflowMenu,
+                    onOverflowMenuChange = { showOverflowMenu = it }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_open_external)) },
+                        leadingIcon = { Icon(Icons.Default.FileOpen, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            openDocumentLauncher.launch(arrayOf("*/*"))
+                        },
+                        modifier = Modifier.testTag("menu_open_external_file")
                     )
-                )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_open_folder)) },
+                        leadingIcon = { Icon(Icons.Default.Folder, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            openDirectoryLauncher.launch(null)
+                        },
+                        modifier = Modifier.testTag("menu_open_folder")
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_jump_line)) },
+                        leadingIcon = { Icon(Icons.Default.FormatListNumbered, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            showJumpToLineDialog = true
+                        },
+                        modifier = Modifier.testTag("menu_jump_line")
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (showLineNumbers) stringResource(R.string.menu_hide_lines) else stringResource(
+                                    R.string.menu_show_lines
+                                )
+                            )
+                        },
+                        leadingIcon = { Icon(Icons.Default.FormatListNumbered, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            viewModel.toggleLineNumbers()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (wordWrap) stringResource(R.string.menu_wrap_off) else stringResource(
+                                    R.string.menu_wrap_on
+                                )
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                Icons.AutoMirrored.Filled.WrapText,
+                                contentDescription = null
+                            )
+                        },
+                        onClick = {
+                            showOverflowMenu = false
+                            viewModel.toggleWordWrap()
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.format_code)) },
+                        leadingIcon = { Icon(Icons.Default.AutoFixHigh, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            viewModel.formatCode()
+                        },
+                        modifier = Modifier.testTag("menu_format_code")
+                    )
+                    if (language == SupportedLanguage.JSON) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_minify)) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.FormatAlignLeft,
+                                    contentDescription = null
+                                )
+                            },
+                            onClick = {
+                                showOverflowMenu = false
+                                viewModel.minifyJson()
+                            }
+                        )
+                    }
+                    HorizontalDivider()
+                    // «Enviar a notas» solo existe si hay anfitrión Y el archivo es
+                    // Markdown: una acción que la librería no puede cumplir no debe
+                    // llegar a la pantalla (RF-76).
+                    val sender = onSendToNotes
+                    if (sender != null && EditorModes.canSendToNotes(true, language, currentFile != null)) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.menu_send_to_notes)) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.Note,
+                                    contentDescription = null
+                                )
+                            },
+                            onClick = {
+                                showOverflowMenu = false
+                                // Se guarda **antes** de enviar, y se envía el texto en
+                                // memoria, no lo releído de disco: sin carrera posible
+                                // aunque `saveCurrentFile` sea asíncrono (RF-77).
+                                viewModel.saveCurrentFile()
+                                sender.invoke(
+                                    currentFile?.name.orEmpty(),
+                                    textFieldValue.text
+                                )
+                            },
+                            modifier = Modifier.testTag("menu_send_to_notes")
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.copy_code)) },
+                        leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            val clipboard =
+                                context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText("Code", textFieldValue.text))
+                            scope.launch {
+                                snackbarHostState.showSnackbar(context.getString(R.string.copied_clipboard))
+                            }
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.share_script)) },
+                        leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
+                        onClick = {
+                            showOverflowMenu = false
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_TEXT, textFieldValue.text)
+                                putExtra(Intent.EXTRA_SUBJECT, currentFile?.name ?: shareSubjectDefault)
+                                type = "text/plain"
+                            }
+                            context.startActivity(
+                                Intent.createChooser(
+                                    sendIntent,
+                                    context.getString(R.string.share_chooser)
+                                )
+                            )
+                        }
+                    )
+                }
             }
         },
         modifier = Modifier
@@ -847,59 +662,6 @@ fun MarkupEditorApp(
  * arriba, en `MarkupEditorApp`, y volver a recogerlos aquí leería cada uno dos veces por
  * recomposición. Se pasan como lambdas para que quien compone decida qué estado usa.
  */
-/**
- * El chip de modo y su desplegable.
- *
- * Toca el chip alterna entre editar y ver —que es lo que hace el conmutador de siempre— y el menú
- * deja elegir cualquiera de los disponibles. Con solo dos modos, un toque basta; con cuatro, un ciclo
- * obligaría a leer la etiqueta para saber cuántas pulsaciones faltan.
- */
-@Composable
-private fun ModeSelector(
-    mode: ViewMode,
-    availableModes: List<ViewMode>,
-    onSelect: (ViewMode) -> Unit,
-    onToggleEdit: () -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        FilterChip(
-            selected = mode.isEditable(),
-            onClick = {
-                if (availableModes.size <= 2) {
-                    onToggleEdit()
-                } else {
-                    expanded = true
-                }
-            },
-            label = { Text(mode.label(), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold) },
-            leadingIcon = {
-                Icon(
-                    imageVector = mode.icon(),
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp)
-                )
-            },
-            modifier = Modifier.testTag("toggle_mode_chip")
-        )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            availableModes.forEach { candidate ->
-                DropdownMenuItem(
-                    text = { Text(candidate.label()) },
-                    leadingIcon = { Icon(candidate.icon(), contentDescription = null) },
-                    onClick = {
-                        expanded = false
-                        onSelect(candidate)
-                    },
-                    modifier = Modifier.testTag("mode_item_${candidate.name}")
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun EditorPane(
@@ -995,23 +757,4 @@ private fun EmptyWorkspaceView(
             }
         }
     }
-}
-
-/** El texto del modo sale de `strings.xml`; aquí solo se decide cuál de los cuatro. */
-@Composable
-private fun ViewMode.label(): String = stringResource(
-    when (this) {
-        ViewMode.EDIT -> R.string.mode_edit
-        ViewMode.VIEW -> R.string.mode_view
-        ViewMode.SPLIT -> R.string.mode_split
-        ViewMode.PREVIEW -> R.string.mode_preview
-    }
-)
-
-@Composable
-private fun ViewMode.icon(): androidx.compose.ui.graphics.vector.ImageVector = when (this) {
-    ViewMode.EDIT -> Icons.Default.Edit
-    ViewMode.VIEW -> Icons.Default.Visibility
-    ViewMode.SPLIT -> Icons.Default.VerticalSplit
-    ViewMode.PREVIEW -> Icons.Default.Visibility
 }

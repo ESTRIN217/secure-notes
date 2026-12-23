@@ -33,6 +33,9 @@ dependencies {
   // No lleva `androidx.compose.runtime` declarado aparte porque el propio BOM lo trae como dependencia transitiva
   // de `material3`, y aquí no hay nada `runtime` sin declarar que alguien intente importar.
   implementation(platform(libs.androidx.compose.bom))
+  // Iconos de Search/Close para `SettingsSearchBar` (spec 084). `material-icons-core` ya viajaba en
+  // el APK por `:app` y `:editor-markup`, así que no añade ningún artefacto nuevo.
+  implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
