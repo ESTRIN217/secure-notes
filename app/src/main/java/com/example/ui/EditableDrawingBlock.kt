@@ -86,7 +86,7 @@ import com.example.ui.drawing.drawingPalette
 import com.example.ui.drawing.drawingPaper
 import com.example.ui.drawing.drawingPaperContent
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import java.io.File
 
 private const val DRAWING_ALIGN_CENTER = "center"

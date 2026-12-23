@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.groupedCardShape
 
 private val fontOptions = listOf("default", "serif", "monospace", "sans-serif", "cursive")
 private val sizeOptions = listOf("default", "12", "14", "16", "18", "20", "24", "28")

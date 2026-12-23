@@ -92,7 +92,7 @@ import com.example.data.model.meetingStages
 import com.example.data.model.relativeDay
 import com.example.data.model.summaryPrompt
 import com.example.ui.markdown.markdownColors
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.CachedDateFormatters
 import com.estrin217.markdown.MarkdownEngine
 import com.estrin217.markdown.MarkdownText

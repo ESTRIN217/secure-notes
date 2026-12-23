@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.R
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.BookmarkMetadataFetcher
 import com.example.util.JsonColorizer
 

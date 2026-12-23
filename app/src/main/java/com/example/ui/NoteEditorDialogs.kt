@@ -39,7 +39,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.settings.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsDialogShell
 
 /**
  * Los diálogos del editor de notas (spec 014, RNF-43).

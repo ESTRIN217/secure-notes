@@ -33,6 +33,10 @@ import com.example.util.BackupAttachmentHelper
 
 import java.io.File
 import kotlinx.coroutines.launch
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

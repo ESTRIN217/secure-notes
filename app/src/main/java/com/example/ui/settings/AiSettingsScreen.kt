@@ -34,6 +34,9 @@ import com.example.data.ai.*
 import com.example.ui.chat.CapabilityBadges
 import com.example.ui.viewmodel.AiViewModel
 import com.example.ui.viewmodel.ConnectionState
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

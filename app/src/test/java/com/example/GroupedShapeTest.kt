@@ -3,10 +3,10 @@ package com.example
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.example.ui.gridCardShape
-import com.example.ui.settings.badgeShape
+import com.estrin217.tema.components.badgeShape
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
-import com.example.ui.settings.groupedRowShape
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.groupedRowShape
 import com.example.ui.settings.panelShape
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

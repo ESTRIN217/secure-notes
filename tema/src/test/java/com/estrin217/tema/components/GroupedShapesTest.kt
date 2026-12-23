@@ -1,13 +1,12 @@
-package com.estrin217.editormarkup
+package com.estrin217.tema.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
-import com.estrin217.editormarkup.ui.theme.groupedCardShape
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * Enmienda 053b, RNF-270: la forma agrupada local del editor (no puede importar la de `:app`).
+ * Spec 083: la forma agrupada vive en `:tema` y la comparten `:app` y `:editor-markup`.
  * JVM puro; es la parte que ninguna prueba de comportamiento vería.
  */
 class GroupedShapesTest {

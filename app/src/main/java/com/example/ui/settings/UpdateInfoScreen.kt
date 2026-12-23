@@ -59,6 +59,11 @@ import com.example.ui.viewmodel.UpdaterViewModel
 import com.example.util.CachedDateFormatters
 import java.time.LocalDate
 import java.time.ZoneId
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.groupedRowShape
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 /**
  * Spec 049, RF-398/RF-399/RF-403: detalle de actualización. El resumen vive en

@@ -39,6 +39,8 @@ import com.example.ui.floating.FloatingPermissionDialog
 import com.example.ui.theme.labelRes
 import com.example.ui.viewmodel.ThemeViewModel
 import com.example.util.FloatingBubbleManager
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSectionHeader
 
 /**
  * Spec 044 enmienda, RF-330…RF-333. Capa que solo recoge estado de los ViewModels y delega en

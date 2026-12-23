@@ -75,7 +75,7 @@ import com.example.ui.chat.AssistantRail
 import com.example.ui.settings.AiSettingsScreen
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.chat.RailContent
 import com.example.ui.chat.chatLayoutMode
 import com.example.ui.chat.ChatWindowLayout

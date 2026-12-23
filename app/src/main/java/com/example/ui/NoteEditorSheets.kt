@@ -67,8 +67,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsGroupedCard
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.getNoteBackgroundColor
 import java.io.File
 

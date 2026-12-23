@@ -74,9 +74,9 @@ import com.example.ui.chat.formatTokens
 import com.example.ui.chat.modelDotState
 import com.example.ui.chat.modelEngineAction
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsBadge
-import com.example.ui.settings.SettingsGroupedCard
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.groupedCardShape
 import kotlinx.coroutines.launch
 
 /**

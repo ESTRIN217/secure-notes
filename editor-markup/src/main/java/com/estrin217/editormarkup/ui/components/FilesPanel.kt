@@ -52,7 +52,7 @@ import com.estrin217.editormarkup.R
 import com.estrin217.editormarkup.data.model.CodeFile
 import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.editormarkup.ui.filterCodeFiles
-import com.estrin217.editormarkup.ui.theme.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /**
  * Lista de archivos del editor compartida por la hoja modal del editor y la vista de Archivos de Main

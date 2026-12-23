@@ -33,6 +33,7 @@ import com.estrin217.tema.AppTheme
 import com.estrin217.tema.AppThemes
 import com.example.R
 import com.example.ui.theme.labelRes
+import com.estrin217.tema.components.badgeShape
 
 /**
  * El selector de tema de Ajustes (spec 025, RF-169).

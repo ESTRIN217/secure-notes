@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.BlockType
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState

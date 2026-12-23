@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.example.R
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.ImageUrlResolver
 
 private const val IMAGE_ALIGN_CENTER = "center"

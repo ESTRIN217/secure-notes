@@ -35,7 +35,7 @@ import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TextFieldSlot
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.RichTextParser
 
 /**

@@ -68,7 +68,7 @@ import com.example.ui.editor.consumePendingTextSelection
 import com.example.ui.editor.markdownShortcutAfterEdit
 import com.example.ui.editor.mayCompleteMarkdownMarker
 import com.example.ui.editor.orderedSelection
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser

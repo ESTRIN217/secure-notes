@@ -96,9 +96,9 @@ import com.example.data.model.tableCellSegments
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.editor.TableMove
 import com.example.ui.editor.tableMove
-import com.example.ui.settings.SettingsGroupedCard
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.table.CellKey
 import com.example.ui.table.SelectionState
 import com.example.ui.table.TableMetrics

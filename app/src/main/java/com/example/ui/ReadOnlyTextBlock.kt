@@ -43,7 +43,7 @@ import com.estrin217.tema.AppThemes
 import com.estrin217.tema.LocalAppTheme
 import com.example.data.model.BlockType
 import com.example.data.model.TextSegment
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.RichTextConverter
 
 @Composable

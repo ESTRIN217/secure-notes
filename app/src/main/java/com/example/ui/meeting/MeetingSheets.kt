@@ -52,7 +52,7 @@ import com.example.ui.settings.LanguageOptionsColumn
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSelectionRow
 import com.example.ui.settings.SettingsSwitchRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /** Icono de un formato: los de fábrica tienen el suyo y los personalizados, el genérico. */
 internal fun meetingFormatIcon(id: String): ImageVector = when (id) {

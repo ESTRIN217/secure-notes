@@ -1,9 +1,7 @@
 package com.estrin217.editormarkup.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,13 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NoteAdd
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Description
@@ -30,8 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,17 +35,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.estrin217.editormarkup.R
 import com.estrin217.editormarkup.syntax.SupportedLanguage
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsDialogShell
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsTextField
 
 @Composable
 fun JumpToLineDialog(
@@ -158,165 +152,111 @@ fun NewFileDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
-        icon = {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.NoteAdd,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
-        },
-        title = {
-            Text(
-                text = stringResource(R.string.menu_new_file),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.new_file_name_helper),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                OutlinedTextField(
-                    value = fileName,
-                    onValueChange = {
-                        fileName = it
+    SettingsDialogShell(
+        title = stringResource(R.string.menu_new_file),
+        onDismiss = onDismiss
+    ) {
+        SettingsTextField(
+            value = fileName,
+            onValueChange = {
+                fileName = it
+                errorMessage = null
+            },
+            label = stringResource(R.string.new_file_name_label),
+            placeholder = stringResource(R.string.new_file_name_hint),
+            isError = errorMessage != null,
+            supportingText = errorMessage,
+            trailingIcon = if (fileName.isNotBlank()) {
+                {
+                    IconButton(onClick = {
+                        fileName = ""
                         errorMessage = null
-                    },
-                    label = { Text(stringResource(R.string.new_file_name_label)) },
-                    placeholder = { Text(stringResource(R.string.new_file_name_hint)) },
-                    leadingIcon = {
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Clear,
+                            contentDescription = stringResource(R.string.cd_clear)
+                        )
+                    }
+                }
+            } else null,
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done,
+                keyboardType = KeyboardType.Text
+            ),
+            keyboardActions = KeyboardActions(onDone = { submitFile() }),
+            modifier = Modifier.testTag("new_file_name_input")
+        )
+
+        if (errorMessage == null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.new_file_name_helper),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (trimmed.isNotBlank() && !hasIllegalChars && detectedLang != null) {
+            Spacer(modifier = Modifier.height(16.dp))
+            if (detectedLang != SupportedLanguage.PLAIN_TEXT) {
+                SettingsGroupedCard(index = 0, count = 1) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Description,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
                         )
-                    },
-                    trailingIcon = {
-                        if (fileName.isNotBlank()) {
-                            IconButton(onClick = {
-                                fileName = ""
-                                errorMessage = null
-                            }) {
-                                Icon(
-                                    imageVector = Icons.Default.Clear,
-                                    contentDescription = stringResource(R.string.cd_clear)
-                                )
-                            }
-                        }
-                    },
-                    isError = errorMessage != null,
-                    supportingText = errorMessage?.let { error ->
-                        {
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = error,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
+                                text = detectedLang.displayName,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Done,
-                        keyboardType = KeyboardType.Text
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { submitFile() }
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("new_file_name_input")
-                )
-
-                // Feedback visual dinámico del tipo de archivo detectado
-                if (trimmed.isNotBlank() && !hasIllegalChars && detectedLang != null) {
-                    if (detectedLang != SupportedLanguage.PLAIN_TEXT) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.new_file_detected_type, detectedLang.displayName, detectedLang.fileExtension),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            }
-                        }
-                    } else if (!trimmed.contains('.')) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
                             Text(
-                                text = stringResource(R.string.new_file_extension_tip),
+                                text = stringResource(
+                                    R.string.new_file_detected_type,
+                                    detectedLang.displayName,
+                                    detectedLang.fileExtension
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        SettingsBadge(text = ".${detectedLang.fileExtension}")
                     }
                 }
+            } else if (!trimmed.contains('.')) {
+                SettingsGroupedCard(index = 0, count = 1) {
+                    Text(
+                        text = stringResource(R.string.new_file_extension_tip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        },
-        confirmButton = {
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
             Button(
                 onClick = { submitFile() },
                 enabled = fileName.isNotBlank(),
-                shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.testTag("new_file_create_btn")
             ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(stringResource(R.string.create))
             }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
         }
-    )
+    }
 }
 
 @Composable

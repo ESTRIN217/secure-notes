@@ -43,11 +43,11 @@ import com.example.ui.chat.favoriteOnDeviceKey
 import com.example.ui.chat.favoritesFirst
 import com.example.ui.chat.filterOllamaModels
 import com.example.ui.chat.filterOnDeviceModels
-import com.example.ui.settings.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsGroupedCard
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSectionHeader
 import com.example.ui.settings.SettingsSelectionRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /**
  * Estado del selector de modelo (spec 033, RF-223): plano, ya recolectado por la pantalla.

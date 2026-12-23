@@ -38,7 +38,7 @@ import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.viewmodel.AiViewModel
 import com.example.util.RichTextConverter
 

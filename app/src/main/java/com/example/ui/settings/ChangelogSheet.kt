@@ -22,6 +22,8 @@ import com.example.R
 import com.example.data.updates.GithubRelease
 import com.example.ui.markdown.MarkdownTypeface
 import com.example.ui.markdown.markdownBodyStyle
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsGroupedCard
 
 /**
  * Spec 049, RF-400. Notas de una release en hoja modal. El motor Markdown se provee una sola vez en

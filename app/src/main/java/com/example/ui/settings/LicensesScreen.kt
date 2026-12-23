@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.util.OssLibrary
 import com.example.util.loadOssLicenses
+import com.estrin217.tema.components.groupedCardShape
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -49,9 +49,9 @@ import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
 import com.example.data.model.visibleTagFilters
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.groupedCardShape
-import com.example.ui.settings.groupedRowShape
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.groupedRowShape
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.getColorName
 import com.example.util.getNoteBackgroundColor

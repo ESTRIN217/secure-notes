@@ -31,9 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.groupedInnerRadius
-import com.example.ui.settings.groupedOuterRadius
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.groupedInnerRadius
+import com.estrin217.tema.components.groupedOuterRadius
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

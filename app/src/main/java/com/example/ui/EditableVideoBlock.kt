@@ -65,7 +65,7 @@ import coil3.request.ImageRequest
 import coil3.video.videoFrameMillis
 import com.example.R
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.visormedia.util.VideoUrlHelper
 
 private const val VIDEO_ALIGN_CENTER = "center"

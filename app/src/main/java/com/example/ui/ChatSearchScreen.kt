@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.viewmodel.ChatHistoryViewModel
 

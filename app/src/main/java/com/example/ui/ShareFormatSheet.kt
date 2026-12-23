@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsGroupedCard
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.exportMultipleToHtmlAsync
 import com.example.util.exportMultipleToJson
 import com.example.util.exportMultipleToMarkdown

@@ -54,7 +54,7 @@ import com.example.data.model.ColumnAlignment
 import com.example.data.model.NoteContentBlock
 import com.example.ui.drawing.drawingPaper
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.RichTextParser
 
 @Composable

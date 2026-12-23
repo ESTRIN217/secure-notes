@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.Tag
 import com.example.ui.viewmodel.NotesViewModel
+import com.estrin217.tema.components.SettingsDialogShell
 
 @Composable
 fun EditTagDialog(

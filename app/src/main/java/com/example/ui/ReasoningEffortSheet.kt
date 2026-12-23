@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.ReasoningEffort
 import com.example.ui.settings.SettingsSelectionRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /**
  * Hoja «Reasoning effort» del chat (spec 033, RF-215/RF-217): seis opciones en orden

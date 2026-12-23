@@ -41,6 +41,9 @@ import com.example.util.PasswordStrength
 import com.example.util.checkPasswordStrength
 import com.example.util.toColor
 import com.example.util.toLabelRes
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

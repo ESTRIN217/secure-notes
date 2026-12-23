@@ -30,9 +30,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsGroupedCard
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.groupedCardShape
 
 private val materialPalette = listOf(
     "#D32F2F", "#E64A19", "#F57C00", "#FBC02D",

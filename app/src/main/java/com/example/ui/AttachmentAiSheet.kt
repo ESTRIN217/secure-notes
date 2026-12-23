@@ -21,7 +21,7 @@ import com.example.ui.chat.ATTACHMENT_NOTE_ID
 import com.example.ui.chat.AttachmentSource
 import com.example.ui.chat.attachmentSourceFor
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /**
  * Hoja modal de adjuntos del chat: **exactamente cuatro** opciones — «Nota», «Archivo», «System

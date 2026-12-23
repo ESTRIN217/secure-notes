@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSelectionRow
 import com.example.ui.settings.SettingsSwitchRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 data class BlockSheetAction(
     val label: String,

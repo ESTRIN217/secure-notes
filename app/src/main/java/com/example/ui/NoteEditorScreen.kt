@@ -102,7 +102,7 @@ import com.example.ui.meeting.MeetingFormatUi
 import com.example.ui.meeting.MeetingNotesHost
 import com.example.ui.meeting.createCustomMeetingFormatNote
 import com.example.ui.meeting.openMeetingFormatNote
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.getNoteBackgroundColor
 import com.example.util.exportMultipleToHtml

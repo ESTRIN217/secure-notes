@@ -24,6 +24,7 @@ import com.example.BuildConfig
 import com.example.DarkModeOption
 import com.example.R
 import com.example.data.ai.AiBackend
+import com.estrin217.tema.components.groupedCardShape
 
 // ---------------------------------------------------------------------------
 // Theme Dialog

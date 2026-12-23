@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.model.NavigationSection
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSelectionRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.fillPackageNameOrScope
 
 /**

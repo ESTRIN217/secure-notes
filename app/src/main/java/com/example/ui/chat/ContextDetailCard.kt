@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.settings.SettingsBadge
+import com.estrin217.tema.components.SettingsBadge
 import com.example.ui.settings.panelShape
 import java.util.Locale
 

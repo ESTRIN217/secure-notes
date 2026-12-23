@@ -35,6 +35,9 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 @Composable
 fun DriveCloudSection(

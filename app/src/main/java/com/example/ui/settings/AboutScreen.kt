@@ -36,6 +36,10 @@ import coil3.compose.AsyncImage
 import com.example.BuildConfig
 import com.example.CrashReportActivity
 import com.example.R
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

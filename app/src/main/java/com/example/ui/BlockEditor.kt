@@ -107,7 +107,7 @@ import com.example.ui.meeting.MeetingNoteBlock
 import com.example.ui.table.CellKey
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.RichTextConverter
 import com.example.util.RichTextParser
 

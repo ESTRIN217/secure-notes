@@ -77,10 +77,10 @@ import com.example.ui.chat.filterOnDeviceModels
 import com.example.ui.chat.formatTokens
 import com.example.ui.chat.loadedContextLabel
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsBadge
-import com.example.ui.settings.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsGroupedCard
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import java.util.Locale
 
 /**

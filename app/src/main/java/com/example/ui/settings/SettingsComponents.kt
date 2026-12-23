@@ -8,10 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -58,95 +55,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-
-/** Radio de una esquina exterior de un grupo (spec 048). */
-internal val groupedOuterRadius = 22.dp
-
-/** Radio de la unión entre dos tarjetas del mismo grupo (spec 048). */
-internal val groupedInnerRadius = 6.dp
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsBadge
 
 /** Forma de panel: contenedor grande, como el panel de detalle o una tarjeta héroe (spec 058). */
 internal val panelShape = RoundedCornerShape(28.dp)
 
-/** Forma de insignia o chip compacto de valor (spec 058). */
-internal val badgeShape = RoundedCornerShape(10.dp)
-
 /** Forma de control anidado dentro de una tarjeta agrupada (spec 058). */
 internal val controlShape = RoundedCornerShape(14.dp)
-
-/**
- * Forma de tarjeta agrupada para listas M3 Expressive.
- * Los elementos en los extremos reciben esquinas más redondeadas (22.dp)
- * mientras que las uniones intermedias son sutiles (6.dp).
- */
-fun groupedCardShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = groupedOuterRadius
-    val inner = groupedInnerRadius
-    return when {
-        count <= 1 -> RoundedCornerShape(outer)
-        index == 0 -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
-        index == count - 1 -> RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer)
-        else -> RoundedCornerShape(inner)
-    }
-}
-
-/**
- * Igual que [groupedCardShape] pero para tarjetas lado a lado: el borde exterior conserva
- * 22.dp y la unión interior se queda en 6.dp.
- */
-fun groupedRowShape(index: Int, count: Int): RoundedCornerShape {
-    val outer = groupedOuterRadius
-    val inner = groupedInnerRadius
-    return when {
-        count <= 1 -> RoundedCornerShape(outer)
-        index == 0 -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
-        index == count - 1 -> RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
-        else -> RoundedCornerShape(inner)
-    }
-}
-
-/** Small badge used for compact values (platform, version, ABI). */
-@Composable
-fun SettingsBadge(
-    text: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = badgeShape,
-        modifier = modifier
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            ),
-            // Un badge es un valor compacto: nunca se parte en dos líneas ni empuja la tarjeta.
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        )
-    }
-}
-
-@Composable
-fun SettingsSectionHeader(
-    title: String,
-    modifier: Modifier = Modifier
-) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.labelLargeEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 12.dp, top = 16.dp, bottom = 8.dp)
-    )
-}
 
 @Composable
 fun SettingsSearchBar(
@@ -684,35 +603,5 @@ fun SettingsSelectionRow(
                 )
             }
         }
-    }
-}
-
-/** Tarjeta agrupada para contenido especial: sliders, progresos o botones (spec 048, RF-393). */
-@Composable
-fun SettingsGroupedCard(
-    index: Int,
-    count: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    SettingsGroupedCard(shape = groupedCardShape(index, count), modifier = modifier, content = content)
-}
-
-/** Variante con forma explícita, para grupos horizontales ([groupedRowShape]). */
-@Composable
-fun SettingsGroupedCard(
-    shape: RoundedCornerShape,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-            content = content
-        )
     }
 }

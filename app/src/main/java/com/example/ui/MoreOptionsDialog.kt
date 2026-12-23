@@ -25,10 +25,10 @@ import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.Note
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSectionHeader
-import com.example.ui.settings.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsGroupedCard
 import com.example.ui.settings.SettingsSwitchRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.exportMultipleToHtmlAsync
 import com.example.util.exportMultipleToTxt
@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.estrin217.tema.components.SettingsDialogShell
 
 @Composable
 fun MoreOptionsDialog(

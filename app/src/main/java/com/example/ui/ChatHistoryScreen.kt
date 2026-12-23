@@ -29,7 +29,7 @@ import androidx.activity.compose.BackHandler
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
 import com.example.ui.settings.SettingsSearchBar
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.viewmodel.AiViewModel
 import com.example.ui.viewmodel.ChatHistoryViewModel

@@ -84,8 +84,8 @@ import com.example.data.model.parseTags
 import com.example.data.model.sectionFilters
 import com.example.data.model.visibleTagFilters
 import com.example.ui.viewmodel.NotesViewModel
-import com.example.ui.settings.groupedCardShape
-import com.example.ui.settings.groupedRowShape
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.groupedRowShape
 import com.example.util.CachedDateFormatters
 import com.example.util.MoveDirection
 import com.example.util.RichTextParser

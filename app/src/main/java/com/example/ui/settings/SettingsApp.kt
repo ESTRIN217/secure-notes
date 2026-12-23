@@ -88,6 +88,8 @@ import com.example.ui.viewmodel.aiViewModelFactory
 import com.example.ui.viewmodel.backupViewModelFactory
 import com.example.ui.viewmodel.storageViewModelFactory
 import com.example.ui.viewmodel.themeViewModelFactory
+import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSectionHeader
 
 /**
  * Vista principal de Ajustes, responsiva para Móvil, Tablet y PC en Material 3 Expressive.

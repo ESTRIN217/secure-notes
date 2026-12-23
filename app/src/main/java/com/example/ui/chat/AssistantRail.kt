@@ -30,9 +30,9 @@ import com.example.R
 import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.ChatSessionCard
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSectionHeader
 import com.example.ui.settings.SettingsSelectionRow
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 
 /**
  * Rail lateral del asistente en Media+ (spec 046 enmienda, RF-370/RF-371/RF-378):

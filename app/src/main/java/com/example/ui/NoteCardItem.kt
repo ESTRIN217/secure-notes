@@ -29,9 +29,9 @@ import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseNoteContentAndAttachments
 import com.example.data.model.parseTags
-import com.example.ui.settings.SettingsBadge
+import com.estrin217.tema.components.SettingsBadge
 import com.example.ui.settings.controlShape
-import com.example.ui.settings.groupedCardShape
+import com.estrin217.tema.components.groupedCardShape
 import com.example.util.CachedDateFormatters
 import com.example.util.RichTextParser
 import com.example.util.getNoteBackgroundColor

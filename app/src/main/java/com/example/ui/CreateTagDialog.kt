@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.ui.viewmodel.NotesViewModel
+import com.estrin217.tema.components.SettingsDialogShell
 
 @Composable
 fun CreateTagDialog(viewModel: NotesViewModel, onDismiss: () -> Unit) {
