@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -168,6 +169,8 @@ fun BlockEditor(
     textUndoController: TextFieldUndoController? = null,
     /** Avisa de que hay un arrastre (o asentamiento) en curso: el editor pausa su debounce. */
     onDragActiveChange: (Boolean) -> Unit = {},
+    /** Hueco al final del contenido desplazable, para que el último bloque suba por encima de un overlay. */
+    bottomContentPadding: Dp = 0.dp,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
@@ -547,6 +550,10 @@ fun BlockEditor(
                 onBlocksChange(blocks + DataBlock(type = BlockType.TEXT))
                 onActiveBlockChange(blocks.size)
             })
+
+            if (bottomContentPadding > 0.dp) {
+                Spacer(Modifier.height(bottomContentPadding))
+            }
         }
 
         BlockDropIndicator(

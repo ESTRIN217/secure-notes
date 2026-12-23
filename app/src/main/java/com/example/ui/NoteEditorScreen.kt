@@ -1883,6 +1883,8 @@ fun NoteEditorScreen(
         .weight(1f)
         .statusBarsPadding()
         .navigationBarsPadding(),
+        // El Scaffold ya está paddado por las barras del sistema: que innerPadding no sume insets otra vez.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
           Column {
             tabBarContent()
@@ -1909,16 +1911,6 @@ fun NoteEditorScreen(
           }
         },
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-      bottomBar = {
-        if (!isLargeScreen && isKeyboardVisible) {
-            NoteEditorToolbar(
-                toolbarModifier = Modifier.windowInsetsPadding(
-                    WindowInsets.ime.union(WindowInsets.navigationBars)
-                ),
-                inTopBar = false
-            )
-        }
-      }
     ) { innerPadding ->
         val isDark = isSystemInDarkTheme()
         val currentBgColor = if (selectedBgColorId != null && selectedBgColorId != 0) {
@@ -1931,7 +1923,8 @@ fun NoteEditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(currentBgColor)
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .imePadding(),
             contentAlignment = Alignment.BottomCenter
         ) {
             selectedBgImagePath?.let { bgPath ->
@@ -2255,6 +2248,7 @@ fun NoteEditorScreen(
                         },
                         onActiveFieldChange = { activeField = it },
                         onActiveTableCellChange = { activeTableCell = it },
+                        bottomContentPadding = if (!isLargeScreen && isKeyboardVisible) ToolbarOverlaySpace else 0.dp,
                         onParseResult = { toolbarParseResult = it },
                         onEquationClicked = { blockIndex, latex, range ->
                             equationInput = latex
@@ -2543,6 +2537,12 @@ fun NoteEditorScreen(
                 }
             )
         }
+
+            // La barra de formato flota sobre el contenido (spec 082): centrada abajo, sin reservar
+            // altura; el `imePadding()` del Box la mantiene justo encima del teclado.
+            FloatingToolbarSlot(visible = !isLargeScreen && isKeyboardVisible) {
+                NoteEditorToolbar(inTopBar = false)
+            }
         }
 
         // Palette Bottom Sheet

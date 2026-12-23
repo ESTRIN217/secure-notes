@@ -2,6 +2,8 @@ package com.example.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -78,6 +80,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -102,6 +105,32 @@ enum class EditorToolbarMode {
  * `Constraints.constrain` puede elevar el `max` al `minHeight` entrante.
  */
 val ToolbarMaxHeight = 112.dp
+
+/** Alto que reserva el editor cuando la barra flota sobre el contenido (máximo + padding inferior). */
+val ToolbarOverlaySpace = ToolbarMaxHeight + 8.dp
+
+/**
+ * Hueco flotante de la barra de formato sobre el contenido de la nota (spec 082, RF-962…RF-965).
+ *
+ * Se coloca abajo y centrado, como la píldora de Main. No aplica insets: quien lo aloja fija el hueco del
+ * teclado una sola vez con `imePadding()`, y sumarlos aquí también lo duplicaría.
+ */
+@Composable
+fun BoxScope.FloatingToolbarSlot(
+    visible: Boolean,
+    content: @Composable () -> Unit
+) {
+    if (!visible) return
+    Box(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .testTag("floating_editor_toolbar_slot"),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        content()
+    }
+}
 
 /**
  * Contenedor compacto (móvil): envuelve el contenido en una [HorizontalFloatingToolbar] M3 Expressive.
