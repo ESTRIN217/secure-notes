@@ -126,6 +126,10 @@ fun SettingsBadge(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             ),
+            // Un badge es un valor compacto: nunca se parte en dos líneas ni empuja la tarjeta.
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
     }

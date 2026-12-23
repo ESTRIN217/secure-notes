@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.BuildConfig
@@ -200,6 +201,7 @@ fun AboutScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeaderCard(
     image: Any?,
@@ -226,43 +228,52 @@ private fun HeaderCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AsyncImage(
-                model = image,
-                contentDescription = imageContentDescription,
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            // En pantalla pequeña el icono y el padding fijos no dejan sitio al nombre ni a los badges.
+            val compact = maxWidth < 400.dp
+            Row(
                 modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(18.dp)),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.width(20.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = appName,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    .fillMaxWidth()
+                    .padding(if (compact) 16.dp else 24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = image,
+                    contentDescription = imageContentDescription,
+                    modifier = Modifier
+                        .size(if (compact) 64.dp else 80.dp)
+                        .clip(RoundedCornerShape(18.dp)),
+                    contentScale = ContentScale.Crop
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Etiquetas sueltas (no acompañan a una fila): badge compartido del tema.
-                    if (platformLabel != null) {
-                        SettingsBadge(text = platformLabel)
-                    }
-                    if (version != null) {
-                        SettingsBadge(text = stringResource(R.string.update_current_version_label, version))
-                    }
-                    if (archLabel != null) {
-                        SettingsBadge(text = archLabel)
+                Spacer(modifier = Modifier.width(if (compact) 12.dp else 20.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = appName,
+                        style = (if (compact) {
+                            MaterialTheme.typography.titleLarge
+                        } else {
+                            MaterialTheme.typography.headlineMedium
+                        }).copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    // FlowRow: los badges saltan de línea en vez de recortarse fuera de la tarjeta.
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        // Etiquetas sueltas (no acompañan a una fila): badge compartido del tema.
+                        if (platformLabel != null) {
+                            SettingsBadge(text = platformLabel)
+                        }
+                        if (version != null) {
+                            SettingsBadge(text = stringResource(R.string.update_current_version_label, version))
+                        }
+                        if (archLabel != null) {
+                            SettingsBadge(text = archLabel)
+                        }
                     }
                 }
             }
@@ -312,22 +323,38 @@ private fun DeveloperCard(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                SocialButton(
-                    icon = Icons.Default.Language,
-                    label = stringResource(R.string.about_website),
-                    modifier = Modifier.weight(1f),
-                    onClick = onWebsiteClick
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val socials = listOf(
+                    Triple(Icons.Default.Language, stringResource(R.string.about_website), onWebsiteClick),
+                    Triple(Icons.Default.Code, stringResource(R.string.about_github), onGithubClick)
                 )
-                SocialButton(
-                    icon = Icons.Default.Code,
-                    label = stringResource(R.string.about_github),
-                    modifier = Modifier.weight(1f),
-                    onClick = onGithubClick
-                )
+                // En pantalla pequeña dos botones en fila no caben: se apilan a ancho completo.
+                if (maxWidth < 320.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        socials.forEach { (icon, label, action) ->
+                            SocialButton(
+                                icon = icon,
+                                label = label,
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = action
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        socials.forEach { (icon, label, action) ->
+                            SocialButton(
+                                icon = icon,
+                                label = label,
+                                modifier = Modifier.weight(1f),
+                                onClick = action
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -348,7 +375,7 @@ private fun SocialButton(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
-        contentPadding = PaddingValues(vertical = 12.dp)
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
     ) {
         Icon(
             imageVector = icon,
@@ -356,6 +383,11 @@ private fun SocialButton(
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(text = label, style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

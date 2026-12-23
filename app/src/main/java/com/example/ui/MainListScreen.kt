@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -425,51 +426,43 @@ fun MainListScreen(
                                                     Row(
                                                         modifier = Modifier
                                                             .fillMaxSize()
-                                                            .padding(horizontal = 16.dp),
+                                                            .clickable { onNavigateToSearch() }
+                                                            .padding(horizontal = 12.dp),
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
-                                                        IconButton(
-                                                            onClick = onNavigateToSearch,
-                                                            modifier = Modifier.testTag("search_icon_btn")
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = Icons.Default.Search,
-                                                                contentDescription = stringResource(R.string.search_icon),
-                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                modifier = Modifier.size(22.dp)
-                                                            )
-                                                        }
+                                                        Icon(
+                                                            imageVector = Icons.Default.Search,
+                                                            contentDescription = stringResource(R.string.search_icon),
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier
+                                                                .size(22.dp)
+                                                                .testTag("search_icon_btn")
+                                                        )
+                                                        Spacer(modifier = Modifier.width(8.dp))
                                                         Text(
                                                             text = stringResource(id = R.string.search_placeholder),
-                                                            modifier = Modifier
-                                                                .weight(1f)
-                                                                .clickable { onNavigateToSearch() },
+                                                            modifier = Modifier.weight(1f),
                                                             fontSize = 15.5.sp,
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                            overflow = TextOverflow.Ellipsis,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
-                                                        IconButton(
+                                                        BarIconAction(
+                                                            icon = if (isGridView) Icons.AutoMirrored.Filled.FormatListBulleted else Icons.Default.GridView,
+                                                            contentDescription = stringResource(id = R.string.menu_toggle_view),
+                                                            tag = "toggle_view_mode_btn",
                                                             onClick = {
                                                                 isGridView = !isGridView
                                                                 prefs.edit().putBoolean("is_grid_view", isGridView).apply()
-                                                            },
-                                                            modifier = Modifier.testTag("toggle_view_mode_btn")
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = if (isGridView) Icons.AutoMirrored.Filled.FormatListBulleted else Icons.Default.GridView,
-                                                                contentDescription = stringResource(id = R.string.menu_toggle_view),
-                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                            )
-                                                        }
-                                                        IconButton(
-                                                            onClick = { showSortBottomSheet = true },
-                                                            modifier = Modifier.testTag("sort_options_btn")
-                                                        ) {
-                                                            Icon(
-                                                                imageVector = Icons.AutoMirrored.Filled.Sort,
-                                                                contentDescription = stringResource(id = R.string.menu_sort_options),
-                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                            )
-                                                        }
+                                                            }
+                                                        )
+                                                        BarIconAction(
+                                                            icon = Icons.AutoMirrored.Filled.Sort,
+                                                            contentDescription = stringResource(id = R.string.menu_sort_options),
+                                                            tag = "sort_options_btn",
+                                                            onClick = { showSortBottomSheet = true }
+                                                        )
                                                     }
                                                 }
                                             }
@@ -1589,5 +1582,33 @@ private fun TagFilterChip(
                 maxLines = 1
             )
         }
+    }
+}
+
+/**
+ * Acción de icono de la barra falsa de búsqueda: 40 dp en vez de los 48 de `IconButton`, para que
+ * el texto tenga sitio en pantallas pequeñas. El área táctil la completa la píldora de 52 dp.
+ */
+@Composable
+private fun BarIconAction(
+    icon: ImageVector,
+    contentDescription: String,
+    tag: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .testTag(tag),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
