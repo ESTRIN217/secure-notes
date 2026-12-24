@@ -37,6 +37,7 @@
     <string name="replace_one">Remplacer</string>
     <string name="replace_all">Tout</string>
     <!-- EditorDialogs -->
+    <string name="jump_line_label">Numéro de ligne</string>
     <string name="jump_line_hint">Saisissez le numéro de ligne (1 - %1$d) :</string>
     <string name="jump_line_invalid">Ligne invalide (1 - %1$d)</string>
     <string name="go">Aller</string>

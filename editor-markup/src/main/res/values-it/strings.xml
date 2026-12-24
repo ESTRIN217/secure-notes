@@ -37,6 +37,7 @@
     <string name="replace_one">Sostituisci</string>
     <string name="replace_all">Tutto</string>
     <!-- EditorDialogs -->
+    <string name="jump_line_label">Numero di riga</string>
     <string name="jump_line_hint">Inserisci il numero di riga (1 - %1$d):</string>
     <string name="jump_line_invalid">Riga non valida (1 - %1$d)</string>
     <string name="go">Vai</string>

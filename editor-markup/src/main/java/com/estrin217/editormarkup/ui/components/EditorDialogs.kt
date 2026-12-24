@@ -16,12 +16,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,53 +55,58 @@ fun JumpToLineDialog(
     var lineInput by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.menu_jump_line)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.jump_line_hint, totalLines),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                OutlinedTextField(
-                    value = lineInput,
-                    onValueChange = {
-                        lineInput = it.filter { char -> char.isDigit() }
-                        error = null
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    isError = error != null,
-                    supportingText = error?.let { { Text(it) } },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("jump_line_input")
-                )
+    val submit: () -> Unit = {
+        val num = lineInput.toIntOrNull()
+        if (num != null && num in 1..totalLines) {
+            onJump(num)
+            onDismiss()
+        } else {
+            error = invalidLineMessage
+        }
+    }
+
+    SettingsDialogShell(
+        title = stringResource(R.string.menu_jump_line),
+        onDismiss = onDismiss
+    ) {
+        SettingsTextField(
+            value = lineInput,
+            onValueChange = {
+                lineInput = it.filter { char -> char.isDigit() }
+                error = null
+            },
+            label = stringResource(R.string.jump_line_label),
+            isError = error != null,
+            supportingText = error,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.testTag("jump_line_input")
+        )
+        if (error == null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.jump_line_hint, totalLines),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
             }
-        },
-        confirmButton = {
+            Spacer(modifier = Modifier.width(8.dp))
             Button(
-                onClick = {
-                    val num = lineInput.toIntOrNull()
-                    if (num != null && num in 1..totalLines) {
-                        onJump(num)
-                        onDismiss()
-                    } else {
-                        error = invalidLineMessage
-                    }
-                },
+                onClick = submit,
                 modifier = Modifier.testTag("jump_line_confirm_btn")
             ) {
                 Text(stringResource(R.string.go))
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
-            }
         }
-    )
+    }
 }
 
 @Composable
