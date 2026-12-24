@@ -1,7 +1,9 @@
 package com.estrin217.editormarkup
 
 import com.estrin217.editormarkup.ui.PreviewLayout
+import com.estrin217.editormarkup.ui.SplitOrientation
 import com.estrin217.editormarkup.ui.ViewMode
+import com.estrin217.editormarkup.ui.splitOrientationFor
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -64,6 +66,14 @@ class PreviewLayoutTest {
         // El `MarkupEditorView` usa fontSize * 1.55 para su lineHeight; si el CSS de la vista previa
         // usara otra proporción, las dos mitades se desalinearían verticalmente al desplazar.
         assertEquals(1.55f, PreviewLayout.LINE_HEIGHT_RATIO, 0.001f)
+    }
+
+    @Test
+    fun `el split es vertical en movil y horizontal desde 600 dp`() {
+        assertEquals(SplitOrientation.VERTICAL, splitOrientationFor(360))
+        assertEquals(SplitOrientation.VERTICAL, splitOrientationFor(599))
+        assertEquals(SplitOrientation.HORIZONTAL, splitOrientationFor(600))
+        assertEquals(SplitOrientation.HORIZONTAL, splitOrientationFor(1280))
     }
 
     @Test

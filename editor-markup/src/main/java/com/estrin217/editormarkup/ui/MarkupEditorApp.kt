@@ -66,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -458,26 +459,53 @@ fun MarkupEditorApp(
                     )
                     // `layout` decide qué panes existen, y esa decisión está probada en
                     // `PreviewLayoutTest`. Aquí solo se compone lo que toca.
-                    layout.showsEditor && layout.showsPreview -> Row(Modifier.fillMaxSize()) {
-                        EditorPane(
-                            textFieldValue = textFieldValue,
-                            onValueChange = { viewModel.updateTextFieldValue(it) },
-                            language = language,
-                            theme = theme,
-                            isEditable = isEditMode,
-                            showLineNumbers = showLineNumbers,
-                            wordWrap = wordWrap,
-                            fontSizeSp = fontSizeSp,
-                            searchQuery = searchQuery,
-                            modifier = Modifier.weight(PreviewLayout.EDITOR_WEIGHT)
-                        )
-                        VerticalDivider(color = theme.lineNumber.copy(alpha = 0.25f))
-                        MarkdownPreviewPane(
-                            markdown = previewMarkdown,
-                            theme = theme,
-                            rutaArchivo = currentFile?.filePath,
-                            modifier = Modifier.weight(PreviewLayout.PREVIEW_WEIGHT)
-                        )
+                    layout.showsEditor && layout.showsPreview -> {
+                        val vertical = splitOrientationFor(LocalConfiguration.current.screenWidthDp) == SplitOrientation.VERTICAL
+                        if (vertical) {
+                            Column(Modifier.fillMaxSize()) {
+                                EditorPane(
+                                    textFieldValue = textFieldValue,
+                                    onValueChange = { viewModel.updateTextFieldValue(it) },
+                                    language = language,
+                                    theme = theme,
+                                    isEditable = isEditMode,
+                                    showLineNumbers = showLineNumbers,
+                                    wordWrap = wordWrap,
+                                    fontSizeSp = fontSizeSp,
+                                    searchQuery = searchQuery,
+                                    modifier = Modifier.weight(PreviewLayout.EDITOR_WEIGHT)
+                                )
+                                HorizontalDivider(color = theme.lineNumber.copy(alpha = 0.25f))
+                                MarkdownPreviewPane(
+                                    markdown = previewMarkdown,
+                                    theme = theme,
+                                    rutaArchivo = currentFile?.filePath,
+                                    modifier = Modifier.weight(PreviewLayout.PREVIEW_WEIGHT)
+                                )
+                            }
+                        } else {
+                            Row(Modifier.fillMaxSize()) {
+                                EditorPane(
+                                    textFieldValue = textFieldValue,
+                                    onValueChange = { viewModel.updateTextFieldValue(it) },
+                                    language = language,
+                                    theme = theme,
+                                    isEditable = isEditMode,
+                                    showLineNumbers = showLineNumbers,
+                                    wordWrap = wordWrap,
+                                    fontSizeSp = fontSizeSp,
+                                    searchQuery = searchQuery,
+                                    modifier = Modifier.weight(PreviewLayout.EDITOR_WEIGHT)
+                                )
+                                VerticalDivider(color = theme.lineNumber.copy(alpha = 0.25f))
+                                MarkdownPreviewPane(
+                                    markdown = previewMarkdown,
+                                    theme = theme,
+                                    rutaArchivo = currentFile?.filePath,
+                                    modifier = Modifier.weight(PreviewLayout.PREVIEW_WEIGHT)
+                                )
+                            }
+                        }
                     }
                     layout.showsPreview -> MarkdownPreviewPane(
                         markdown = previewMarkdown,

@@ -72,6 +72,20 @@ object EditorModes {
         hasHost && hasFile && supportsPreview(language)
 }
 
+/** Cómo se reparten editor y vista previa en el modo mitad y mitad. */
+enum class SplitOrientation {
+    HORIZONTAL,
+    VERTICAL
+}
+
+/** Ancho mínimo de ventana en dp a partir del cual el split va lado a lado. */
+internal const val SPLIT_HORIZONTAL_MIN_WIDTH_DP = 600
+
+/** Decisión pura: vertical en móvil (ancho compacto), horizontal en tablet o PC. */
+internal fun splitOrientationFor(screenWidthDp: Int): SplitOrientation =
+    if (screenWidthDp < SPLIT_HORIZONTAL_MIN_WIDTH_DP) SplitOrientation.VERTICAL
+    else SplitOrientation.HORIZONTAL
+
 /**
  * Qué panes componen el área de edición, ya resuelto desde el modo.
  *

@@ -208,6 +208,15 @@ class MarkdownPreviewInvariantsTest {
     }
 
     @Test
+    fun `la vista previa aplica el modifier que recibe a su raiz`() {
+        val pane = sinComentarios(leerComprobando("$RAIZ/ui/MarkdownPreviewPane.kt", "el panel de vista previa"))
+        assertTrue(
+            pane.contains("Box(modifier = modifier"),
+            "el modifier del panel (con su peso) debe llegar al Box raiz con y sin contenido (RF-1032)"
+        )
+    }
+
+    @Test
     fun `los modos de vista previa siguen siendo los mismos`() {
         val texto = leerComprobando("$RAIZ/ui/EditorViewMode.kt", "los modos de vista")
         assertTrue(texto.contains("PREVIEW") && texto.contains("SPLIT"), "deben seguir los modos que ya había")

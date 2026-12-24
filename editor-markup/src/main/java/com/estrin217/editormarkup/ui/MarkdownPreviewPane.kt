@@ -42,34 +42,33 @@ fun MarkdownPreviewPane(
     rutaArchivo: String?,
     modifier: Modifier = Modifier
 ) {
-    if (markdown == null) {
-        Box(modifier = modifier.background(theme.background))
-        return
-    }
+    Box(modifier = modifier.fillMaxSize().background(theme.background)) {
+        if (markdown == null) return@Box
 
-    // El estado del desplazamiento vive **aquí** y no dentro del composable del motor: si viviera dentro, cada
-    // cambio del texto —y hay uno por pulsación tras el retardo— devolvería la vista previa al principio.
-    val desplazamiento = rememberScrollState()
+        // El estado del desplazamiento vive **aquí** y no dentro del composable del motor: si viviera dentro, cada
+        // cambio del texto —y hay uno por pulsación tras el retardo— devolvería la vista previa al principio.
+        val desplazamiento = rememberScrollState()
 
-    MarkdownEngine.ProvidesMarkdownEngine(
-        colores = theme.toMarkdownColors(),
-        // El HTML incrustado se ve **como texto**. Antes lo escapaba entero el `escapeHtml(true)` del generador
-        // (RF-114): aquí se retira el plugin que lo interpretaría, y comprobar que se ve literal necesita
-        // dispositivo, así que no se confía: se quita el plugin entero.
-        interpretandoHtml = false,
-        // Se pasa la **ruta del archivo**, no un cargador. Así esta pantalla no nombra ninguna clase de Markwon y
-        // **no puede** dar al motor un cargador que salga a la red (RF-111, RF-113, RNF-57).
-        imagenesLocalesDe = rutaArchivo
-    ) {
-        MarkdownText(
-            markdown = markdown,
-            textStyle = theme.toMarkdownTextStyle(),
-            color = theme.text,
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(desplazamiento)
-                .padding(16.dp)
-        )
+        MarkdownEngine.ProvidesMarkdownEngine(
+            colores = theme.toMarkdownColors(),
+            // El HTML incrustado se ve **como texto**. Antes lo escapaba entero el `escapeHtml(true)` del generador
+            // (RF-114): aquí se retira el plugin que lo interpretaría, y comprobar que se ve literal necesita
+            // dispositivo, así que no se confía: se quita el plugin entero.
+            interpretandoHtml = false,
+            // Se pasa la **ruta del archivo**, no un cargador. Así esta pantalla no nombra ninguna clase de Markwon y
+            // **no puede** dar al motor un cargador que salga a la red (RF-111, RF-113, RNF-57).
+            imagenesLocalesDe = rutaArchivo
+        ) {
+            MarkdownText(
+                markdown = markdown,
+                textStyle = theme.toMarkdownTextStyle(),
+                color = theme.text,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(desplazamiento)
+                    .padding(16.dp)
+            )
+        }
     }
 }
 
