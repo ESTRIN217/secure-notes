@@ -51,6 +51,8 @@ import com.example.util.RichTextConverter
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 enum class FloatingTab { QUICK_NOTE, RECENT_NOTES }
 
@@ -381,12 +383,12 @@ private fun QuickNoteInputs(
     onSelectionChange: (IntRange) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val titleState = rememberSyncedTextFieldState(title, onTitleChange)
     Column(modifier = modifier) {
         OutlinedTextField(
-            value = title,
-            onValueChange = onTitleChange,
+            state = titleState,
             placeholder = { Text(stringResource(R.string.floating_mode_note_title_hint)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp)
         )
@@ -537,13 +539,13 @@ private fun FloatingRecentNotesTab(
         else notes.filter { it.title.contains(searchQuery, ignoreCase = true) || it.content.contains(searchQuery, ignoreCase = true) }
     }
 
+    val searchState = rememberSyncedTextFieldState(searchQuery) { searchQuery = it }
     Column(modifier = Modifier.fillMaxSize()) {
         OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
+            state = searchState,
             placeholder = { Text(stringResource(R.string.search_placeholder)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp)
         )

@@ -14,6 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @Composable
 fun InsertMediaDialog(
@@ -32,6 +34,7 @@ fun InsertMediaDialog(
     onInsertLink: (String) -> Unit
 ) {
     if (!show) return
+    val urlState = rememberSyncedTextFieldState(inputUrl, onInputUrlChange)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(id = titleResId)) },
@@ -88,10 +91,9 @@ fun InsertMediaDialog(
                 if (linkExpanded) {
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedTextField(
-                        value = inputUrl,
-                        onValueChange = onInputUrlChange,
+                        state = urlState,
                         label = { Text(stringResource(id = R.string.label_media_url)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -99,7 +101,7 @@ fun InsertMediaDialog(
         },
         confirmButton = {
             if (linkExpanded) {
-                Button(onClick = { onInsertLink(inputUrl) }) {
+                Button(onClick = { onInsertLink(urlState.text.toString()) }) {
                     Text(stringResource(id = R.string.btn_insert))
                 }
             }

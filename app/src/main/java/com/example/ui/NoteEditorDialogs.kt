@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.estrin217.tema.components.SettingsGroupedCard
 import com.estrin217.tema.components.SettingsDialogShell
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 /**
  * Los diálogos del editor de notas (spec 014, RNF-43).
@@ -85,23 +87,23 @@ fun InsertUrlDialog(
     onCerrar: () -> Unit,
     onDismissRequest: () -> Unit
 ) {
+    val addressState = rememberSyncedTextFieldState(address, onAddressChange)
+    val textState = rememberSyncedTextFieldState(text, onTextChange)
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(id = R.string.dialog_insert_url_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
-                    value = address,
-                    onValueChange = onAddressChange,
+                    state = addressState,
                     label = { Text(stringResource(id = R.string.label_url_address)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = onTextChange,
+                    state = textState,
                     label = { Text(stringResource(id = R.string.label_url_text)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -111,7 +113,9 @@ fun InsertUrlDialog(
                 onClick = {
                     // El texto vacío no es un error: se ve la dirección, que es lo que quiere el
                     // usuario que escribe un enlace y no se molesta en ponerle otro texto.
-                    if (address.isNotBlank()) onConfirm(address, text.ifEmpty { address })
+                    val currentAddress = addressState.text.toString()
+                    val currentText = textState.text.toString()
+                    if (currentAddress.isNotBlank()) onConfirm(currentAddress, currentText.ifEmpty { currentAddress })
                     onCerrar()
                 }
             ) {
@@ -344,11 +348,11 @@ fun EquationDialog(
 
 @Composable
 private fun EquationLatexField(latex: String, onLatexChange: (String) -> Unit) {
+    val latexState = rememberSyncedTextFieldState(latex, onLatexChange)
     OutlinedTextField(
-        value = latex,
-        onValueChange = onLatexChange,
+        state = latexState,
         label = { Text(stringResource(id = R.string.label_equation_latex)) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -432,17 +436,17 @@ fun InsertBookmarkDialog(
     onCerrar: () -> Unit,
     onDismissRequest: () -> Unit
 ) {
+    val urlState = rememberSyncedTextFieldState(url, onUrlChange)
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(stringResource(id = R.string.dialog_insert_bookmark_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
-                    value = url,
-                    onValueChange = onUrlChange,
+                    state = urlState,
                     label = { Text(stringResource(id = R.string.label_bookmark_url)) },
                     placeholder = { Text(stringResource(id = R.string.block_bookmark_url_hint)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -450,7 +454,7 @@ fun InsertBookmarkDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onConfirm(url)
+                    onConfirm(urlState.text.toString())
                     onCerrar()
                 }
             ) {

@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.estrin217.editormarkup.syntax
 
 import androidx.compose.ui.graphics.Color
@@ -7,9 +6,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import com.estrin217.tema.SyntaxTheme
 import java.util.regex.Pattern
@@ -497,34 +493,5 @@ private fun AnnotatedString.Builder.highlightMarkdown(code: String, theme: Synta
         } catch (_: Exception) {
             // Graceful regex safety
         }
-    }
-}
-
-/**
- * Pinta el texto con el último resaltado disponible.
- *
- * El resaltado lo calcula [MarkupEditorView] fuera del hilo principal; aquí solo se aplica. [resaltado]
- * se lee en cada `filter` (que Compose llama muchas veces por fotograma), y por eso el resultado se
- * memoriza: mismo texto y mismo resaltado no se vuelven a mapear.
- */
-class SyntaxVisualTransformation(
-    private val resaltado: () -> AnnotatedString? = { null }
-) : VisualTransformation {
-
-    private var ultimoBase: AnnotatedString? = null
-    private var ultimoTexto: String? = null
-    private var ultimoResultado: AnnotatedString? = null
-
-    override fun filter(text: AnnotatedString): TransformedText {
-        val base = resaltado()
-        val memo = ultimoResultado
-        if (memo != null && base === ultimoBase && text.text == ultimoTexto) {
-            return TransformedText(memo, OffsetMapping.Identity)
-        }
-        val mostrado = estilosVigentes(text, base)
-        ultimoBase = base
-        ultimoTexto = text.text
-        ultimoResultado = mostrado
-        return TransformedText(mostrado, OffsetMapping.Identity)
     }
 }

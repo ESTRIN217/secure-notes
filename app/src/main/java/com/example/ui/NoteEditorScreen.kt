@@ -79,6 +79,7 @@ import com.example.ui.editor.toggleTagTransform
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
 import com.example.ui.editor.TextFieldSlot
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.chat.isLargeScreenWidth
 import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
@@ -135,9 +136,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewModelScope
 import java.io.File
@@ -266,6 +265,7 @@ fun NoteEditorScreen(
     }
     
     var title by remember { mutableStateOf("") }
+    val titleState = rememberSyncedTextFieldState(title) { title = it }
     var isEncrypted by remember { mutableStateOf(isPasswordSet) }
     var blocks by remember { mutableStateOf<List<DataBlock>>(emptyList()) }
     val editorInteractionState = remember(noteId) { NoteEditorInteractionState() }
@@ -291,7 +291,7 @@ fun NoteEditorScreen(
     var activeField by editorInteractionState.activeField
     var activeTableCell by editorInteractionState.activeTableCell
 
-    fun setContentValue(v: TextFieldValue) {
+    fun setContentValue(v: EditorContentValue) {
         editorInteractionState.setContentValue(v, noteId, toolbarActiveBlockIndex, blocks)
     }
     
@@ -529,7 +529,7 @@ fun NoteEditorScreen(
             )
             return
         }
-        contentValue = TextFieldValue(text = plain, selection = TextRange(start, end))
+        contentValue = EditorContentValue(text = plain, selection = TextRange(start, end))
         activeSelection = range
         editorInteractionState.publishPendingSelection(noteId, toolbarActiveBlockIndex, blocks, range)
     }
@@ -597,7 +597,7 @@ fun NoteEditorScreen(
         if (editorInteractionState.dragging.value) return
         if (newIndex in blocks.indices) {
             val plain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[newIndex].ensureSegments())
-            contentValue = TextFieldValue(text = plain, selection = TextRange(plain.length))
+            contentValue = EditorContentValue(text = plain, selection = TextRange(plain.length))
             activeSelection = plain.length..plain.length
         }
     }
@@ -609,7 +609,7 @@ fun NoteEditorScreen(
         activeField = TextFieldSlot.CONTENT
         val segs = blocks.getOrNull(newIdx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
         val blockText = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-        contentValue = TextFieldValue(text = blockText, selection = TextRange(blockText.length))
+        contentValue = EditorContentValue(text = blockText, selection = TextRange(blockText.length))
         activeSelection = blockText.length..blockText.length
         saveBlocksToHistory()
     }
@@ -651,7 +651,7 @@ fun NoteEditorScreen(
         if (plan.replaceInPlace) newBlocks[plan.index] = block else newBlocks.add(plan.index, block)
         blocks = newBlocks
         toolbarActiveBlockIndex = plan.index.coerceAtMost(newBlocks.size - 1)
-        contentValue = TextFieldValue(text = "", selection = TextRange(0))
+        contentValue = EditorContentValue(text = "", selection = TextRange(0))
         activeSelection = 0..0
         saveBlocksToHistory()
         return plan.index
@@ -1172,7 +1172,7 @@ fun NoteEditorScreen(
 
                 if (blocks.isNotEmpty()) {
                     val blockPlain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[0].ensureSegments())
-                    contentValue = TextFieldValue(text = blockPlain, selection = TextRange(blockPlain.length))
+                    contentValue = EditorContentValue(text = blockPlain, selection = TextRange(blockPlain.length))
                     toolbarActiveBlockIndex = 0
                 }
 
@@ -1236,7 +1236,7 @@ fun NoteEditorScreen(
         toolbarActiveBlockIndex = selection.activeBlockIndex
         pendingFocusBlockIndex = selection.pendingFocusBlockIndex
         val blockPlain = com.example.util.RichTextConverter.segmentsToPlainText(block.ensureSegments())
-        contentValue = TextFieldValue(text = blockPlain, selection = TextRange(blockPlain.length))
+        contentValue = EditorContentValue(text = blockPlain, selection = TextRange(blockPlain.length))
         activeSelection = blockPlain.length..blockPlain.length
         saveBlocksToHistory()
     }
@@ -1324,7 +1324,7 @@ fun NoteEditorScreen(
                     richTextJson = com.example.data.model.TextSegment.serialize(emptyList())
                 )
                 blocks = newBlocks
-                contentValue = TextFieldValue(text = "")
+                contentValue = EditorContentValue(text = "")
             }
         }
         when (cmd.action) {
@@ -1453,7 +1453,7 @@ fun NoteEditorScreen(
                         blocks = importedBlocks
                         if (blocks.isNotEmpty()) {
                             val importedPlain = com.example.util.RichTextConverter.segmentsToPlainText(blocks[0].ensureSegments())
-                            contentValue = TextFieldValue(text = importedPlain, selection = TextRange(importedPlain.length))
+                            contentValue = EditorContentValue(text = importedPlain, selection = TextRange(importedPlain.length))
                             toolbarActiveBlockIndex = 0
                         }
                         saveBlocksToHistory()
@@ -1556,7 +1556,7 @@ fun NoteEditorScreen(
                                             toolbarActiveBlockIndex = idx
                                             val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
                                             val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            contentValue = EditorContentValue(text = text, selection = TextRange(text.length))
                                             activeSelection = text.length..text.length
                                         }
                                     }
@@ -1572,7 +1572,7 @@ fun NoteEditorScreen(
                                             toolbarActiveBlockIndex = idx
                                             val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
                                             val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            contentValue = EditorContentValue(text = text, selection = TextRange(text.length))
                                             activeSelection = text.length..text.length
                                         }
                                     }
@@ -1724,7 +1724,7 @@ fun NoteEditorScreen(
                                             toolbarActiveBlockIndex = idx
                                             val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
                                             val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            contentValue = EditorContentValue(text = text, selection = TextRange(text.length))
                                             activeSelection = text.length..text.length
                                         }
                                     }
@@ -1740,7 +1740,7 @@ fun NoteEditorScreen(
                                             toolbarActiveBlockIndex = idx
                                             val segs = blocks.getOrNull(idx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
                                             val text = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                            contentValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                                            contentValue = EditorContentValue(text = text, selection = TextRange(text.length))
                                             activeSelection = text.length..text.length
                                         }
                                     }
@@ -1944,8 +1944,7 @@ fun NoteEditorScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 TextField(
-                    value = title,
-                    onValueChange = { title = it },
+                    state = titleState,
                     placeholder = { Text(stringResource(id = R.string.label_title), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                     textStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface),
                     modifier = Modifier
@@ -2129,7 +2128,7 @@ fun NoteEditorScreen(
                             if (blocks.getOrNull(newIdx)?.type != BlockType.TABLE) {
                                 val segs = blocks.getOrNull(newIdx)?.ensureSegments() ?: emptyList<com.example.data.model.TextSegment>()
                                 val blockText = com.example.util.RichTextConverter.segmentsToPlainText(segs)
-                                contentValue = TextFieldValue(text = blockText, selection = TextRange(blockText.length))
+                                contentValue = EditorContentValue(text = blockText, selection = TextRange(blockText.length))
                                 activeSelection = blockText.length..blockText.length
                             }
                             saveBlocksToHistory()

@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION") // BasicTextField legacy (migracion a TextFieldState pendiente; ver AGENTS.md)
-
 package com.estrin217.tema.components
 
 import androidx.compose.foundation.clickable
@@ -13,8 +11,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -49,10 +48,11 @@ fun SettingsSearchBar(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default
+    onKeyboardAction: KeyboardActionHandler? = null
 ) {
     val readOnly = onClick != null
     val displayedQuery = if (readOnly) query else ""
+    val state = rememberSyncedTextFieldState(query, onQueryChange)
     Surface(
         shape = RoundedCornerShape(50),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -106,15 +106,14 @@ fun SettingsSearchBar(
                         )
                     }
                     BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
+                        state = state,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = keyboardOptions,
-                        keyboardActions = keyboardActions,
+                        onKeyboardAction = onKeyboardAction,
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = placeholder }

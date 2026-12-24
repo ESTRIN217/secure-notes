@@ -8,8 +8,8 @@ import java.io.File
 /**
  * Invariante de fuentes de la invalidación del resaltado en el editor (spec 091, RF-1035).
  *
- * Es una prueba pura: el fallo original dependía de que `BasicTextField` no vuelve a filtrar si la
- * transformación es la misma instancia, y eso no se puede reproducir sin dispositivo.
+ * Es una prueba pura: el fallo original dependía de que el campo reutilizara la transformación
+ * anterior si no cambiaba su instancia, y eso no se puede reproducir sin dispositivo.
  */
 class MarkupEditorHighlightInvariantsTest {
 
@@ -28,12 +28,13 @@ class MarkupEditorHighlightInvariantsTest {
         assertTrue(codigo.lines().size >= 20, "no se está leyendo MarkupEditorView.kt")
 
         assertTrue(
-            Regex("""remember\s*\(\s*resaltado\s*\)\s*\{\s*SyntaxVisualTransformation""").containsMatchIn(codigo),
-            "SyntaxVisualTransformation debe memorizarse con el resaltado como clave (RF-1035)"
+            Regex("""remember\s*\(\s*resaltado\s*\)""").containsMatchIn(codigo),
+            "OutputTransformation debe recrearse con el resaltado como clave (RF-1035)"
         )
-        assertFalse(
-            Regex("""remember\s*\{\s*SyntaxVisualTransformation""").containsMatchIn(codigo),
-            "un remember sin clave conserva la misma instancia y BasicTextField no vuelve a filtrar (RF-1035)"
-        )
+        assertTrue(codigo.contains("outputTransformation = outputTransformation"))
+        assertTrue(codigo.contains("state = editorState"))
+        assertFalse(codigo.contains("TextFieldValue"))
+        assertFalse(codigo.contains("VisualTransformation"))
+        assertFalse(codigo.contains("Suppress(\"DEPRECATION\")"))
     }
 }

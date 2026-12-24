@@ -3,6 +3,8 @@ package com.example.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -479,12 +481,12 @@ private fun PageBlockUploadTab(
                 onClick = onPickImage
             )
 
+            val linkState = rememberSyncedTextFieldState(linkInput, onLinkInputChange)
             OutlinedTextField(
-                value = linkInput,
-                onValueChange = onLinkInputChange,
+                state = linkState,
                 label = { Text(stringResource(R.string.page_block_paste_link)) },
                 placeholder = { Text(stringResource(R.string.page_block_link_hint)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,

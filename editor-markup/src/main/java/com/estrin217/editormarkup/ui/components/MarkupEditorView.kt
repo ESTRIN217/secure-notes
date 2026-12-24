@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.estrin217.editormarkup.ui.components
 
 import androidx.compose.foundation.background
@@ -16,6 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -24,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +42,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,7 +49,6 @@ import com.estrin217.editormarkup.R
 import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.editormarkup.syntax.SyntaxHighlighter
 import com.estrin217.tema.SyntaxTheme
-import com.estrin217.editormarkup.syntax.SyntaxVisualTransformation
 import com.estrin217.editormarkup.ui.theme.JetBrainsMono
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -55,8 +59,8 @@ private const val RESALTADO_DEBOUNCE_MS = 120L
 
 @Composable
 fun MarkupEditorView(
-    textFieldValue: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    textFieldValue: com.estrin217.editormarkup.ui.EditorTextState,
+    onValueChange: (com.estrin217.editormarkup.ui.EditorTextState) -> Unit,
     language: SupportedLanguage,
     theme: SyntaxTheme,
     isEditable: Boolean,
@@ -102,12 +106,22 @@ fun MarkupEditorView(
         }
     }
 
-    // La clave es el resaltado, no un `remember` vacío: `BasicTextField` solo vuelve a llamar a
-    // `filter` si cambia alguno de sus parámetros. Con la misma instancia y el mismo texto se
-    // saltaba el filtrado y el resaltado recién calculado no se pintaba hasta tocar el editor.
+    // `OutputTransformation` se recrea con el resaltado para que el campo actualice sus spans
+    // inmediatamente cuando termine el cálculo fuera del hilo principal.
     val resaltado = resaltadoState.value
-    val visualTransformation = remember(resaltado) {
-        SyntaxVisualTransformation { resaltado }
+    val outputTransformation = remember(resaltado) {
+        object : OutputTransformation {
+            override fun TextFieldBuffer.transformOutput() {
+                val base = resaltado
+                if (base != null) {
+                    base.spanStyles.forEach { span ->
+                        val start = span.start.coerceIn(0, length)
+                        val end = span.end.coerceIn(start, length)
+                        if (start < end) addStyle(span.item, start, end)
+                    }
+                }
+            }
+        }
     }
 
     val highlightedViewerText = resaltado ?: AnnotatedString(codeText)
@@ -183,24 +197,27 @@ fun MarkupEditorView(
         ) {
             if (isEditable) {
                 // Interactive editable text field
+                val editorState = rememberTextFieldState(textFieldValue.text)
+                LaunchedEffect(textFieldValue.text) {
+                    if (editorState.text.toString() != textFieldValue.text) {
+                        editorState.setTextAndPlaceCursorAtEnd(textFieldValue.text)
+                    }
+                }
+                LaunchedEffect(editorState) {
+                    snapshotFlow { editorState.text.toString() }.collect { newText ->
+                        val selection = editorState.selection
+                        onValueChange(com.estrin217.editormarkup.ui.EditorTextState(newText, androidx.compose.ui.text.TextRange(selection.start, selection.end)))
+                    }
+                }
                 BasicTextField(
-                    value = textFieldValue,
-                    onValueChange = onValueChange,
+                    state = editorState,
                     textStyle = codeTextStyle,
                     cursorBrush = SolidColor(theme.function),
-                    visualTransformation = visualTransformation,
+                    outputTransformation = outputTransformation,
+                    lineLimits = TextFieldLineLimits.MultiLine(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("code_editor_input"),
-                    decorationBox = { innerTextField ->
-                        if (codeText.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.editor_placeholder),
-                                style = codeTextStyle.copy(color = theme.comment)
-                            )
-                        }
-                        innerTextField()
-                    }
+                        .testTag("code_editor_input")
                 )
             } else {
                 // Viewer Mode (read-only, high performance, selectable text)

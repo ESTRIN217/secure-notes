@@ -2,7 +2,7 @@ package com.example.ui
 
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import com.example.data.model.DataBlock
 import com.example.data.model.TextSegment
 import com.example.ui.editor.PendingTextSelection
@@ -11,8 +11,14 @@ import com.example.ui.editor.TextFieldSlot
 import com.example.ui.table.CellKey
 import com.example.util.RichTextConverter
 
+/** Texto y selección del bloque activo: sombra que alimenta barra, búsqueda y selección. */
+data class EditorContentValue(
+    val text: String,
+    val selection: TextRange = TextRange(0)
+)
+
 internal class NoteEditorInteractionState {
-    val contentValue = mutableStateOf(TextFieldValue(""))
+    val contentValue = mutableStateOf(EditorContentValue(""))
     val toolbarActiveBlockIndex = mutableIntStateOf(0)
     val toolbarActiveCursorOffset = mutableIntStateOf(0)
     val activeSelection = mutableStateOf(IntRange(0, 0))
@@ -30,7 +36,7 @@ internal class NoteEditorInteractionState {
     /** Celda de la tabla activa que tiene la barra, si el bloque activo es una tabla (spec 067). */
     val activeTableCell = mutableStateOf<CellKey?>(null)
 
-    fun setContentValue(value: TextFieldValue, noteId: Int, blockIndex: Int, blocks: List<DataBlock>) {
+    fun setContentValue(value: EditorContentValue, noteId: Int, blockIndex: Int, blocks: List<DataBlock>) {
         // Mientras hay un arrastre no se publica cursor ni selección: pisarían el
         // reordenamiento y podrían reabrir la barra de selección (spec 073c).
         if (dragging.value) return

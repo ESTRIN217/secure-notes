@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui.settings
 
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.AppConstants
@@ -44,6 +42,7 @@ import com.example.util.toLabelRes
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,9 +209,11 @@ fun PrivacySettingsScreen(
                                 }
                             }
 
-                            OutlinedTextField(
-                                value = passwordInput,
-                                onValueChange = { passwordInput = it },
+                            val passwordState = rememberSyncedTextFieldState(passwordInput) {
+                                passwordInput = it
+                            }
+                            OutlinedSecureTextField(
+                                state = passwordState,
                                 label = {
                                     Text(
                                         stringResource(
@@ -220,11 +221,9 @@ fun PrivacySettingsScreen(
                                         )
                                     )
                                 },
-                                visualTransformation = if (passwordType == PasswordType.PIN) PasswordVisualTransformation() else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
                                 ),
-                                singleLine = true,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("setup_password_input"),
@@ -284,15 +283,15 @@ fun PrivacySettingsScreen(
                                 }
                             }
 
-                            OutlinedTextField(
-                                value = passwordConfirm,
-                                onValueChange = { passwordConfirm = it },
+                            val passwordConfirmState = rememberSyncedTextFieldState(passwordConfirm) {
+                                passwordConfirm = it
+                            }
+                            OutlinedSecureTextField(
+                                state = passwordConfirmState,
                                 label = { Text(stringResource(R.string.confirm_master_password)) },
-                                visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
                                 ),
-                                singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -518,26 +517,28 @@ fun PrivacySettingsScreen(
                                     title = { Text(stringResource(R.string.change_password_dialog_title)) },
                                     text = {
                                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            OutlinedTextField(
-                                                value = changePasswordInput,
-                                                onValueChange = { changePasswordInput = it; changePasswordError = null },
+                                            val currentPasswordState = rememberSyncedTextFieldState(changePasswordInput) {
+                                                changePasswordInput = it
+                                                changePasswordError = null
+                                            }
+                                            OutlinedSecureTextField(
+                                                state = currentPasswordState,
                                                 label = { Text(stringResource(R.string.change_password_current)) },
-                                                visualTransformation = PasswordVisualTransformation(),
                                                 keyboardOptions = KeyboardOptions(
                                                     keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
                                                 ),
-                                                singleLine = true,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
-                                            OutlinedTextField(
-                                                value = changeNewPasswordInput,
-                                                onValueChange = { changeNewPasswordInput = it; changePasswordError = null },
+                                            val newPasswordState = rememberSyncedTextFieldState(changeNewPasswordInput) {
+                                                changeNewPasswordInput = it
+                                                changePasswordError = null
+                                            }
+                                            OutlinedSecureTextField(
+                                                state = newPasswordState,
                                                 label = { Text(stringResource(R.string.change_password_new)) },
-                                                visualTransformation = PasswordVisualTransformation(),
                                                 keyboardOptions = KeyboardOptions(
                                                     keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
                                                 ),
-                                                singleLine = true,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                             if (passwordType == PasswordType.PASSWORD && changeNewPasswordInput.isNotEmpty()) {
@@ -560,15 +561,16 @@ fun PrivacySettingsScreen(
                                                     )
                                                 }
                                             }
-                                            OutlinedTextField(
-                                                value = changeConfirmPasswordInput,
-                                                onValueChange = { changeConfirmPasswordInput = it; changePasswordError = null },
+                                            val confirmPasswordState = rememberSyncedTextFieldState(changeConfirmPasswordInput) {
+                                                changeConfirmPasswordInput = it
+                                                changePasswordError = null
+                                            }
+                                            OutlinedSecureTextField(
+                                                state = confirmPasswordState,
                                                 label = { Text(stringResource(R.string.change_password_confirm)) },
-                                                visualTransformation = PasswordVisualTransformation(),
                                                 keyboardOptions = KeyboardOptions(
                                                     keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
                                                 ),
-                                                singleLine = true,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                             changePasswordError?.let {

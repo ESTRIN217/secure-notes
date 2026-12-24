@@ -73,7 +73,8 @@ class EditorInvariantsTest {
         // borrado con deshacer y formatos resueltos desde notas): vuelve al valor real medido.
         // Después, la instrucción de formato sin callouts ni título duplicado y la reparación al
         // abrir su nota suman dos líneas (import + llamada): 2721.
-        const val MAX_LINEAS = 2721
+        // La migración final eliminó un import legacy: el valor real medido baja a 2720.
+        const val MAX_LINEAS = 2720
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0
@@ -303,7 +304,7 @@ class EditorInvariantsTest {
         assertTrue(estado.contains("pendingFocusBlockIndex = mutableIntStateOf(-1)"))
         assertTrue(estado.contains("pendingSelection = mutableStateOf(PendingTextSelectionState())"))
         assertTrue(estado.contains("toolbarParseResult = mutableStateOf("))
-        assertTrue(estado.contains("contentValue = mutableStateOf(TextFieldValue(\"\"))"))
+        assertTrue(estado.contains("contentValue = mutableStateOf(EditorContentValue(\"\"))"))
         assertTrue(fuente.contains("remember(noteId) { NoteEditorInteractionState() }"))
         assertFalse(Regex("var toolbarActiveBlockIndex by remember").containsMatchIn(fuente))
         assertFalse(Regex("var activeSelection by remember").containsMatchIn(fuente))

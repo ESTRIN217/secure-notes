@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui.settings
 
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,7 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.viewmodel.BackupViewModel
 
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.example.util.BackupAttachmentHelper
 
 import java.io.File
@@ -37,6 +36,7 @@ import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsBadge
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,12 +168,12 @@ fun BackupRestoreScreen(
                 Column {
                     Text(stringResource(R.string.restore_password_dialog_message))
                     Spacer(modifier = Modifier.height(16.dp))
-                    OutlinedTextField(
-                        value = restorePassword,
-                        onValueChange = { restorePassword = it },
+                    val restorePasswordState = rememberSyncedTextFieldState(restorePassword) {
+                        restorePassword = it
+                    }
+                    OutlinedSecureTextField(
+                        state = restorePasswordState,
                         label = { Text(stringResource(R.string.password_hint)) },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -337,19 +337,20 @@ fun EncryptionSection(
                             "weekly" to stringResource(R.string.backup_interval_weekly)
                         )
                         var expanded by remember { mutableStateOf(false) }
+                        val intervalLabel = labels[autoBackupInterval] ?: autoBackupInterval
+                        val intervalState = rememberSyncedTextFieldState(intervalLabel) {}
                         ExposedDropdownMenuBox(
                             expanded = expanded,
                             onExpandedChange = { expanded = it }
                         ) {
                             OutlinedTextField(
-                                value = labels[autoBackupInterval] ?: autoBackupInterval,
-                                onValueChange = {},
+                                state = intervalState,
                                 readOnly = true,
                                 modifier = Modifier
                                     .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
                                     .width(160.dp),
                                 textStyle = MaterialTheme.typography.bodySmall,
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
                             )
                             ExposedDropdownMenu(

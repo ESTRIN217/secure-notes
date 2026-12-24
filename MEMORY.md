@@ -9,6 +9,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Specs 083–089 completadas: el chrome del editor Markup (top bar, barra inferior, diálogos, FilesPanel y `SearchReplaceBar`) usa Material 3 Expressive y las piezas compartidas de `:tema/components` (`SettingsSearchBar`, `SettingsTextField`, `SettingsSelectionRow`, `SettingsBadge`, `SettingsSectionHeader`, `SettingsDialogShell`, `groupedCardShape`); `SearchReplaceBar` verificada en dispositivo (commit `27385ba`).
 - CI en verde con `:app:testIndependentDebugUnitTest` en x86_64; en este host aarch64 Robolectric/Roborazzi aborta la suite completa con SIGABRT, así que aquí se ejecutan pruebas puras y suites dirigidas.
 - El motor llama.cpp (`$HOME/llama.cpp`) queda fuera del repo por decisión firme; solo se vendoriza el binding `lib/`.
+- Migración de campos Compose completada: `TextFieldState`/`OutlinedSecureTextField`/`OutputTransformation`; el editor Markup usa `EditorTextState` y ya no contiene `TextFieldValue`, `VisualTransformation` ni suppressions legacy.
 
 ## Decisiones (y por qué)
 - Catálogos y piezas compartidas van en `:tema` (o `:markdown`) porque la dependencia es unidireccional `:app` → `:editor-markup` → `:tema`.
@@ -22,6 +23,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - No añadir campos nuevos con `BasicTextField`/`VisualTransformation` legacy; las piezas compartidas encapsulan su `@file:Suppress("DEPRECATION")`.
 - No tocar worktrees/ficheros no relacionados del usuario (p. ej. specs 056/057 sin seguimiento en git).
 - Mantener este archivo en este formato y ≤50 líneas; las reglas permanentes van a `AGENTS.md`.
+- No confundir `BasicTextField(state = ...)` con la API legacy `BasicTextField(value, onValueChange)`: solo la segunda mantiene `TextFieldValue`; el resaltado moderno usa `OutputTransformation`.
 - Para compartir un archivo desde el editor, escribir una instantánea en `cacheDir` y usar el `FileProvider` existente (`${context.packageName}.fileprovider`): cubre SAF, cambios sin guardar y no necesita manifiesto.
 - `VisualTransformation` memorizada con `remember { }` sin clave no invalida `BasicTextField`: si el resaltado cambia con el mismo texto, hay que crear una instancia nueva keyed al resultado.
 - Una pantalla con `modifier` pesado en un `Row`/`Column` debe aplicar ese `modifier` al contenedor raíz también cuando su estado no es nulo; si no, pierde el peso y ocupa todo.

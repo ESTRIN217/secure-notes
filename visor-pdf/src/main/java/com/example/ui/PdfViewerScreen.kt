@@ -79,6 +79,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -91,6 +96,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -739,6 +745,14 @@ private fun JumpToPageDialog(
 ) {
     var inputPage by remember { mutableStateOf((currentPage + 1).toString()) }
     var sliderValue by remember { mutableFloatStateOf((currentPage + 1).toFloat()) }
+    val inputPageState = rememberSyncedPageState(inputPage) { str ->
+        inputPage = str
+        str.toIntOrNull()?.let {
+            if (it in 1..pageCount) {
+                sliderValue = it.toFloat()
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -770,18 +784,13 @@ private fun JumpToPageDialog(
                 )
 
                 OutlinedTextField(
-                    value = inputPage,
-                    onValueChange = { str ->
-                        val clean = str.filter { it.isDigit() }
-                        inputPage = clean
-                        clean.toIntOrNull()?.let {
-                            if (it in 1..pageCount) {
-                                sliderValue = it.toFloat()
-                            }
-                        }
+                    state = inputPageState,
+                    inputTransformation = InputTransformation {
+                        val filtered = asCharSequence().filter { it.isDigit() }
+                        if (filtered.length != length) replace(0, length, filtered)
                     },
                     label = { Text(stringResource(R.string.page_number)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -789,7 +798,8 @@ private fun JumpToPageDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val target = inputPage.toIntOrNull()?.coerceIn(1, pageCount) ?: (currentPage + 1)
+                    val current = inputPageState.text.toString()
+                    val target = current.toIntOrNull()?.coerceIn(1, pageCount) ?: (currentPage + 1)
                     onConfirm(target - 1)
                 }
             ) {
@@ -861,4 +871,25 @@ private fun InfoItem(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurface
         )
     }
+}
+
+/** Puente local entre el texto del estado y el campo de número: sin sincronizar con el estado de la pantalla,
+ * cada tecla se perdía al recomponer. */
+@Composable
+private fun rememberSyncedPageState(
+    value: String,
+    onValueChange: (String) -> Unit
+): TextFieldState {
+    val state = rememberTextFieldState(value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { newText ->
+            if (newText != latestValue) latestOnValueChange(newText)
+        }
+    }
+    return state
 }

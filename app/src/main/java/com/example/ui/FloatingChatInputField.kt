@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import androidx.compose.animation.animateColorAsState
@@ -12,6 +11,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
@@ -296,6 +297,7 @@ private fun hintText(hint: ChatHint): String = stringResource(
  * lo que evita que se pierda texto tecleado durante la respuesta. Es un [BasicTextField] sin
  * contenedor ni indicador (nada que pintar transparente); en estado deshabilitado el texto se
  * atenúa explícitamente porque [BasicTextField] no aplica el alfa de deshabilitado por sí solo.
+ * La pista se pinta aparte para no depender de `decorationBox`, que solo existe en la API legacy.
  */
 @Composable
 private fun ChatTextField(
@@ -305,33 +307,29 @@ private fun ChatTextField(
     hint: ChatHint,
     modifier: Modifier = Modifier
 ) {
+    val state = rememberSyncedTextFieldState(value, onValueChange)
     val textColor = if (enabled) {
         MaterialTheme.colorScheme.onSurface
     } else {
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
     }
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        enabled = enabled,
-        modifier = modifier,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        singleLine = false,
-        maxLines = 6,
-        decorationBox = { innerTextField ->
-            Box {
-                if (value.isEmpty()) {
-                    Text(
-                        text = hintText(hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
-                }
-                innerTextField()
-            }
+    Box(modifier) {
+        if (state.text.isEmpty()) {
+            Text(
+                text = hintText(hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+            )
         }
-    )
+        BasicTextField(
+            state = state,
+            enabled = enabled,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 6),
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 /**

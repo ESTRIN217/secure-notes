@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Build
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -33,6 +32,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+
+data class EditorTextState(
+    val text: String,
+    val selection: TextRange = TextRange(0)
+)
 
 class MarkupEditorViewModel(
     private val repository: CodeFileRepository,
@@ -64,8 +68,8 @@ class MarkupEditorViewModel(
     private val unsavedBuffers = mutableMapOf<Long, String>()
 
     // Undo / Redo history management per file
-    private val undoStacks = mutableMapOf<Long, MutableList<TextFieldValue>>()
-    private val redoStacks = mutableMapOf<Long, MutableList<TextFieldValue>>()
+    private val undoStacks = mutableMapOf<Long, MutableList<EditorTextState>>()
+    private val redoStacks = mutableMapOf<Long, MutableList<EditorTextState>>()
 
     private val _canUndo = MutableStateFlow(false)
     val canUndo: StateFlow<Boolean> = _canUndo.asStateFlow()
@@ -73,8 +77,8 @@ class MarkupEditorViewModel(
     private val _canRedo = MutableStateFlow(false)
     val canRedo: StateFlow<Boolean> = _canRedo.asStateFlow()
 
-    private val _textFieldValue = MutableStateFlow(TextFieldValue(""))
-    val textFieldValue: StateFlow<TextFieldValue> = _textFieldValue.asStateFlow()
+    private val _textFieldValue = MutableStateFlow(EditorTextState(""))
+    val textFieldValue: StateFlow<EditorTextState> = _textFieldValue.asStateFlow()
 
     private val _language = MutableStateFlow(SupportedLanguage.BASH)
     val language: StateFlow<SupportedLanguage> = _language.asStateFlow()
@@ -202,7 +206,7 @@ class MarkupEditorViewModel(
     /**
      * Graba el estado actual del archivo en el historial de deshacer antes de una mutación.
      */
-    private fun recordUndoSnapshot(fileId: Long, snapshot: TextFieldValue) {
+    private fun recordUndoSnapshot(fileId: Long, snapshot: EditorTextState) {
         val stack = undoStacks.getOrPut(fileId) { mutableListOf() }
         // Evitar duplicar el tope de la pila si el texto es idéntico
         if (stack.lastOrNull()?.text != snapshot.text) {
@@ -217,7 +221,7 @@ class MarkupEditorViewModel(
         updateUndoRedoAvailability(fileId)
     }
 
-    fun updateTextFieldValue(newValue: TextFieldValue) {
+    fun updateTextFieldValue(newValue: EditorTextState) {
         val current = _currentFile.value
         val old = _textFieldValue.value
 
@@ -378,7 +382,7 @@ class MarkupEditorViewModel(
 
         val bufferedText = unsavedBuffers[file.id]
         val initialText = bufferedText ?: file.content
-        _textFieldValue.value = TextFieldValue(initialText, TextRange(0))
+        _textFieldValue.value = EditorTextState(initialText, TextRange(0))
         _language.value = file.language
         // El modo se restaura del archivo y se revalida contra SU lenguaje: un `.md` en vista previa
         // no puede dejar al `.kt` siguiente mirando una vista previa que no existe (RF-69, caso 7).
@@ -397,7 +401,7 @@ class MarkupEditorViewModel(
             viewModelScope.launch {
                 val diskText = repository.readFileContent(file)
                 if (_currentFile.value?.id == file.id && unsavedBuffers[file.id] == null) {
-                    _textFieldValue.value = TextFieldValue(diskText, TextRange(0))
+                    _textFieldValue.value = EditorTextState(diskText, TextRange(0))
                     _language.value = file.language
                 }
             }
@@ -424,7 +428,7 @@ class MarkupEditorViewModel(
             } else {
                 _currentFile.value = null
                 _isWelcomeTabOpen.value = true
-                _textFieldValue.value = TextFieldValue("")
+                _textFieldValue.value = EditorTextState("")
                 updateUndoRedoAvailability(null)
             }
         }
@@ -453,7 +457,7 @@ class MarkupEditorViewModel(
             unsavedBuffers[current.id] = _textFieldValue.value.text
         }
         _currentFile.value = null
-        _textFieldValue.value = TextFieldValue("")
+        _textFieldValue.value = EditorTextState("")
         updateUndoRedoAvailability(null)
     }
 
@@ -679,7 +683,7 @@ class MarkupEditorViewModel(
 
         val newCursor = selection.min + insert.length
         updateTextFieldValue(
-            TextFieldValue(
+            EditorTextState(
                 text = newText,
                 selection = TextRange(newCursor)
             )
@@ -712,7 +716,7 @@ class MarkupEditorViewModel(
         }
 
         updateTextFieldValue(
-            TextFieldValue(
+            EditorTextState(
                 text = newText,
                 selection = TextRange(lineEnd + 1 + lineText.length)
             )
@@ -737,7 +741,7 @@ class MarkupEditorViewModel(
         val newText = text.substring(0, lineStart) + text.substring(removeEnd)
 
         updateTextFieldValue(
-            TextFieldValue(
+            EditorTextState(
                 text = newText,
                 selection = TextRange(lineStart.coerceAtMost(newText.length))
             )
@@ -776,7 +780,7 @@ class MarkupEditorViewModel(
 
         val newText = text.substring(0, lineStart) + newLineText + text.substring(lineEnd)
         updateTextFieldValue(
-            TextFieldValue(
+            EditorTextState(
                 text = newText,
                 selection = TextRange((cursor + (newLineText.length - lineText.length)).coerceIn(0, newText.length))
             )
@@ -820,7 +824,7 @@ class MarkupEditorViewModel(
                 val oldCursor = _textFieldValue.value.selection.start
                 val formatted = result.formattedCode
                 val newCursor = oldCursor.coerceIn(0, formatted.length)
-                updateTextFieldValue(TextFieldValue(formatted, TextRange(newCursor)))
+                updateTextFieldValue(EditorTextState(formatted, TextRange(newCursor)))
                 _toastMessage.value = str(R.string.toast_code_formatted, lang.displayName)
                 _formatError.value = null
             }
@@ -846,7 +850,7 @@ class MarkupEditorViewModel(
 
         when (val result = CodeFormattingManager.minify(text, _language.value)) {
             is FormattingResult.Success -> {
-                updateTextFieldValue(TextFieldValue(result.formattedCode, TextRange(0)))
+                updateTextFieldValue(EditorTextState(result.formattedCode, TextRange(0)))
                 _toastMessage.value = str(R.string.toast_json_minified)
                 _formatError.value = null
             }
@@ -937,7 +941,7 @@ class MarkupEditorViewModel(
         if (selection.length > 0 && text.substring(selection.min, selection.max).equals(query, ignoreCase = true)) {
             val newText = text.substring(0, selection.min) + replacement + text.substring(selection.max)
             updateTextFieldValue(
-                TextFieldValue(
+                EditorTextState(
                     text = newText,
                     selection = TextRange(selection.min + replacement.length)
                 )
@@ -958,7 +962,7 @@ class MarkupEditorViewModel(
         val newText = regex.replace(text, replacement)
         val count = regex.findAll(text).count()
 
-        updateTextFieldValue(TextFieldValue(newText, TextRange(0)))
+        updateTextFieldValue(EditorTextState(newText, TextRange(0)))
         _toastMessage.value = str(R.string.toast_replaced, count)
     }
 

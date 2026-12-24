@@ -1,4 +1,3 @@
-@file:Suppress("DEPRECATION") // TextField legacy (BasicTextField/VisualTransformation): migracion a TextFieldState/SecureTextField pendiente; ver AGENTS.md
 package com.example.ui
 
 import android.widget.Toast
@@ -28,7 +27,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.AppConstants
@@ -36,6 +34,7 @@ import com.example.PasswordType
 import com.example.R
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.BiometricAuthManager
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @Composable
 fun LockScreen(viewModel: NotesViewModel) {
@@ -221,18 +220,16 @@ private fun LockPasswordInput(
     hasError: Boolean,
     onPasswordChange: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = password,
-        onValueChange = onPasswordChange,
+    val passwordState = rememberSyncedTextFieldState(password, onPasswordChange)
+    OutlinedSecureTextField(
+        state = passwordState,
         label = { Text(stringResource(id = R.string.label_enter_password)) },
-        visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(
             keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
         ),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("password_input"),
-        singleLine = true,
         isError = hasError,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = MaterialTheme.colorScheme.primary,

@@ -90,6 +90,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 // Enum para controlar la vista activa de la barra flotante (Clean State)
 enum class EditorToolbarMode {
@@ -643,6 +645,7 @@ private fun InlineSearchBar(
     onFullWordChange: (Boolean) -> Unit
 ) {
     var showMoreOptions by remember { mutableStateOf(false) }
+    val searchState = rememberSyncedTextFieldState(searchQuery, onSearchQueryChange)
 
     Column(
         modifier = Modifier
@@ -664,10 +667,9 @@ private fun InlineSearchBar(
             )
 
             OutlinedTextField(
-                value = searchQuery,
-                onValueChange = onSearchQueryChange,
+                state = searchState,
                 placeholder = { Text(stringResource(R.string.label_search), fontSize = 14.sp) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -133,7 +133,7 @@ private fun SearchRow(
             placeholder = stringResource(R.string.search_hint),
             clearContentDescription = stringResource(R.string.cd_clear),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onNextMatch() }),
+            onKeyboardAction = KeyboardActionHandler { onNextMatch() },
             modifier = Modifier
                 .weight(1f)
                 .testTag("search_text_input")

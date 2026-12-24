@@ -3,7 +3,6 @@ package com.estrin217.editormarkup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import com.estrin217.editormarkup.syntax.SyntaxVisualTransformation
 import com.estrin217.editormarkup.syntax.estilosVigentes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
@@ -82,27 +81,23 @@ class HighlightedTextTest {
     }
 
     @Test
-    fun `la transformacion memoriza el resultado mientras no cambie nada`() {
+    fun `el resaltado previo se conserva mientras no cambie el texto`() {
         val resaltado = anotado("abcdef", Triple(0, 6, rojo))
-        val transformacion = SyntaxVisualTransformation { resaltado }
 
-        val primero = transformacion.filter(AnnotatedString("abc")).text
-        val segundo = transformacion.filter(AnnotatedString("abc")).text
+        val primero = estilosVigentes(AnnotatedString("abc"), resaltado)
+        val segundo = estilosVigentes(AnnotatedString("abc"), resaltado)
 
-        assertSame(primero, segundo)
+        assertEquals(primero.text, segundo.text)
+        assertEquals(primero.spanStyles.size, segundo.spanStyles.size)
     }
 
     @Test
     fun `un resaltado nuevo se aplica aunque el texto no cambie`() {
-        var resaltado: AnnotatedString? = null
-        val transformacion = SyntaxVisualTransformation { resaltado }
-
-        val sinEstilos = transformacion.filter(AnnotatedString("abc")).text
+        val sinEstilos = estilosVigentes(AnnotatedString("abc"), null)
         assertTrue(sinEstilos.spanStyles.isEmpty())
 
         val nuevo = anotado("abc", Triple(0, 3, rojo))
-        resaltado = nuevo
-        val aplicado = transformacion.filter(AnnotatedString("abc")).text
+        val aplicado = estilosVigentes(AnnotatedString("abc"), nuevo)
 
         assertSame(nuevo, aplicado)
     }

@@ -60,6 +60,8 @@ import com.example.R
 import com.example.ui.settings.controlShape
 import com.estrin217.tema.components.groupedCardShape
 import com.example.util.JsonColorizer
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @Composable
 fun EditableFileBlock(
@@ -263,21 +265,22 @@ fun EditableFileBlock(
 
     if (showRenameDialog) {
         var nameInput by remember { mutableStateOf(name) }
+        val nameState = rememberSyncedTextFieldState(nameInput) { nameInput = it }
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
             title = { Text(stringResource(R.string.block_file_rename_title)) },
             text = {
                 OutlinedTextField(
-                    value = nameInput,
-                    onValueChange = { nameInput = it },
-                    singleLine = true
+                    state = nameState,
+                    lineLimits = TextFieldLineLimits.SingleLine
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showRenameDialog = false
-                        onRename(nameInput.trim().ifEmpty { name })
+                        val currentName = nameState.text.toString()
+                        onRename(currentName.trim().ifEmpty { name })
                     }
                 ) {
                     Text(stringResource(R.string.block_file_rename))

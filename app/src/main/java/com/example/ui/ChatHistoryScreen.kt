@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -221,21 +223,22 @@ Icons.AutoMirrored.Filled.Chat,
     }
 
     showRenameDialog?.let { session ->
+        val renameState = rememberSyncedTextFieldState(renameText) { renameText = it }
         AlertDialog(
             onDismissRequest = { showRenameDialog = null },
             title = { Text(stringResource(R.string.chat_rename_dialog_title)) },
             text = {
                 OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
+                    state = renameState,
                     label = { Text(stringResource(R.string.chat_title_hint)) },
-                    singleLine = true
+                    lineLimits = TextFieldLineLimits.SingleLine
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (renameText.isNotBlank()) {
-                        viewModel.renameSession(session.id, renameText)
+                    val currentTitle = renameState.text.toString()
+                    if (currentTitle.isNotBlank()) {
+                        viewModel.renameSession(session.id, currentTitle)
                     }
                     showRenameDialog = null
                 }) { Text(stringResource(R.string.chat_rename)) }

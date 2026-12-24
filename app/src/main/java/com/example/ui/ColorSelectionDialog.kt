@@ -19,6 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @Composable
 fun ColorSelectionDialog(
@@ -30,6 +32,22 @@ fun ColorSelectionDialog(
     var hueValue by remember { mutableStateOf(0f) }
 
     val pickedColor = remember(hueValue) { Color.hsv(hueValue, 1.0f, 1.0f) }
+    val hexState = rememberSyncedTextFieldState(hexInput) { input ->
+        hexInput = input
+        val cleaned = input.trim().removePrefix("#")
+        if (cleaned.length == 6) {
+            try {
+                val r = cleaned.substring(0, 2).toInt(16)
+                val g = cleaned.substring(2, 4).toInt(16)
+                val b = cleaned.substring(4, 6).toInt(16)
+                val hsv = FloatArray(3)
+                android.graphics.Color.RGBToHSV(r, g, b, hsv)
+                hueValue = hsv[0]
+            } catch (e: Exception) {
+                // Ignore parse error
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -138,30 +156,15 @@ fun ColorSelectionDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     OutlinedTextField(
-                        value = hexInput,
-                        onValueChange = { input ->
-                            hexInput = input
-                            val cleaned = input.trim().removePrefix("#")
-                            if (cleaned.length == 6) {
-                                try {
-                                    val r = cleaned.substring(0, 2).toInt(16)
-                                    val g = cleaned.substring(2, 4).toInt(16)
-                                    val b = cleaned.substring(4, 6).toInt(16)
-                                    val hsv = FloatArray(3)
-                                    android.graphics.Color.RGBToHSV(r, g, b, hsv)
-                                    hueValue = hsv[0]
-                                } catch (e: Exception) {
-                                    // Ignore parse error
-                                }
-                            }
-                        },
+                        state = hexState,
                         label = { Text(stringResource(id = R.string.color_hex_label)) },
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         modifier = Modifier.weight(1f)
                     )
 
-                    val resolvedPreviewColor = remember(hexInput, pickedColor) {
-                        val cleaned = hexInput.trim().removePrefix("#")
+                    val hexValue = hexState.text.toString()
+                    val resolvedPreviewColor = remember(hexValue, pickedColor) {
+                        val cleaned = hexValue.trim().removePrefix("#")
                         try {
                             if (cleaned.length == 6) {
                                 Color(android.graphics.Color.parseColor("#$cleaned"))
@@ -223,7 +226,8 @@ fun ColorSelectionDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    val finalHex = if (hexInput.startsWith("#")) hexInput else "#$hexInput"
+                    val currentHex = hexState.text.toString()
+                    val finalHex = if (currentHex.startsWith("#")) currentHex else "#$currentHex"
                     onColorSelected(finalHex)
                     onDismiss()
                 }

@@ -37,6 +37,8 @@ import com.example.ui.viewmodel.ConnectionState
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsGroupedCard
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,16 +219,15 @@ private fun SystemPromptSection(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            val promptState = rememberSyncedTextFieldState(editingSystemPrompt, onEditingSystemPromptChange)
             OutlinedTextField(
-                value = editingSystemPrompt,
-                onValueChange = onEditingSystemPromptChange,
+                state = promptState,
                 label = { Text(stringResource(R.string.ai_system_prompt)) },
                 placeholder = { Text(stringResource(R.string.ai_system_prompt_hint)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 120.dp),
-                minLines = 4,
-                maxLines = 8
+                lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 4, maxHeightInLines = 8)
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -279,17 +280,17 @@ private fun OllamaEndpointField(
     onEditingUrlChange: (String) -> Unit,
     onSave: () -> Unit
 ) {
+    val urlState = rememberSyncedTextFieldState(editingUrl, onEditingUrlChange)
     OutlinedTextField(
-        value = editingUrl,
-        onValueChange = onEditingUrlChange,
+        state = urlState,
         label = { Text(stringResource(R.string.ai_endpoint_url)) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         modifier = Modifier.fillMaxWidth()
     )
     Button(onClick = onSave) {
         Text(stringResource(R.string.btn_save))
     }
-    if (editingUrl.startsWith("https://", ignoreCase = true)) {
+    if (urlState.text.toString().startsWith("https://", ignoreCase = true)) {
         Text(
             text = stringResource(R.string.ai_https_self_signed_warning),
             style = MaterialTheme.typography.bodySmall,
@@ -304,11 +305,11 @@ private fun OllamaModelField(
     onEditingModelChange: (String) -> Unit,
     onSave: () -> Unit
 ) {
+    val modelState = rememberSyncedTextFieldState(editingModel, onEditingModelChange)
     OutlinedTextField(
-        value = editingModel,
-        onValueChange = onEditingModelChange,
+        state = modelState,
         label = { Text(stringResource(R.string.ai_model_name)) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         modifier = Modifier.fillMaxWidth()
     )
     Button(onClick = onSave) {

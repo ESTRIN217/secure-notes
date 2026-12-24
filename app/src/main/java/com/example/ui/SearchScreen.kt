@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.staggeredgrid.items as staggeredItems
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -162,7 +162,7 @@ fun SearchScreen(
                             .testTag("search_input_field"),
                         placeholder = stringResource(R.string.search_placeholder),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { addRecentSearch(searchQuery) })
+                        onKeyboardAction = KeyboardActionHandler { addRecentSearch(searchQuery) }
                     )
             },
             navigationIcon = {

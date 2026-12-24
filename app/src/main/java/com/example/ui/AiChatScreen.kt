@@ -107,6 +107,8 @@ import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -847,21 +849,22 @@ fun AiChatScreen(
 
     if (showRenameDialog != null) {
         val session = showRenameDialog!!
+        val renameState = rememberSyncedTextFieldState(renameText) { renameText = it }
         AlertDialog(
             onDismissRequest = { showRenameDialog = null },
             title = { Text(stringResource(R.string.chat_rename_dialog_title)) },
             text = {
                 OutlinedTextField(
-                    value = renameText,
-                    onValueChange = { renameText = it },
+                    state = renameState,
                     label = { Text(stringResource(R.string.chat_title_hint)) },
-                    singleLine = true
+                    lineLimits = TextFieldLineLimits.SingleLine
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (renameText.isNotBlank()) {
-                        chatHistoryViewModel.renameSession(session.id, renameText)
+                    val currentTitle = renameState.text.toString()
+                    if (currentTitle.isNotBlank()) {
+                        chatHistoryViewModel.renameSession(session.id, currentTitle)
                     }
                     showRenameDialog = null
                 }) { Text(stringResource(R.string.chat_rename)) }
@@ -891,21 +894,22 @@ fun AiChatScreen(
     }
 
     if (showRenameTitleDialog) {
+        val renameTitleState = rememberSyncedTextFieldState(renameTitleText) { renameTitleText = it }
         AlertDialog(
             onDismissRequest = { showRenameTitleDialog = false },
             title = { Text(stringResource(R.string.chat_rename_dialog_title)) },
             text = {
                 OutlinedTextField(
-                    value = renameTitleText,
-                    onValueChange = { renameTitleText = it },
+                    state = renameTitleState,
                     label = { Text(stringResource(R.string.chat_title_hint)) },
-                    singleLine = true
+                    lineLimits = TextFieldLineLimits.SingleLine
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    if (renameTitleText.isNotBlank()) {
-                        viewModel.renameCurrentSession(renameTitleText)
+                    val currentTitle = renameTitleState.text.toString()
+                    if (currentTitle.isNotBlank()) {
+                        viewModel.renameCurrentSession(currentTitle)
                     }
                     showRenameTitleDialog = false
                 }) {

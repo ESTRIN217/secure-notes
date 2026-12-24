@@ -1,6 +1,7 @@
 package com.example.ui.chat
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 /**
  * Editor del prompt personalizado desde la hoja de adjuntos (spec 042, RF-301…RF-303).
@@ -39,18 +41,16 @@ fun SystemMessageDialog(
     onDismiss: () -> Unit
 ) {
     var texto by rememberSaveable { mutableStateOf(currentPrompt) }
+    val textoState = rememberSyncedTextFieldState(texto) { texto = it }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.system_message_title)) },
         text = {
-            SystemMessageFields(
-                texto = texto,
-                onTextoChange = { texto = it }
-            )
+            SystemMessageFields(textoState)
         },
         confirmButton = {
-            TextButton(onClick = { onSave(texto) }) {
+            TextButton(onClick = { onSave(textoState.text.toString()) }) {
                 Text(stringResource(R.string.system_message_save))
             }
         },
@@ -64,10 +64,9 @@ fun SystemMessageDialog(
 
 /** El campo multilínea y el aviso fijo de RF-303, para que el diálogo se lea de una pasada. */
 @Composable
-private fun SystemMessageFields(texto: String, onTextoChange: (String) -> Unit) {
+private fun SystemMessageFields(textoState: TextFieldState) {
     OutlinedTextField(
-        value = texto,
-        onValueChange = onTextoChange,
+        state = textoState,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 120.dp),

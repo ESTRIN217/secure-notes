@@ -71,7 +71,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -640,8 +639,8 @@ private fun compartirArchivo(
 
 @Composable
 private fun EditorPane(
-    textFieldValue: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    textFieldValue: EditorTextState,
+    onValueChange: (EditorTextState) -> Unit,
     language: SupportedLanguage,
     theme: SyntaxTheme,
     isEditable: Boolean,
