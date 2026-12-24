@@ -307,8 +307,23 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
 - Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones 
 tomadas. 
 - Al terminar una tarea, actualízalo: estado actual, decisiones importantes (con su 
-porqué) y errores a evitar. 
-- Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte. 
+porqué), aprendizajes/errores a evitar y próximos pasos.
+- Mantenlo en este formato y breve (máximo ~50 líneas): resume o elimina lo que ya no 
+aporte.
+
+```markdown
+# MEMORY.md — Nombre del proyecto
+Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
+## Estado actual
+-
+## Decisiones (y por qué)
+-
+## Aprendizajes y errores a evitar
+-
+## Próximos pasos
+-
+```
+
 - Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de 
 dejarlo en la memoria. 
 - No guardes nunca datos sensibles (claves, tokens, datos personales). 
