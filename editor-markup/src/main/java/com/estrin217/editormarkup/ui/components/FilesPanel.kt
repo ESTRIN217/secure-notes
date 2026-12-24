@@ -1,7 +1,6 @@
 package com.estrin217.editormarkup.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
@@ -29,9 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,17 +36,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.estrin217.editormarkup.R
 import com.estrin217.editormarkup.data.model.CodeFile
 import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.editormarkup.ui.filterCodeFiles
+import com.estrin217.tema.components.SettingsSearchBar
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.estrin217.tema.components.groupedCardShape
 
 /**
@@ -75,9 +71,14 @@ fun FilesPanel(
     val filteredFiles = remember(files, searchQuery) { filterCodeFiles(files, searchQuery) }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        FilesFilterField(
+        SettingsSearchBar(
             query = searchQuery,
-            onQueryChange = { searchQuery = it }
+            onQueryChange = { searchQuery = it },
+            placeholder = stringResource(R.string.files_filter_hint),
+            clearContentDescription = stringResource(R.string.cd_clear),
+            modifier = Modifier
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .testTag("file_filter_input")
         )
 
         if (filteredFiles.isEmpty()) {
@@ -97,17 +98,16 @@ fun FilesPanel(
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                item {
-                    Text(
-                        text = stringResource(R.string.files_my_files, filteredFiles.size),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 0.2.sp,
-                        modifier = Modifier.padding(start = 12.dp, top = 16.dp, bottom = 8.dp)
+                item(key = "files_header", contentType = "header") {
+                    SettingsSectionHeader(
+                        title = stringResource(R.string.files_my_files, filteredFiles.size)
                     )
                 }
-                itemsIndexed(filteredFiles, key = { _, file -> file.id }) { index, file ->
+                itemsIndexed(
+                    filteredFiles,
+                    key = { _, file -> file.id },
+                    contentType = { _, _ -> "file" }
+                ) { index, file ->
                     FileItemRow(
                         file = file,
                         shape = groupedCardShape(index, filteredFiles.size),
@@ -119,55 +119,6 @@ fun FilesPanel(
             }
         }
     }
-}
-
-@Composable
-private fun FilesFilterField(
-    query: String,
-    onQueryChange: (String) -> Unit
-) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        placeholder = {
-            Text(
-                text = stringResource(R.string.files_filter_hint),
-                fontSize = 15.5.sp
-            )
-        },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
-        },
-        trailingIcon = if (query.isNotEmpty()) {
-            {
-                IconButton(onClick = { onQueryChange("") }, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        } else null,
-        singleLine = true,
-        shape = RoundedCornerShape(50),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedBorderColor = Color.Transparent,
-            unfocusedBorderColor = Color.Transparent
-        ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp)
-            .testTag("file_filter_input")
-    )
 }
 
 @Composable
@@ -261,89 +212,31 @@ private fun FileItemRow(
             else -> "$bytes B"
         }
     }
-    val labelSample = stringResource(R.string.storage_label_sample)
-    val labelExternal = stringResource(R.string.storage_label_external)
-    val labelInternal = stringResource(R.string.storage_label_internal)
-    val locationBadge = remember(file.uriString, file.filePath, file.isSample) {
-        when {
-            file.isSample -> labelSample
-            !file.uriString.isNullOrBlank() -> labelExternal
-            !file.filePath.isNullOrBlank() -> labelInternal
-            else -> labelInternal
-        }
+    val locationBadge = when {
+        file.isSample -> stringResource(R.string.storage_label_sample)
+        !file.uriString.isNullOrBlank() -> stringResource(R.string.storage_label_external)
+        else -> stringResource(R.string.storage_label_internal)
+    }
+    val icon = when (file.language) {
+        SupportedLanguage.BASH -> Icons.Default.Terminal
+        SupportedLanguage.JSON, SupportedLanguage.YAML, SupportedLanguage.ENV, SupportedLanguage.INI_TOML -> Icons.Default.Description
+        SupportedLanguage.PYTHON -> Icons.Default.Code
+        else -> Icons.Default.Description
     }
 
-    Surface(
+    SettingsSelectionRow(
+        title = file.name,
+        subtitle = "${file.language.displayName} • $sizeLabel • $locationBadge",
+        icon = icon,
+        selected = isSelected,
         onClick = onSelect,
         shape = shape,
-        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("file_item_${file.name}")
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val icon = when (file.language) {
-                SupportedLanguage.BASH -> Icons.Default.Terminal
-                SupportedLanguage.JSON, SupportedLanguage.YAML, SupportedLanguage.ENV, SupportedLanguage.INI_TOML -> Icons.Default.Description
-                SupportedLanguage.PYTHON -> Icons.Default.Code
-                else -> Icons.Default.Description
-            }
-
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp)
-            )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = file.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = file.language.displayName,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                    Text(
-                        text = sizeLabel,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline
-                    )
-                    Text(
-                        text = locationBadge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (!file.uriString.isNullOrBlank()) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline
-                    )
-                }
-            }
-
+        trailing = {
             IconButton(
                 onClick = onDelete,
-                modifier = Modifier.size(32.dp).testTag("delete_file_${file.name}")
+                modifier = Modifier
+                    .size(32.dp)
+                    .testTag("delete_file_${file.name}")
             ) {
                 Icon(
                     imageVector = Icons.Default.DeleteOutline,
@@ -352,6 +245,7 @@ private fun FileItemRow(
                     modifier = Modifier.size(20.dp)
                 )
             }
-        }
-    }
+        },
+        modifier = Modifier.testTag("file_item_${file.name}")
+    )
 }
