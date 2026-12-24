@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -90,7 +91,13 @@ import com.estrin217.editormarkup.ui.components.NewFileDialog
 import com.estrin217.editormarkup.ui.components.QuickSymbolBar
 import com.estrin217.editormarkup.ui.components.SearchReplaceBar
 import com.estrin217.editormarkup.utils.FileImportExportHelper
+import com.estrin217.editormarkup.utils.ShareFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val TAG = "MarkupEditorApp"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -370,17 +377,12 @@ fun MarkupEditorApp(
                         leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
                         onClick = {
                             showOverflowMenu = false
-                            val sendIntent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                putExtra(Intent.EXTRA_TEXT, textFieldValue.text)
-                                putExtra(Intent.EXTRA_SUBJECT, currentFile?.name ?: shareSubjectDefault)
-                                type = "text/plain"
-                            }
-                            context.startActivity(
-                                Intent.createChooser(
-                                    sendIntent,
-                                    context.getString(R.string.share_chooser)
-                                )
+                            compartirArchivo(
+                                context = context,
+                                scope = scope,
+                                nombre = currentFile?.name ?: shareSubjectDefault,
+                                contenido = textFieldValue.text,
+                                tituloChooser = context.getString(R.string.share_chooser)
                             )
                         }
                     )
@@ -593,6 +595,38 @@ fun MarkupEditorApp(
             onDismiss = { showLanguageSelector = false },
             onSelectLanguage = { viewModel.setLanguage(it) }
         )
+    }
+}
+
+/**
+ * Prepara la instantánea del archivo en disco (fuera del hilo principal) y abre el selector del sistema.
+ *
+ * Se comparte el archivo con el contenido **en memoria**, no solo el texto: así llegan también los
+ * cambios sin guardar y los archivos externos (SAF) sin depender de su ruta. Un fallo se registra y
+ * no tumba el editor (spec 092, RNF-484).
+ */
+private fun compartirArchivo(
+    context: Context,
+    scope: CoroutineScope,
+    nombre: String,
+    contenido: String,
+    tituloChooser: String
+) {
+    scope.launch {
+        val archivo = try {
+            withContext(Dispatchers.IO) {
+                ShareFile.escribirInstantanea(context.cacheDir, nombre, contenido)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "prepare share file failed", e)
+            return@launch
+        }
+        try {
+            val intent = ShareFile.intentParaCompartir(context, archivo)
+            context.startActivity(Intent.createChooser(intent, tituloChooser))
+        } catch (e: Exception) {
+            Log.e(TAG, "launch share chooser failed", e)
+        }
     }
 }
 

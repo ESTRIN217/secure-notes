@@ -18,7 +18,7 @@
     <string name="menu_minify">Minifier le JSON</string>
     <string name="copy_code">Copier le code</string>
     <string name="copied_clipboard">Code copié dans le presse-papiers</string>
-    <string name="share_script">Partager le script</string>
+    <string name="share_script">Partager</string>
     <string name="share_subject_default">script</string>
     <string name="share_chooser">Partager le code</string>
     <string name="close">Fermer</string>

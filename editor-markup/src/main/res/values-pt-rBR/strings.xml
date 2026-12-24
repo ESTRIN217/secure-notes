@@ -18,7 +18,7 @@
     <string name="menu_minify">Minificar JSON</string>
     <string name="copy_code">Copiar código</string>
     <string name="copied_clipboard">Código copiado para a área de transferência</string>
-    <string name="share_script">Compartilhar script</string>
+    <string name="share_script">Compartilhar</string>
     <string name="share_subject_default">script</string>
     <string name="share_chooser">Compartilhar código</string>
     <string name="close">Fechar</string>
