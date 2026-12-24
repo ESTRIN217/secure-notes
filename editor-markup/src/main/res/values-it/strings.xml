@@ -17,6 +17,7 @@
     <string name="menu_wrap_on">Ritorno a capo automatico</string>
     <string name="menu_minify">Minifica JSON</string>
     <string name="copy_code">Copia codice</string>
+    <string name="copy_file_content">Copia contenuto</string>
     <string name="copied_clipboard">Codice copiato negli appunti</string>
     <string name="share_script">Condividi</string>
     <string name="share_subject_default">script</string>

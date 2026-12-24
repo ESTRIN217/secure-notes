@@ -3,6 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
+- Spec 093 implementada: se elimina el ítem «Editor Markup» del FAB (y el campo `markupEditor` de `MainFabActions`) y en la lista de archivos del Editor Markup cada fila muestra icono de menú (`MoreVert`) en vez de papelera; el longpress sobre la fila o el icono abren un `ModalBottomSheet` con Compartir (instantánea `ShareFile`), Borrar (`onDeleteFile`) y Copia contenido (`file.content` al portapapeles). `SettingsSelectionRow` gana `onLongClick` opcional.
 - Spec 092 implementada: «Compartir» en el editor envía el archivo como adjunto con `FileProvider` y una instantánea en `cacheDir/share/` con el contenido en memoria, sin `EXTRA_TEXT`.
 - Spec 091 implementada: la transformación visual del editor se memoriza con el resaltado como clave para que `BasicTextField` repinte el resultado al llegar, sin esperar a un toque.
 - Spec 090 implementada: la vista previa Markdown del editor aplica su `modifier` en la raíz y el modo mitad y mitad se reparte vertical en <600 dp (móvil) y horizontal desde 600 dp.
@@ -24,6 +25,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - No tocar worktrees/ficheros no relacionados del usuario (p. ej. specs 056/057 sin seguimiento en git).
 - Mantener este archivo en este formato y ≤50 líneas; las reglas permanentes van a `AGENTS.md`.
 - No confundir `BasicTextField(state = ...)` con la API legacy `BasicTextField(value, onValueChange)`: solo la segunda mantiene `TextFieldValue`; el resaltado moderno usa `OutputTransformation`.
+- El módulo `:editor-markup` tiene 8 locales (no `values-en-rGB`); una nueva clave de string va a los 8 que tiene.
 - Para compartir un archivo desde el editor, escribir una instantánea en `cacheDir` y usar el `FileProvider` existente (`${context.packageName}.fileprovider`): cubre SAF, cambios sin guardar y no necesita manifiesto.
 - `VisualTransformation` memorizada con `remember { }` sin clave no invalida `BasicTextField`: si el resaltado cambia con el mismo texto, hay que crear una instancia nueva keyed al resultado.
 - Una pantalla con `modifier` pesado en un `Row`/`Column` debe aplicar ese `modifier` al contenedor raíz también cuando su estado no es nulo; si no, pierde el peso y ocupa todo.

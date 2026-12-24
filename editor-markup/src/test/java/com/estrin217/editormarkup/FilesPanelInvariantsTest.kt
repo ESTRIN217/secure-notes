@@ -6,8 +6,8 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 /**
- * Spec 088: `FilesPanel` usa las piezas compartidas de `:tema/components` en vez de duplicar
- * buscador, cabecera y fila de selección.
+ * Spec 088 y 093: `FilesPanel` usa las piezas compartidas de `:tema/components` en vez de duplicar
+ * buscador, cabecera y fila de selección; y expone el menú de acciones sobre el archivo (093).
  */
 class FilesPanelInvariantsTest {
 
@@ -42,12 +42,29 @@ class FilesPanelInvariantsTest {
         for (tag in listOf(
             "file_filter_input",
             "file_item_",
-            "delete_file_",
+            "menu_file_",
             "files_empty_new_btn",
             "files_empty_import_btn"
         )) {
             assertTrue(panel.contains(tag), "el panel debe conservar el testTag $tag (RF-1017…RF-1024)")
         }
+    }
+
+    @Test
+    fun `el panel de archivos ofrece el menu de acciones sobre el archivo`() {
+        val panel = leer(panelPath)
+        for (pieza in listOf(
+            "ModalBottomSheet(",
+            "Icons.Default.MoreVert",
+            "Icons.Default.Share",
+            "Icons.Default.Delete",
+            "Icons.Default.ContentCopy",
+            "onLongClick = onMenu",
+            "copy_file_content"
+        )) {
+            assertTrue(panel.contains(pieza), "el panel debe ofrecer $pieza (RF-1043…RF-1048)")
+        }
+        assertFalse(panel.contains("DeleteOutline"), "el panel no debe conservar el icono de papelera (RF-1042)")
     }
 
     @Test

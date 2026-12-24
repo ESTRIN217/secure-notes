@@ -17,6 +17,7 @@
     <string name="menu_wrap_on">Ajuste de línea (Word Wrap)</string>
     <string name="menu_minify">Compactar JSON (Minify)</string>
     <string name="copy_code">Copiar código</string>
+    <string name="copy_file_content">Copiar contenido</string>
     <string name="copied_clipboard">Código copiado al portapapeles</string>
     <string name="share_script">Compartir</string>
     <string name="share_subject_default">script</string>

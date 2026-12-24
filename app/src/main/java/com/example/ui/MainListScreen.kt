@@ -128,7 +128,6 @@ fun MainListScreen(
     onNavigateToChatHistory: () -> Unit = {},
     onLaunchNewAiChat: () -> Unit = {},
     onNavigateToNewDrawing: () -> Unit = {},
-    onNavigateToMarkupEditor: () -> Unit = {},
     onOpenMarkupFile: (Long) -> Unit = {},
     onImportFile: () -> Unit = {},
 ) {
@@ -851,16 +850,6 @@ fun MainListScreen(
                                 },
                                 icon = { Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = stringResource(R.string.fab_new_file)) },
                                 text = { Text(stringResource(R.string.fab_new_file)) }
-                              )
-                            }
-                            if (fabActions.markupEditor) {
-                              FloatingActionButtonMenuItem(
-                                onClick = {
-                                  isFabExpanded = false
-                                  onNavigateToMarkupEditor()
-                                },
-                                icon = { Icon(Icons.Default.Code, contentDescription = stringResource(R.string.code_editor)) },
-                                text = { Text(stringResource(R.string.code_editor)) }
                               )
                             }
                             if (fabActions.importFile) {

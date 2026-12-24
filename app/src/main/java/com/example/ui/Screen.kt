@@ -62,7 +62,6 @@ sealed class Screen {
                   context.chatHistoryViewModel.createSession(backend = context.aiViewModel.backend.value)
                   context.navigator.onNavigateTo(Screen.AiChatStandalone)
                 },
-                onNavigateToMarkupEditor = { launchMarkupEditor(androidAppContext) },
                 onOpenMarkupFile = { fileId -> launchMarkupEditor(androidAppContext, fileId) },
                 onNavigateToNewDrawing = {
                     scope.launch {
