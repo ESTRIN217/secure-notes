@@ -39,8 +39,6 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -81,6 +79,7 @@ import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.tema.AppThemes
 import com.estrin217.tema.LocalAppTheme
 import com.estrin217.tema.SyntaxTheme
+import com.estrin217.editormarkup.ui.components.MarkupEditorStatusBar
 import com.estrin217.editormarkup.ui.components.MarkupEditorTopBar
 import com.estrin217.editormarkup.ui.components.MarkupEditorView
 import com.estrin217.editormarkup.ui.components.FilesDrawerSheet
@@ -89,7 +88,6 @@ import com.estrin217.editormarkup.ui.components.LanguageSelectorDialog
 import com.estrin217.editormarkup.ui.components.NewFileDialog
 import com.estrin217.editormarkup.ui.components.QuickSymbolBar
 import com.estrin217.editormarkup.ui.components.SearchReplaceBar
-import com.estrin217.editormarkup.ui.theme.JetBrainsMono
 import com.estrin217.editormarkup.utils.FileImportExportHelper
 import kotlinx.coroutines.launch
 
@@ -506,7 +504,6 @@ fun MarkupEditorApp(
             // Quick Symbol Toolbar (Available in Edit Mode when an editor is active)
             if (isEditMode && currentFile != null) {
                 QuickSymbolBar(
-                    theme = theme,
                     onInsertSymbol = { symbol -> viewModel.insertTextAtCursor(symbol) },
                     onInsertIndent = { viewModel.insertIndentation(formatOptions.indentSize) },
                     onToggleComment = { viewModel.toggleCommentOnCurrentLine() },
@@ -517,99 +514,16 @@ fun MarkupEditorApp(
 
             // Editor Status Bar at bottom (visible when file is active)
             if (currentFile != null) {
-                Surface(
-                    color = theme.gutterBackground,
-                    tonalElevation = 2.dp,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Left: Cursor position and stats
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.status_cursor, cursorLine, cursorCol),
-                                color = theme.lineNumber,
-                                fontSize = 11.sp,
-                                fontFamily = JetBrainsMono,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = "•",
-                                color = theme.lineNumber,
-                                fontSize = 11.sp
-                            )
-                            Text(
-                                text = stringResource(R.string.status_lines, totalLines),
-                                color = theme.lineNumber,
-                                fontSize = 11.sp,
-                                fontFamily = JetBrainsMono
-                            )
-                        }
-
-                        // Right: Language picker badge and zoom controls
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            // Clickable language badge
-                            Surface(
-                                onClick = { showLanguageSelector = true },
-                                shape = RoundedCornerShape(4.dp),
-                                color = theme.background,
-                                modifier = Modifier.testTag("status_lang_badge")
-                            ) {
-                                Text(
-                                    text = language.displayName,
-                                    color = theme.function,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = JetBrainsMono,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-
-                            // Zoom buttons
-                            IconButton(
-                                onClick = { viewModel.decreaseFontSize() },
-                                modifier = Modifier.size(24.dp).testTag("zoom_out_btn")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.ZoomOut,
-                                    contentDescription = stringResource(R.string.zoom_out),
-                                    tint = theme.lineNumber,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-
-                            Text(
-                                text = stringResource(R.string.status_font_size, fontSizeSp.toInt()),
-                                color = theme.lineNumber,
-                                fontSize = 11.sp,
-                                fontFamily = JetBrainsMono
-                            )
-
-                            IconButton(
-                                onClick = { viewModel.increaseFontSize() },
-                                modifier = Modifier.size(24.dp).testTag("zoom_in_btn")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.ZoomIn,
-                                    contentDescription = stringResource(R.string.zoom_in),
-                                    tint = theme.lineNumber,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-                }
+                MarkupEditorStatusBar(
+                    cursorLine = cursorLine,
+                    cursorCol = cursorCol,
+                    totalLines = totalLines,
+                    language = language,
+                    fontSizeSp = fontSizeSp,
+                    onLanguageClick = { showLanguageSelector = true },
+                    onDecreaseFontSize = { viewModel.decreaseFontSize() },
+                    onIncreaseFontSize = { viewModel.increaseFontSize() }
+                )
             }
         }
     }

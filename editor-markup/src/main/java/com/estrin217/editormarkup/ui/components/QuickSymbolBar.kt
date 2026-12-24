@@ -1,44 +1,43 @@
 package com.estrin217.editormarkup.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardTab
+import androidx.compose.material.icons.filled.Comment
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FormatQuote
-import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.estrin217.editormarkup.R
-import com.estrin217.tema.SyntaxTheme
 import com.estrin217.editormarkup.ui.theme.JetBrainsMono
 
+/**
+ * Barra de símbolos rápidos del editor Markup con el lenguaje de Material 3 Expressive (spec 085).
+ *
+ * Ya no recibe ni usa la paleta de sintaxis: es chrome y sigue los roles semánticos del tema. Las
+ * acciones son chips tonales y los símbolos son teclas compactas dentro de una fila desplazable.
+ */
 @Composable
 fun QuickSymbolBar(
-    theme: SyntaxTheme,
     onInsertSymbol: (String) -> Unit,
     onInsertIndent: () -> Unit,
     onToggleComment: () -> Unit,
@@ -55,60 +54,44 @@ fun QuickSymbolBar(
     )
 
     Surface(
-        color = theme.gutterBackground,
-        tonalElevation = 4.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            // Indent Tab button
             SymbolActionChip(
                 label = stringResource(R.string.qsb_tab),
-                backgroundColor = theme.background,
-                textColor = theme.keyword,
+                icon = Icons.AutoMirrored.Filled.KeyboardTab,
                 onClick = onInsertIndent,
                 testTag = "symbol_tab"
             )
-
-            // Comment line toggle
             SymbolActionChip(
                 label = stringResource(R.string.qsb_comment),
-                backgroundColor = theme.background,
-                textColor = theme.comment,
+                icon = Icons.Default.Comment,
                 onClick = onToggleComment,
                 testTag = "action_toggle_comment"
             )
-
-            // Duplicate line button
             SymbolActionChip(
                 label = stringResource(R.string.qsb_duplicate),
-                backgroundColor = theme.background,
-                textColor = theme.function,
+                icon = Icons.Default.ContentCopy,
                 onClick = onDuplicateLine,
                 testTag = "action_duplicate_line"
             )
-
-            // Delete line button
             SymbolActionChip(
                 label = stringResource(R.string.qsb_delete_line),
-                backgroundColor = theme.background,
-                textColor = theme.variable,
+                icon = Icons.Default.Delete,
                 onClick = onDeleteLine,
                 testTag = "action_delete_line"
             )
-
-            // Quick common symbols
             symbols.forEach { symbol ->
                 SymbolKeyChip(
                     symbol = symbol,
-                    theme = theme,
                     onClick = { onInsertSymbol(symbol) }
                 )
             }
@@ -119,59 +102,58 @@ fun QuickSymbolBar(
 @Composable
 private fun SymbolActionChip(
     label: String,
-    backgroundColor: Color,
-    textColor: Color,
+    icon: ImageVector,
     onClick: () -> Unit,
     testTag: String
 ) {
-    Surface(
+    AssistChip(
         onClick = onClick,
-        shape = RoundedCornerShape(6.dp),
-        color = backgroundColor,
-        modifier = Modifier
-            .height(36.dp)
-            .testTag(testTag)
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 10.dp)
-        ) {
+        label = {
             Text(
                 text = label,
-                color = textColor,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = JetBrainsMono
+                style = MaterialTheme.typography.labelLarge
             )
-        }
-    }
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        },
+        shape = MaterialTheme.shapes.small,
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            leadingIconContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
+        border = null,
+        modifier = Modifier.testTag(testTag)
+    )
 }
 
 @Composable
 private fun SymbolKeyChip(
     symbol: String,
-    theme: SyntaxTheme,
     onClick: () -> Unit
 ) {
-    Surface(
+    IconButton(
         onClick = onClick,
-        shape = RoundedCornerShape(6.dp),
-        color = theme.background,
-        modifier = Modifier
-            .size(width = 36.dp, height = 36.dp)
-            .testTag("symbol_key_$symbol")
+        modifier = Modifier.testTag("symbol_key_$symbol")
     ) {
-        Box(
-            contentAlignment = Alignment.Center
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.size(40.dp)
         ) {
-            Text(
-                text = symbol,
-                color = theme.text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                fontFamily = JetBrainsMono
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = symbol,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontFamily = JetBrainsMono,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }
-
