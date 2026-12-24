@@ -435,7 +435,6 @@ fun MarkupEditorApp(
             // Search and Replace Bar
             SearchReplaceBar(
                 isVisible = isSearchVisible,
-                theme = theme,
                 searchQuery = searchQuery,
                 replaceQuery = replaceQuery,
                 matchCount = matchCount,
