@@ -102,11 +102,15 @@ fun MarkupEditorView(
         }
     }
 
-    val visualTransformation = remember {
-        SyntaxVisualTransformation { resaltadoState.value }
+    // La clave es el resaltado, no un `remember` vacío: `BasicTextField` solo vuelve a llamar a
+    // `filter` si cambia alguno de sus parámetros. Con la misma instancia y el mismo texto se
+    // saltaba el filtrado y el resaltado recién calculado no se pintaba hasta tocar el editor.
+    val resaltado = resaltadoState.value
+    val visualTransformation = remember(resaltado) {
+        SyntaxVisualTransformation { resaltado }
     }
 
-    val highlightedViewerText = resaltadoState.value ?: AnnotatedString(codeText)
+    val highlightedViewerText = resaltado ?: AnnotatedString(codeText)
 
     // Number of characters in lineCount for gutter width
     val gutterDigits = remember(lineCount) {

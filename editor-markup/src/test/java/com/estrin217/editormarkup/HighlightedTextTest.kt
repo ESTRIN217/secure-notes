@@ -91,4 +91,19 @@ class HighlightedTextTest {
 
         assertSame(primero, segundo)
     }
+
+    @Test
+    fun `un resaltado nuevo se aplica aunque el texto no cambie`() {
+        var resaltado: AnnotatedString? = null
+        val transformacion = SyntaxVisualTransformation { resaltado }
+
+        val sinEstilos = transformacion.filter(AnnotatedString("abc")).text
+        assertTrue(sinEstilos.spanStyles.isEmpty())
+
+        val nuevo = anotado("abc", Triple(0, 3, rojo))
+        resaltado = nuevo
+        val aplicado = transformacion.filter(AnnotatedString("abc")).text
+
+        assertSame(nuevo, aplicado)
+    }
 }

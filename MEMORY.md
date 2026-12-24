@@ -3,6 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
+- Spec 091 implementada: la transformación visual del editor se memoriza con el resaltado como clave para que `BasicTextField` repinte el resultado al llegar, sin esperar a un toque.
 - Spec 090 implementada: la vista previa Markdown del editor aplica su `modifier` en la raíz y el modo mitad y mitad se reparte vertical en <600 dp (móvil) y horizontal desde 600 dp.
 - Specs 083–089 completadas: el chrome del editor Markup (top bar, barra inferior, diálogos, FilesPanel y `SearchReplaceBar`) usa Material 3 Expressive y las piezas compartidas de `:tema/components` (`SettingsSearchBar`, `SettingsTextField`, `SettingsSelectionRow`, `SettingsBadge`, `SettingsSectionHeader`, `SettingsDialogShell`, `groupedCardShape`); `SearchReplaceBar` verificada en dispositivo (commit `27385ba`).
 - CI en verde con `:app:testIndependentDebugUnitTest` en x86_64; en este host aarch64 Robolectric/Roborazzi aborta la suite completa con SIGABRT, así que aquí se ejecutan pruebas puras y suites dirigidas.
@@ -20,6 +21,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - No añadir campos nuevos con `BasicTextField`/`VisualTransformation` legacy; las piezas compartidas encapsulan su `@file:Suppress("DEPRECATION")`.
 - No tocar worktrees/ficheros no relacionados del usuario (p. ej. specs 056/057 sin seguimiento en git).
 - Mantener este archivo en este formato y ≤50 líneas; las reglas permanentes van a `AGENTS.md`.
+- `VisualTransformation` memorizada con `remember { }` sin clave no invalida `BasicTextField`: si el resaltado cambia con el mismo texto, hay que crear una instancia nueva keyed al resultado.
 - Una pantalla con `modifier` pesado en un `Row`/`Column` debe aplicar ese `modifier` al contenedor raíz también cuando su estado no es nulo; si no, pierde el peso y ocupa todo.
 
 ## Próximos pasos
