@@ -1,6 +1,5 @@
 package com.estrin217.editormarkup.ui.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,12 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.AlertDialog
@@ -37,16 +34,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.estrin217.editormarkup.R
 import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsSearchBar
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.estrin217.tema.components.SettingsDialogShell
 import com.estrin217.tema.components.SettingsGroupedCard
 import com.estrin217.tema.components.SettingsTextField
+import com.estrin217.tema.components.groupedCardShape
 
 @Composable
 fun JumpToLineDialog(
@@ -276,72 +275,50 @@ fun LanguageSelectorDialog(
         }
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.syntax_title)) },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.syntax_search_hint)) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("search_language_input")
+    SettingsDialogShell(
+        title = stringResource(R.string.syntax_title),
+        onDismiss = onDismiss
+    ) {
+        SettingsSearchBar(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = stringResource(R.string.syntax_search_hint),
+            clearContentDescription = stringResource(R.string.cd_clear),
+            modifier = Modifier.testTag("search_language_input")
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(320.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            itemsIndexed(
+                items = filteredLanguages,
+                key = { _, lang -> lang.name },
+                contentType = { _, _ -> "language" }
+            ) { index, lang ->
+                SettingsSelectionRow(
+                    title = lang.displayName,
+                    subtitle = ".${lang.fileExtension} (${lang.extensions.joinToString(", ") { ".$it" }})",
+                    selected = lang == currentLanguage,
+                    onClick = {
+                        onSelectLanguage(lang)
+                        onDismiss()
+                    },
+                    shape = groupedCardShape(index, filteredLanguages.size),
+                    modifier = Modifier.testTag("lang_item_${lang.fileExtension}")
                 )
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(320.dp)
-                ) {
-                    items(filteredLanguages) { lang ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable {
-                                    onSelectLanguage(lang)
-                                    onDismiss()
-                                }
-                                .padding(vertical = 10.dp, horizontal = 12.dp)
-                                .testTag("lang_item_${lang.fileExtension}"),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column {
-                                Text(
-                                    text = lang.displayName,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (lang == currentLanguage) FontWeight.Bold else FontWeight.Normal
-                                )
-                                Text(
-                                    text = ".${lang.fileExtension} (${lang.extensions.joinToString(", ") { ".$it" }})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            if (lang == currentLanguage) {
-                                Icon(
-                                    imageVector = Icons.Default.Check,
-                                    contentDescription = stringResource(R.string.selected_cd),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
         }
-    )
+    }
 }

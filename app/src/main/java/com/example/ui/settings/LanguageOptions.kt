@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSelectionRow
 
 /** Spec 044 enmienda, RF-332. La lista de idiomas es dato compartido: una sola fuente. */
 data class LanguageEntry(val locale: String, val labelRes: Int, val flagRes: Int? = null)

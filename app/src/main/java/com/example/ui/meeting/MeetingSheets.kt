@@ -50,7 +50,7 @@ import com.example.data.model.MeetingNote
 import com.example.data.model.MeetingPhase
 import com.example.ui.settings.LanguageOptionsColumn
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSelectionRow
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.example.ui.settings.SettingsSwitchRow
 import com.estrin217.tema.components.groupedCardShape
 

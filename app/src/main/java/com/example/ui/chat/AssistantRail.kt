@@ -31,7 +31,7 @@ import com.example.data.local.ChatSessionWithPreview
 import com.example.ui.ChatSessionCard
 import com.example.ui.settings.SettingsActionRow
 import com.estrin217.tema.components.SettingsSectionHeader
-import com.example.ui.settings.SettingsSelectionRow
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.estrin217.tema.components.groupedCardShape
 
 /**

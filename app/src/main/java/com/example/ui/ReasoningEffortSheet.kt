@@ -17,7 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ai.ReasoningEffort
-import com.example.ui.settings.SettingsSelectionRow
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.estrin217.tema.components.groupedCardShape
 
 /**

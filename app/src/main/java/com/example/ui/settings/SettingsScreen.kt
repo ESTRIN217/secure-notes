@@ -25,6 +25,7 @@ import com.example.DarkModeOption
 import com.example.R
 import com.example.data.ai.AiBackend
 import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.SettingsSelectionRow
 
 // ---------------------------------------------------------------------------
 // Theme Dialog

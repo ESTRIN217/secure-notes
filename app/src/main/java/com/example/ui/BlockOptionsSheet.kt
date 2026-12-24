@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.ui.settings.SettingsActionRow
-import com.example.ui.settings.SettingsSelectionRow
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.example.ui.settings.SettingsSwitchRow
 import com.estrin217.tema.components.groupedCardShape
 

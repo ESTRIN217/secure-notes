@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -436,94 +435,5 @@ private fun SettingsRowTrailing(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
-    }
-}
-
-/**
- * Fila de selección exclusiva (spec 058, RF-577 y RF-579): una sola implementación para tema,
- * idioma y backend. Se anuncia como opción de radio con su estado de selección.
- *
- * [supporting] añade contenido bajo el subtítulo (por ejemplo insignias) y [trailing] acciones
- * propias de la fila. Cuando hay [trailing], la selección se marca solo con el contenedor
- * secundario y el título enfatizado: el check robaría ancho a las acciones.
- */
-@Composable
-fun SettingsSelectionRow(
-    title: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    shape: RoundedCornerShape = groupedCardShape(0, 1),
-    subtitle: String? = null,
-    icon: ImageVector? = null,
-    leading: (@Composable () -> Unit)? = null,
-    supporting: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
-    modifier: Modifier = Modifier
-) {
-    val containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                         else MaterialTheme.colorScheme.surfaceContainer
-    val contentColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                       else MaterialTheme.colorScheme.onSurface
-    val supportingColor = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                          else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Surface(
-        shape = shape,
-        color = containerColor,
-        modifier = modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            when {
-                leading != null -> leading()
-                icon != null -> Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = supportingColor,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            if (leading != null || icon != null) Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = if (selected) MaterialTheme.typography.titleMediumEmphasized
-                            else MaterialTheme.typography.titleMedium,
-                    color = contentColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = supportingColor,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                if (supporting != null) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    supporting()
-                }
-            }
-            if (trailing != null) {
-                Spacer(modifier = Modifier.width(8.dp))
-                trailing()
-            } else if (selected) {
-                Spacer(modifier = Modifier.width(12.dp))
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = contentColor
-                )
-            }
-        }
     }
 }
