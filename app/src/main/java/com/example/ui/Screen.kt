@@ -44,6 +44,9 @@ sealed class Screen {
                 viewModel = context.viewModel,
                 aiViewModel = context.aiViewModel,
                 onNavigateToEditor = { noteId -> context.navigator.onNavigateTo(Screen.NoteEditor(noteId)) },
+                onNavigateToTaskList = {
+                    context.navigator.onNavigateTo(Screen.NoteEditor(0, NoteCreationMode.TASK_LIST))
+                },
                 onNavigateToCloud = { launchSettings(androidAppContext, SettingsDestination.BACKUP) },
                 onNavigateToPrivacy = { launchSettings(androidAppContext, SettingsDestination.PRIVACY_SETTINGS) },
                 onNavigateToSearch = { context.navigator.onNavigateTo(Screen.Search) },
@@ -76,7 +79,10 @@ sealed class Screen {
         }
     }
 
-    data class NoteEditor(val noteId: Int) : Screen() {
+    data class NoteEditor(
+        val noteId: Int,
+        val creationMode: NoteCreationMode = NoteCreationMode.NORMAL
+    ) : Screen() {
         @Composable
         override fun render(context: ScreenContext) {
             NoteEditorTabsHost(
@@ -209,7 +215,11 @@ val ScreenSaver = mapSaver(
     save = { screen: Screen ->
         when (screen) {
             is Screen.MainList -> mapOf("route" to "main_list")
-            is Screen.NoteEditor -> mapOf("route" to "note_editor", "noteId" to screen.noteId)
+            is Screen.NoteEditor -> mapOf(
+                "route" to "note_editor",
+                "noteId" to screen.noteId,
+                "creationMode" to screen.creationMode.name
+            )
             is Screen.DrawingCanvas -> mapOf("route" to "drawing_canvas", "noteId" to screen.noteId, "jsonPath" to (screen.jsonPath ?: ""))
             is Screen.Search -> mapOf("route" to "search")
             is Screen.MediaViewer -> mapOf("route" to "media_viewer", "type" to screen.type, "src" to screen.src)
@@ -222,7 +232,10 @@ val ScreenSaver = mapSaver(
     restore = { map: Map<String, Any?> ->
         when (map["route"] as? String) {
             "main_list" -> Screen.MainList
-            "note_editor" -> Screen.NoteEditor((map["noteId"] as? Int) ?: 0)
+            "note_editor" -> Screen.NoteEditor(
+                (map["noteId"] as? Int) ?: 0,
+                noteCreationModeFromName(map["creationMode"] as? String)
+            )
             "drawing_canvas" -> Screen.DrawingCanvas((map["noteId"] as? Int) ?: 0, (map["jsonPath"] as? String)?.ifEmpty { null })
             "search" -> Screen.Search
             "media_viewer" -> Screen.MediaViewer((map["type"] as? String) ?: "", (map["src"] as? String) ?: "", Screen.MainList)

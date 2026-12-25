@@ -74,7 +74,8 @@ class EditorInvariantsTest {
         // Después, la instrucción de formato sin callouts ni título duplicado y la reparación al
         // abrir su nota suman dos líneas (import + llamada): 2721.
         // La migración final eliminó un import legacy: el valor real medido baja a 2720.
-        const val MAX_LINEAS = 2720
+        // La spec 094 suma el modo de creación (parámetro y paso a BlockEditor): 2722.
+        const val MAX_LINEAS = 2722
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0

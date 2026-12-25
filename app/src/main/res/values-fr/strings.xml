@@ -655,6 +655,7 @@ Que souhaitez-vous faire ?</string>
     <string name="fab_drawing">Dessin</string>
     <string name="fab_image">Image</string>
     <string name="fab_text">Texte</string>
+    <string name="fab_task_list">Liste de tâches</string>
     <string name="nav_chats">Chats</string>
     <string name="no_notes_found">Aucune note trouvée</string>
     <string name="search_notes">Rechercher des notes</string>

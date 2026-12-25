@@ -3,6 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
+- Spec 094 implementada: el FAB de Notas gana «Lista de tareas» (`fab_task_list`, icono `Checklist`), que abre una nota nueva con un `CHECKLIST_ITEM` pendiente; el botón `+` (`BlockAddButton`) añade otro checklist solo en esa creación (`NoteCreationMode.TASK_LIST`).
 - Spec 093 implementada: se elimina el ítem «Editor Markup» del FAB (y el campo `markupEditor` de `MainFabActions`) y en la lista de archivos del Editor Markup cada fila muestra icono de menú (`MoreVert`) en vez de papelera; el longpress sobre la fila o el icono abren un `ModalBottomSheet` con Compartir (instantánea `ShareFile`), Borrar (`onDeleteFile`) y Copia contenido (`file.content` al portapapeles). `SettingsSelectionRow` gana `onLongClick` opcional.
 - Spec 092 implementada: «Compartir» en el editor envía el archivo como adjunto con `FileProvider` y una instantánea en `cacheDir/share/` con el contenido en memoria, sin `EXTRA_TEXT`.
 - Spec 091 implementada: la transformación visual del editor se memoriza con el resaltado como clave para que `BasicTextField` repinte el resultado al llegar, sin esperar a un toque.
@@ -13,6 +14,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Migración de campos Compose completada: `TextFieldState`/`OutlinedSecureTextField`/`OutputTransformation`; el editor Markup usa `EditorTextState` y ya no contiene `TextFieldValue`, `VisualTransformation` ni suppressions legacy.
 
 ## Decisiones (y por qué)
+- El modo de lista de tareas es explícito (pestaña `OpenTab.Note.creationMode` + `Screen.NoteEditor`), no se infiere del contenido: las notas existentes con checklist conservan su `+` normal.
 - Catálogos y piezas compartidas van en `:tema` (o `:markdown`) porque la dependencia es unidireccional `:app` → `:editor-markup` → `:tema`.
 - El chrome del editor usa roles semánticos de `MaterialTheme`; la paleta de sintaxis se reserva al lienzo de código.
 - La lógica decidible sin `Context` va a una función pura con test JUnit; las reglas sin test tienden a romperse.

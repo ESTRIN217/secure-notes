@@ -115,6 +115,7 @@ fun MainListScreen(
     viewModel: NotesViewModel,
     aiViewModel: com.example.ui.viewmodel.AiViewModel,
     onNavigateToEditor: (Int) -> Unit,
+    onNavigateToTaskList: () -> Unit = {},
     onNavigateToCloud: () -> Unit,
     onNavigateToPrivacy: () -> Unit,
     onNavigateToSearch: () -> Unit,
@@ -830,6 +831,16 @@ fun MainListScreen(
                                 },
                                 icon = { Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.fab_text)) },
                                 text = { Text(stringResource(R.string.fab_text)) }
+                              )
+                            }
+                            if (fabActions.taskList) {
+                              FloatingActionButtonMenuItem(
+                                onClick = {
+                                  isFabExpanded = false
+                                  onNavigateToTaskList()
+                                },
+                                icon = { Icon(Icons.Default.Checklist, contentDescription = stringResource(R.string.fab_task_list)) },
+                                text = { Text(stringResource(R.string.fab_task_list)) }
                               )
                             }
                             if (fabActions.open) {

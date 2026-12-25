@@ -274,6 +274,31 @@ class OpenNoteTabsTest {
     }
 
     @Test
+    fun `task list draft tab keeps its creation mode`() {
+        tabs.openNote(0, now = 1L, creationMode = NoteCreationMode.TASK_LIST)
+
+        val tab = tabs.selectedTab as OpenTab.Note
+        assertEquals(NoteCreationMode.TASK_LIST, tab.creationMode)
+    }
+
+    @Test
+    fun `opening an existing draft does not overwrite its creation mode`() {
+        tabs.openNote(0, now = 1L, creationMode = NoteCreationMode.TASK_LIST)
+        tabs.openNote(0, now = 2L, creationMode = NoteCreationMode.NORMAL)
+
+        val tab = tabs.selectedTab as OpenTab.Note
+        assertEquals(NoteCreationMode.TASK_LIST, tab.creationMode)
+    }
+
+    @Test
+    fun `existing note ignores task list creation mode`() {
+        tabs.openNote(4, now = 1L, creationMode = NoteCreationMode.TASK_LIST)
+
+        val tab = tabs.selectedTab as OpenTab.Note
+        assertEquals(NoteCreationMode.NORMAL, tab.creationMode)
+    }
+
+    @Test
     fun `saver roundtrips heterogeneous tabs`() {
         tabs.openNote(4, now = 1L)
         tabs.openMedia("video", "/v.mp4", 4, now = 2L)

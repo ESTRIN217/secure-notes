@@ -161,6 +161,7 @@ private fun TabContent(
         is OpenTab.Note -> key(tab.noteId) {
             NoteEditorScreen(
                 noteId = tab.noteId,
+                creationMode = tab.creationMode,
                 viewModel = viewModel,
                 aiViewModel = aiViewModel,
                 chatHistoryViewModel = chatHistoryViewModel,

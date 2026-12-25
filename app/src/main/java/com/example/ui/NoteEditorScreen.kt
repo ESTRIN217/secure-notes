@@ -152,6 +152,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun NoteEditorScreen(
     noteId: Int,
+    creationMode: NoteCreationMode = NoteCreationMode.NORMAL,
     viewModel: NotesViewModel,
     aiViewModel: AiViewModel,
     chatHistoryViewModel: ChatHistoryViewModel,
@@ -267,7 +268,7 @@ fun NoteEditorScreen(
     var title by remember { mutableStateOf("") }
     val titleState = rememberSyncedTextFieldState(title) { title = it }
     var isEncrypted by remember { mutableStateOf(isPasswordSet) }
-    var blocks by remember { mutableStateOf<List<DataBlock>>(emptyList()) }
+    var blocks by remember { mutableStateOf(initialBlocksFor(noteId, creationMode)) }
     val editorInteractionState = remember(noteId) { NoteEditorInteractionState() }
     // La puerta de escritura, con la misma clave: al promoverse el borrador la pantalla se recrea (spec 027).
     val draftWrite = remember(noteId) { DraftWriteGate(noteId) }
@@ -2137,6 +2138,7 @@ fun NoteEditorScreen(
                         onActiveBlockChange = { switchActiveBlock(it) },
                         attachments = attachments,
                         noteId = noteId,
+                        creationMode = creationMode,
                         onNavigateToMediaViewer = onNavigateToMediaViewer,
                         onNavigateToDrawing = onNavigateToDrawing,
                         onNavigateToNote = onNavigateToNote,

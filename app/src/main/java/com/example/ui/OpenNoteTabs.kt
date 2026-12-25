@@ -13,7 +13,13 @@ sealed interface OpenTab {
 
     data class Note(
         val noteId: Int,
-        override val lastAccess: Long = 0L
+        override val lastAccess: Long = 0L,
+        /**
+         * Modo con el que nació el borrador (spec 094): el FAB «Lista de tareas» abre una nota
+         * nueva con checklist y el «+» añade tareas solo en esa creación. Las notas existentes
+         * siempre son [NoteCreationMode.NORMAL].
+         */
+        val creationMode: NoteCreationMode = NoteCreationMode.NORMAL
     ) : OpenTab {
         override val key: String get() = "note:$noteId"
     }
@@ -61,12 +67,17 @@ class OpenNoteTabs {
     val selectedTab: OpenTab?
         get() = _tabs.value.getOrNull(_selectedIndex.value)
 
-    fun openNote(noteId: Int, now: Long = System.currentTimeMillis()) {
+    fun openNote(
+        noteId: Int,
+        now: Long = System.currentTimeMillis(),
+        creationMode: NoteCreationMode = NoteCreationMode.NORMAL
+    ) {
         if (noteId == 0 && hasDraft()) {
             selectTab(draftIndex(), now)
             return
         }
-        openTab(OpenTab.Note(noteId), now)
+        val tabMode = if (noteId == 0) creationMode else NoteCreationMode.NORMAL
+        openTab(OpenTab.Note(noteId, creationMode = tabMode), now)
     }
 
     fun openMedia(type: String, src: String, sourceNoteId: Int? = null, now: Long = System.currentTimeMillis()) {
@@ -235,7 +246,7 @@ val TabsSaver: Saver<OpenNoteTabs, Any> = listSaver(
 )
 
 private fun OpenTab.encode(): List<Any?> = when (this) {
-    is OpenTab.Note -> listOf("n", noteId)
+    is OpenTab.Note -> listOf("n", noteId, creationMode.name)
     is OpenTab.Media -> listOf("m", type, src, sourceNoteId ?: -1)
     is OpenTab.Pdf -> listOf("p", uri, label)
     is OpenTab.TextFile -> listOf("t", uri, label)
@@ -247,8 +258,11 @@ private fun decodeTabs(saved: List<Any?>): List<OpenTab> {
     while (i < saved.size) {
         when (saved.getOrNull(i) as? String) {
             "n" -> {
-                (saved.getOrNull(i + 1) as? Int)?.let { tabs.add(OpenTab.Note(it)) }
-                i += 2
+                val id = saved.getOrNull(i + 1) as? Int
+                val modeName = saved.getOrNull(i + 2) as? String
+                val knownMode = NoteCreationMode.entries.any { it.name == modeName }
+                if (id != null) tabs.add(OpenTab.Note(id, creationMode = noteCreationModeFromName(modeName)))
+                i += if (knownMode) 3 else 2
             }
             "m" -> {
                 val type = saved.getOrNull(i + 1) as? String

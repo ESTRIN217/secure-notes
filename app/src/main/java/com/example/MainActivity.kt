@@ -350,7 +350,9 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         Navigator(
             onNavigateTo = { screen ->
                 isBackNavigation = false
-                if (screen is Screen.NoteEditor) tabsManager.openNote(screen.noteId)
+                if (screen is Screen.NoteEditor) {
+                    tabsManager.openNote(screen.noteId, creationMode = screen.creationMode)
+                }
                 currentScreen = screen
             },
             onNavigateBack = { to ->

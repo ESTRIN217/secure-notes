@@ -740,6 +740,7 @@ What would you like to do?</string>
     <string name="fab_drawing">Drawing</string>
     <string name="fab_image">Image</string>
     <string name="fab_text">Text</string>
+    <string name="fab_task_list">Task list</string>
     <string name="nav_chats">Chats</string>
     <string name="no_notes_found">No notes found</string>
     <string name="search_notes">Search notes</string>

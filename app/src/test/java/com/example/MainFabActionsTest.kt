@@ -23,6 +23,7 @@ class MainFabActionsTest {
         assertTrue(actions.importFile)
         assertTrue(actions.floatingMode)
         assertTrue(actions.aiAssistant)
+        assertTrue(actions.taskList)
         assertFalse(actions.open)
         assertFalse(actions.newFile)
     }
@@ -39,6 +40,7 @@ class MainFabActionsTest {
         assertTrue(actions.importFile)
         assertTrue(actions.floatingMode)
         assertTrue(actions.aiAssistant)
+        assertFalse(actions.taskList)
     }
 
     @Test

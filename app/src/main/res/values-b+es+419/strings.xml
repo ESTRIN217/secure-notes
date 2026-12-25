@@ -654,6 +654,7 @@ Diferencia: %3$s
     <string name="fab_drawing">Dibujo</string>
     <string name="fab_image">Imagen</string>
     <string name="fab_text">Texto</string>
+    <string name="fab_task_list">Lista de tareas</string>
     <string name="nav_chats">Chats</string>
     <string name="no_notes_found">No se encontraron notas</string>
     <string name="search_notes">Buscar notas</string>

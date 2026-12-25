@@ -119,6 +119,7 @@ fun BlockEditor(
     onActiveBlockChange: (Int) -> Unit,
     attachments: List<Attachment>,
     noteId: Int,
+    creationMode: NoteCreationMode = NoteCreationMode.NORMAL,
     onNavigateToMediaViewer: (String, String) -> Unit,
     onNavigateToDrawing: (Int, String?) -> Unit,
     onNavigateToNote: (Int) -> Unit = { _ -> },
@@ -547,8 +548,11 @@ fun BlockEditor(
             }
 
             BlockAddButton(onAdd = {
-                onBlocksChange(blocks + DataBlock(type = BlockType.TEXT))
+                onBlocksChange(blocks + blockAddedByPlus(noteId, creationMode))
                 onActiveBlockChange(blocks.size)
+                if (isTaskListCreation(noteId, creationMode)) {
+                    focusRequest = BlockFocusRequest(blocks.size, offset = 0)
+                }
             })
 
             if (bottomContentPadding > 0.dp) {

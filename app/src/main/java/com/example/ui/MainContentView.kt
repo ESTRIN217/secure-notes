@@ -16,7 +16,8 @@ data class MainFabActions(
     val open: Boolean,
     val newFile: Boolean,
     val importFile: Boolean,
-    val floatingMode: Boolean
+    val floatingMode: Boolean,
+    val taskList: Boolean
 )
 
 /**
@@ -35,7 +36,8 @@ fun mainFabActions(view: MainContentView, aiEnabled: Boolean): MainFabActions = 
         open = false,
         newFile = false,
         importFile = true,
-        floatingMode = true
+        floatingMode = true,
+        taskList = true
     )
 
     MainContentView.FILES -> MainFabActions(
@@ -47,6 +49,7 @@ fun mainFabActions(view: MainContentView, aiEnabled: Boolean): MainFabActions = 
         open = true,
         newFile = true,
         importFile = true,
-        floatingMode = true
+        floatingMode = true,
+        taskList = false
     )
 }
