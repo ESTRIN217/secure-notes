@@ -458,6 +458,7 @@
     <string name="security_active">Security Active</string>
     <string name="setup_credentials">Setup Credentials</string>
     <string name="remove_protection">Remove Protection Credentials</string>
+    <string name="remove_protection_confirm_message">Your master password and biometric unlock will be removed, and your notes will be decrypted on this device. This cannot be undone.</string>
     <string name="delete_master_password">Delete master password</string>
     <string name="all_notes">All</string>
 

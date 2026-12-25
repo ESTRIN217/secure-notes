@@ -223,6 +223,7 @@
     <string name="security_active">Sicurezza attiva</string>
     <string name="setup_credentials">Configura credenziali</string>
     <string name="remove_protection">Rimuovi credenziali di protezione</string>
+    <string name="remove_protection_confirm_message">La password principale e lo sblocco biometrico verranno rimossi e le note verranno decifrate su questo dispositivo. L\'operazione non può essere annullata.</string>
     <string name="delete_master_password">Elimina password principale</string>
     <string name="all_notes">Tutti</string>
     <string name="toast_drive_connected">Google Drive connesso!</string>

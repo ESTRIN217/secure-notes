@@ -1,19 +1,16 @@
 package com.example.ui.settings
 
-import androidx.compose.foundation.layout.WindowInsets
 import android.util.Log
 import android.widget.Toast
 import androidx.biometric.AuthenticationRequest
-import androidx.biometric.AuthenticationResult
-import androidx.biometric.AuthenticationResultCallback
 import androidx.biometric.AuthenticationRequest.Biometric.Strength
 import androidx.biometric.AuthenticationRequest.Companion.biometricRequest
+import androidx.biometric.AuthenticationResult
+import androidx.biometric.AuthenticationResultCallback
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.compose.rememberAuthenticationLauncher
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -24,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,12 +35,13 @@ import com.example.util.PasswordStrength
 import com.example.util.checkPasswordStrength
 import com.example.util.toColor
 import com.example.util.toLabelRes
-import com.estrin217.tema.components.groupedCardShape
-import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsDialogShell
 import com.estrin217.tema.components.SettingsGroupedCard
-import com.estrin217.tema.components.rememberSyncedTextFieldState
+import com.estrin217.tema.components.SettingsSecureField
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSelectionRow
+import com.estrin217.tema.components.groupedCardShape
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrivacySettingsScreen(
     viewModel: NotesViewModel,
@@ -54,9 +51,13 @@ fun PrivacySettingsScreen(
     val passwordType by viewModel.passwordType.collectAsStateWithLifecycle()
     val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsStateWithLifecycle()
     val screenshotEnabled by viewModel.screenshotEnabled.collectAsStateWithLifecycle()
+    val autoLockTimeout by viewModel.autoLockTimeout.collectAsStateWithLifecycle()
     var passwordInput by remember { mutableStateOf("") }
     var passwordConfirm by remember { mutableStateOf("") }
     var pendingEnableBiometric by remember { mutableStateOf(false) }
+    var showAutoLockDialog by remember { mutableStateOf(false) }
+    var showChangePasswordDialog by remember { mutableStateOf(false) }
+    var showRemoveProtectionDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val biometricManager = remember { BiometricAuthManager(context) }
@@ -86,7 +87,6 @@ fun PrivacySettingsScreen(
         }
     )
 
-    // Handle pending biometric enrollment
     LaunchedEffect(pendingEnableBiometric) {
         if (!pendingEnableBiometric) return@LaunchedEffect
         if (!biometricManager.isBiometricAvailable()) {
@@ -126,520 +126,524 @@ fun PrivacySettingsScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Estado de seguridad
             item {
                 SettingsSectionHeader(title = stringResource(R.string.label_e2e_encryption))
-                SettingsGroupedCard(index = 0, count = 1) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Shield,
-                            contentDescription = null,
-                            tint = if (isPasswordSet) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.label_e2e_encryption),
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            )
-                            Text(
-                                text = if (isPasswordSet) stringResource(R.string.security_active) else stringResource(R.string.setup_credentials),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isPasswordSet) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.error
-                                }
-                            )
-                        }
-                    }
-                }
+                SecurityStatusCard(isPasswordSet)
             }
-
-            // Password setup or management
             item {
                 if (!isPasswordSet) {
-                    // ==============================
-                    // SETUP PASSWORD
-                    // ==============================
-                    SettingsSectionHeader(title = stringResource(R.string.label_setup_password))
-                    SettingsGroupedCard(index = 0, count = 1) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            // Password type selector
-                            Text(
-                                text = stringResource(R.string.password_type_label),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Row(modifier = Modifier.selectableGroup()) {
-                                listOf(PasswordType.PIN, PasswordType.PASSWORD).forEach { type ->
-                                    Row(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .selectable(
-                                                selected = passwordType == type,
-                                                onClick = { viewModel.setPasswordType(type) },
-                                                role = Role.RadioButton
-                                            )
-                                            .padding(vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        RadioButton(
-                                            selected = passwordType == type,
-                                            onClick = null
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(
-                                                if (type == PasswordType.PIN) R.string.password_type_pin else R.string.password_type_password
-                                            ),
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                    }
-                                }
-                            }
-
-                            val passwordState = rememberSyncedTextFieldState(passwordInput) {
-                                passwordInput = it
-                            }
-                            OutlinedSecureTextField(
-                                state = passwordState,
-                                label = {
-                                    Text(
-                                        stringResource(
-                                            if (passwordType == PasswordType.PIN) R.string.label_setup_pin else R.string.label_setup_password
-                                        )
-                                    )
-                                },
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("setup_password_input"),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                                )
-                            )
-
-                            // Strength indicator (only for PASSWORD type)
-                            if (passwordType == PasswordType.PASSWORD && passwordInput.isNotEmpty()) {
-                                val strength = remember(passwordInput) { checkPasswordStrength(passwordInput) }
-                                val strengthColor = strength.toColor()
-                                val strengthLabel = stringResource(strength.toLabelRes())
-
-                                Column {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.password_strength),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Text(
-                                            text = strengthLabel,
-                                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                            color = strengthColor
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    LinearProgressIndicator(
-                                        progress = {
-                                            when (strength) {
-                                                PasswordStrength.WEAK -> 0.25f
-                                                PasswordStrength.MEDIUM -> 0.5f
-                                                PasswordStrength.STRONG -> 0.75f
-                                                PasswordStrength.VERY_STRONG -> 1.0f
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(6.dp),
-                                        color = strengthColor,
-                                        trackColor = strengthColor.copy(alpha = 0.2f),
-                                    )
-                                    if (strength == PasswordStrength.WEAK || strength == PasswordStrength.MEDIUM) {
-                                        Text(
-                                            text = stringResource(R.string.password_suggestion),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(top = 4.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                            val passwordConfirmState = rememberSyncedTextFieldState(passwordConfirm) {
-                                passwordConfirm = it
-                            }
-                            OutlinedSecureTextField(
-                                state = passwordConfirmState,
-                                label = { Text(stringResource(R.string.confirm_master_password)) },
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
-                                ),
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                                )
-                            )
-
-                            Text(
-                                text = stringResource(R.string.label_set_password_msg),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-
-                            Button(
-                                onClick = {
-                                    val minLen = if (passwordType == PasswordType.PIN) 4 else 6
-                                    if (passwordInput.length < minLen) {
-                                        Toast.makeText(context, context.getString(R.string.toast_password_too_short), Toast.LENGTH_SHORT).show()
-                                        return@Button
-                                    }
-                                    if (passwordInput != passwordConfirm) {
-                                        Toast.makeText(context, context.getString(R.string.toast_passwords_do_not_match), Toast.LENGTH_SHORT).show()
-                                        return@Button
-                                    }
+                    SetupPasswordSection(
+                        passwordType = passwordType,
+                        passwordInput = passwordInput,
+                        passwordConfirm = passwordConfirm,
+                        onPasswordChange = { passwordInput = it },
+                        onConfirmChange = { passwordConfirm = it },
+                        onTypeChange = { viewModel.setPasswordType(it) },
+                        onSave = {
+                            when (validateSetupPassword(passwordInput, passwordConfirm, passwordType)) {
+                                SetupPasswordError.TOO_SHORT -> Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_password_too_short),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                SetupPasswordError.MISMATCH -> Toast.makeText(
+                                    context,
+                                    context.getString(R.string.toast_passwords_do_not_match),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                null -> {
                                     viewModel.setMasterPassword(passwordInput)
                                     onDone()
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp)
-                                    .testTag("confirm_setup_password_btn"),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                            ) {
-                                Text(stringResource(id = R.string.btn_save), fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
-                    }
+                    )
                 } else {
-                    // ==============================
-                    // ACTIVE SECURITY
-                    // ==============================
-                    SettingsSectionHeader(title = stringResource(R.string.security_active))
-                    val hasBiometric = biometricManager.isBiometricAvailable()
-                    val cardCount = if (hasBiometric) 5 else 4
-                    val screenshotIndex = if (hasBiometric) 2 else 1
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        // Resumen del estado y del tipo de credencial
-                        SettingsGroupedCard(index = 0, count = cardCount) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = stringResource(R.string.security_active),
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(
-                                    if (passwordType == PasswordType.PIN) R.string.security_pin_type else R.string.security_password_type
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        // Biometría
-                        if (hasBiometric) {
-                            SettingsSwitchRow(
-                                icon = Icons.Default.Fingerprint,
-                                title = stringResource(R.string.biometric_unlock_label),
-                                subtitle = stringResource(
-                                    if (isBiometricEnabled) R.string.biometric_enabled_desc else R.string.biometric_disabled_desc
-                                ),
-                                checked = isBiometricEnabled,
-                                onCheckedChange = { enabled ->
-                                    if (enabled) {
-                                        pendingEnableBiometric = true
-                                    } else {
-                                        viewModel.setBiometricEnabled(false)
-                                    }
-                                },
-                                shape = groupedCardShape(1, cardCount)
-                            )
-                        }
-
-                        // Capturas y recientes
-                        SettingsSwitchRow(
-                            icon = Icons.Default.PhotoCamera,
-                            title = stringResource(R.string.screenshot_toggle_label),
-                            subtitle = stringResource(R.string.screenshot_toggle_desc),
-                            checked = screenshotEnabled,
-                            onCheckedChange = { viewModel.setScreenshotEnabled(it) },
-                            shape = groupedCardShape(screenshotIndex, cardCount)
-                        )
-
-                        // Bloqueo automático
-                        val autoLockTimeout by viewModel.autoLockTimeout.collectAsStateWithLifecycle()
-                        var showAutoLockDialog by remember { mutableStateOf(false) }
-                        SettingsGroupedCard(index = screenshotIndex + 1, count = cardCount) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Timer,
-                                    contentDescription = null,
-                                    tint = if (autoLockTimeout != 0L) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(22.dp)
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(R.string.auto_lock_title),
-                                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
-                                    )
-                                    Text(
-                                        text = when {
-                                            autoLockTimeout < 0 -> stringResource(R.string.auto_lock_immediately)
-                                            autoLockTimeout == 0L -> stringResource(R.string.auto_lock_disabled)
-                                            else -> stringResource(R.string.auto_lock_timeout_desc, autoLockTimeout)
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                TextButton(onClick = { showAutoLockDialog = true }) {
-                                    Text(
-                                        text = if (autoLockTimeout == 0L) stringResource(R.string.btn_enable) else stringResource(R.string.btn_change),
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-
-                            if (showAutoLockDialog) {
-                                AlertDialog(
-                                    onDismissRequest = { showAutoLockDialog = false },
-                                    title = { Text(stringResource(R.string.auto_lock_title)) },
-                                    text = {
-                                        Column {
-                                            AutoLockTimeout.entries.forEach { option ->
-                                                Row(
-                                                    modifier = Modifier
-                                                        .fillMaxWidth()
-                                                        .selectable(
-                                                            selected = autoLockTimeout == option.minutes,
-                                                            onClick = {
-                                                                viewModel.setAutoLockTimeout(option.minutes)
-                                                                showAutoLockDialog = false
-                                                            },
-                                                            role = Role.RadioButton
-                                                        )
-                                                        .padding(vertical = 8.dp),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    RadioButton(
-                                                        selected = autoLockTimeout == option.minutes,
-                                                        onClick = null
-                                                    )
-                                                    Spacer(modifier = Modifier.width(8.dp))
-                                                Text(
-                                                    text = when (option) {
-                                                        AutoLockTimeout.IMMEDIATELY -> stringResource(R.string.auto_lock_immediately)
-                                                        AutoLockTimeout.DISABLED -> stringResource(R.string.auto_lock_off)
-                                                        AutoLockTimeout.MINUTE_1 -> stringResource(R.string.auto_lock_1min)
-                                                        AutoLockTimeout.MINUTES_5 -> stringResource(R.string.auto_lock_5min)
-                                                        AutoLockTimeout.MINUTES_15 -> stringResource(R.string.auto_lock_15min)
-                                                        AutoLockTimeout.MINUTES_30 -> stringResource(R.string.auto_lock_30min)
-                                                    },
-                                                        style = MaterialTheme.typography.bodyMedium
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    },
-                                    confirmButton = {
-                                        TextButton(onClick = { showAutoLockDialog = false }) {
-                                            Text(stringResource(R.string.btn_cancel))
-                                        }
-                                    }
-                                )
-                            }
-
-                            // Change password dialog
-                            var showChangePasswordDialog by remember { mutableStateOf(false) }
-                            var changePasswordInput by remember { mutableStateOf("") }
-                            var changeNewPasswordInput by remember { mutableStateOf("") }
-                            var changeConfirmPasswordInput by remember { mutableStateOf("") }
-                            var changePasswordError by remember { mutableStateOf<String?>(null) }
-
-                        SettingsGroupedCard(index = screenshotIndex + 2, count = cardCount) {
-                            Button(
-                                onClick = { showChangePasswordDialog = true },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                            ) {
-                                Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.change_password))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.change_password), fontWeight = FontWeight.Bold)
-                            }
-
-                            if (showChangePasswordDialog) {
-                                AlertDialog(
-                                    onDismissRequest = {
-                                        showChangePasswordDialog = false
-                                        changePasswordError = null
-                                    },
-                                    title = { Text(stringResource(R.string.change_password_dialog_title)) },
-                                    text = {
-                                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                            val currentPasswordState = rememberSyncedTextFieldState(changePasswordInput) {
-                                                changePasswordInput = it
-                                                changePasswordError = null
-                                            }
-                                            OutlinedSecureTextField(
-                                                state = currentPasswordState,
-                                                label = { Text(stringResource(R.string.change_password_current)) },
-                                                keyboardOptions = KeyboardOptions(
-                                                    keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
-                                                ),
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                            val newPasswordState = rememberSyncedTextFieldState(changeNewPasswordInput) {
-                                                changeNewPasswordInput = it
-                                                changePasswordError = null
-                                            }
-                                            OutlinedSecureTextField(
-                                                state = newPasswordState,
-                                                label = { Text(stringResource(R.string.change_password_new)) },
-                                                keyboardOptions = KeyboardOptions(
-                                                    keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
-                                                ),
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                            if (passwordType == PasswordType.PASSWORD && changeNewPasswordInput.isNotEmpty()) {
-                                                val strength = remember(changeNewPasswordInput) { checkPasswordStrength(changeNewPasswordInput) }
-                                                val strengthColor = strength.toColor()
-                                                val strengthLabel = stringResource(strength.toLabelRes())
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.SpaceBetween
-                                                ) {
-                                                    Text(
-                                                        text = stringResource(R.string.password_strength),
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                    Text(
-                                                        text = strengthLabel,
-                                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                                        color = strengthColor
-                                                    )
-                                                }
-                                            }
-                                            val confirmPasswordState = rememberSyncedTextFieldState(changeConfirmPasswordInput) {
-                                                changeConfirmPasswordInput = it
-                                                changePasswordError = null
-                                            }
-                                            OutlinedSecureTextField(
-                                                state = confirmPasswordState,
-                                                label = { Text(stringResource(R.string.change_password_confirm)) },
-                                                keyboardOptions = KeyboardOptions(
-                                                    keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
-                                                ),
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                            changePasswordError?.let {
-                                                Text(
-                                                    text = it,
-                                                    color = MaterialTheme.colorScheme.error,
-                                                    style = MaterialTheme.typography.bodySmall
-                                                )
-                                            }
-                                        }
-                                    },
-                                    confirmButton = {
-                                        TextButton(onClick = {
-                                            val minLen = if (passwordType == PasswordType.PIN) 4 else 6
-                                            if (changePasswordInput.isEmpty()) {
-                                                changePasswordError = context.getString(R.string.toast_password_too_short)
-                                                return@TextButton
-                                            }
-                                            if (changeNewPasswordInput.length < minLen || changeNewPasswordInput != changeConfirmPasswordInput) {
-                                                changePasswordError = if (changeNewPasswordInput.length < minLen) {
-                                                    context.getString(R.string.toast_password_too_short)
-                                                } else {
-                                                    context.getString(R.string.toast_passwords_do_not_match)
-                                                }
-                                                return@TextButton
-                                            }
-                                            if (viewModel.changePassword(changePasswordInput, changeNewPasswordInput)) {
-                                                Toast.makeText(context, context.getString(R.string.toast_password_changed), Toast.LENGTH_SHORT).show()
-                                                showChangePasswordDialog = false
-                                                changePasswordError = null
-                                            } else {
-                                                changePasswordError = context.getString(R.string.toast_wrong_current_password)
-                                            }
-                                        }) {
-                                            Text(stringResource(R.string.btn_save))
-                                        }
-                                    },
-                                    dismissButton = {
-                                        TextButton(onClick = {
-                                            showChangePasswordDialog = false
-                                            changePasswordError = null
-                                        }) {
-                                            Text(stringResource(R.string.btn_cancel))
-                                        }
-                                    }
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Button(
-                                onClick = {
-                                    viewModel.deletePassword()
-                                    onDone()
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp)
-                                    .testTag("remove_password_btn"),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                            ) {
-                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_master_password))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.remove_protection), fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
+                    ActiveSecuritySection(
+                        passwordType = passwordType,
+                        autoLockTimeout = autoLockTimeout,
+                        hasBiometric = biometricManager.isBiometricAvailable(),
+                        isBiometricEnabled = isBiometricEnabled,
+                        screenshotEnabled = screenshotEnabled,
+                        onBiometricChange = { enabled ->
+                            if (enabled) pendingEnableBiometric = true
+                            else viewModel.setBiometricEnabled(false)
+                        },
+                        onScreenshotChange = { viewModel.setScreenshotEnabled(it) },
+                        onAutoLockClick = { showAutoLockDialog = true },
+                        onChangePasswordClick = { showChangePasswordDialog = true },
+                        onRemoveProtectionClick = { showRemoveProtectionDialog = true }
+                    )
                 }
             }
         }
     }
+
+    if (showAutoLockDialog) {
+        AutoLockDialog(
+            selectedMinutes = autoLockTimeout,
+            onSelect = { minutes ->
+                viewModel.setAutoLockTimeout(minutes)
+                showAutoLockDialog = false
+            },
+            onDismiss = { showAutoLockDialog = false }
+        )
+    }
+    if (showChangePasswordDialog) {
+        ChangePasswordDialog(
+            passwordType = passwordType,
+            onChangePassword = { current, new -> viewModel.changePassword(current, new) },
+            onDismiss = { showChangePasswordDialog = false },
+            onChanged = {
+                Toast.makeText(context, context.getString(R.string.toast_password_changed), Toast.LENGTH_SHORT).show()
+                showChangePasswordDialog = false
+            }
+        )
+    }
+    if (showRemoveProtectionDialog) {
+        RemoveProtectionDialog(
+            onDismiss = { showRemoveProtectionDialog = false },
+            onConfirm = {
+                viewModel.deletePassword()
+                showRemoveProtectionDialog = false
+                onDone()
+            }
+        )
+    }
 }
+
+@Composable
+private fun SecurityStatusCard(isPasswordSet: Boolean) {
+    val statusColor = if (isPasswordSet) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+    SettingsGroupedCard(index = 0, count = 1) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.Shield,
+                contentDescription = null,
+                tint = statusColor,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.label_e2e_encryption),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = stringResource(
+                        if (isPasswordSet) R.string.security_active else R.string.setup_credentials
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = statusColor
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupPasswordSection(
+    passwordType: PasswordType,
+    passwordInput: String,
+    passwordConfirm: String,
+    onPasswordChange: (String) -> Unit,
+    onConfirmChange: (String) -> Unit,
+    onTypeChange: (PasswordType) -> Unit,
+    onSave: () -> Unit
+) {
+    SettingsSectionHeader(title = stringResource(R.string.label_setup_password))
+    Text(
+        text = stringResource(R.string.password_type_label),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val types = PasswordType.entries
+        types.forEachIndexed { index, type ->
+            SettingsSelectionRow(
+                title = stringResource(
+                    if (type == PasswordType.PIN) R.string.password_type_pin else R.string.password_type_password
+                ),
+                selected = passwordType == type,
+                onClick = { onTypeChange(type) },
+                shape = groupedCardShape(index, types.size)
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(12.dp))
+    SettingsGroupedCard(index = 0, count = 1) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsSecureField(
+                value = passwordInput,
+                onValueChange = onPasswordChange,
+                label = stringResource(
+                    if (passwordType == PasswordType.PIN) R.string.label_setup_pin else R.string.label_setup_password
+                ),
+                keyboardOptions = passwordKeyboardOptions(passwordType),
+                modifier = Modifier.testTag("setup_password_input")
+            )
+            if (passwordType == PasswordType.PASSWORD && passwordInput.isNotEmpty()) {
+                PasswordStrengthIndicator(password = passwordInput)
+            }
+            SettingsSecureField(
+                value = passwordConfirm,
+                onValueChange = onConfirmChange,
+                label = stringResource(R.string.confirm_master_password),
+                keyboardOptions = passwordKeyboardOptions(passwordType)
+            )
+            Text(
+                text = stringResource(R.string.label_set_password_msg),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = onSave,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .testTag("confirm_setup_password_btn"),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            ) {
+                Text(stringResource(id = R.string.btn_save), fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActiveSecuritySection(
+    passwordType: PasswordType,
+    autoLockTimeout: Long,
+    hasBiometric: Boolean,
+    isBiometricEnabled: Boolean,
+    screenshotEnabled: Boolean,
+    onBiometricChange: (Boolean) -> Unit,
+    onScreenshotChange: (Boolean) -> Unit,
+    onAutoLockClick: () -> Unit,
+    onChangePasswordClick: () -> Unit,
+    onRemoveProtectionClick: () -> Unit
+) {
+    SettingsSectionHeader(title = stringResource(R.string.security_active))
+    val cardCount = if (hasBiometric) 6 else 5
+    val screenshotIndex = if (hasBiometric) 2 else 1
+    val autoLockIndex = screenshotIndex + 1
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        ActiveStatusCard(
+            passwordType = passwordType,
+            index = 0,
+            count = cardCount
+        )
+        if (hasBiometric) {
+            SettingsSwitchRow(
+                icon = Icons.Default.Fingerprint,
+                title = stringResource(R.string.biometric_unlock_label),
+                subtitle = stringResource(
+                    if (isBiometricEnabled) R.string.biometric_enabled_desc else R.string.biometric_disabled_desc
+                ),
+                checked = isBiometricEnabled,
+                onCheckedChange = onBiometricChange,
+                shape = groupedCardShape(1, cardCount)
+            )
+        }
+        SettingsSwitchRow(
+            icon = Icons.Default.PhotoCamera,
+            title = stringResource(R.string.screenshot_toggle_label),
+            subtitle = stringResource(R.string.screenshot_toggle_desc),
+            checked = screenshotEnabled,
+            onCheckedChange = onScreenshotChange,
+            shape = groupedCardShape(screenshotIndex, cardCount)
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.auto_lock_title),
+            subtitle = autoLockSummary(autoLockTimeout),
+            icon = Icons.Default.Timer,
+            iconTint = if (autoLockTimeout != 0L) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            trailingBadge = stringResource(if (autoLockTimeout == 0L) R.string.btn_enable else R.string.btn_change),
+            shape = groupedCardShape(autoLockIndex, cardCount),
+            onClick = onAutoLockClick
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.change_password),
+            icon = Icons.Default.Lock,
+            shape = groupedCardShape(autoLockIndex + 1, cardCount),
+            onClick = onChangePasswordClick
+        )
+        SettingsActionRow(
+            title = stringResource(R.string.remove_protection),
+            icon = Icons.Default.Delete,
+            iconTint = MaterialTheme.colorScheme.error,
+            titleColor = MaterialTheme.colorScheme.error,
+            shape = groupedCardShape(autoLockIndex + 2, cardCount),
+            onClick = onRemoveProtectionClick,
+            modifier = Modifier.testTag("remove_password_btn")
+        )
+    }
+}
+
+@Composable
+private fun ActiveStatusCard(passwordType: PasswordType, index: Int, count: Int) {
+    SettingsGroupedCard(index = index, count = count) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.security_active),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = stringResource(
+                        if (passwordType == PasswordType.PIN) R.string.security_pin_type
+                        else R.string.security_password_type
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutoLockDialog(
+    selectedMinutes: Long,
+    onSelect: (Long) -> Unit,
+    onDismiss: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.auto_lock_title),
+        onDismiss = onDismiss
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val options = AutoLockTimeout.entries
+            options.forEachIndexed { index, option ->
+                SettingsSelectionRow(
+                    title = autoLockOptionLabel(option),
+                    selected = selectedMinutes == option.minutes,
+                    onClick = { onSelect(option.minutes) },
+                    shape = groupedCardShape(index, options.size)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChangePasswordDialog(
+    passwordType: PasswordType,
+    onChangePassword: (String, String) -> Boolean,
+    onDismiss: () -> Unit,
+    onChanged: () -> Unit
+) {
+    var current by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<ChangePasswordError?>(null) }
+    val errorText = error?.let { changeError ->
+        when (changeError) {
+            ChangePasswordError.TOO_SHORT -> stringResource(R.string.toast_password_too_short)
+            ChangePasswordError.MISMATCH -> stringResource(R.string.toast_passwords_do_not_match)
+            ChangePasswordError.WRONG_CURRENT -> stringResource(R.string.toast_wrong_current_password)
+        }
+    }
+
+    SettingsDialogShell(
+        title = stringResource(R.string.change_password_dialog_title),
+        onDismiss = onDismiss
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsSecureField(
+                value = current,
+                onValueChange = {
+                    current = it
+                    error = null
+                },
+                label = stringResource(R.string.change_password_current),
+                keyboardOptions = passwordKeyboardOptions(passwordType),
+                isError = error == ChangePasswordError.WRONG_CURRENT,
+                supportingText = errorText.takeIf { error == ChangePasswordError.WRONG_CURRENT }
+            )
+            SettingsSecureField(
+                value = newPassword,
+                onValueChange = {
+                    newPassword = it
+                    error = null
+                },
+                label = stringResource(R.string.change_password_new),
+                keyboardOptions = passwordKeyboardOptions(passwordType),
+                isError = error == ChangePasswordError.TOO_SHORT,
+                supportingText = errorText.takeIf { error == ChangePasswordError.TOO_SHORT }
+            )
+            if (passwordType == PasswordType.PASSWORD && newPassword.isNotEmpty()) {
+                val strength = remember(newPassword) { checkPasswordStrength(newPassword) }
+                PasswordStrengthHeader(strength)
+            }
+            SettingsSecureField(
+                value = confirmPassword,
+                onValueChange = {
+                    confirmPassword = it
+                    error = null
+                },
+                label = stringResource(R.string.change_password_confirm),
+                keyboardOptions = passwordKeyboardOptions(passwordType),
+                isError = error == ChangePasswordError.MISMATCH,
+                supportingText = errorText.takeIf { error == ChangePasswordError.MISMATCH }
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = {
+                val validationError = validateChangePassword(current, newPassword, confirmPassword, passwordType)
+                if (validationError != null) {
+                    error = validationError
+                } else if (onChangePassword(current, newPassword)) {
+                    onChanged()
+                } else {
+                    error = ChangePasswordError.WRONG_CURRENT
+                }
+            }) {
+                Text(stringResource(R.string.btn_save))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RemoveProtectionDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.remove_protection),
+        onDismiss = onDismiss
+    ) {
+        Text(
+            text = stringResource(R.string.remove_protection_confirm_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError
+                )
+            ) {
+                Text(stringResource(R.string.remove))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PasswordStrengthIndicator(password: String) {
+    val strength = remember(password) { checkPasswordStrength(password) }
+    val strengthColor = strength.toColor()
+    Column {
+        PasswordStrengthHeader(strength)
+        Spacer(modifier = Modifier.height(4.dp))
+        LinearProgressIndicator(
+            progress = { passwordStrengthFraction(strength) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp),
+            color = strengthColor,
+            trackColor = strengthColor.copy(alpha = 0.2f)
+        )
+        if (strength == PasswordStrength.WEAK || strength == PasswordStrength.MEDIUM) {
+            Text(
+                text = stringResource(R.string.password_suggestion),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun PasswordStrengthHeader(strength: PasswordStrength) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.password_strength),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = stringResource(strength.toLabelRes()),
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+            color = strength.toColor()
+        )
+    }
+}
+
+@Composable
+private fun autoLockSummary(timeout: Long): String = when {
+    timeout < 0 -> stringResource(R.string.auto_lock_immediately)
+    timeout == 0L -> stringResource(R.string.auto_lock_disabled)
+    else -> stringResource(R.string.auto_lock_timeout_desc, timeout)
+}
+
+@Composable
+private fun autoLockOptionLabel(option: AutoLockTimeout): String = stringResource(
+    when (option) {
+        AutoLockTimeout.IMMEDIATELY -> R.string.auto_lock_immediately
+        AutoLockTimeout.DISABLED -> R.string.auto_lock_off
+        AutoLockTimeout.MINUTE_1 -> R.string.auto_lock_1min
+        AutoLockTimeout.MINUTES_5 -> R.string.auto_lock_5min
+        AutoLockTimeout.MINUTES_15 -> R.string.auto_lock_15min
+        AutoLockTimeout.MINUTES_30 -> R.string.auto_lock_30min
+    }
+)
+
+private fun passwordKeyboardOptions(type: PasswordType) = KeyboardOptions(
+    keyboardType = if (type == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
+)

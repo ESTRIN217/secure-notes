@@ -368,6 +368,7 @@
     <string name="security_active">Seguridad activa</string>
     <string name="setup_credentials">Configurar credenciales</string>
     <string name="remove_protection">Eliminar credenciales de protección</string>
+    <string name="remove_protection_confirm_message">Se eliminarán tu contraseña maestra y el desbloqueo biométrico, y tus notas se descifrarán en este dispositivo. Esta acción no se puede deshacer.</string>
     <string name="delete_master_password">Eliminar clave maestra</string>
     <string name="all_notes">Todo</string>
     <string name="toast_drive_connected">¡Fino! Google Drive conectado</string>

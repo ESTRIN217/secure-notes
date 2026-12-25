@@ -223,6 +223,7 @@
     <string name="security_active">Sécurité active</string>
     <string name="setup_credentials">Configurer les identifiants</string>
     <string name="remove_protection">Supprimer les identifiants de protection</string>
+    <string name="remove_protection_confirm_message">Votre mot de passe principal et le déverrouillage biométrique seront supprimés, et vos notes seront déchiffrées sur cet appareil. Cette action est irréversible.</string>
     <string name="delete_master_password">Supprimer le mot de passe maître</string>
     <string name="all_notes">Tout</string>
     <string name="toast_drive_connected">Google Drive connecté !</string>

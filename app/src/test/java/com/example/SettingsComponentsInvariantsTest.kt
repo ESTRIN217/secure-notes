@@ -133,6 +133,36 @@ class SettingsComponentsInvariantsTest {
         )
     }
 
+    @Test
+    fun `privacy screen uses the shared settings language`() {
+        val source = sinComentariosNiTextos("src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt")
+        for (component in listOf(
+            "SettingsDialogShell(", "SettingsSelectionRow(", "SettingsActionRow(",
+            "SettingsSecureField(", "SettingsGroupedCard(", "groupedCardShape("
+        )) {
+            assertTrue(source.contains(component), "Privacidad y Seguridad no usa $component")
+        }
+        assertFalse(source.contains("AlertDialog("), "Privacidad y Seguridad volvió a AlertDialog")
+        assertFalse(
+            source.contains("OutlinedSecureTextField("),
+            "Privacidad y Seguridad volvió al campo seguro directo"
+        )
+    }
+
+    @Test
+    fun `the secure shared field stays on the privacy screen`() {
+        for (file in languageFiles - "src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt") {
+            assertFalse(
+                sinComentariosNiTextos(file).contains("SettingsSecureField("),
+                "$file usa SettingsSecureField fuera de Privacidad y Seguridad"
+            )
+        }
+        assertFalse(
+            sinComentariosNiTextos("src/main/java/com/example/ui/LockScreen.kt").contains("SettingsSecureField("),
+            "LockScreen usa SettingsSecureField"
+        )
+    }
+
     private companion object {
         const val widgetsPath = "src/main/java/com/example/ui/settings/SettingsWidgets.kt"
         val filesWithoutRows = setOf(

@@ -238,6 +238,7 @@
     <string name="security_active">Segurança ativa</string>
     <string name="setup_credentials">Configurar credenciais</string>
     <string name="remove_protection">Remover credenciais de proteção</string>
+    <string name="remove_protection_confirm_message">Sua senha mestra e o desbloqueio biométrico serão removidos, e suas notas serão descriptografadas neste dispositivo. Esta ação não pode ser desfeita.</string>
     <string name="delete_master_password">Excluir senha mestra</string>
     <string name="all_notes">Tudo</string>
 
