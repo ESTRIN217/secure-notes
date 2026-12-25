@@ -8,11 +8,7 @@ import androidx.biometric.AuthenticationRequest.Biometric.Strength
 import androidx.biometric.AuthenticationRequest.Companion.biometricRequest
 import androidx.biometric.BiometricPrompt
 import androidx.biometric.compose.rememberAuthenticationLauncher
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
@@ -21,20 +17,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.AppConstants
 import com.example.PasswordType
 import com.example.R
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.util.BiometricAuthManager
-import com.estrin217.tema.components.rememberSyncedTextFieldState
+import com.estrin217.tema.components.SettingsBadge
+import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsSecureField
 
 @Composable
 fun LockScreen(viewModel: NotesViewModel) {
@@ -163,26 +158,18 @@ private fun LockCard(
     onUnlock: () -> Unit,
     onBiometricUnlock: () -> Unit,
 ) {
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight()
-            .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp)),
-        colors = CardDefaults.outlinedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        ),
-        shape = RoundedCornerShape(16.dp)
+    SettingsGroupedCard(
+        index = 0,
+        count = 1,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             LockHeader()
             Spacer(modifier = Modifier.height(24.dp))
-            LockPasswordInput(state.password, state.passwordType, state.hasError, onPasswordChange)
-            LockFeedback(state)
+            LockPasswordInput(state, onPasswordChange)
             Spacer(modifier = Modifier.height(24.dp))
             LockActions(state, onUnlock, onBiometricUnlock)
         }
@@ -200,66 +187,40 @@ private fun LockHeader() {
     Spacer(modifier = Modifier.height(16.dp))
     Text(
         text = stringResource(id = R.string.app_name),
-        fontSize = 28.sp,
-        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
-    Text(
-        text = stringResource(id = R.string.status_encrypted),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = Color(0xFF43A047),
-        modifier = Modifier.padding(vertical = 4.dp)
-    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SettingsBadge(text = stringResource(id = R.string.status_encrypted))
 }
 
 @Composable
 private fun LockPasswordInput(
-    password: String,
-    passwordType: PasswordType,
-    hasError: Boolean,
+    state: LockScreenUiState,
     onPasswordChange: (String) -> Unit,
 ) {
-    val passwordState = rememberSyncedTextFieldState(password, onPasswordChange)
-    OutlinedSecureTextField(
-        state = passwordState,
-        label = { Text(stringResource(id = R.string.label_enter_password)) },
+    val feedback = lockFeedbackText(state)
+    SettingsSecureField(
+        value = state.password,
+        onValueChange = onPasswordChange,
+        label = stringResource(id = R.string.label_enter_password),
         keyboardOptions = KeyboardOptions(
-            keyboardType = if (passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
+            keyboardType = if (state.passwordType == PasswordType.PIN) KeyboardType.NumberPassword else KeyboardType.Password
         ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("password_input"),
-        isError = hasError,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-        )
+        modifier = Modifier.testTag("password_input"),
+        isError = feedback != null,
+        supportingText = feedback
     )
 }
 
 @Composable
-private fun ColumnScope.LockFeedback(state: LockScreenUiState) {
-    if (state.hasError) {
-        Text(
-            text = stringResource(id = R.string.error_wrong_password),
-            color = MaterialTheme.colorScheme.error,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .align(Alignment.Start)
-                .padding(top = 4.dp)
-        )
-    }
-    if (state.isRateLimited) {
-        Text(
-            text = stringResource(R.string.error_rate_limit, state.rateLimitRemaining),
-            color = MaterialTheme.colorScheme.error,
-            fontSize = 12.sp,
-            modifier = Modifier
-                .align(Alignment.Start)
-                .padding(top = 4.dp)
-        )
-    }
+private fun lockFeedbackText(state: LockScreenUiState): String? = when {
+    state.hasError && state.isRateLimited ->
+        stringResource(id = R.string.error_wrong_password) + "\n" +
+            stringResource(R.string.error_rate_limit, state.rateLimitRemaining)
+    state.hasError -> stringResource(id = R.string.error_wrong_password)
+    state.isRateLimited -> stringResource(R.string.error_rate_limit, state.rateLimitRemaining)
+    else -> null
 }
 
 @Composable
@@ -274,14 +235,9 @@ private fun LockActions(
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .testTag("unlock_button"),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+            .testTag("unlock_button")
     ) {
-        Text(
-            text = stringResource(id = R.string.label_unlock),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Text(text = stringResource(id = R.string.label_unlock))
     }
     if (state.isBiometricEnabled && state.isBiometricAvailable) {
         Spacer(modifier = Modifier.height(16.dp))
@@ -295,19 +251,14 @@ private fun BiometricUnlockButton(onBiometricUnlock: () -> Unit) {
         onClick = onBiometricUnlock,
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+            .height(50.dp)
     ) {
         Icon(
             imageVector = Icons.Default.Fingerprint,
-            contentDescription = stringResource(R.string.biometric_unlock_button),
+            contentDescription = null,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = stringResource(R.string.biometric_unlock_button),
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium
-        )
+        Text(text = stringResource(R.string.biometric_unlock_button))
     }
 }

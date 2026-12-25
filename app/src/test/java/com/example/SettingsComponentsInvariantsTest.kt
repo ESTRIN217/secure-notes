@@ -183,21 +183,39 @@ class SettingsComponentsInvariantsTest {
     }
 
     @Test
-    fun `the secure shared field stays on privacy and backup`() {
+    fun `lock screen uses the shared settings language`() {
+        val path = "src/main/java/com/example/ui/LockScreen.kt"
+        val source = sinComentariosNiTextos(path)
+        val raw = File(path).readText()
+        for (component in listOf(
+            "SettingsGroupedCard(", "SettingsSecureField(", "SettingsBadge("
+        )) {
+            assertTrue(source.contains(component), "Desbloqueo no usa $component")
+        }
+        for (tag in listOf("password_input", "unlock_button")) {
+            assertTrue(raw.contains("testTag(\"$tag\")"), "Desbloqueo perdió el testTag $tag")
+        }
+        for (retired in listOf(
+            "OutlinedSecureTextField(", "OutlinedCard(", "rememberSyncedTextFieldState(",
+            "OutlinedTextFieldDefaults", "Color(0x", "fontSize =", "fontWeight ="
+        )) {
+            assertFalse(source.contains(retired), "Desbloqueo volvió a $retired")
+        }
+    }
+
+    @Test
+    fun `the secure shared field stays on approved screens`() {
         val allowed = setOf(
             "src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt",
-            "src/main/java/com/example/ui/settings/BackupRestoreScreen.kt"
+            "src/main/java/com/example/ui/settings/BackupRestoreScreen.kt",
+            "src/main/java/com/example/ui/LockScreen.kt"
         )
         for (file in languageFiles - allowed) {
             assertFalse(
                 sinComentariosNiTextos(file).contains("SettingsSecureField("),
-                "$file usa SettingsSecureField fuera de Privacidad y Copia de seguridad"
+                "$file usa SettingsSecureField fuera de las pantallas aprobadas"
             )
         }
-        assertFalse(
-            sinComentariosNiTextos("src/main/java/com/example/ui/LockScreen.kt").contains("SettingsSecureField("),
-            "LockScreen usa SettingsSecureField"
-        )
     }
 
     private companion object {
