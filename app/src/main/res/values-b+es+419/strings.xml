@@ -1271,4 +1271,19 @@ Diferencia: %3$s
     <string name="fab_files_actions">Acciones de archivos</string>
     <string name="files_delete_confirm_title">¿Eliminar archivo?</string>
     <string name="files_delete_confirm_msg">«%1$s» se eliminará del almacén del editor. Esta acción no se puede deshacer.</string>
+
+    <string name="use_with_ai_section">IA</string>
+    <string name="use_with_ai">Usar con la IA</string>
+    <string name="use_with_ai_sheet_title">Usar con la IA</string>
+    <string name="use_with_ai_agent">Usar como instrucciones para el agente</string>
+    <string name="use_with_ai_agent_desc">Sustituye el Prompt del sistema del chat</string>
+    <string name="use_with_ai_meeting">Usar como instrucción de la IA para reuniones</string>
+    <string name="use_with_ai_meeting_desc">Agrega esta nota como formato de resumen</string>
+    <string name="use_with_ai_agent_confirm_title">Reemplazar instrucciones del agente</string>
+    <string name="use_with_ai_agent_confirm_message">Ya hay un Prompt del sistema guardado. ¿Quieres sustituirlo por el contenido de esta nota?</string>
+    <string name="use_with_ai_agent_replace">Reemplazar</string>
+    <string name="use_with_ai_agent_done">Instrucciones del agente actualizadas. Se aplicarán al siguiente mensaje.</string>
+    <string name="use_with_ai_meeting_done">La nota se usará como formato de resumen de reuniones.</string>
+    <string name="use_with_ai_meeting_already">Esta nota ya es un formato de resumen de reuniones.</string>
+    <string name="use_with_ai_empty">La nota no tiene contenido para usar como instrucciones.</string>
 </resources>

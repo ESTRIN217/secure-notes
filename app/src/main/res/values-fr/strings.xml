@@ -1272,4 +1272,19 @@ Que souhaitez-vous faire ?</string>
     <string name="fab_files_actions">Actions de fichiers</string>
     <string name="files_delete_confirm_title">Supprimer le fichier ?</string>
     <string name="files_delete_confirm_msg">« %1$s » sera supprimé du stockage de l\'éditeur. Cette action est irréversible.</string>
+
+    <string name="use_with_ai_section">IA</string>
+    <string name="use_with_ai">Utiliser avec l\'IA</string>
+    <string name="use_with_ai_sheet_title">Utiliser avec l\'IA</string>
+    <string name="use_with_ai_agent">Utiliser comme instructions pour l\'agent</string>
+    <string name="use_with_ai_agent_desc">Remplace le Prompt système du chat</string>
+    <string name="use_with_ai_meeting">Utiliser comme instruction de l\'IA pour les réunions</string>
+    <string name="use_with_ai_meeting_desc">Ajoute cette note comme format de résumé</string>
+    <string name="use_with_ai_agent_confirm_title">Remplacer les instructions de l\'agent</string>
+    <string name="use_with_ai_agent_confirm_message">Un Prompt système est déjà enregistré. Voulez-vous le remplacer par le contenu de cette note ?</string>
+    <string name="use_with_ai_agent_replace">Remplacer</string>
+    <string name="use_with_ai_agent_done">Instructions de l\'agent mises à jour. Elles s\'appliqueront au prochain message.</string>
+    <string name="use_with_ai_meeting_done">La note servira de format de résumé de réunions.</string>
+    <string name="use_with_ai_meeting_already">Cette note est déjà un format de résumé de réunions.</string>
+    <string name="use_with_ai_empty">La note ne contient aucun contenu à utiliser comme instructions.</string>
 </resources>

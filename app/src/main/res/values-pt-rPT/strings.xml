@@ -1335,4 +1335,19 @@ O que deseja fazer?</string>
     <string name="fab_files_actions">Ações de ficheiros</string>
     <string name="files_delete_confirm_title">Eliminar ficheiro?</string>
     <string name="files_delete_confirm_msg">"%1$s" será removido do armazenamento do editor. Esta ação não pode ser desfeita.</string>
+
+    <string name="use_with_ai_section">IA</string>
+    <string name="use_with_ai">Usar com a IA</string>
+    <string name="use_with_ai_sheet_title">Usar com a IA</string>
+    <string name="use_with_ai_agent">Usar como instruções para o agente</string>
+    <string name="use_with_ai_agent_desc">Substitui o Prompt do sistema do chat</string>
+    <string name="use_with_ai_meeting">Usar como instrução da IA para reuniões</string>
+    <string name="use_with_ai_meeting_desc">Adiciona esta nota como formato de resumo</string>
+    <string name="use_with_ai_agent_confirm_title">Substituir instruções do agente</string>
+    <string name="use_with_ai_agent_confirm_message">Já existe um Prompt do sistema guardado. Quer substituí-lo pelo conteúdo desta nota?</string>
+    <string name="use_with_ai_agent_replace">Substituir</string>
+    <string name="use_with_ai_agent_done">Instruções do agente atualizadas. Serão aplicadas à próxima mensagem.</string>
+    <string name="use_with_ai_meeting_done">A nota será usada como formato de resumo de reuniões.</string>
+    <string name="use_with_ai_meeting_already">Esta nota já é um formato de resumo de reuniões.</string>
+    <string name="use_with_ai_empty">A nota não tem conteúdo para usar como instruções.</string>
 </resources>

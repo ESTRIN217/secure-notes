@@ -58,7 +58,8 @@ fun MoreOptionsDialog(
     onArchiveChange: (Boolean) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
-  onOpenPalette: () -> Unit
+    onOpenPalette: () -> Unit,
+    onUseWithAi: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -178,6 +179,17 @@ fun MoreOptionsDialog(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            SettingsSectionHeader(title = stringResource(id = R.string.use_with_ai_section))
+            SettingsActionRow(
+                title = stringResource(id = R.string.use_with_ai),
+                icon = Icons.Default.AutoAwesome,
+                shape = groupedCardShape(0, 1),
+                modifier = Modifier.testTag("use_with_ai_btn"),
+                onClick = onUseWithAi
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             SettingsSectionHeader(title = stringResource(id = R.string.option_share))
 
             val decryptedNoteForShare = DecryptedNote(
@@ -293,7 +305,8 @@ fun EditorMoreOptions(
     onArchiveChange: (Boolean) -> Unit,
     onDeleted: () -> Unit,
     onDismiss: () -> Unit,
-    onOpenPalette: () -> Unit = {}
+    onOpenPalette: () -> Unit = {},
+    onUseWithAi: () -> Unit = {}
 ) {
     if (!show) return
     val context = LocalContext.current
@@ -320,7 +333,8 @@ fun EditorMoreOptions(
             }
         },
         onDismiss = onDismiss,
-        onOpenPalette = onOpenPalette
+        onOpenPalette = onOpenPalette,
+        onUseWithAi = onUseWithAi
     )
 }
 

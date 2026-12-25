@@ -98,7 +98,10 @@ import com.example.ui.editor.selectSlashCommand
 import com.example.ui.editor.moveBlockBy
 import com.example.ui.editor.prepareNoteBlockMove
 import com.example.ui.editor.styleApplies
+import com.example.data.ai.noteAsInstructions
+import com.example.data.meeting.MeetingFormatStore
 import com.example.data.meeting.formatInstruction
+import com.example.data.meeting.meetingFormatEntryForNote
 import com.example.ui.meeting.MeetingFormatUi
 import com.example.ui.meeting.MeetingNotesHost
 import com.example.ui.meeting.createCustomMeetingFormatNote
@@ -882,6 +885,11 @@ fun NoteEditorScreen(
     
     var showPaletteSheet by remember { mutableStateOf(false) }
     var showMoreSheet by remember { mutableStateOf(false) }
+    var showUseWithAiSheet by remember { mutableStateOf(false) }
+    var pendingAgentPrompt by remember { mutableStateOf<String?>(null) }
+    val meetingFormatStore = remember { MeetingFormatStore(context) }
+    var meetingFormatEntries by remember { mutableStateOf(meetingFormatStore.entries()) }
+    var meetingDefaultFormatId by remember { mutableStateOf(meetingFormatStore.defaultFormatId()) }
 
     var showNoteLinkPicker by remember { mutableStateOf(false) }
     var pageLinkTargetBlockIndex by remember { mutableIntStateOf(-1) }
@@ -2006,9 +2014,6 @@ fun NoteEditorScreen(
                 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                val meetingFormatStore = remember { com.example.data.meeting.MeetingFormatStore(context) }
-                var meetingFormatEntries by remember { mutableStateOf(meetingFormatStore.entries()) }
-                var meetingDefaultFormatId by remember { mutableStateOf(meetingFormatStore.defaultFormatId()) }
                 val meetingBuiltInFormats = listOf(
                     MeetingFormat(MeetingFormats.AUTO, stringResource(R.string.meeting_format_auto), stringResource(R.string.meeting_format_auto_instruction), true),
                     MeetingFormat(MeetingFormats.INTERVIEW, stringResource(R.string.meeting_format_interview), stringResource(R.string.meeting_format_interview_instruction), true),
@@ -2029,7 +2034,8 @@ fun NoteEditorScreen(
                     }
                 )
                 val meetingDefaultId = MeetingFormats.effectiveDefault(meetingFormats, meetingDefaultFormatId)
-                val isMeetingFormatNote = meetingFormatEntries.any { it.noteId == noteId && noteId != 0 }
+                val formatNoteId = draftWriteId(noteId, draftWrite.state)
+                val isMeetingFormatNote = formatNoteId != 0 && meetingFormatEntries.any { it.noteId == formatNoteId }
 
                 fun openMeetingFormat(format: MeetingFormat) {
                     scope.launch {
@@ -2580,8 +2586,95 @@ fun NoteEditorScreen(
                 onBack()
             },
             onDismiss = { showMoreSheet = false },
-          onOpenPalette = { showPaletteSheet = true }
+            onOpenPalette = { showPaletteSheet = true },
+            onUseWithAi = {
+                showMoreSheet = false
+                showUseWithAiSheet = true
+            }
         )
+
+        if (showUseWithAiSheet) {
+            UseWithAiSheet(
+                onUseAsAgentInstructions = {
+                    showUseWithAiSheet = false
+                    val prompt = noteAsInstructions(title, content)
+                    when {
+                        prompt.isBlank() -> scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.use_with_ai_empty))
+                        }
+                        aiViewModel.systemPrompt.value.isNotBlank() && aiViewModel.systemPrompt.value != prompt -> {
+                            pendingAgentPrompt = prompt
+                        }
+                        else -> {
+                            aiViewModel.setSystemPrompt(prompt)
+                            scope.launch {
+                                snackbarHostState.showSnackbar(context.getString(R.string.use_with_ai_agent_done))
+                            }
+                        }
+                    }
+                },
+                onUseAsMeetingInstructions = {
+                    showUseWithAiSheet = false
+                    if (!hasContentToSave()) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.use_with_ai_empty))
+                        }
+                    } else {
+                        if (MeetingTags.FORMAT !in selectedNoteTags) {
+                            selectedNoteTags = selectedNoteTags + MeetingTags.FORMAT
+                        }
+                        persistNote(contentForSave(), onWritten = { rowId ->
+                            if (rowId > 0) {
+                                val existing = meetingFormatStore.entries()
+                                val already = existing.any { it.noteId == rowId }
+                                val entry = meetingFormatEntryForNote(
+                                    entries = existing,
+                                    noteId = rowId,
+                                    title = title,
+                                    fallbackName = context.getString(R.string.meeting_custom_format_name),
+                                    now = System.currentTimeMillis()
+                                )
+                                if (entry != null && !already) meetingFormatStore.putEntry(entry)
+                                meetingFormatEntries = meetingFormatStore.entries()
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(
+                                        context.getString(
+                                            if (already) R.string.use_with_ai_meeting_already
+                                            else R.string.use_with_ai_meeting_done
+                                        )
+                                    )
+                                }
+                            }
+                        })
+                    }
+                },
+                onDismiss = { showUseWithAiSheet = false }
+            )
+        }
+
+        pendingAgentPrompt?.let { prompt ->
+            AlertDialog(
+                onDismissRequest = { pendingAgentPrompt = null },
+                title = { Text(stringResource(R.string.use_with_ai_agent_confirm_title)) },
+                text = { Text(stringResource(R.string.use_with_ai_agent_confirm_message)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        pendingAgentPrompt = null
+                        aiViewModel.setSystemPrompt(prompt)
+                        scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.use_with_ai_agent_done))
+                        }
+                    }) {
+                        Text(stringResource(R.string.use_with_ai_agent_replace))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingAgentPrompt = null }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                }
+            )
+        }
 
         // Voice and File Attachment Bottom Sheet
         //

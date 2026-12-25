@@ -1371,4 +1371,19 @@
     <string name="fab_files_actions">File actions</string>
     <string name="files_delete_confirm_title">Delete file?</string>
     <string name="files_delete_confirm_msg">“%1$s” will be removed from the editor storage. This action cannot be undone.</string>
+
+    <string name="use_with_ai_section">AI</string>
+    <string name="use_with_ai">Use with AI</string>
+    <string name="use_with_ai_sheet_title">Use with AI</string>
+    <string name="use_with_ai_agent">Use as instructions for the agent</string>
+    <string name="use_with_ai_agent_desc">Replaces the System Prompt of the chat</string>
+    <string name="use_with_ai_meeting">Use as AI instruction for meetings</string>
+    <string name="use_with_ai_meeting_desc">Adds this note as a summary format</string>
+    <string name="use_with_ai_agent_confirm_title">Replace agent instructions</string>
+    <string name="use_with_ai_agent_confirm_message">There is already a saved System Prompt. Replace it with the content of this note?</string>
+    <string name="use_with_ai_agent_replace">Replace</string>
+    <string name="use_with_ai_agent_done">Agent instructions updated. They will apply to the next message.</string>
+    <string name="use_with_ai_meeting_done">This note will be used as a meeting summary format.</string>
+    <string name="use_with_ai_meeting_already">This note is already a meeting summary format.</string>
+    <string name="use_with_ai_empty">This note has no content to use as instructions.</string>
 </resources>
