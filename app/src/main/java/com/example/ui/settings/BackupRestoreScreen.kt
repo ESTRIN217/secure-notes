@@ -20,23 +20,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.viewmodel.BackupViewModel
 
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.example.util.BackupAttachmentHelper
 
 import java.io.File
 import kotlinx.coroutines.launch
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsBadge
-import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsDialogShell
 import com.estrin217.tema.components.SettingsGroupedCard
-import com.estrin217.tema.components.rememberSyncedTextFieldState
+import com.estrin217.tema.components.SettingsSecureField
+import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSelectionRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,95 +158,154 @@ fun BackupRestoreScreen(
 
     var restorePassword by remember { mutableStateOf("") }
     if (uiState.restorePasswordRequired) {
-        AlertDialog(
-            onDismissRequest = {
+        RestorePasswordDialog(
+            password = restorePassword,
+            onPasswordChange = { restorePassword = it },
+            onDismiss = {
                 restorePassword = ""
                 viewModel.provideRestorePassword("")
             },
-            title = { Text(stringResource(R.string.restore_password_dialog_title)) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.restore_password_dialog_message))
-                    Spacer(modifier = Modifier.height(16.dp))
-                    val restorePasswordState = rememberSyncedTextFieldState(restorePassword) {
-                        restorePassword = it
-                    }
-                    OutlinedSecureTextField(
-                        state = restorePasswordState,
-                        label = { Text(stringResource(R.string.password_hint)) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.provideRestorePassword(restorePassword)
-                        restorePassword = ""
-                    }
-                ) {
-                    Text(stringResource(R.string.restore_password_dialog_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        restorePassword = ""
-                        viewModel.provideRestorePassword("")
-                    }
-                ) {
-                    Text(stringResource(R.string.restore_password_dialog_cancel))
-                }
+            onConfirm = {
+                viewModel.provideRestorePassword(restorePassword)
+                restorePassword = ""
             }
         )
     }
 
     if (uiState.cloudBackupPromptVisible) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissRestorePrompt() },
-            icon = { Icon(Icons.Outlined.CloudDownload, contentDescription = null) },
-            title = { Text(stringResource(R.string.cloud_backup_found_title)) },
-            text = { Text(stringResource(R.string.cloud_backup_found_message)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.confirmRestore() }) {
-                    Text(stringResource(R.string.cloud_backup_restore_action))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissRestorePrompt() }) {
-                    Text(stringResource(R.string.cloud_backup_restore_later))
-                }
-            }
+        CloudBackupPromptDialog(
+            onDismiss = { viewModel.dismissRestorePrompt() },
+            onRestore = { viewModel.confirmRestore() }
         )
     }
 
     if (uiState.versionConflictVisible) {
-        AlertDialog(
-            onDismissRequest = { viewModel.dismissVersionConflict() },
-            icon = { Icon(Icons.Outlined.SyncProblem, contentDescription = null) },
-            title = { Text(stringResource(R.string.version_conflict_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.version_conflict_message,
-                        formatBackupTime(uiState.cloudBackupTime),
-                        formatBackupTime(uiState.localBackupTime),
-                        formatBackupDiff(LocalContext.current, uiState.cloudBackupTime, uiState.localBackupTime)
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { viewModel.confirmDownload() }) {
-                    Text(stringResource(R.string.version_conflict_download))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.confirmOverwrite() }) {
-                    Text(stringResource(R.string.version_conflict_overwrite))
-                }
-            }
+        VersionConflictDialog(
+            cloudBackupTime = uiState.cloudBackupTime,
+            localBackupTime = uiState.localBackupTime,
+            onDismiss = { viewModel.dismissVersionConflict() },
+            onOverwrite = { viewModel.confirmOverwrite() },
+            onDownload = { viewModel.confirmDownload() }
         )
     }
+}
+
+@Composable
+private fun RestorePasswordDialog(
+    password: String,
+    onPasswordChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.restore_password_dialog_title),
+        onDismiss = onDismiss
+    ) {
+        Text(
+            text = stringResource(R.string.restore_password_dialog_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        SettingsSecureField(
+            value = password,
+            onValueChange = onPasswordChange,
+            label = stringResource(R.string.password_hint)
+        )
+        DialogActions {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.restore_password_dialog_cancel))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = onConfirm) {
+                Text(stringResource(R.string.restore_password_dialog_confirm))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudBackupPromptDialog(
+    onDismiss: () -> Unit,
+    onRestore: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.cloud_backup_found_title),
+        onDismiss = onDismiss
+    ) {
+        DialogMessageIcon(Icons.Outlined.CloudDownload)
+        Text(
+            text = stringResource(R.string.cloud_backup_found_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        DialogActions {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cloud_backup_restore_later))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = onRestore) {
+                Text(stringResource(R.string.cloud_backup_restore_action))
+            }
+        }
+    }
+}
+
+@Composable
+private fun VersionConflictDialog(
+    cloudBackupTime: Long,
+    localBackupTime: Long,
+    onDismiss: () -> Unit,
+    onOverwrite: () -> Unit,
+    onDownload: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.version_conflict_title),
+        onDismiss = onDismiss
+    ) {
+        DialogMessageIcon(Icons.Outlined.SyncProblem)
+        Text(
+            text = stringResource(
+                R.string.version_conflict_message,
+                formatBackupTime(cloudBackupTime),
+                formatBackupTime(localBackupTime),
+                formatBackupDiff(LocalContext.current, cloudBackupTime, localBackupTime)
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        DialogActions {
+            TextButton(onClick = onOverwrite) {
+                Text(stringResource(R.string.version_conflict_overwrite))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = onDownload) {
+                Text(stringResource(R.string.version_conflict_download))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogMessageIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(28.dp)
+    )
+    Spacer(modifier = Modifier.height(12.dp))
+}
+
+@Composable
+private fun ColumnScope.DialogActions(content: @Composable RowScope.() -> Unit) {
+    Spacer(modifier = Modifier.height(24.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+        content = content
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -259,7 +318,6 @@ private fun encryptionCardCount(autoBackupEnabled: Boolean): Int {
     return 1 + (if (hasDrive) 1 else 0) + (if (hasDrive && autoBackupEnabled) 1 else 0)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EncryptionSection(
     isPasswordSet: Boolean,
@@ -274,6 +332,7 @@ fun EncryptionSection(
     val colorScheme = MaterialTheme.colorScheme
     val hasDrive = com.example.BuildConfig.HAS_GOOGLE_DRIVE
     val cardCount = encryptionCardCount(autoBackupEnabled)
+    var showIntervalDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier,
@@ -318,61 +377,70 @@ fun EncryptionSection(
             )
 
             if (autoBackupEnabled) {
-                SettingsGroupedCard(index = 2, count = cardCount) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.backup_interval_label),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        val intervals = listOf("6h", "12h", "24h", "weekly")
-                        val labels = mapOf(
-                            "6h" to stringResource(R.string.backup_interval_6h),
-                            "12h" to stringResource(R.string.backup_interval_12h),
-                            "24h" to stringResource(R.string.backup_interval_24h),
-                            "weekly" to stringResource(R.string.backup_interval_weekly)
-                        )
-                        var expanded by remember { mutableStateOf(false) }
-                        val intervalLabel = labels[autoBackupInterval] ?: autoBackupInterval
-                        val intervalState = rememberSyncedTextFieldState(intervalLabel) {}
-                        ExposedDropdownMenuBox(
-                            expanded = expanded,
-                            onExpandedChange = { expanded = it }
-                        ) {
-                            OutlinedTextField(
-                                state = intervalState,
-                                readOnly = true,
-                                modifier = Modifier
-                                    .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
-                                    .width(160.dp),
-                                textStyle = MaterialTheme.typography.bodySmall,
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) }
-                            )
-                            ExposedDropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
-                            ) {
-                                intervals.forEach { interval ->
-                                    DropdownMenuItem(
-                                        text = { Text(labels[interval] ?: interval) },
-                                        onClick = {
-                                            onAutoBackupIntervalChange(interval)
-                                            expanded = false
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                SettingsActionRow(
+                    title = stringResource(R.string.backup_interval_label),
+                    icon = Icons.Outlined.Schedule,
+                    trailingBadge = autoBackupIntervalLabel(autoBackupInterval),
+                    shape = groupedCardShape(2, cardCount),
+                    onClick = { showIntervalDialog = true }
+                )
             }
         }
     }
+
+    if (showIntervalDialog) {
+        AutoBackupIntervalDialog(
+            selectedInterval = autoBackupInterval,
+            onSelect = { interval ->
+                onAutoBackupIntervalChange(interval)
+                showIntervalDialog = false
+            },
+            onDismiss = { showIntervalDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun AutoBackupIntervalDialog(
+    selectedInterval: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val intervals = listOf("6h", "12h", "24h", "weekly")
+    SettingsDialogShell(
+        title = stringResource(R.string.backup_interval_label),
+        onDismiss = onDismiss
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            intervals.forEachIndexed { index, interval ->
+                SettingsSelectionRow(
+                    title = autoBackupIntervalLabel(interval),
+                    selected = selectedInterval == interval,
+                    onClick = { onSelect(interval) },
+                    shape = groupedCardShape(index, intervals.size)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+        }
+    }
+}
+
+@Composable
+private fun autoBackupIntervalLabel(interval: String): String = when (interval) {
+    "6h" -> stringResource(R.string.backup_interval_6h)
+    "12h" -> stringResource(R.string.backup_interval_12h)
+    "24h" -> stringResource(R.string.backup_interval_24h)
+    "weekly" -> stringResource(R.string.backup_interval_weekly)
+    else -> interval
 }
 
 // ---------------------------------------------------------------------------
@@ -403,8 +471,7 @@ fun LocalSection(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.backup_local_section),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     SettingsBadge(

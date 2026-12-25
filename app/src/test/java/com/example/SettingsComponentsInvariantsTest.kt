@@ -150,11 +150,48 @@ class SettingsComponentsInvariantsTest {
     }
 
     @Test
-    fun `the secure shared field stays on the privacy screen`() {
-        for (file in languageFiles - "src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt") {
+    fun `backup screen uses the shared settings language`() {
+        val source = sinComentariosNiTextos("src/main/java/com/example/ui/settings/BackupRestoreScreen.kt")
+        for (component in listOf(
+            "SettingsDialogShell(", "SettingsSelectionRow(", "SettingsActionRow(",
+            "SettingsSecureField(", "SettingsGroupedCard(", "groupedCardShape("
+        )) {
+            assertTrue(source.contains(component), "Copia de seguridad no usa $component")
+        }
+        for (retired in listOf(
+            "AlertDialog(", "OutlinedSecureTextField(", "OutlinedTextField(",
+            "ExposedDropdownMenuBox("
+        )) {
+            assertFalse(source.contains(retired), "Copia de seguridad volvió a $retired")
+        }
+    }
+
+    @Test
+    fun `cloud section uses a button group and no manual font weights`() {
+        val source = sinComentariosNiTextos("src/full/java/com/example/ui/settings/DriveCloudSection.kt")
+        assertTrue(source.contains("ButtonGroup("), "la nube perdió el grupo de botones")
+        assertFalse(
+            Regex("fontWeight\\s*=").containsMatchIn(source),
+            "la sección de nube fija un peso de fuente a mano"
+        )
+        assertFalse(
+            Regex("fontWeight\\s*=").containsMatchIn(
+                sinComentariosNiTextos("src/main/java/com/example/ui/settings/BackupRestoreScreen.kt")
+            ),
+            "Copia de seguridad fija un peso de fuente a mano"
+        )
+    }
+
+    @Test
+    fun `the secure shared field stays on privacy and backup`() {
+        val allowed = setOf(
+            "src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt",
+            "src/main/java/com/example/ui/settings/BackupRestoreScreen.kt"
+        )
+        for (file in languageFiles - allowed) {
             assertFalse(
                 sinComentariosNiTextos(file).contains("SettingsSecureField("),
-                "$file usa SettingsSecureField fuera de Privacidad y Seguridad"
+                "$file usa SettingsSecureField fuera de Privacidad y Copia de seguridad"
             )
         }
         assertFalse(

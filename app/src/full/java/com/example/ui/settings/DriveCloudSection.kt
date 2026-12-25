@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -114,6 +113,7 @@ fun DriveCloudSection(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CloudSection(
     isDriveLinked: Boolean,
@@ -146,8 +146,7 @@ private fun CloudSection(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = stringResource(R.string.title_cloud_sync),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+                            style = MaterialTheme.typography.titleMediumEmphasized
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         SettingsBadge(
@@ -227,28 +226,38 @@ private fun CloudSection(
             Spacer(modifier = Modifier.height(16.dp))
 
             if (isDriveLinked) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                val uploadLabel = stringResource(R.string.backup_upload)
+                val downloadLabel = stringResource(R.string.backup_download)
+                ButtonGroup(
+                    overflowIndicator = { menuState ->
+                        ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    OutlinedButton(
+                    clickableItem(
                         onClick = onBackupCloud,
-                        modifier = Modifier.weight(1f),
+                        label = uploadLabel,
+                        icon = {
+                            Icon(
+                                Icons.Outlined.CloudUpload,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
                         enabled = !isSyncing
-                    ) {
-                        Icon(Icons.Outlined.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.backup_upload))
-                    }
-                    OutlinedButton(
+                    )
+                    clickableItem(
                         onClick = onRestoreCloud,
-                        modifier = Modifier.weight(1f),
+                        label = downloadLabel,
+                        icon = {
+                            Icon(
+                                Icons.Outlined.CloudDownload,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
                         enabled = !isSyncing
-                    ) {
-                        Icon(Icons.Outlined.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.backup_download))
-                    }
+                    )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(

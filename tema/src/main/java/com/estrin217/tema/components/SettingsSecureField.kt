@@ -15,7 +15,8 @@ import androidx.compose.ui.unit.dp
 /**
  * Campo seguro del lenguaje de ajustes (spec 096): misma superficie de 16 dp sobre
  * `surfaceContainerHigh` y borde primario al enfocar que [SettingsTextField], con entrada
- * enmascarada y soporte de error. Lo usa solo la pantalla de Privacidad y Seguridad.
+ * enmascarada y soporte de error. Lo usan Privacidad y Seguridad y la restauración de
+ * copias de seguridad (spec 097); el bloqueo sigue fuera de alcance.
  */
 @Composable
 fun SettingsSecureField(
