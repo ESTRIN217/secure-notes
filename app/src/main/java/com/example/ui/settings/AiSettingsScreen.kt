@@ -37,6 +37,7 @@ import com.example.ui.viewmodel.ConnectionState
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsGroupedCard
+import com.estrin217.tema.components.SettingsSelectionRow
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 
@@ -542,7 +543,6 @@ private fun ModelOptionsList(
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModelOptionRow(
     model: OnDeviceModel,
@@ -553,25 +553,13 @@ private fun ModelOptionRow(
     isRamRisk: Boolean,
     onSelect: () -> Unit
 ) {
-    val highlight = isSelected || isRecommended
-    Surface(
+    SettingsSelectionRow(
+        title = model.displayName,
+        selected = isSelected,
         onClick = onSelect,
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(selected = isSelected, onClick = onSelect)
-            Spacer(modifier = Modifier.width(8.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = model.displayName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (highlight) FontWeight.SemiBold else FontWeight.Normal
-                )
+        supporting = {
+            Column {
                 Text(
                     text = stringResource(R.string.ai_model_min_ram, model.fileSizeMb, model.minRamMb),
                     style = MaterialTheme.typography.bodySmall,
@@ -590,6 +578,8 @@ private fun ModelOptionRow(
                     )
                 }
             }
+        },
+        trailing = {
             if (isDownloaded) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
@@ -608,7 +598,7 @@ private fun ModelOptionRow(
                 )
             }
         }
-    }
+    )
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

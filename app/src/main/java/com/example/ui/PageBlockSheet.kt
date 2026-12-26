@@ -3,8 +3,7 @@ package com.example.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import com.estrin217.tema.components.rememberSyncedTextFieldState
+import com.estrin217.tema.components.SettingsTextField
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -77,8 +76,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -90,7 +87,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -481,20 +477,11 @@ private fun PageBlockUploadTab(
                 onClick = onPickImage
             )
 
-            val linkState = rememberSyncedTextFieldState(linkInput, onLinkInputChange)
-            OutlinedTextField(
-                state = linkState,
-                label = { Text(stringResource(R.string.page_block_paste_link)) },
-                placeholder = { Text(stringResource(R.string.page_block_link_hint)) },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                shape = RoundedCornerShape(16.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Transparent
-                ),
-                modifier = Modifier.fillMaxWidth()
+            SettingsTextField(
+                value = linkInput,
+                onValueChange = onLinkInputChange,
+                label = stringResource(R.string.page_block_paste_link),
+                placeholder = stringResource(R.string.page_block_link_hint)
             )
             Button(
                 onClick = onApplyLink,

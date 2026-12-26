@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -35,11 +34,9 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +74,7 @@ import java.io.File
 import java.time.LocalDate
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
+import com.estrin217.tema.components.SettingsSelectionRow
 
 private const val TAG = "UpdateOverview"
 
@@ -364,16 +362,17 @@ private fun InstallerMethodSheet(
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-            InstallMethod.entries.forEach { method ->
-                ListItem(
-                    supportingContent = { Text(stringResource(installMethodDescription(method))) },
-                    leadingContent = {
-                        RadioButton(selected = method == current, onClick = { onSelect(method) })
-                    },
-                    modifier = Modifier.clickable { onSelect(method) }
-                ) {
-                    Text(stringResource(installMethodLabel(method)))
-                }
+            val installMethods = InstallMethod.entries.toList()
+            installMethods.forEachIndexed { index, method ->
+                SettingsSelectionRow(
+                    title = stringResource(installMethodLabel(method)),
+                    selected = method == current,
+                    onClick = { onSelect(method) },
+                    shape = groupedCardShape(index, installMethods.size),
+                    supporting = {
+                        Text(stringResource(installMethodDescription(method)))
+                    }
+                )
             }
         }
     }

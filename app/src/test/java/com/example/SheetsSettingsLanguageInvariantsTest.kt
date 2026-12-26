@@ -127,7 +127,7 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(body.contains("SettingsDialogShell("), "la ecuación no usa la superficie compartida")
         assertFalse(body.contains("AlertDialog("), "la ecuación volvió al AlertDialog")
         val source = sinComentariosNiTextos(noteEditorDialogsPath)
-        assertTrue(source.contains("OutlinedTextFieldDefaults.colors("), "el campo no usa la superficie redondeada")
+        assertTrue(source.contains("SettingsTextField("), "el campo LaTeX no usa el campo compartido")
         assertTrue(source.contains("SettingsGroupedCard("), "la vista previa no va en tarjeta agrupada")
     }
 
@@ -208,7 +208,7 @@ class SheetsSettingsLanguageInvariantsTest {
         assertTrue(block.contains("shape: RoundedCornerShape"), "el dibujo no recibe la forma del grupo")
         val toolbar = functionBody(drawingBlockPath, "private fun DrawingBlockToolbar(")
         assertTrue(toolbar.contains("drawingPalette"), "la paleta no es la compartida")
-        assertTrue(toolbar.contains("selectable("), "los colores no se anuncian como seleccionables")
+        assertTrue(toolbar.contains("SettingsSelectionRow("), "los colores no usan la fila de selección compartida")
         assertTrue(toolbar.contains("size(48.dp)"), "las herramientas no tienen objetivo de 48 dp")
         val source = sinComentariosNiTextos(drawingBlockPath)
         assertFalse(source.contains("OutlinedCard"), "volvió la tarjeta con borde")

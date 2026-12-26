@@ -27,20 +27,19 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.estrin217.tema.components.SettingsGroupedCard
 import com.estrin217.tema.components.SettingsDialogShell
+import com.estrin217.tema.components.SettingsTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 
@@ -348,19 +347,10 @@ fun EquationDialog(
 
 @Composable
 private fun EquationLatexField(latex: String, onLatexChange: (String) -> Unit) {
-    val latexState = rememberSyncedTextFieldState(latex, onLatexChange)
-    OutlinedTextField(
-        state = latexState,
-        label = { Text(stringResource(id = R.string.label_equation_latex)) },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = Color.Transparent
-        ),
-        modifier = Modifier.fillMaxWidth()
+    SettingsTextField(
+        value = latex,
+        onValueChange = onLatexChange,
+        label = stringResource(id = R.string.label_equation_latex)
     )
 }
 

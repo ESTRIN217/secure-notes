@@ -81,9 +81,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -96,7 +93,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -121,6 +117,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estrin217.pdfviewer.R
+import com.estrin217.tema.components.rememberSyncedTextFieldState
 import com.estrin217.pdfviewer.data.PageDimension
 import com.estrin217.pdfviewer.data.PdfFileInfo
 import kotlinx.coroutines.launch
@@ -745,7 +742,7 @@ private fun JumpToPageDialog(
 ) {
     var inputPage by remember { mutableStateOf((currentPage + 1).toString()) }
     var sliderValue by remember { mutableFloatStateOf((currentPage + 1).toFloat()) }
-    val inputPageState = rememberSyncedPageState(inputPage) { str ->
+    val inputPageState = rememberSyncedTextFieldState(inputPage) { str ->
         inputPage = str
         str.toIntOrNull()?.let {
             if (it in 1..pageCount) {
@@ -873,23 +870,3 @@ private fun InfoItem(label: String, value: String) {
     }
 }
 
-/** Puente local entre el texto del estado y el campo de número: sin sincronizar con el estado de la pantalla,
- * cada tecla se perdía al recomponer. */
-@Composable
-private fun rememberSyncedPageState(
-    value: String,
-    onValueChange: (String) -> Unit
-): TextFieldState {
-    val state = rememberTextFieldState(value)
-    val latestValue by rememberUpdatedState(value)
-    val latestOnValueChange by rememberUpdatedState(onValueChange)
-    LaunchedEffect(value) {
-        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
-    }
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect { newText ->
-            if (newText != latestValue) latestOnValueChange(newText)
-        }
-    }
-    return state
-}

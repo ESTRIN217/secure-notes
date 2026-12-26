@@ -32,6 +32,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+  implementation(project(":tema"))
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.compose.material.icons.core)

@@ -52,6 +52,7 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import com.estrin217.tema.components.SettingsSearchBar
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 enum class FloatingTab { QUICK_NOTE, RECENT_NOTES }
@@ -539,15 +540,12 @@ private fun FloatingRecentNotesTab(
         else notes.filter { it.title.contains(searchQuery, ignoreCase = true) || it.content.contains(searchQuery, ignoreCase = true) }
     }
 
-    val searchState = rememberSyncedTextFieldState(searchQuery) { searchQuery = it }
     Column(modifier = Modifier.fillMaxSize()) {
-        OutlinedTextField(
-            state = searchState,
-            placeholder = { Text(stringResource(R.string.search_placeholder)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
+        SettingsSearchBar(
+            query = searchQuery,
+            onQueryChange = { searchQuery = it },
+            placeholder = stringResource(R.string.search_placeholder),
+            clearContentDescription = stringResource(R.string.clear_search)
         )
         Spacer(modifier = Modifier.height(8.dp))
         LazyColumn(

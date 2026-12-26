@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -71,9 +70,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
@@ -86,6 +82,7 @@ import com.example.ui.drawing.drawingPalette
 import com.example.ui.drawing.drawingPaper
 import com.example.ui.drawing.drawingPaperContent
 import com.example.ui.settings.controlShape
+import com.estrin217.tema.components.SettingsSelectionRow
 import com.estrin217.tema.components.groupedCardShape
 import java.io.File
 
@@ -534,30 +531,25 @@ private fun DrawingBlockToolbar(
             drawingPalette.forEach { entry ->
                 val label = stringResource(entry.labelRes)
                 val isSelected = selectedColor == entry.color
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .selectable(
-                            selected = isSelected,
-                            role = Role.RadioButton,
-                            onClick = { onColorSelected(entry.color) }
+                SettingsSelectionRow(
+                    title = label,
+                    selected = isSelected,
+                    onClick = { onColorSelected(entry.color) },
+                    leading = {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(entry.color)
+                                .border(
+                                    width = if (isSelected) 3.dp else 1.dp,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary
+                                            else MaterialTheme.colorScheme.outlineVariant,
+                                    shape = CircleShape
+                                )
                         )
-                        .semantics { contentDescription = label },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                            .background(entry.color)
-                            .border(
-                                width = if (isSelected) 3.dp else 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.outlineVariant,
-                                shape = CircleShape
-                            )
-                    )
-                }
+                    }
+                )
             }
         }
     }
