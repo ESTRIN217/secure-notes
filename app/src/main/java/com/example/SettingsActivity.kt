@@ -28,7 +28,7 @@ import com.example.ui.settings.EXTRA_SETTINGS_DESTINATION
 import com.example.ui.settings.SettingsApp
 import com.example.ui.settings.SettingsDestination
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.viewmodel.notesViewModelFactory
 import com.example.ui.viewmodel.themeViewModelFactory
@@ -86,7 +86,7 @@ class SettingsActivity : ComponentActivity() {
                 )
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
-            val isDark = darkModeOption.isDark(isSystemInDarkTheme())
+            val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())
             val isPasswordSet by notesViewModel.isPasswordSet.collectAsStateWithLifecycle()
             val isUnlocked by notesViewModel.isUnlocked.collectAsStateWithLifecycle()
 

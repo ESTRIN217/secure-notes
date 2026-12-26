@@ -122,15 +122,22 @@ class ThemeCatalogPalettesTest {
     }
 
     @Test
-    fun `el orden y el identificador de cada paleta son los de siempre`() {
-        assertEquals(listOf("vscode_dark", "one_dark", "monokai", "github_light"), SyntaxThemes.all.map { it.id }, "el orden del selector del editor no puede cambiar")
+    fun `las cuatro paletas historicas conservan su orden y las nuevas se anaden`() {
+        assertEquals(
+            listOf(
+                "vscode_dark", "one_dark", "monokai", "github_light",
+                "light", "tokyo_night", "dracula", "nord", "solarized_dark", "github_dark", "black_amoled",
+            ),
+            SyntaxThemes.all.map { it.id },
+            "las cuatro paletas del editor se quedan primero y las siete nuevas se añaden detrás",
+        )
     }
 
     @Test
-    fun `solo GitHub Light es un tema claro`() {
+    fun `solo GitHub Light y Light son temas claros`() {
         val claros = SyntaxThemes.all.filter { !it.isDark }.map { it.id }
 
-        assertEquals(listOf("github_light"), claros, "GitHub Light es el único tema claro del editor")
+        assertEquals(listOf("github_light", "light"), claros, "GitHub Light y Light son los únicos temas claros")
     }
 
     @Test

@@ -75,7 +75,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.Note
 import com.example.data.model.Tag
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import com.example.ui.NoteEditorScreen
 import com.example.ui.DrawingCanvasScreen
 import com.example.ui.isMainEditorPair
@@ -260,7 +260,7 @@ class MainActivity : FragmentActivity() {
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
 
-            val isDark = darkModeOption.isDark(isSystemInDarkTheme())
+            val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())
 
             MyApplicationTheme(appTheme = appTheme, darkTheme = isDark) {
                 ProvidePerformanceProfile(profile = app.performanceProfile) {

@@ -30,7 +30,7 @@ import com.example.R
 import com.example.data.SharedPreferencesRepository
 import com.example.data.model.Note
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import kotlinx.coroutines.launch
 
 class SingleNoteConfigActivity : ComponentActivity() {
@@ -59,7 +59,7 @@ class SingleNoteConfigActivity : ComponentActivity() {
                 val darkModeOption = remember { prefsRepository.getDarkModeOption() }
                 MyApplicationTheme(
                     appTheme = appTheme,
-                    darkTheme = darkModeOption.isDark(isSystemInDarkTheme()),
+                    darkTheme = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme()),
                 ) {
                     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         ConfigList { note ->

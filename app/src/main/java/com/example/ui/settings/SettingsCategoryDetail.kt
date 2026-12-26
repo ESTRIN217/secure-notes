@@ -163,16 +163,18 @@ private fun AppearanceSections(appTheme: AppTheme, darkMode: DarkModeOption, onO
             title = stringResource(R.string.settings_theme),
             subtitle = stringResource(labelRes(appTheme)),
             icon = Icons.Default.Palette,
-            shape = groupedCardShape(0, 2),
+            shape = groupedCardShape(0, if (appTheme.isDynamic) 2 else 1),
             onClick = { onOpen(0) }
         )
-        SettingsActionRow(
-            title = stringResource(R.string.toggle_dark_theme),
-            subtitle = currentThemeLabel,
-            icon = Icons.Default.DarkMode,
-            shape = groupedCardShape(1, 2),
-            onClick = { onOpen(1) }
-        )
+        if (appTheme.isDynamic) {
+            SettingsActionRow(
+                title = stringResource(R.string.toggle_dark_theme),
+                subtitle = currentThemeLabel,
+                icon = Icons.Default.DarkMode,
+                shape = groupedCardShape(1, 2),
+                onClick = { onOpen(1) }
+            )
+        }
     }
 }
 

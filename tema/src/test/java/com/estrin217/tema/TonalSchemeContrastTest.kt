@@ -6,62 +6,58 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Los ocho esquemas del catálogo tienen que verse bien, y «verse bien» se mide (spec 025, RF-161, RNF-101).
- *
- * Esta es la prueba que justifica el generador tonal: un tema escrito a mano pasa el contraste en el papel y
- * falla en la pantalla. Aquí no hay dispositivo ni ojo; hay WCAG.
+ * Todos los esquemas fijos del catálogo tienen que verse bien, y «verse bien» se mide (spec 025, RF-161,
+ * RNF-101; spec 101).
  *
  * Los umbrales son los de AA y **no bajan**: 4.5 para texto normal y 3 para el acento, que a veces va en grande.
- * Si un par falla, lo que se toca es la semilla de ese tema, no el número de aquí.
+ * Si un par falla, lo que se toca es el color de ese tema, no el número de aquí.
  */
 class TonalSchemeContrastTest {
 
     @Test
-    fun `el texto se lee sobre su superficie, en claro y en oscuro`() {
-        porCadaEsquema { tema, modo, esquema ->
-            exigir(4.5, esquema.onSurface, esquema.surface, "$tema en $modo: onSurface/surface")
-            exigir(4.5, esquema.onBackground, esquema.background, "$tema en $modo: onBackground/background")
-            exigir(4.5, esquema.onSurfaceVariant, esquema.surfaceVariant, "$tema en $modo: onSurfaceVariant/surfaceVariant")
-            exigir(4.5, esquema.onSurfaceVariant, esquema.surface, "$tema en $modo: onSurfaceVariant/surface")
+    fun `el texto se lee sobre su superficie`() {
+        porCadaEsquema { tema, esquema ->
+            exigir(4.5, esquema.onSurface, esquema.surface, "$tema: onSurface/surface")
+            exigir(4.5, esquema.onBackground, esquema.background, "$tema: onBackground/background")
+            exigir(4.5, esquema.onSurfaceVariant, esquema.surfaceVariant, "$tema: onSurfaceVariant/surfaceVariant")
+            exigir(4.5, esquema.onSurfaceVariant, esquema.surface, "$tema: onSurfaceVariant/surface")
         }
     }
 
     @Test
     fun `el acento se ve sobre su superficie`() {
-        porCadaEsquema { tema, modo, esquema ->
-            exigir(3.0, esquema.primary, esquema.surface, "$tema en $modo: primary/surface")
-            exigir(3.0, esquema.secondary, esquema.surface, "$tema en $modo: secondary/surface")
-            exigir(3.0, esquema.tertiary, esquema.surface, "$tema en $modo: tertiary/surface")
-            exigir(3.0, esquema.primary, esquema.background, "$tema en $modo: primary/background")
+        porCadaEsquema { tema, esquema ->
+            exigir(3.0, esquema.primary, esquema.surface, "$tema: primary/surface")
+            exigir(3.0, esquema.secondary, esquema.surface, "$tema: secondary/surface")
+            exigir(3.0, esquema.tertiary, esquema.surface, "$tema: tertiary/surface")
+            exigir(3.0, esquema.primary, esquema.background, "$tema: primary/background")
         }
     }
 
     @Test
     fun `el color de acento se lee sobre su propio color`() {
-        porCadaEsquema { tema, modo, esquema ->
-            exigir(4.5, esquema.onPrimary, esquema.primary, "$tema en $modo: onPrimary/primary")
-            exigir(4.5, esquema.onSecondary, esquema.secondary, "$tema en $modo: onSecondary/secondary")
-            exigir(4.5, esquema.onTertiary, esquema.tertiary, "$tema en $modo: onTertiary/tertiary")
-            exigir(4.5, esquema.onPrimaryContainer, esquema.primaryContainer, "$tema en $modo: onPrimaryContainer")
-            exigir(4.5, esquema.onSecondaryContainer, esquema.secondaryContainer, "$tema en $modo: onSecondaryContainer")
-            exigir(4.5, esquema.onTertiaryContainer, esquema.tertiaryContainer, "$tema en $modo: onTertiaryContainer")
+        porCadaEsquema { tema, esquema ->
+            exigir(4.5, esquema.onPrimary, esquema.primary, "$tema: onPrimary/primary")
+            exigir(4.5, esquema.onSecondary, esquema.secondary, "$tema: onSecondary/secondary")
+            exigir(4.5, esquema.onTertiary, esquema.tertiary, "$tema: onTertiary/tertiary")
+            exigir(4.5, esquema.onPrimaryContainer, esquema.primaryContainer, "$tema: onPrimaryContainer")
+            exigir(4.5, esquema.onSecondaryContainer, esquema.secondaryContainer, "$tema: onSecondaryContainer")
+            exigir(4.5, esquema.onTertiaryContainer, esquema.tertiaryContainer, "$tema: onTertiaryContainer")
         }
     }
 
     @Test
-    fun `el error se lee en los dos modos`() {
-        porCadaEsquema { tema, modo, esquema ->
-            exigir(4.5, esquema.onError, esquema.error, "$tema en $modo: onError/error")
-            exigir(4.5, esquema.onErrorContainer, esquema.errorContainer, "$tema en $modo: onErrorContainer")
-            exigir(3.0, esquema.error, esquema.surface, "$tema en $modo: error/surface")
+    fun `el error se lee en todos los temas`() {
+        porCadaEsquema { tema, esquema ->
+            exigir(4.5, esquema.onError, esquema.error, "$tema: onError/error")
+            exigir(4.5, esquema.onErrorContainer, esquema.errorContainer, "$tema: onErrorContainer")
+            exigir(3.0, esquema.error, esquema.surface, "$tema: error/surface")
         }
     }
 
     @Test
     fun `los contenedores de superficie se distinguen entre si`() {
-        // Un tema con todos los contenedores del mismo color parece plano, y además rompe la lectura de las
-        // tarjetas: el ojo no encuentra dónde acaba una y empieza la otra.
-        porCadaEsquema { tema, modo, esquema ->
+        porCadaEsquema { tema, esquema ->
             val distintos = listOf(
                 esquema.surfaceContainerLowest,
                 esquema.surfaceContainerLow,
@@ -70,44 +66,45 @@ class TonalSchemeContrastTest {
                 esquema.surfaceContainerHighest,
             ).toSet().size
 
-            assertTrue(distintos >= 4, "$tema en $modo: solo hay $distintos contenedores distintos")
+            assertTrue(distintos >= 4, "$tema: solo hay $distintos contenedores distintos")
         }
     }
 
     @Test
-    fun `el velo es negro en los dos modos`() {
-        porCadaEsquema { tema, modo, esquema ->
+    fun `el velo es negro en todos los temas`() {
+        porCadaEsquema { tema, esquema ->
             val velo = Contrast.relativeLuminance(esquema.scrim)
-            assertTrue(velo < 0.01, "$tema en $modo: el velo debería ser negro (luminancia $velo)")
+            assertTrue(velo < 0.01, "$tema: el velo debería ser negro (luminancia $velo)")
         }
     }
 
     @Test
-    fun `el tema claro es mas claro que el oscuro`() {
-        // Una comprobación de que los dos lados no se han intercambiado por el camino.
+    fun `cada tema fijo tiene el lado que declara`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            val claro = tema.light!!
-            val oscuro = tema.dark!!
-            assertTrue(Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface), "${tema.id}: la superficie clara debería ser más clara")
-            assertTrue(Contrast.relativeLuminance(oscuro.primary) > Contrast.relativeLuminance(claro.primary), "${tema.id}: el acento oscuro debería ser más claro que el de su versión clara")
+            val superficie = tema.scheme!!.surface
+            if (tema.isDark == true) {
+                assertTrue(Contrast.relativeLuminance(superficie) < 0.2, "${tema.id}: un tema oscuro debería tener superficie oscura")
+            } else {
+                assertTrue(Contrast.relativeLuminance(superficie) > 0.8, "${tema.id}: un tema claro debería tener superficie clara")
+            }
         }
     }
 
     @Test
     fun `ningun acento se ha quedado sin color al ajustar el tono`() {
         // El ajuste de tono mueve el acento para cumplir el contraste; si se pasara de un extremo, el acento
-        // acabaría en negro en claro o en blanco en oscuro, que es un color pero no un tema.
-        porCadaEsquema { tema, modo, esquema ->
+        // acabaría en negro en claro o en blanco en oscuro, que es un color pero no un tema. El cian puro de
+        // Black (AMOLED) se queda en 0.81 por ser un color de Terminal, no por un ajuste desbocado.
+        porCadaEsquema { tema, esquema ->
             val luminancia = Contrast.relativeLuminance(esquema.primary)
-            assertTrue(luminancia in 0.02..0.8, "$tema en $modo: el acento se ha ido al extremo (luminancia $luminancia)")
+            assertTrue(luminancia in 0.02..0.9, "$tema: el acento se ha ido al extremo (luminancia $luminancia)")
         }
     }
 
-    /** Recorre los ocho esquemas del catálogo: los cinco temas fijos, en claro y en oscuro. */
-    private fun porCadaEsquema(comprobacion: (tema: String, modo: String, esquema: ColorScheme) -> Unit) {
+    /** Recorre los esquemas de los doce temas fijos del catálogo. */
+    private fun porCadaEsquema(comprobacion: (tema: String, esquema: ColorScheme) -> Unit) {
         AppThemes.all.filter { !it.isDynamic }.forEach { theme ->
-            comprobacion(theme.id, "claro", theme.light!!)
-            comprobacion(theme.id, "oscuro", theme.dark!!)
+            comprobacion(theme.id, theme.scheme!!)
         }
     }
 

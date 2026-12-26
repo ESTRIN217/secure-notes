@@ -9,21 +9,19 @@ import org.junit.jupiter.api.Test
 
 /**
  * Spec 058, RNF-310: los pares de color del lenguaje de ajustes conservan contraste suficiente en
- * todos los temas fijos, en claro y en oscuro. El tema dinámico lo aporta el sistema y no se
- * puede afirmar nada de sus colores desde una prueba.
+ * todos los temas fijos. Cada tema fijo tiene un único esquema (spec 101); el tema dinámico lo aporta
+ * el sistema y no se puede afirmar nada de sus colores desde una prueba.
  */
 class SettingsContrastTest {
 
     @Test
     fun `settings color pairs keep contrast in every fixed theme`() {
         for (theme in AppThemes.all.filterNot { it.isDynamic }) {
-            for ((mode, scheme) in listOf("claro" to theme.light, "oscuro" to theme.dark)) {
-                val colors = requireNotNull(scheme) { "${theme.id} no tiene esquema $mode" }
-                for ((name, pair) in pairs(colors)) {
-                    val ratio = Contrast.ratio(pair.first, pair.second)
-                    assertTrue(ratio >= 4.5) {
-                        "${theme.id} $mode: $name tiene $ratio, por debajo de 4.5"
-                    }
+            val colors = requireNotNull(theme.scheme) { "${theme.id} no tiene esquema" }
+            for ((name, pair) in pairs(colors)) {
+                val ratio = Contrast.ratio(pair.first, pair.second)
+                assertTrue(ratio >= 4.5) {
+                    "${theme.id}: $name tiene $ratio, por debajo de 4.5"
                 }
             }
         }

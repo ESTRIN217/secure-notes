@@ -10,20 +10,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.estrin217.tema.AppTheme
 import com.estrin217.tema.AppThemes
+import com.estrin217.tema.Contrast
 import com.estrin217.tema.LocalAppTheme
 
 /**
- * El tema de toda la app (spec 025, RF-162).
+ * El tema de toda la app (spec 025, RF-162; spec 101).
  *
- * Se acabó el `dynamicColor: Boolean`: ya no es un interruptor sino **qué tema** de los seis, y el color sale del
- * catálogo. Cuando el tema es el dinámico —el de por defecto— los colores se los sigue pidiendo Android, que es lo
- * que hacía esta función antes de que existiera la spec; cuando no, salen de [AppThemes].
+ * Un tema fijo usa su **único** esquema e ignora `darkTheme`; solo el tema dinámico decide entre el claro y el
+ * oscuro con `darkTheme` y los colores del sistema. También publica [LocalAppTheme] para que el editor de código
+ * y los bloques de nota pinten con el tema sin conocer la preferencia.
  *
- * También es donde se publica [LocalAppTheme], que es lo que hace que el editor de código y los bloques de nota
- * pinten con el tema sin saber nada de la preferencia. Una sola línea aquí y el resto de la app lo hereda.
- *
- * El `Context` se sigue leyendo solo en la rama dinámica: un tema fijo no lo necesita, y las pruebas de captura no
- * tienen por quémountar uno.
+ * El `Context` se sigue leyendo solo en la rama dinámica: un tema fijo no lo necesita.
  */
 @Composable
 fun MyApplicationTheme(
@@ -33,7 +30,7 @@ fun MyApplicationTheme(
 ) {
   CompositionLocalProvider(LocalAppTheme provides appTheme) {
     MaterialTheme(
-      colorScheme = AppThemes.schemeFor(appTheme, darkTheme) ?: dynamicScheme(darkTheme),
+      colorScheme = AppThemes.schemeFor(appTheme) ?: dynamicScheme(darkTheme),
       typography = Typography,
       content = content,
     )
@@ -45,4 +42,17 @@ fun MyApplicationTheme(
 private fun dynamicScheme(darkTheme: Boolean): ColorScheme {
   val context = LocalContext.current
   return if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+}
+
+/**
+ * El lado real con el que hay que pintar un `isDark` local (spec 101).
+ *
+ * Un tema fijo manda con su propio [AppTheme.isDark]; el tema dinámico se lo decide la esquema que el tema
+ * material ya puso, así que se mira su superficie. Así los fondos de nota y los puntos de color del filtro
+ * respetan el tema elegido, aunque el modo del sistema esté en el lado contrario.
+ */
+@Composable
+fun currentThemeIsDark(): Boolean {
+  val appTheme = LocalAppTheme.current
+  return appTheme.isDark ?: (Contrast.relativeLuminance(MaterialTheme.colorScheme.surface) < 0.5)
 }

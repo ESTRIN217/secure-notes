@@ -80,7 +80,7 @@ Single-app Android project (`:app` + library modules). MVVM with Jetpack Compose
 | Library `:editor-markup` | `com.estrin217.editormarkup` | `MarkupEditor.kt` (facade), `ui/MarkupEditorApp.kt`, `ui/MarkupEditorViewModel.kt`, `ui/components/` (VS Code-style tabs, welcome screen, search/replace, quick-symbol bar), `syntax/`, `formatter/`, `utils/FileStorageManager.kt` |
 | Library `:visor-pdf` | `com.estrin217.pdfviewer` | `PdfViewerScreen.kt`, `PdfViewerViewModel.kt` |
 | Library `:visor-media` | `com.estrin217.visormedia` | `MediaViewerScreen.kt`, `Media3VideoPlayer.kt` |
-| Library `:tema` | `com.estrin217.tema` | `SyntaxColors.kt` (`SyntaxTheme` + `SyntaxThemes`), `AppTheme.kt` (`AppTheme` + `AppThemes`), `TonalScheme.kt` (generador OKLCH), `Contrast.kt` (WCAG), `LocalAppTheme.kt`, `components/` (forma agrupada, tarjeta, cabecera de sección, insignia, shell de diálogo, campo y buscador del lenguaje de ajustes, compartidos por `:app` y `:editor-markup`). **Cero recursos**: los nombres visibles salen de `:app` con `ui/theme/ThemeLabels.kt` |
+| Library `:tema` | `com.estrin217.tema` | `SyntaxColors.kt` (`SyntaxTheme` + `SyntaxThemes`), `AppTheme.kt` (`AppTheme` + `AppThemes`), `TerminalPalettes.kt` (esquemas de los temas Material de Terminal, con contraste AA), `TonalScheme.kt` (generador OKLCH), `Contrast.kt` (WCAG), `LocalAppTheme.kt`, `components/` (forma agrupada, tarjeta, cabecera de sección, insignia, shell de diálogo, campo y buscador del lenguaje de ajustes, compartidos por `:app` y `:editor-markup`). **Cero recursos**: los nombres visibles salen de `:app` con `ui/theme/ThemeLabels.kt` |
 | Library `:markdown` | `com.estrin217.markdown` | `MarkdownEngine.kt`, `MarkdownText.kt` (motor GFM compartido por `:app` y `:editor-markup`), `LinkPolicy.kt`, `ImageSource.kt`, `LocalFileImageLoader.kt`. Existe como módulo porque la dependencia entre los dos va en un solo sentido (specs 017-019) |
 | Rendimiento | `com.example.perf` | `DevicePerformanceProfile.kt` (`LocalPerformanceProfile`), `DisplayRefreshRate.kt` (`requestPeak`/`reapplyPeak`), `FrameMetricsMonitor.kt` (solo DEBUG) |
 
@@ -299,8 +299,12 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
   comprueba el caso sin valor y lo calcula.
 - **Los nombres visibles de los temas están en `:app`**, en `ui/theme/ThemeLabels.kt`, no en el catálogo: son
   palabras de la interfaz, y `:tema` no tiene ni un recurso.
+- **Un tema fijo tiene un solo esquema** (spec 101): `AppTheme` lleva `isDark`, un único `ColorScheme` y su `SyntaxTheme`; `dynamic` es el único sin ninguno de los tres y el único que sigue `DarkModeOption`. `AppThemes.schemeFor(theme)` no recibe modo y las pantallas resuelven el lado con `AppTheme.resolvedIsDark(...)`. No volver a guardar pares claro/oscuro en un tema fijo.
+- **Para un `isDark` de UI derivado, usa `currentThemeIsDark()`**, que respeta el `isDark` de un tema fijo y, en el dinámico, la superficie de la esquema que el tema material ya puso; no mezcles `isSystemInDarkTheme()`.
+- **Fondos puros solo en `black_amoled` (`#000000`) y `light` (`#FFFFFF`)**; los demás temas de Terminal conservan el fondo de su familia en `TerminalPalettes.kt`. Allí se copian solo los roles Material de Terminal (no sus paletas de terminal de 16 colores) y se ajusta únicamente lo que no llega a WCAG AA, con las pruebas de contraste como límite.
+- **La fila «Modo oscuro» de Ajustes solo se muestra con `dynamic`**; para un tema fijo no tiene efecto. El selector de temas es una lista desplazable y la vista previa usa `surface`/`onSurface`/`primary`/`secondary` del esquema real de cada tema (`ThemePickerDialog`).
 - **Una paleta que cambia de módulo no cambia de valor**: `ThemeCatalogPalettesTest` escribe los 22 colores de las
-  cuatro paletas del editor. El campo `name` se eliminó cuando el editor perdió su selector, porque los nombres
+  cuatro paletas históricas del editor. El campo `name` se eliminó cuando el editor perdió su selector, porque los nombres
   salen de `strings.xml` y dejarlo era código muerto.
 
 ## Memoria 

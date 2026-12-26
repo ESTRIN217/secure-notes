@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -44,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.AppConstants
 import com.example.ui.NoteCardItem
+import com.example.ui.theme.currentThemeIsDark
 import com.example.R
 import com.example.data.model.DecryptedNote
 import com.example.data.model.parseTags
@@ -285,7 +285,7 @@ fun SearchScreen(
                         shape = groupedRowShape(3, 4),
                         leadingIcon = {
                             if (filterColorId != null && filterColorId != 0) {
-                                val isDark = isSystemInDarkTheme()
+                                val isDark = currentThemeIsDark()
                                 Box(
                                     modifier = Modifier
                                         .size(14.dp)
@@ -336,7 +336,7 @@ fun SearchScreen(
                                 6 -> stringResource(id = R.string.label_color_orange)
                                 else -> ""
                             }
-                            val isDark = isSystemInDarkTheme()
+                            val isDark = currentThemeIsDark()
                             DropdownMenuItem(
                                 text = {
                                     Row(

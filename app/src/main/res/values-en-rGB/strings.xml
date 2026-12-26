@@ -1215,6 +1215,13 @@ What would you like to do?</string>
     <string name="theme_one_dark">One Dark (IDE)</string>
     <string name="theme_monokai">Monokai Pro</string>
     <string name="theme_github_light">GitHub Light</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_tokyo_night">Tokyo Night</string>
+    <string name="theme_dracula">Dracula</string>
+    <string name="theme_nord">Nord</string>
+    <string name="theme_solarized_dark">Solarized Dark</string>
+    <string name="theme_github_dark">GitHub Dark</string>
+    <string name="theme_black_amoled">Black (AMOLED)</string>
     <string name="theme_active_cd">Active</string>
     <!-- spec 033: esfuerzo de razonamiento y selector de modelo en el chat -->
     <string name="chat_effort_title">Reasoning effort</string>

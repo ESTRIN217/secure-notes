@@ -33,7 +33,7 @@ import com.example.ui.floating.FloatingNoteCard
 import com.example.ui.floating.FloatingQuickNoteViewModel
 import com.example.ui.floating.ResizeCorner
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import com.example.util.RichTextConverter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -235,10 +235,11 @@ class FloatingBubbleService : Service() {
     /**
      * El modo, sin Compose: un `ComposeView` superpuesto no tiene `isSystemInDarkTheme`.
      *
-     * La decisión es la misma de [com.example.ui.theme.isDark] — por eso delega en ella — y lo único que esta
-     * función pone es cómo se pregunta al sistema, que aquí es `Configuration` y allí es una composición.
+     * La decisión es la misma de [com.example.ui.theme.resolvedIsDark] — por eso delega en ella — y lo único que
+     * esta función pone es cómo se pregunta al sistema, que aquí es `Configuration` y allí es una composición.
      */
-    private fun isDarkThemeEnabled(repo: SharedPreferencesRepository): Boolean = repo.getDarkModeOption().isDark(
+    private fun isDarkThemeEnabled(repo: SharedPreferencesRepository): Boolean = repo.getAppTheme().resolvedIsDark(
+        repo.getDarkModeOption(),
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES,
     )
 

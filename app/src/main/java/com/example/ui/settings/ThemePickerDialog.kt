@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -56,7 +58,10 @@ fun ThemePickerDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.theme_picker_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 AppThemes.all.forEach { theme ->
                     ThemeRow(
                         theme = theme,
@@ -133,22 +138,22 @@ private fun ThemeRow(
 
 /** El fondo de la fila: el del tema, o el de la pantalla si el tema no tiene colores. */
 @Composable
-private fun fondoDelTema(theme: AppTheme): Color = theme.syntax?.background
+private fun fondoDelTema(theme: AppTheme): Color = theme.scheme?.surface
     ?: MaterialTheme.colorScheme.surfaceContainerHigh
 
-/** El texto de la fila: el de la paleta, o el del tema Material si el tema no tiene colores. */
+/** El texto de la fila: el del tema, o el del tema Material si el tema no tiene colores. */
 @Composable
-private fun textoDelTema(theme: AppTheme): Color = theme.syntax?.text
+private fun textoDelTema(theme: AppTheme): Color = theme.scheme?.onSurface
     ?: MaterialTheme.colorScheme.onSurface
 
-/** La primera muestra: la palabra clave de la paleta, o el primario del tema Material. */
+/** La primera muestra: el color primario del tema. */
 @Composable
-private fun acentoPrimario(theme: AppTheme): Color = theme.syntax?.keyword
+private fun acentoPrimario(theme: AppTheme): Color = theme.scheme?.primary
     ?: MaterialTheme.colorScheme.primary
 
-/** La segunda muestra: la cadena, o el secundario. */
+/** La segunda muestra: el color secundario del tema. */
 @Composable
-private fun acentoSecundario(theme: AppTheme): Color = theme.syntax?.string
+private fun acentoSecundario(theme: AppTheme): Color = theme.scheme?.secondary
     ?: MaterialTheme.colorScheme.secondary
 
 @Composable

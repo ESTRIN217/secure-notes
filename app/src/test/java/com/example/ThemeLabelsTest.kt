@@ -39,6 +39,13 @@ class ThemeLabelsTest {
             "theme_one_dark",
             "theme_monokai",
             "theme_github_light",
+            "theme_light",
+            "theme_tokyo_night",
+            "theme_dracula",
+            "theme_nord",
+            "theme_solarized_dark",
+            "theme_github_dark",
+            "theme_black_amoled",
             "theme_active_cd",
         )
     }
@@ -61,7 +68,7 @@ class ThemeLabelsTest {
     }
 
     @Test
-    fun `las nueve claves estan en los nueve idiomas`() {
+    fun `todas las claves de tema estan en los nueve idiomas`() {
         LOCALES.forEach { local ->
             val xml = File("$RES/$local/strings.xml").readText()
             CLAVES.forEach { clave ->

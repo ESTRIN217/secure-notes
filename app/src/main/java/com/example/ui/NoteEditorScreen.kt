@@ -11,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.example.MarkupEditorActivity
+import com.example.ui.theme.currentThemeIsDark
 import com.example.R
 import com.example.data.model.Attachment
 import com.example.data.model.BlockType
@@ -1973,7 +1973,7 @@ fun NoteEditorScreen(
         },
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        val isDark = isSystemInDarkTheme()
+        val isDark = currentThemeIsDark()
         val currentBgColor = if (selectedBgColorId != null && selectedBgColorId != 0) {
             getNoteBackgroundColor(selectedBgColorId!!, isDark)
         } else {

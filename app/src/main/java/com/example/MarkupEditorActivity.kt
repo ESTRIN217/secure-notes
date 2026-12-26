@@ -24,7 +24,7 @@ import com.estrin217.editormarkup.ui.MarkupEditorViewModel
 import com.example.data.SharedPreferencesRepository
 import com.example.util.MarkdownHandoff
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.ThemeViewModel
 
 /**
@@ -89,7 +89,7 @@ class MarkupEditorActivity : ComponentActivity() {
             )
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
-            val isDark = darkModeOption.isDark(isSystemInDarkTheme())
+            val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())
 
             MyApplicationTheme(appTheme = appTheme, darkTheme = isDark) {
                 Surface(

@@ -7,29 +7,22 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
 /**
- * Qué esquema y qué paleta usa cada tema (spec 025, RF-161, RF-166, RF-167, RF-168).
+ * Qué esquema y qué paleta usa cada tema (spec 025, RF-161, RF-166, RF-167, RF-168; spec 101).
  *
- * Aquí está el corazón de la decisión de diseño D4: **el tema dinámico no tiene paleta propia**, y sus dos
- * caídas son distintas a propósito. El editor cae a la paleta del editor de siempre y el bloque de nota cae a la
- * del bloque de siempre, porque son dos superficies que ya se veían de dos maneras diferentes y esta spec no
- * tenía que arreglarlo.
- *
- * Y por eso el `CompositionLocal` lleva el `AppTheme` entero en vez de una paleta: si llevara una, habría que
- * elegir una de las dos y perder la otra.
+ * El tema dinámico no tiene paleta propia y sus dos caídas son distintas a propósito: el editor cae a
+ * `VSCodeDark` y el bloque de nota a `Standard`. Un tema fijo devuelve su único esquema, sin preguntar el modo.
  */
 class ThemeFallbackTest {
 
     @Test
     fun `el tema dinamico no tiene esquema propio`() {
-        assertNull(AppThemes.schemeFor(AppThemes.dynamic, dark = false))
-        assertNull(AppThemes.schemeFor(AppThemes.dynamic, dark = true))
+        assertNull(AppThemes.schemeFor(AppThemes.dynamic))
     }
 
     @Test
-    fun `un tema fijo devuelve el esquema del modo pedido`() {
+    fun `un tema fijo devuelve su unico esquema`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            assertSame(tema.light, AppThemes.schemeFor(tema, dark = false), "${tema.id} en claro")
-            assertSame(tema.dark, AppThemes.schemeFor(tema, dark = true), "${tema.id} en oscuro")
+            assertSame(tema.scheme, AppThemes.schemeFor(tema), "${tema.id} debe devolver su único esquema")
         }
     }
 
@@ -39,12 +32,17 @@ class ThemeFallbackTest {
         assertSame(SyntaxThemes.OneDark, AppThemes.editorPalette(AppThemes.byId("one_dark")))
         assertSame(SyntaxThemes.Monokai, AppThemes.editorPalette(AppThemes.byId("monokai")))
         assertSame(SyntaxThemes.GitHubLight, AppThemes.editorPalette(AppThemes.byId("github_light")))
+        assertSame(SyntaxThemes.Light, AppThemes.editorPalette(AppThemes.byId("light")))
+        assertSame(SyntaxThemes.TokyoNight, AppThemes.editorPalette(AppThemes.byId("tokyo_night")))
+        assertSame(SyntaxThemes.Dracula, AppThemes.editorPalette(AppThemes.byId("dracula")))
+        assertSame(SyntaxThemes.Nord, AppThemes.editorPalette(AppThemes.byId("nord")))
+        assertSame(SyntaxThemes.SolarizedDark, AppThemes.editorPalette(AppThemes.byId("solarized_dark")))
+        assertSame(SyntaxThemes.GitHubDark, AppThemes.editorPalette(AppThemes.byId("github_dark")))
+        assertSame(SyntaxThemes.BlackAmoled, AppThemes.editorPalette(AppThemes.byId("black_amoled")))
     }
 
     @Test
     fun `el editor del tema dinamico usa la paleta del editor de siempre`() {
-        // Sin esto, quien usa Material You —que es el tema por defecto— abriría el editor con otros colores
-        // respecto a como lo ve hoy.
         assertSame(SyntaxThemes.VSCodeDark, AppThemes.editorPalette(AppThemes.dynamic))
     }
 
@@ -71,8 +69,6 @@ class ThemeFallbackTest {
 
     @Test
     fun `el editor y el bloque del tema dinamico caen a paletas distintas`() {
-        // La comprobación que justifica el `CompositionLocal` con el tema entero: las dos caídas son
-        // deliberadamente diferentes, así que no puede llevar una sola paleta.
         assertSame(false, AppThemes.editorPalette(AppThemes.dynamic) == AppThemes.notePalette(AppThemes.dynamic), "el editor y el bloque no pueden caer a la misma paleta")
     }
 }

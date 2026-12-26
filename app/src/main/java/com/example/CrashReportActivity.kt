@@ -32,7 +32,7 @@ import com.example.crash.CrashIssueUrl
 import com.example.data.SharedPreferencesRepository
 import com.example.ui.crash.CrashReportScreen
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.CrashReportViewModel
 import com.example.ui.viewmodel.ThemeViewModel
 
@@ -84,7 +84,7 @@ class CrashReportActivity : ComponentActivity() {
             )
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
-            val isDark = darkModeOption.isDark(isSystemInDarkTheme())
+            val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())
             val estado by crashViewModel.informe.collectAsStateWithLifecycle()
             var confirmarDescarte by remember { mutableStateOf(false) }
 

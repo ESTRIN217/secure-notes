@@ -15,7 +15,7 @@ import com.estrin217.pdfviewer.ui.PdfViewerScreen
 import com.estrin217.pdfviewer.ui.PdfViewerViewModel
 import com.example.data.SharedPreferencesRepository
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
 
 class PdfViewerActivity : FragmentActivity() {
 
@@ -37,7 +37,7 @@ class PdfViewerActivity : FragmentActivity() {
         setContent {
             val appTheme = remember { prefsRepository.getAppTheme() }
             val darkModeOption = remember { prefsRepository.getDarkModeOption() }
-            MyApplicationTheme(appTheme = appTheme, darkTheme = darkModeOption.isDark(isSystemInDarkTheme())) {
+            MyApplicationTheme(appTheme = appTheme, darkTheme = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())) {
                 PdfViewerScreen(viewModel = viewModel)
             }
         }

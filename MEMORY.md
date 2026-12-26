@@ -3,26 +3,25 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
-- Spec 100 implementada y verificada en dispositivo (26-12-2026): jerarquía `parentId`/`sortOrder`, migración Room 12→13, reglas puras de subárbol y operaciones básicas de movimiento/papelera/duplicado; la purga definitiva con confirmación explícita sigue abierta.
-- Spec 099 implementada: duplicados de UI migrados a las piezas de `:tema` — `ManageTagsDialog` → `SettingsDialogShell`; búsqueda de `FloatingNoteCard` → `SettingsSearchBar`; `ModelOptionRow`, filas del selector de instalador (con forma de grupo) y puntos de color → `SettingsSelectionRow`; campo de enlace de `PageBlockSheet` y campo LaTeX de `NoteEditorDialogs` → `SettingsTextField`; `MeetingField` y el puente de `PdfViewerScreen` → `rememberSyncedTextFieldState` (`:visor-pdf` depende de `:tema`).
-- Specs 096–098: Privacidad/Seguridad, Backup/Restauración y `LockScreen` usan el lenguaje de ajustes compartido; el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
-- Editor de notas: se eliminó `InlineSearchBar` (y el modo `SEARCH` del toolbar); la lupa abre `SearchReplaceBar` de `:editor-markup` debajo del `TopAppBar`, con búsqueda literal sin mayúsculas/palabra completa y reemplazo funcional (uno/todos) sobre toda la nota (`NoteSearchReplace.kt`: texto, resumen/contenido de desplegables y celdas de tabla).
+- Spec 101 implementada: catálogo de 13 temas (los 6 históricos + 7 de Terminal), un único esquema por tema fijo, `black_amoled` `#000000` y `light` `#FFFFFF`, siete paletas de sintaxis nuevas, selector desplazable y fila «Modo oscuro» solo con `dynamic`.
+- Spec 100 implementada y verificada en dispositivo: jerarquía `parentId`/`sortOrder`, migración Room 12→13, reglas puras de subárbol y operaciones básicas de movimiento/papelera/duplicado; la purga definitiva con confirmación explícita sigue abierta.
+- Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 101: un tema fijo es un solo `ColorScheme` con `isDark` fijo y su `SyntaxTheme`; ignorar `DarkModeOption` evita que un tema negro/ blanco se invierta. Solo `dynamic` sigue al sistema/ajuste.
+- Las paletas de Terminal se portan como datos Material (`TerminalPalettes.kt`), no sus paletas de terminal de 16 colores; se ajusta solo lo que no llega a WCAG AA y se conserva el fondo de cada familia. `default` queda claro para no romper su morado.
 - Spec 100 usa preorden iterativo y IDs estables `stableId` en `DataBlock`; `PAGE` reescribe referencias internas al duplicar y `PAGE_LINK` conserva referencias libres.
 - Los componentes compartidos viven en `:tema` (o `:markdown`): la dependencia entre módulos va en un solo sentido (`:app` → `:editor-markup` → `:tema`; `:visor-pdf` → `:tema`).
-- Un duplicado de UI se migra a la pieza compartida; quedan fuera (sin migrar): unificación de radios (G), patrón `padding(18,14)` (H), vocabulario local de ajustes (I) y bridges custom de `Editable*`/`WysiwygCodeBlock`.
-- `SearchReplaceBar` recibe un `searchPlaceholder` opcional para que `:app` no muestre «Search in code…»; los `testTag` y la apertura animada se conservan. El reemplazo usa rangos con final exclusivo (convenio de `buildMatchRanges`).
-- `SettingsSelectionRow` se usa con sus slots (`leading`, `supporting`, `trailing`); el `RadioButton` inline se elimina porque la fila se anuncia como radio con check cuando está seleccionada. El campo custom de `MeetingField` se conserva; solo cambia su lógica de estado.
-- La lógica decidible sin `Context` va a una función pura con test JUnit; las reglas sin test tienden a romperse.
+- `SearchReplaceBar` recibe `searchPlaceholder` opcional y el reemplazo usa rangos con final exclusivo. La lógica decidible sin `Context` va a una función pura con test JUnit.
 
 ## Aprendizajes y errores a evitar
 - Las invariantes de fuente leen el código sin comentarios ni textos (escáner lineal, no regex): un KDoc que explica por qué algo NO está no debe contar.
-- Al migrar un campo a `SettingsTextField`, el label pasa de `{ Text(...) }` a `label = <string>`; al migrar a `SettingsSearchBar`, el placeholder y el `clearContentDescription` salen de strings existentes.
 - Robolectric/Roborazzi aborta la suite completa en aarch64 (host de trabajo); aquí se verifican pruebas puras y suites dirigidas.
+- Un acento de Terminal puede superar 0.8 de luminancia (el cian de `black_amoled`, 0.81) sin ser un ajuste desbocado; el límite de la prueba de contraste lo contempla.
+- Para un `isDark` de UI derivado, usa `currentThemeIsDark()`: respeta el `isDark` de un tema fijo y, en el dinámico, la superficie de la esquema elegida.
 - El motor de IA solo se materializa a través de `AiModelHost`; nunca se instancia `LlamaCppEngine`/`OnDeviceService` fuera de él.
-- `RichTextConverter.splitSegmentsAt` perdía los segmentos posteriores al corte y `replaceTextRange` perdía el estilo al reemplazar un tramo entero; corregidos al implementar el reemplazo (el texto nuevo hereda el estilo del primer tramo afectado).
+- `RichTextConverter.splitSegmentsAt` perdía los segmentos posteriores al corte y `replaceTextRange` perdía el estilo al reemplazar un tramo entero; corregidos al implementar el reemplazo.
 
 ## Próximos pasos
-- Verificación visual en dispositivo de las pantallas tocadas cuando haya dispositivo.
+- Verificación visual en dispositivo de temas nuevos, selector y pantallas tocadas cuando haya dispositivo.
 - Mantener la suite completa (Robolectric/Roborazzi) en CI x86_64.

@@ -1,25 +1,34 @@
 package com.estrin217.tema
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * El catálogo de temas: seis entradas, tres reglas y ninguna a medio declarar (spec 025, RF-160, RF-161).
+ * El catálogo de temas: trece entradas, un solo esquema por tema fijo y ninguna entrada a medias (spec 025,
+ * RF-160, RF-161; spec 101).
  *
- * Es la prueba que decide si la app tiene un tema o un montón de colores sueltos. Si mañana alguien añade un
- * tema con esquema claro pero sin el oscuro —que es la forma natural de equivocarse al copiar y pegar— falla
- * aquí, no en la pantalla de alguien.
+ * Si mañana alguien añade un tema con un esquema pero sin su paleta, o intenta volver a darle dos lados a un
+ * tema fijo, falla aquí y no en la pantalla de alguien.
  */
 class ThemeCatalogTest {
 
     @Test
-    fun `el catalogo tiene los seis temas con su identificador`() {
-        assertEquals(listOf("dynamic", "default", "vscode_dark", "one_dark", "monokai", "github_light"), AppThemes.all.map { it.id }, "los seis temas del catálogo, en su orden")
+    fun `el catalogo tiene los trece temas con su identificador`() {
+        assertEquals(
+            listOf(
+                "dynamic", "default", "vscode_dark", "one_dark", "monokai", "github_light",
+                "light", "tokyo_night", "dracula", "nord", "solarized_dark", "github_dark", "black_amoled",
+            ),
+            AppThemes.all.map { it.id },
+            "los trece temas del catálogo, en su orden",
+        )
     }
 
     @Test
@@ -34,41 +43,58 @@ class ThemeCatalogTest {
         val dinamico = AppThemes.byId("dynamic")
 
         assertTrue(dinamico.isDynamic, "el tema dinámico es el único que no trae colores")
-        assertEquals(null, dinamico.light, "un tema dinámico no lleva esquema claro")
-        assertEquals(null, dinamico.dark, "un tema dinámico no lleva esquema oscuro")
-        assertEquals(null, dinamico.syntax, "un tema dinámico no lleva paleta de resaltado")
+        assertNull(dinamico.isDark, "un tema dinámico no fija lado")
+        assertNull(dinamico.scheme, "un tema dinámico no lleva esquema")
+        assertNull(dinamico.syntax, "un tema dinámico no lleva paleta de resaltado")
     }
 
     @Test
-    fun `cada tema fijo trae los tres colores que necesita`() {
+    fun `cada tema fijo trae un solo esquema, su lado y su paleta`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            assertTrue(tema.light != null, "${tema.id} sin esquema claro")
-            assertTrue(tema.dark != null, "${tema.id} sin esquema oscuro")
+            assertTrue(tema.scheme != null, "${tema.id} sin esquema")
+            assertTrue(tema.isDark != null, "${tema.id} sin lado declarado")
             assertTrue(tema.syntax != null, "${tema.id} sin paleta de resaltado")
         }
     }
 
     @Test
-    fun `cada tema fijo se ve distinto en claro y en oscuro`() {
+    fun `el lado declarado coincide con la superficie del esquema`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            val claro = tema.light!!
-            val oscuro = tema.dark!!
-            assertTrue(Contrast.relativeLuminance(claro.surface) > Contrast.relativeLuminance(oscuro.surface), "${tema.id}: la superficie clara tiene que ser más clara que la oscura")
+            val superficie = tema.scheme!!.surface
+            val oscuro = tema.isDark!!
+            assertEquals(
+                oscuro,
+                Contrast.relativeLuminance(superficie) < 0.5,
+                "${tema.id}: isDark=$oscuro no coincide con la luminancia de su superficie",
+            )
         }
     }
 
     @Test
+    fun `los temas historicos conservan el lado que ya tenian`() {
+        assertTrue(AppThemes.default.isDark == false)
+        assertTrue(AppThemes.vscodeDark.isDark == true)
+        assertTrue(AppThemes.oneDark.isDark == true)
+        assertTrue(AppThemes.monokai.isDark == true)
+        assertTrue(AppThemes.githubLight.isDark == false)
+    }
+
+    @Test
     fun `un tema a medio declarar no se puede construir`() {
-        // El `require` del constructor es lo que hace imposible el error; la prueba comprueba que está.
         assertThrows(IllegalArgumentException::class.java) {
-            AppTheme(id = "a_medias", isDynamic = false, light = null, dark = null, syntax = null)
+            AppTheme(id = "a_medias", isDynamic = false)
         }
         assertThrows(IllegalArgumentException::class.java) {
             AppTheme(id = "a_medias", isDynamic = false, syntax = SyntaxThemes.OneDark)
         }
-        // Y el `require` también salta al copiar: no vale la pena tener un tema bueno y corromperlo con un `copy`.
         assertThrows(IllegalArgumentException::class.java) {
-            AppThemes.vscodeDark.copy(dark = null)
+            AppTheme(id = "a_medias", isDynamic = false, isDark = true, scheme = AppThemes.oneDark.scheme, syntax = null)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppTheme(id = "a_medias", isDynamic = true, isDark = false, scheme = AppThemes.default.scheme, syntax = SyntaxThemes.Standard)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppThemes.vscodeDark.copy(scheme = null)
         }
         assertThrows(IllegalArgumentException::class.java) {
             AppThemes.dynamic.copy(isDynamic = false)
@@ -84,8 +110,6 @@ class ThemeCatalogTest {
 
     @Test
     fun `un identificador que no existe cae en el tema dinamico`() {
-        // Es lo que evita que un identificador de una versión anterior, o uno corrupto, deje la app sin tema
-        // (RF-165). No es una hipótesis: `byId` no lanza.
         listOf(null, "", "   ", "no_existe", "VSCODE_DARK", "default_v2").forEach { id ->
             assertSame(AppThemes.dynamic, AppThemes.byId(id), "el identificador '$id' debería caer en el dinámico")
         }
@@ -104,39 +128,72 @@ class ThemeCatalogTest {
         assertSame(SyntaxThemes.Monokai, AppThemes.byId("monokai").syntax)
         assertSame(SyntaxThemes.GitHubLight, AppThemes.byId("github_light").syntax)
         assertSame(SyntaxThemes.Standard, AppThemes.byId("default").syntax)
+        assertSame(SyntaxThemes.Light, AppThemes.byId("light").syntax)
+        assertSame(SyntaxThemes.TokyoNight, AppThemes.byId("tokyo_night").syntax)
+        assertSame(SyntaxThemes.Dracula, AppThemes.byId("dracula").syntax)
+        assertSame(SyntaxThemes.Nord, AppThemes.byId("nord").syntax)
+        assertSame(SyntaxThemes.SolarizedDark, AppThemes.byId("solarized_dark").syntax)
+        assertSame(SyntaxThemes.GitHubDark, AppThemes.byId("github_dark").syntax)
+        assertSame(SyntaxThemes.BlackAmoled, AppThemes.byId("black_amoled").syntax)
     }
 
     @Test
-    fun `el tema predeterminado conserva sus morados`() {
-        // RNF-103: `default` es el morado de siempre. Sus roles sin especificar son los de la línea base de
-        // Material, también como entonces, y por eso se comparan algunos y no todos.
-        val claro = AppThemes.byId("default").light!!
-        val oscuro = AppThemes.byId("default").dark!!
+    fun `el tema predeterminado conserva su morado claro`() {
+        val claro = AppThemes.byId("default").scheme!!
 
         assertEquals(0xFF6650A4.toInt(), claro.primary.argb())
         assertEquals(0xFF625B71.toInt(), claro.secondary.argb())
         assertEquals(0xFF7D5260.toInt(), claro.tertiary.argb())
-        assertEquals(0xFFD0BCFF.toInt(), oscuro.primary.argb())
-        assertEquals(0xFFCCC2DC.toInt(), oscuro.secondary.argb())
-        assertEquals(0xFFEFB8C8.toInt(), oscuro.tertiary.argb())
     }
 
     @Test
     fun `un tema generado no se parece a los morados de la linea base`() {
-        // Si el generador se olvidara de algún rol, ese rol se quedaría en el morado de la línea base y el tema
-        // sería unFrankenstein. Basta mirar uno para verlo.
         AppThemes.all.filter { !it.isDynamic && it.id != "default" }.forEach { tema ->
-            listOf("claro" to tema.light!!, "oscuro" to tema.dark!!).forEach { (modo, esquema) ->
-                assertNotEquals(0xFF6650A4, esquema.primary.argb(), "${tema.id} en $modo sigue siendo el morado de la línea base")
-                assertNotEquals(0xFFFFFBFE, esquema.surface.argb(), "${tema.id} en $modo tiene una superficie morada de la línea base")
-            }
+            val esquema = tema.scheme!!
+            assertNotEquals(0xFF6650A4, esquema.primary.argb(), "${tema.id} sigue siendo el morado de la línea base")
+            assertNotEquals(0xFFFFFBFE, esquema.surface.argb(), "${tema.id} tiene una superficie morada de la línea base")
+        }
+    }
+
+    @Test
+    fun `black amoled es negro puro y light es blanco puro`() {
+        val amoled = AppThemes.byId("black_amoled")
+        val amoledScheme = amoled.scheme!!
+        assertEquals(0xFF000000.toInt(), amoledScheme.background.argb(), "black_amoled.background")
+        assertEquals(0xFF000000.toInt(), amoledScheme.surface.argb(), "black_amoled.surface")
+        assertEquals(0xFF000000.toInt(), amoled.syntax!!.background.argb(), "black_amoled.syntax.background")
+        assertTrue(amoled.isDark == true)
+
+        val light = AppThemes.byId("light")
+        val lightScheme = light.scheme!!
+        assertEquals(0xFFFFFFFF.toInt(), lightScheme.background.argb(), "light.background")
+        assertEquals(0xFFFFFFFF.toInt(), lightScheme.surface.argb(), "light.surface")
+        assertEquals(0xFFFFFFFF.toInt(), light.syntax!!.background.argb(), "light.syntax.background")
+        assertTrue(light.isDark == false)
+    }
+
+    @Test
+    fun `los temas de Terminal conservan el fondo de su familia`() {
+        val fondos = mapOf(
+            "light" to 0xFFFFFFFF,
+            "tokyo_night" to 0xFF1A1B26,
+            "dracula" to 0xFF282A36,
+            "nord" to 0xFF2E3440,
+            "solarized_dark" to 0xFF002B36,
+            "github_dark" to 0xFF0D1117,
+            "black_amoled" to 0xFF000000,
+        )
+        fondos.forEach { (id, esperado) ->
+            val esquema = AppThemes.byId(id).scheme!!
+            assertEquals(esperado.toInt(), esquema.background.argb(), "$id background")
+            assertEquals(esperado.toInt(), esquema.surface.argb(), "$id surface")
         }
     }
 
     @Test
     fun `ningun tema genera un color fuera de sRGB`() {
         AppThemes.all.flatMap { tema ->
-            listOfNotNull(tema.light, tema.dark).flatMap { esquema ->
+            listOfNotNull(tema.scheme).flatMap { esquema ->
                 esquema.roles().mapNotNull { (rol, color) ->
                     if (color.enGamutSrgb()) null else "${tema.id}.$rol"
                 }
@@ -148,16 +205,13 @@ class ThemeCatalogTest {
 
     @Test
     fun `el generador es el mismo para el mismo tema, se llame las veces que se llame`() {
-        // El catálogo construye los esquemas una vez, al cargarse el objeto. Si alguien los volviera a calcular
-        // dentro de `schemeFor`, cada recomposición pintaría un objeto nuevo y la app perdería el skip.
-        assertSame(AppThemes.default.light, AppThemes.default.light, "el catálogo debe guardar el esquema, no recalcularlo")
-        assertSame(AppThemes.oneDark.dark, AppThemes.oneDark.dark)
+        assertSame(AppThemes.default.scheme, AppThemes.default.scheme, "el catálogo debe guardar el esquema, no recalcularlo")
+        assertSame(AppThemes.oneDark.scheme, AppThemes.oneDark.scheme)
+        assertSame(AppThemes.tokyoNight.scheme, AppThemes.tokyoNight.scheme)
     }
 
     @Test
     fun `los acentos de la paleta estandar son los del bloque de nota de siempre`() {
-        // La paleta del bloque de nota no es una invención: son estos catorce colores. Es lo que mantiene el
-        // aspecto de las notas de quien no cambia de tema (RF-168).
         val estandar = SyntaxThemes.Standard
 
         assertEquals(0xFF3B82F6.toInt(), estandar.keyword.argb())

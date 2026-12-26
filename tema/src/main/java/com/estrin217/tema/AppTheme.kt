@@ -1,91 +1,138 @@
 package com.estrin217.tema
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Un tema de la app: un identificador, y —si es fijo— los colores que lo pinning (spec 025).
+ * Un tema de la app: un identificador y, si es fijo, un único lado con sus colores (spec 025, spec 101).
  *
- * Un tema **no** son 48 colores escritos a mano ni una sola paleta: son tres partes que van juntas y que no
- * pueden faltar por separado. De ahí los nulos y el `require` del constructor:
+ * Un tema fijo lleva **un solo** [ColorScheme], su [isDark] explícito y su [syntax]; no tiene dos lados que
+ * el ajuste de modo pueda invertir. Un tema dinámico ([isDynamic]) no lleva nada de eso y sigue al sistema.
  *
- * - [light] y [dark]: los dos lados de Material. Los dos o ninguno, porque un tema que solo tiene el claro se ve
- *   bien hasta que el sistema se pone oscuro.
- * - [syntax]: la paleta con la que se pinta el código, en el editor y en las notas.
- *
- * El tema [AppThemes.dynamic] es el único sin nada de esto, y [AppThemes.dynamic] no es una coincidencia: es lo
- * que mantiene el aspecto de quien ya usaba la app (RF-164, RF-165, HU-4).
+ * De ahí los nulos y el `require` del constructor: las dos formas no se mezclan.
  */
 data class AppTheme(
     val id: String,
     val isDynamic: Boolean = false,
-    val light: ColorScheme? = null,
-    val dark: ColorScheme? = null,
+    val isDark: Boolean? = null,
+    val scheme: ColorScheme? = null,
     val syntax: SyntaxTheme? = null,
 ) {
     init {
-        val vacio = light == null && dark == null && syntax == null
-        val completo = light != null && dark != null && syntax != null
+        val vacio = isDark == null && scheme == null && syntax == null
+        val completo = isDark != null && scheme != null && syntax != null
         require(if (isDynamic) vacio else completo) {
-            "el tema '$id' está a medias: un tema fijo lleva los tres colores y uno dinámico ninguno " +
-                "(dinámico=$isDynamic, claro=${light != null}, oscuro=${dark != null}, paleta=${syntax != null})"
+            "el tema '$id' está a medias: un tema fijo lleva un solo esquema, su lado y la paleta, y uno " +
+                "dinámico ninguno (dinámico=$isDynamic, oscuro=${isDark != null}, esquema=${scheme != null}, " +
+                "paleta=${syntax != null})"
         }
     }
 }
 
 /**
- * Los seis temas de la app (spec 025, RF-160).
+ * Los trece temas de la app (spec 025, RF-160; spec 101).
  *
- * Tres son nuevos y tres ya existían, que es el punto de la spec: `default` es el morado que la app llevaba, y
- * `vscode_dark`, `one_dark`, `monokai` y `github_light` son las paletas que el editor llevaba y que no se veían
- * fuera de él. El que aparece primero es el que se usa cuando no se sabe cuál, y por eso es `dynamic`: es lo que
- * la app muestra hoy por defecto.
- *
- * Las semillas de los cuatro temas fijos son tres acentos de su propia paleta —el azul de VS Code, el rosa de
- * Monokai— y el resto de los 48 roles sale de [TonalScheme]. Los dos morados de `default` se escriben literales
- * porque son los de siempre y no hay razón para volver a generarlos (RNF-103).
+ * Los seis de siempre conservan su orden e identificador. Los siete nuevos vienen de los temas Material de
+ * Terminal; `one_dark` y `monokai` no se duplican y `md3_expressive` lo cubre `dynamic`. `default`, que era
+ * el único con dos esquemas escritos a mano, se queda con su lado claro; los demás fijos eligen el lado que
+ * ya describía su nombre o su paleta.
  */
 object AppThemes {
 
     /** El tema del sistema: sin colores propios, se los pide a Android. */
     val dynamic = AppTheme(id = "dynamic", isDynamic = true)
 
-    /** El morado de la app antes de esta spec, con sus dos esquemas literales. */
+    /** El morado de la app antes de la spec 025, con un único esquema claro. */
     val default = AppTheme(
         id = "default",
-        light = lightColorScheme(primary = PURPLE_40, secondary = PURPLE_GREY_40, tertiary = PINK_40),
-        dark = darkColorScheme(primary = PURPLE_80, secondary = PURPLE_GREY_80, tertiary = PINK_80),
+        isDark = false,
+        scheme = lightColorScheme(primary = PURPLE_40, secondary = PURPLE_GREY_40, tertiary = PINK_40),
         syntax = SyntaxThemes.Standard,
     )
 
     val vscodeDark = fixed(
         id = "vscode_dark",
+        isDark = true,
         seeds = ThemeSeeds(primary = Color(0xFF3794FF), secondary = Color(0xFF4EC9B0), tertiary = Color(0xFFCE9178)),
         syntax = SyntaxThemes.VSCodeDark,
     )
 
     val oneDark = fixed(
         id = "one_dark",
+        isDark = true,
         seeds = ThemeSeeds(primary = Color(0xFF89B4FA), secondary = Color(0xFF94E2D5), tertiary = Color(0xFFF9E2AF)),
         syntax = SyntaxThemes.OneDark,
     )
 
     val monokai = fixed(
         id = "monokai",
+        isDark = true,
         seeds = ThemeSeeds(primary = Color(0xFFF92672), secondary = Color(0xFFA6E22E), tertiary = Color(0xFFE6DB74)),
         syntax = SyntaxThemes.Monokai,
     )
 
     val githubLight = fixed(
         id = "github_light",
+        isDark = false,
         seeds = ThemeSeeds(primary = Color(0xFF0969DA), secondary = Color(0xFF8250DF), tertiary = Color(0xFF1A7F37)),
         syntax = SyntaxThemes.GitHubLight,
     )
 
+    val light = AppTheme(
+        id = "light",
+        isDark = false,
+        scheme = TerminalPalettes.light(),
+        syntax = SyntaxThemes.Light,
+    )
+
+    val tokyoNight = AppTheme(
+        id = "tokyo_night",
+        isDark = true,
+        scheme = TerminalPalettes.tokyoNight(),
+        syntax = SyntaxThemes.TokyoNight,
+    )
+
+    val dracula = AppTheme(
+        id = "dracula",
+        isDark = true,
+        scheme = TerminalPalettes.dracula(),
+        syntax = SyntaxThemes.Dracula,
+    )
+
+    val nord = AppTheme(
+        id = "nord",
+        isDark = true,
+        scheme = TerminalPalettes.nord(),
+        syntax = SyntaxThemes.Nord,
+    )
+
+    val solarizedDark = AppTheme(
+        id = "solarized_dark",
+        isDark = true,
+        scheme = TerminalPalettes.solarizedDark(),
+        syntax = SyntaxThemes.SolarizedDark,
+    )
+
+    val githubDark = AppTheme(
+        id = "github_dark",
+        isDark = true,
+        scheme = TerminalPalettes.githubDark(),
+        syntax = SyntaxThemes.GitHubDark,
+    )
+
+    val blackAmoled = AppTheme(
+        id = "black_amoled",
+        isDark = true,
+        scheme = TerminalPalettes.blackAmoled(),
+        syntax = SyntaxThemes.BlackAmoled,
+    )
+
     /** El catálogo, en el orden en que se pintan en el selector de Ajustes. */
-    val all = listOf(dynamic, default, vscodeDark, oneDark, monokai, githubLight)
+    val all = listOf(
+        dynamic, default, vscodeDark, oneDark, monokai, githubLight,
+        light, tokyoNight, dracula, nord, solarizedDark, githubDark, blackAmoled,
+    )
 
     /**
      * El tema de un identificador guardado, o el dinámico si no se sabe cuál (RF-165).
@@ -95,9 +142,8 @@ object AppThemes {
      */
     fun byId(id: String?): AppTheme = all.firstOrNull { it.id == id } ?: dynamic
 
-    /** El esquema del modo pedido, o `null` si el tema se lo deja al sistema (RF-161). */
-    fun schemeFor(theme: AppTheme, dark: Boolean): ColorScheme? =
-        if (theme.isDynamic) null else if (dark) theme.dark else theme.light
+    /** El esquema del tema fijo, o `null` si el tema se lo deja al sistema (RF-161, spec 101). */
+    fun schemeFor(theme: AppTheme): ColorScheme? = theme.scheme
 
     /**
      * La paleta con la que se pinta el editor de código (RF-166).
@@ -117,20 +163,17 @@ object AppThemes {
     fun notePalette(theme: AppTheme): SyntaxTheme =
         (theme.syntax ?: SyntaxThemes.Standard).forNoteBlock()
 
-    /** Un tema fijo: sus dos esquemas salen de las tres semillas, una vez, al cargarse el catálogo. */
-    private fun fixed(id: String, seeds: ThemeSeeds, syntax: SyntaxTheme) = AppTheme(
+    /** Un tema fijo generado: su único esquema sale de las tres semillas, una vez, al cargarse el catálogo. */
+    private fun fixed(id: String, isDark: Boolean, seeds: ThemeSeeds, syntax: SyntaxTheme) = AppTheme(
         id = id,
-        light = TonalScheme.scheme(seeds, dark = false),
-        dark = TonalScheme.scheme(seeds, dark = true),
+        isDark = isDark,
+        scheme = TonalScheme.scheme(seeds, dark = isDark),
         syntax = syntax,
     )
 }
 
-// Los morados de siempre, los de `app/ui/theme/Color.kt` antes de esta spec. Moverlos aquí es parte del cambio:
+// Los morados de siempre, los de `app/ui/theme/Color.kt` antes de la spec 025. Moverlos aquí es parte del cambio:
 // el catálogo de la app no puede vivir a medias en dos módulos.
-private val PURPLE_80 = Color(0xFFD0BCFF)
-private val PURPLE_GREY_80 = Color(0xFFCCC2DC)
-private val PINK_80 = Color(0xFFEFB8C8)
 private val PURPLE_40 = Color(0xFF6650A4)
 private val PURPLE_GREY_40 = Color(0xFF625B71)
 private val PINK_40 = Color(0xFF7D5260)

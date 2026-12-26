@@ -2,7 +2,6 @@ package com.example.util
 
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -11,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.AppConstants
+import com.example.ui.theme.currentThemeIsDark
 import com.example.R
 import com.example.data.model.DecryptedNote
 
@@ -78,7 +78,7 @@ fun borderStrokeHelper(isSelected: Boolean, activeColor: Color): BorderStroke {
 }
 
 @Composable
-fun getNoteBackgroundColor(colorId: Int?, isDark: Boolean = isSystemInDarkTheme()): Color {
+fun getNoteBackgroundColor(colorId: Int?, isDark: Boolean = currentThemeIsDark()): Color {
     if (colorId == null || colorId == 0) return MaterialTheme.colorScheme.surface
     return when (colorId) {
         1 -> if (isDark) Color(0xFF0D47A1).copy(alpha = 0.25f) else Color(0xFFE3F2FD)

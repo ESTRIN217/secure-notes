@@ -1,6 +1,9 @@
 package com.example
 
+import com.estrin217.tema.AppThemes
 import com.example.ui.theme.isDark
+import com.example.ui.theme.resolvedIsDark
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -35,5 +38,33 @@ class DarkModeTest {
 
         assertTrue(enClaro.count { !it } == 2, "con el sistema en claro, apagado y sistema tienen que coincidir: $enClaro")
         assertTrue(enOscuro.count { it } == 2, "con el sistema en oscuro, encendido y sistema tienen que coincidir: $enOscuro")
+    }
+
+    @Test
+    fun `un tema fijo manda sobre el ajuste de modo y sobre el sistema`() {
+        AppThemes.all.filterNot { it.isDynamic }.forEach { tema ->
+            DarkModeOption.entries.forEach { opcion ->
+                listOf(false, true).forEach { sistema ->
+                    assertEquals(
+                        tema.isDark,
+                        tema.resolvedIsDark(opcion, systemInDarkTheme = sistema),
+                        "${tema.id} con $opcion y sistema=$sistema debería imponer su propio lado",
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `el tema dinamico sigue al ajuste de modo`() {
+        DarkModeOption.entries.forEach { opcion ->
+            listOf(false, true).forEach { sistema ->
+                assertEquals(
+                    opcion.isDark(sistema),
+                    AppThemes.dynamic.resolvedIsDark(opcion, systemInDarkTheme = sistema),
+                    "dynamic debe seguir al ajuste de modo con sistema=$sistema",
+                )
+            }
+        }
     }
 }
