@@ -15,6 +15,12 @@ interface NoteDao {
     @Query("SELECT * FROM notes WHERE id = :id")
     suspend fun getNoteById(id: Int): Note?
 
+    @Query("SELECT * FROM notes WHERE parentId IS :parentId ORDER BY sortOrder ASC, id ASC")
+    suspend fun getChildren(parentId: Int?): List<Note>
+
+    @Query("SELECT * FROM notes WHERE parentId IS :parentId ORDER BY sortOrder ASC, id ASC")
+    fun getChildrenFlow(parentId: Int?): Flow<List<Note>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertNote(note: Note): Long
 

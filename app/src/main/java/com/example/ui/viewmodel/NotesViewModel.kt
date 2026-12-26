@@ -14,6 +14,9 @@ import androidx.work.WorkManager
 import com.example.data.local.NoteDatabase
 import com.example.data.local.TagDao
 import com.example.data.model.Note
+import com.example.data.model.SubtreeRules
+import com.example.data.model.PageBlockRules
+import com.example.data.model.DataBlock
 import com.example.data.model.Tag
 import com.example.data.model.parseTags
 import com.example.data.backup.applyRestoredSettings
@@ -713,7 +716,9 @@ class NotesViewModel(
         deletedAt: Long = 0,
         lastModified: Long = System.currentTimeMillis(),
         salt: String = "",
-        iv: String = ""
+        iv: String = "",
+        parentId: Int? = null,
+        sortOrder: Int = 0
     ): Int = withContext(Dispatchers.IO) {
         try {
             // Copy content:// URIs to local storage
@@ -763,7 +768,9 @@ class NotesViewModel(
                 deletedAt = if (id != 0) (existing?.deletedAt ?: deletedAt) else deletedAt,
                 backgroundColor = backgroundColor,
                 backgroundImagePath = backgroundImagePath ?: existing?.backgroundImagePath,
-                categoryId = categoryId ?: existing?.categoryId
+                categoryId = categoryId ?: existing?.categoryId,
+                parentId = if (id != 0) existing?.parentId ?: parentId else parentId,
+                sortOrder = if (id != 0) existing?.sortOrder ?: sortOrder else sortOrder
             )
 
             val result = if (id == 0) {
@@ -804,6 +811,65 @@ class NotesViewModel(
             } catch (e: Exception) {
                 Log.e("NotesViewModel", "deleteNoteById failed", e)
             }
+        }
+    }
+
+    suspend fun getAncestors(noteId: Int): List<Note> = withContext(Dispatchers.IO) {
+        val notes = noteDao.getAllNotes()
+        SubtreeRules.ancestors(noteId, notes)
+    }
+
+    suspend fun getDescendants(noteId: Int): List<Note> = withContext(Dispatchers.IO) {
+        val notes = noteDao.getAllNotes()
+        SubtreeRules.descendants(noteId, notes)
+    }
+
+    suspend fun duplicateSubtree(noteId: Int): Result<Int> = withContext(Dispatchers.IO) {
+        try {
+            val all = noteDao.getAllNotes()
+            val preorder = SubtreeRules.descendants(noteId, all)
+            if (preorder.isEmpty()) return@withContext Result.failure(NoSuchElementException("Note not found"))
+            val oldToNew = mutableMapOf<Int, Int>()
+            var newRootId = 0
+            preorder.forEach { original ->
+                val blocks = if (original.isEncrypted) emptyList() else DataBlock.deserialize(original.content).orEmpty()
+                val parentNewId = original.parentId?.let { oldToNew[it] }
+                val clone = original.copy(
+                    id = 0,
+                    parentId = if (original.id == noteId) original.parentId else parentNewId,
+                    isDeleted = false,
+                    deletedAt = 0,
+                    lastModified = System.currentTimeMillis()
+                )
+                val newId = noteDao.insertNote(clone).toInt()
+                oldToNew[original.id] = newId
+                if (original.id == noteId) newRootId = newId
+                if (!original.isEncrypted && blocks.isNotEmpty()) {
+                    val rewritten = PageBlockRules.rewriteCloneReferences(blocks, oldToNew)
+                    noteDao.updateNote(clone.copy(id = newId, content = DataBlock.serialize(rewritten)))
+                }
+            }
+            Result.success(newRootId)
+        } catch (e: Exception) {
+            Log.e("NotesViewModel", "duplicateSubtree failed", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun moveNote(noteId: Int, newParentId: Int?): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val notes = noteDao.getAllNotes()
+            if (!SubtreeRules.canMove(noteId, newParentId, notes)) {
+                return@withContext Result.failure(IllegalArgumentException("Invalid subpage move"))
+            }
+            val note = noteDao.getNoteById(noteId) ?: return@withContext Result.failure(NoSuchElementException("Note not found"))
+            val siblings = noteDao.getChildren(newParentId)
+            val nextOrder = siblings.filter { it.id != noteId }.maxOfOrNull { it.sortOrder }?.plus(1) ?: 0
+            noteDao.updateNote(note.copy(parentId = newParentId, sortOrder = nextOrder, lastModified = System.currentTimeMillis()))
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e("NotesViewModel", "moveNote failed", e)
+            Result.failure(e)
         }
     }
 
@@ -894,19 +960,32 @@ class NotesViewModel(
     }
 
     fun moveToTrash(note: Note) {
-        viewModelScope.launch {
-            noteDao.updateNote(note.copy(isDeleted = true, deletedAt = System.currentTimeMillis(), lastModified = System.currentTimeMillis()))
+        viewModelScope.launch(Dispatchers.IO) {
+            val now = System.currentTimeMillis()
+            val all = noteDao.getAllNotes()
+            SubtreeRules.descendants(note.id, all).forEach { item ->
+                noteDao.updateNote(item.copy(isDeleted = true, deletedAt = now, lastModified = now))
+            }
         }
     }
 
     fun restoreFromTrash(note: Note) {
-        viewModelScope.launch {
-            noteDao.updateNote(note.copy(isDeleted = false, lastModified = System.currentTimeMillis()))
+        viewModelScope.launch(Dispatchers.IO) {
+            val all = noteDao.getAllNotes()
+            val subtree = SubtreeRules.descendants(note.id, all)
+            subtree.forEach { item ->
+                val parent = item.parentId?.let { parentId -> all.firstOrNull { it.id == parentId } }
+                val parentId = SubtreeRules.restoreParentId(item.parentId, parent?.isDeleted == true)
+                noteDao.updateNote(item.copy(isDeleted = false, parentId = parentId, lastModified = System.currentTimeMillis()))
+            }
         }
     }
 
     fun deletePermanently(note: Note) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            val all = noteDao.getAllNotes()
+            val children = all.filter { it.parentId == note.id }
+            children.forEach { noteDao.updateNote(it.copy(parentId = null)) }
             noteDao.deleteNote(note)
         }
     }

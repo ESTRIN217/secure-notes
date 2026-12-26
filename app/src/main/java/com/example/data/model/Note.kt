@@ -5,7 +5,7 @@ import androidx.room.PrimaryKey
 import org.json.JSONArray
 import org.json.JSONObject
 
-@Entity(tableName = "notes")
+@Entity(tableName = "notes", indices = [androidx.room.Index(value = ["parentId"])])
 data class Note(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val title: String,
@@ -22,7 +22,9 @@ data class Note(
     val categoryId: String? = null,
     val isPinned: Boolean = false,
     val isDeleted: Boolean = false,
-    val deletedAt: Long = 0
+    val deletedAt: Long = 0,
+    val parentId: Int? = null,
+    val sortOrder: Int = 0
 )
 
 fun Note.parseTags(): List<String> {
@@ -51,6 +53,8 @@ fun Note.toJson(): JSONObject = JSONObject().apply {
     put("backgroundColor", backgroundColor)
     put("backgroundImagePath", backgroundImagePath ?: "")
     put("categoryId", categoryId)
+    parentId?.let { put("parentId", it) }
+    put("sortOrder", sortOrder)
 }
 
 /**
@@ -77,7 +81,9 @@ fun noteFromJson(obj: JSONObject): Note = Note(
     categoryId = obj.optString("categoryId", "").ifEmpty { null },
     isPinned = obj.optBoolean("isPinned", false),
     isDeleted = obj.optBoolean("isDeleted", false),
-    deletedAt = obj.optLong("deletedAt", 0)
+    deletedAt = obj.optLong("deletedAt", 0),
+    parentId = if (obj.has("parentId") && !obj.isNull("parentId")) obj.optInt("parentId") else null,
+    sortOrder = obj.optInt("sortOrder", 0)
 )
 
 fun Note.cleanedTags(): List<String> = tagsJson

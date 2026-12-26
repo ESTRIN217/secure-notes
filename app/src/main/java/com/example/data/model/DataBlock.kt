@@ -229,10 +229,11 @@ data class DataBlock(
      * un bloque no le cambia la clave de composición; cargar la nota la renueva. No se
      * serializa y no participa en la igualdad.
      */
-    val id: Long = nextBlockId()
+    val id: Long = nextBlockId(),
+    val stableId: String = java.util.UUID.randomUUID().toString()
 ) {
     /** Un duplicado es otro bloque: mismo contenido, identidad nueva. */
-    fun duplicate(): DataBlock = copy(id = nextBlockId())
+    fun duplicate(): DataBlock = copy(id = nextBlockId(), stableId = java.util.UUID.randomUUID().toString())
 
     // El id queda fuera de la igualdad: los bloques se comparan por contenido como siempre.
     override fun equals(other: Any?): Boolean {
@@ -258,6 +259,7 @@ data class DataBlock(
         meta.forEach { (k, v) -> metaObj.put(k, v) }
         obj.put("meta", metaObj)
         richTextJson?.let { obj.put("richTextJson", it) }
+        obj.put("stableId", stableId)
         return obj
     }
 
@@ -309,7 +311,9 @@ data class DataBlock(
                 }
             } else emptyMap()
             val richText = obj.optString("richTextJson").takeIf { it.isNotEmpty() }
-            return DataBlock(type = type, content = content, meta = meta, richTextJson = richText)
+            val stableId = obj.optString("stableId").takeIf { it.isNotBlank() }
+                ?: java.util.UUID.randomUUID().toString()
+            return DataBlock(type = type, content = content, meta = meta, richTextJson = richText, stableId = stableId)
         }
 
         fun serialize(blocks: List<DataBlock>): String {
