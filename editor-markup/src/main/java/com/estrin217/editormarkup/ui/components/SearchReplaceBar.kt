@@ -66,7 +66,8 @@ fun SearchReplaceBar(
     onReplaceSingle: () -> Unit,
     onReplaceAll: () -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    searchPlaceholder: String? = null
 ) {
     var showReplaceRow by remember { mutableStateOf(false) }
 
@@ -91,6 +92,7 @@ fun SearchReplaceBar(
                     matchCount = matchCount,
                     currentMatchIndex = currentMatchIndex,
                     showReplaceRow = showReplaceRow,
+                    searchPlaceholder = searchPlaceholder,
                     onSearchChange = onSearchChange,
                     onNextMatch = onNextMatch,
                     onPrevMatch = onPrevMatch,
@@ -117,6 +119,7 @@ private fun SearchRow(
     matchCount: Int,
     currentMatchIndex: Int,
     showReplaceRow: Boolean,
+    searchPlaceholder: String?,
     onSearchChange: (String) -> Unit,
     onNextMatch: () -> Unit,
     onPrevMatch: () -> Unit,
@@ -130,7 +133,7 @@ private fun SearchRow(
         SettingsSearchBar(
             query = searchQuery,
             onQueryChange = onSearchChange,
-            placeholder = stringResource(R.string.search_hint),
+            placeholder = searchPlaceholder ?: stringResource(R.string.search_hint),
             clearContentDescription = stringResource(R.string.cd_clear),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             onKeyboardAction = KeyboardActionHandler { onNextMatch() },

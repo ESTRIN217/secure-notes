@@ -83,6 +83,17 @@ fun EditableCollapsibleBlock(
     shape: RoundedCornerShape = groupedCardShape(0, 1)
 ) {
     var expanded by remember { mutableStateOf(false) }
+    // La búsqueda global puede caer en el contenido de un desplegable cerrado: al pedir la
+    // selección en su campo CONTENT se abre para que el campo exista y consuma el rango.
+    LaunchedEffect(pendingSelection.value, selectionNoteId, selectionBlockIndex) {
+        val pending = pendingSelection.value.pending ?: return@LaunchedEffect
+        if (pending.noteId == selectionNoteId &&
+            pending.blockIndex == selectionBlockIndex &&
+            pending.slot == TextFieldSlot.CONTENT
+        ) {
+            expanded = true
+        }
+    }
     var isSummaryFocused by remember { mutableStateOf(false) }
     var isContentFocused by remember { mutableStateOf(false) }
     // Campo que debe recibir el foco y posición del cursor dentro de él (spec 074).

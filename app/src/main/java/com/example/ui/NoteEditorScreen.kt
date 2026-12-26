@@ -79,6 +79,7 @@ import com.example.ui.editor.toggleTagTransform
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
 import com.example.ui.editor.TextFieldSlot
+import com.estrin217.editormarkup.ui.components.SearchReplaceBar
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 import com.example.ui.editor.PendingTextSelectionState
 import com.example.ui.chat.isLargeScreenWidth
@@ -86,7 +87,12 @@ import com.example.ui.chat.DOCKED_ASSISTANT_WIDTH_DP
 import com.example.ui.chat.EditorAssistantPresentation
 import com.example.ui.chat.editorAssistantPresentation
 import com.example.ui.chat.selectedRangeText
-import com.example.ui.editor.buildMatchRanges
+import com.example.ui.editor.NoteSearchMatch
+import com.example.ui.editor.NoteSearchSlot
+import com.example.ui.editor.findNoteSearchMatches
+import com.example.ui.editor.noteSearchTargetSegments
+import com.example.ui.editor.replaceAllNoteSearchMatches
+import com.example.ui.editor.replaceNoteSearchMatch
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
 import com.example.ui.editor.deleteBlockAt
@@ -321,11 +327,12 @@ fun NoteEditorScreen(
     var clickedUrlAbsoluteOffset by remember { mutableStateOf(-1) }
     var urlEditRange by remember { mutableStateOf<IntRange?>(null) }
     
+    var isSearchVisible by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
-    var matchRanges by remember { mutableStateOf<List<TextRange>>(emptyList()) }
+    var replaceQuery by remember { mutableStateOf("") }
+    var searchMatches by remember { mutableStateOf<List<NoteSearchMatch>>(emptyList()) }
     var currentMatchIndex by remember { mutableStateOf(0) }
-    var searchCaseSensitive by remember { mutableStateOf(false) }
-    var searchFullWord by remember { mutableStateOf(false) }
+    var scrollToBlockIndex by remember { mutableIntStateOf(-1) }
     val editorFocusRequester = remember { FocusRequester() }
 
     // ── AI Integration State ─────────────────────────────────
@@ -378,35 +385,6 @@ fun NoteEditorScreen(
         }
     }
 
-    // El resaltado es lógica pura (`buildMatchRanges`); aquí solo se le pasa el texto limpio y la
-    // traducción de índices, y se recogen lo que devuelva. El efecto se relanza a sí mismo cuando mueve
-    // el cursor: es el comportamiento que había y no se toca en este refactor.
-    LaunchedEffect(searchQuery, searchCaseSensitive, searchFullWord, contentValue.text) {
-        if (searchQuery.isNotEmpty()) {
-            val parseResult = RichTextParser.parseWithMapping(contentValue.text, hideTags = true)
-            val ranges = buildMatchRanges(
-                cleanText = parseResult.text.text,
-                query = searchQuery,
-                fullWord = searchFullWord,
-                caseSensitive = searchCaseSensitive,
-                toRawIndex = parseResult::transformedToOriginal
-            ).map { TextRange(it.first, it.last) }
-            matchRanges = ranges
-            if (currentMatchIndex >= ranges.size) {
-                currentMatchIndex = 0
-            }
-            if (ranges.isNotEmpty()) {
-                val currentRange = ranges[currentMatchIndex]
-                if (contentValue.selection != currentRange) {
-                    setContentValue(contentValue.copy(selection = currentRange))
-                }
-            }
-        } else {
-            matchRanges = emptyList()
-            currentMatchIndex = 0
-        }
-    }
-    
     fun saveBlocksToHistory() {
         if (historyIndex == -1 || history.getOrNull(historyIndex) != blocks) {
             while (history.size > historyIndex + 1) {
@@ -1543,6 +1521,104 @@ fun NoteEditorScreen(
         if (r.segments != null) commitSegmentsWithSelection(r.segments, activeSelection)
     }
 
+    fun searchMatchPlain(match: NoteSearchMatch): String? {
+        val block = blocks.getOrNull(match.blockIndex) ?: return null
+        val segments = noteSearchTargetSegments(block, match.slot, match.cell) ?: return null
+        return RichTextConverter.segmentsToPlainText(segments)
+    }
+    fun focusSearchMatchBlock(match: NoteSearchMatch) {
+        if (match.blockIndex == toolbarActiveBlockIndex) return
+        scrollToBlockIndex = match.blockIndex
+        switchActiveBlock(match.blockIndex)
+    }
+    fun selectSearchMatchRange(match: NoteSearchMatch, range: IntRange, plain: String) {
+        if (match.slot == NoteSearchSlot.CONTENT && blocks.getOrNull(match.blockIndex)?.type != BlockType.TABLE) {
+            activeField = TextFieldSlot.CONTENT
+            activeTableCell = null
+            setContentValue(EditorContentValue(text = plain, selection = TextRange(range.first, range.last)))
+            return
+        }
+        val slot = if (match.slot == NoteSearchSlot.SUMMARY) TextFieldSlot.SUMMARY else TextFieldSlot.CONTENT
+        activeField = slot
+        activeTableCell = match.cell
+        activeSelection = range
+        editorInteractionState.publishPendingSelection(
+            noteId, match.blockIndex, blocks, range, slot = slot, cell = match.cell
+        )
+    }
+    fun showSearchMatch(match: NoteSearchMatch) {
+        val plain = searchMatchPlain(match) ?: return
+        focusSearchMatchBlock(match)
+        val start = match.range.first.coerceIn(0, plain.length)
+        val end = match.range.last.coerceIn(start, plain.length)
+        selectSearchMatchRange(match, start..end, plain)
+    }
+    fun recomputeSearchMatches(resetIndex: Boolean) {
+        val matches = findNoteSearchMatches(blocks, searchQuery)
+        searchMatches = matches
+        currentMatchIndex = when {
+            matches.isEmpty() -> 0
+            resetIndex -> 0
+            currentMatchIndex >= matches.size -> 0
+            else -> currentMatchIndex
+        }
+    }
+    fun moveSearchMatch(delta: Int) {
+        if (searchMatches.isEmpty()) return
+        currentMatchIndex = (currentMatchIndex + delta + searchMatches.size) % searchMatches.size
+        showSearchMatch(searchMatches[currentMatchIndex])
+    }
+    fun showReplacementSelection(match: NoteSearchMatch) {
+        val plain = searchMatchPlain(match) ?: return
+        val cursor = (match.range.first + replaceQuery.length).coerceIn(0, plain.length)
+        selectSearchMatchRange(match, cursor..cursor, plain)
+    }
+    fun refreshActiveShadowAfterReplaceAll() {
+        val block = blocks.getOrNull(toolbarActiveBlockIndex) ?: return
+        if (block.type == BlockType.TABLE) {
+            activeSelection = 0..0
+            return
+        }
+        if (activeField == TextFieldSlot.SUMMARY && block.type == BlockType.COLLAPSIBLE) {
+            activeSelection = 0..0
+            return
+        }
+        val plain = RichTextConverter.segmentsToPlainText(block.ensureSegments())
+        contentValue = EditorContentValue(text = plain, selection = TextRange(0))
+        activeSelection = 0..0
+    }
+    fun replaceCurrentMatch() {
+        val match = searchMatches.getOrNull(currentMatchIndex) ?: return
+        val newBlocks = replaceNoteSearchMatch(blocks, match, replaceQuery)
+        if (newBlocks == blocks) return
+        blocks = newBlocks
+        saveBlocksToHistory()
+        focusSearchMatchBlock(match)
+        showReplacementSelection(match)
+        recomputeSearchMatches(resetIndex = false)
+    }
+    fun replaceAllMatches() {
+        if (searchMatches.isEmpty()) return
+        val newBlocks = replaceAllNoteSearchMatches(blocks, searchMatches, replaceQuery)
+        if (newBlocks == blocks) return
+        blocks = newBlocks
+        saveBlocksToHistory()
+        refreshActiveShadowAfterReplaceAll()
+        recomputeSearchMatches(resetIndex = true)
+    }
+    LaunchedEffect(searchQuery) {
+        recomputeSearchMatches(resetIndex = true)
+        if (searchQuery.isNotEmpty()) searchMatches.firstOrNull()?.let(::showSearchMatch)
+    }
+    LaunchedEffect(blocks) {
+        if (searchQuery.isEmpty()) {
+            if (searchMatches.isNotEmpty()) searchMatches = emptyList()
+            currentMatchIndex = 0
+        } else {
+            recomputeSearchMatches(resetIndex = false)
+        }
+    }
+
     @Composable
     fun NoteEditorToolbar(toolbarModifier: Modifier = Modifier, inTopBar: Boolean = false) {
         if (inTopBar) {
@@ -1676,28 +1752,7 @@ fun NoteEditorScreen(
                                     }
                                 },
                                 onOpenEquation = { showEquationDialog = true },
-                                searchQuery = searchQuery,
-                                onSearchQueryChange = { searchQuery = it },
-                                matchCount = matchRanges.size,
-                                currentMatchIndex = currentMatchIndex,
-                                onPreviousMatch = {
-                                    if (matchRanges.isNotEmpty()) {
-                                        currentMatchIndex = (currentMatchIndex - 1 + matchRanges.size) % matchRanges.size
-                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                                        editorFocusRequester.requestFocus()
-                                    }
-                                },
-                                onNextMatch = {
-                                    if (matchRanges.isNotEmpty()) {
-                                        currentMatchIndex = (currentMatchIndex + 1) % matchRanges.size
-                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                                        editorFocusRequester.requestFocus()
-                                    }
-                                },
-                                caseSensitive = searchCaseSensitive,
-                                onCaseSensitiveChange = { searchCaseSensitive = it },
-                                fullWord = searchFullWord,
-                                onFullWordChange = { searchFullWord = it },
+                                onOpenSearch = { isSearchVisible = true },
                                 onOpenFontSizeSheet = { showFontSizeSheet = true },
                                 onConvertBlock = {
                                     convertBlockMode = true
@@ -1844,28 +1899,7 @@ fun NoteEditorScreen(
                                     }
                                 },
                                 onOpenEquation = { showEquationDialog = true },
-                                searchQuery = searchQuery,
-                                onSearchQueryChange = { searchQuery = it },
-                                matchCount = matchRanges.size,
-                                currentMatchIndex = currentMatchIndex,
-                                onPreviousMatch = {
-                                    if (matchRanges.isNotEmpty()) {
-                                        currentMatchIndex = (currentMatchIndex - 1 + matchRanges.size) % matchRanges.size
-                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                                        editorFocusRequester.requestFocus()
-                                    }
-                                },
-                                onNextMatch = {
-                                    if (matchRanges.isNotEmpty()) {
-                                        currentMatchIndex = (currentMatchIndex + 1) % matchRanges.size
-                                        setContentValue(contentValue.copy(selection = matchRanges[currentMatchIndex]))
-                                        editorFocusRequester.requestFocus()
-                                    }
-                                },
-                                caseSensitive = searchCaseSensitive,
-                                onCaseSensitiveChange = { searchCaseSensitive = it },
-                                fullWord = searchFullWord,
-                                onFullWordChange = { searchFullWord = it },
+                                onOpenSearch = { isSearchVisible = true },
                                 onOpenFontSizeSheet = { showFontSizeSheet = true },
                                 onConvertBlock = {
                                     convertBlockMode = true
@@ -1916,7 +1950,25 @@ fun NoteEditorScreen(
                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(id = R.string.more_options), tint = MaterialTheme.colorScheme.primary)
               }
             }
-            )            
+            )
+            SearchReplaceBar(
+              isVisible = isSearchVisible,
+              searchQuery = searchQuery,
+              replaceQuery = replaceQuery,
+              matchCount = searchMatches.size,
+              currentMatchIndex = currentMatchIndex,
+              onSearchChange = { searchQuery = it },
+              onReplaceChange = { replaceQuery = it },
+              onNextMatch = { moveSearchMatch(1) },
+              onPrevMatch = { moveSearchMatch(-1) },
+              onReplaceSingle = { replaceCurrentMatch() },
+              onReplaceAll = { replaceAllMatches() },
+              onClose = {
+                isSearchVisible = false
+                searchQuery = ""
+              },
+              searchPlaceholder = stringResource(R.string.search_hint)
+            )
           }
         },
       snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -2264,6 +2316,8 @@ fun NoteEditorScreen(
                         },
                         pendingFocusBlockIndex = pendingFocusBlockIndex,
                         onFocusHandled = { pendingFocusBlockIndex = -1 },
+                        scrollToBlockIndex = scrollToBlockIndex,
+                        onScrollToBlockHandled = { scrollToBlockIndex = -1 },
                         textUndoController = textUndoController,
                         modifier = Modifier.fillMaxSize()
                     )

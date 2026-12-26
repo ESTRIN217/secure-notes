@@ -23,6 +23,31 @@ fun blockTop(index: Int, heights: List<Float>): Float {
 }
 
 /**
+ * Desplazamiento mínimo para dejar visible el bloque en [top] con [height].
+ *
+ * Si ya está dentro de la ventana no mueve la lista; si queda por encima o por debajo, lo
+ * lleva al borde con [margin] píxeles de aire. El resultado se acota al desplazamiento
+ * máximo válido por quien conoce el contenido.
+ */
+fun blockScrollTarget(
+    top: Float,
+    height: Float,
+    viewportHeight: Float,
+    currentScroll: Int,
+    margin: Float
+): Int {
+    if (viewportHeight <= 0f) return currentScroll
+    val visibleTop = currentScroll + margin
+    val visibleBottom = currentScroll + viewportHeight - margin
+    val target = when {
+        top < visibleTop -> top - margin
+        top + height > visibleBottom -> top + height - viewportHeight + margin
+        else -> currentScroll.toFloat()
+    }
+    return target.coerceAtLeast(0f).toInt()
+}
+
+/**
  * Índice final del bloque arrastrado [from] si se suelta con [offset] píxeles de
  * desplazamiento (positivo hacia abajo), usando el alto real de cada bloque.
  *

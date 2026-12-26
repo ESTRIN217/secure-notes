@@ -467,7 +467,12 @@ object RichTextConverter {
         val insert = if (newText.isEmpty()) {
             emptyList()
         } else {
-            val inherited = left.lastOrNull() ?: right.firstOrNull() ?: TextSegment()
+            // Al reemplazar texto entero de un tramo (p. ej. una palabra en negrita) ni left ni
+            // right conservan su estilo: el formato de partida sale del primer tramo afectado.
+            val inherited = (if (s < e) styleSourceAt(segments, s) else null)
+                ?: left.lastOrNull()
+                ?: right.firstOrNull()
+                ?: TextSegment()
             listOf(
                 inherited.copy(
                     text = newText,
@@ -477,6 +482,16 @@ object RichTextConverter {
             )
         }
         return mergeAdjacent(left + insert + right)
+    }
+
+    private fun styleSourceAt(segments: List<TextSegment>, offset: Int): TextSegment? {
+        var cursor = 0
+        for (segment in segments) {
+            val end = cursor + segment.text.length
+            if (offset < end) return segment
+            cursor = end
+        }
+        return null
     }
 
     fun insertSegments(
@@ -569,19 +584,17 @@ object RichTextConverter {
         if (offset <= 0) return emptyList<TextSegment>() to segments
         val left = mutableListOf<TextSegment>()
         var cursor = 0
-        for (seg in segments) {
+        for ((index, seg) in segments.withIndex()) {
             val segEnd = cursor + seg.text.length
             if (segEnd <= offset) {
                 left.add(seg)
             } else {
                 val mid = (offset - cursor).coerceIn(0, seg.text.length)
-                val rightSeg = if (mid < seg.text.length) {
-                    listOf(seg.copy(text = seg.text.substring(mid)))
-                } else {
-                    emptyList()
-                }
                 if (mid > 0) left.add(seg.copy(text = seg.text.substring(0, mid)))
-                return left to rightSeg
+                val right = mutableListOf<TextSegment>()
+                if (mid < seg.text.length) right.add(seg.copy(text = seg.text.substring(mid)))
+                right.addAll(segments.subList(index + 1, segments.size))
+                return left to right
             }
             cursor = segEnd
         }

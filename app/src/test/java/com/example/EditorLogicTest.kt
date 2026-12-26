@@ -11,6 +11,7 @@ import com.example.ui.editor.buildTableRows
 import com.example.ui.editor.findUrlAt
 import com.example.ui.editor.applyTransformForTag
 import com.example.ui.editor.buildMatchRanges
+import com.example.ui.editor.blockScrollTarget
 import com.example.ui.editor.clearTagValue
 import com.example.ui.editor.computeToolbarStyle
 import com.example.ui.editor.convertBlockAt
@@ -667,6 +668,12 @@ class EditorLogicTest {
     }
 
     @Test
+    fun `el desplazamiento a un bloque lo deja visible sin mover la lista si ya lo esta`() {
+        assertEquals(100, blockScrollTarget(top = 120f, height = 40f, viewportHeight = 200f, currentScroll = 100, margin = 0f))
+        assertEquals(40, blockScrollTarget(top = 40f, height = 40f, viewportHeight = 200f, currentScroll = 100, margin = 0f))
+        assertEquals(150, blockScrollTarget(top = 280f, height = 70f, viewportHeight = 200f, currentScroll = 100, margin = 0f))
+    }
+    @Test
     fun `una etiqueta de titulo se traduce a su tipo de bloque`() {
         assertEquals(BlockType.HEADING1, headingTypeForTag("h1"))
         assertEquals(BlockType.HEADING4, headingTypeForTag("h4"))
@@ -680,7 +687,7 @@ class EditorLogicTest {
     @Test
     fun `la logica comprobable del editor no importa nada de composicion`() {
         val paquetes = listOf(
-            "SegmentTagTransforms", "ToolbarStyleState", "NoteSearchMatches", "BlockFileKinds",
+            "SegmentTagTransforms", "ToolbarStyleState", "NoteSearchMatches", "NoteSearchReplace", "BlockFileKinds",
             "BlockInsertPlan", "BlockCommands", "TagApplication", "NoteFileImport", "TableShape",
             "LinkLookup", "SlashCommandSelection", "NoteBlockMovePlan"
         )

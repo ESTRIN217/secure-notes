@@ -95,6 +95,7 @@ import com.example.ui.editor.TextFieldSlot
 import com.example.ui.editor.UNMEASURED_BLOCK_HEIGHT
 import com.example.ui.editor.autoScrollStep
 import com.example.ui.editor.blockHeightsInOrder
+import com.example.ui.editor.blockScrollTarget
 import com.example.ui.editor.blockTop
 import com.example.ui.editor.dropIndicatorOffset
 import com.example.ui.editor.gapShift
@@ -166,6 +167,9 @@ fun BlockEditor(
     onEquationClicked: (blockIndex: Int, latex: String, range: IntRange) -> Unit = { _, _, _ -> },
     pendingFocusBlockIndex: Int = -1,
     onFocusHandled: () -> Unit = {},
+    /** Bloque que la búsqueda quiere dejar a la vista; -1 cuando no hay petición. */
+    scrollToBlockIndex: Int = -1,
+    onScrollToBlockHandled: () -> Unit = {},
     pendingTypingStyle: TextSegment? = null,
     textUndoController: TextFieldUndoController? = null,
     /** Avisa de que hay un arrastre (o asentamiento) en curso: el editor pausa su debounce. */
@@ -189,6 +193,25 @@ fun BlockEditor(
 
     fun measurements(): List<Float> =
         blockHeightsInOrder(blocks.map { it.id }, blockHeights)
+    // La búsqueda puede saltar a un bloque fuera de la ventana: se espera al layout y se
+    // desplaza lo justo para que quede visible (búsqueda global de la nota).
+    LaunchedEffect(scrollToBlockIndex) {
+        val index = scrollToBlockIndex
+        if (index < 0) return@LaunchedEffect
+        if (index !in blocks.indices) {
+            onScrollToBlockHandled()
+            return@LaunchedEffect
+        }
+        withFrameNanos { }
+        val heights = measurements()
+        val top = blockTop(index, heights)
+        val height = heights.getOrNull(index) ?: UNMEASURED_BLOCK_HEIGHT
+        val margin = with(density) { 24.dp.toPx() }
+        val target = blockScrollTarget(top, height, viewportHeight, scrollState.value, margin)
+            .coerceIn(0, scrollState.maxValue)
+        if (target != scrollState.value) scrollState.animateScrollTo(target)
+        onScrollToBlockHandled()
+    }
 
     fun commitBlockDrop(from: Int, target: Int) {
         if (from == target) return

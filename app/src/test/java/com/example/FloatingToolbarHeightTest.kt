@@ -9,9 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.testing.JUnit4RuleExtension
@@ -25,12 +23,12 @@ import org.robolectric.annotation.Config
 import org.robolectric.junit.jupiter.RobolectricExtension
 
 /**
- * La barra flotante no debe crecer en modo SEARCH hasta ocupar todo el espacio:
+ * La barra flotante no debe crecer hasta ocupar todo el espacio:
  * altura acotada por [ToolbarMaxHeight] con insets de IME.
  */
 @ExtendWith(RobolectricExtension::class)
 @Config(sdk = [37])
-class FloatingToolbarSearchHeightTest {
+class FloatingToolbarHeightTest {
 
     @RegisterExtension
     val composeTestRule = JUnit4RuleExtension(createComposeRule())
@@ -43,7 +41,7 @@ class FloatingToolbarSearchHeightTest {
     }
 
     @Test
-    fun `search mode keeps toolbar height bounded`() {
+    fun `toolbar height stays bounded`() {
         composeTestRule.rule.setContent {
             MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
@@ -62,10 +60,7 @@ class FloatingToolbarSearchHeightTest {
                             onOpenDrawing = {}, onOpenAttachments = {}, onOpenAi = {},
                             onToggleKeyboard = {}, onOpenbgFontColor = {},
                             onOpenInlineLink = {}, onOpenEquation = {},
-                            searchQuery = "", onSearchQueryChange = {}, matchCount = 0,
-                            currentMatchIndex = 0, onPreviousMatch = {}, onNextMatch = {},
-                            caseSensitive = false, onCaseSensitiveChange = {},
-                            fullWord = false, onFullWordChange = {}, decreaseIndent = {},
+                            onOpenSearch = {}, decreaseIndent = {},
                             pasteFromClipboard = {}, insertCurrentDate = {}, applyTagWithVal = { _, _ -> },
                             onOpenFontSizeSheet = {}, onConvertBlock = {}, onDeleteBlock = {},
                             onMoveBlockUp = {}, onMoveBlockDown = {}
@@ -74,13 +69,8 @@ class FloatingToolbarSearchHeightTest {
                 }
             }
         }
-        val before = composeTestRule.rule.onNodeWithTag("toolbar").fetchSemanticsNode().size.height
+        val height = composeTestRule.rule.onNodeWithTag("toolbar").fetchSemanticsNode().size.height
         val maxPx = ToolbarMaxHeight.value * composeTestRule.rule.density.density
-        assertTrue(before <= maxPx, "MAIN toolbar $before > max $maxPx")
-
-        composeTestRule.rule.onNodeWithContentDescription("Search").performClick()
-
-        val after = composeTestRule.rule.onNodeWithTag("toolbar").fetchSemanticsNode().size.height
-        assertTrue(after <= maxPx, "SEARCH toolbar $after > max $maxPx")
+        assertTrue(height <= maxPx, "toolbar $height > max $maxPx")
     }
 }

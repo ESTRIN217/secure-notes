@@ -22,6 +22,8 @@ class SharedComponentsDuplicatesInvariantsTest {
     private val meetingTextPath = "src/main/java/com/example/ui/meeting/MeetingText.kt"
     private val pdfViewerScreenPath = "../visor-pdf/src/main/java/com/example/ui/PdfViewerScreen.kt"
     private val visorPdfBuildScriptPath = "../visor-pdf/build.gradle.kts"
+    private val noteEditorScreenPath = "src/main/java/com/example/ui/NoteEditorScreen.kt"
+    private val floatingEditorToolbarPath = "src/main/java/com/example/ui/FloatingEditorToolbar.kt"
 
     @Test
     fun `the manage tags dialog uses the shared dialog shell`() {
@@ -35,6 +37,16 @@ class SharedComponentsDuplicatesInvariantsTest {
         val body = functionBody(floatingNoteCardPath, "private fun FloatingRecentNotesTab(")
         assertTrue(body.contains("SettingsSearchBar("), "la búsqueda de Recientes no usa el buscador compartido")
         assertFalse(body.contains("OutlinedTextField("), "la búsqueda de Recientes volvió a un campo con borde")
+    }
+
+    @Test
+    fun `the note editor uses the markup search replace bar instead of the inline bar`() {
+        val noteEditor = sinComentariosNiTextos(noteEditorScreenPath)
+        assertTrue(noteEditor.contains("SearchReplaceBar("), "el editor de notas no usa la barra de Markup")
+        assertFalse(noteEditor.contains("InlineSearchBar("), "el editor de notas volvió a la barra inline")
+        val toolbar = sinComentariosNiTextos(floatingEditorToolbarPath)
+        assertFalse(toolbar.contains("InlineSearchBar"), "el toolbar conserva la barra inline")
+        assertFalse(toolbar.contains("EditorToolbarMode.SEARCH"), "el toolbar conserva el modo SEARCH")
     }
 
     @Test

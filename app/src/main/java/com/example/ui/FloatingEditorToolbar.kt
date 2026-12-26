@@ -7,14 +7,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -26,18 +23,14 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FormatClear
 import androidx.compose.material.icons.filled.FormatPaint
 import androidx.compose.material.icons.filled.FormatShapes
@@ -58,7 +51,6 @@ import androidx.compose.material.icons.filled.Superscript
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.*
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -66,8 +58,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -88,23 +78,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.R
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import com.estrin217.tema.components.rememberSyncedTextFieldState
 
 // Enum para controlar la vista activa de la barra flotante (Clean State)
 enum class EditorToolbarMode {
     MAIN,
-    TEXT_FORMAT,
-    SEARCH
+    TEXT_FORMAT
 }
 
 /**
  * Altura máxima de la barra flotante. Sin este límite, `HorizontalFloatingToolbar`
- * (M3 Expressive) puede inflar su `Row` hasta ocupar todo el espacio disponible,
- * p. ej. al entrar en modo SEARCH. `requiredHeightIn` (no `heightIn`) porque
- * `Constraints.constrain` puede elevar el `max` al `minHeight` entrante.
+ * (M3 Expressive) puede inflar su `Row` hasta ocupar todo el espacio disponible.
+ * `requiredHeightIn` (no `heightIn`) porque `Constraints.constrain` puede elevar
+ * el `max` al `minHeight` entrante.
  */
 val ToolbarMaxHeight = 112.dp
 
@@ -161,16 +147,7 @@ fun EditorToolbarContainer(
     onOpenbgFontColor: () -> Unit,
     onOpenInlineLink: () -> Unit,
     onOpenEquation: () -> Unit,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    matchCount: Int,
-    currentMatchIndex: Int,
-    onPreviousMatch: () -> Unit,
-    onNextMatch: () -> Unit,
-    caseSensitive: Boolean,
-    onCaseSensitiveChange: (Boolean) -> Unit,
-    fullWord: Boolean,
-    onFullWordChange: (Boolean) -> Unit,
+    onOpenSearch: () -> Unit,
     decreaseIndent: () -> Unit,
     pasteFromClipboard: () -> Unit,
     insertCurrentDate: () -> Unit,
@@ -212,16 +189,7 @@ fun EditorToolbarContainer(
             onOpenbgFontColor = onOpenbgFontColor,
             onOpenInlineLink = onOpenInlineLink,
             onOpenEquation = onOpenEquation,
-            searchQuery = searchQuery,
-            onSearchQueryChange = onSearchQueryChange,
-            matchCount = matchCount,
-            currentMatchIndex = currentMatchIndex,
-            onPreviousMatch = onPreviousMatch,
-            onNextMatch = onNextMatch,
-            caseSensitive = caseSensitive,
-            onCaseSensitiveChange = onCaseSensitiveChange,
-            fullWord = fullWord,
-            onFullWordChange = onFullWordChange,
+            onOpenSearch = onOpenSearch,
             decreaseIndent = decreaseIndent,
             pasteFromClipboard = pasteFromClipboard,
             insertCurrentDate = insertCurrentDate,
@@ -236,7 +204,7 @@ fun EditorToolbarContainer(
 }
 
 /**
- * Contenido de la toolbar (modos MAIN/TEXT_FORMAT/SEARCH) sin contenedor flotante.
+ * Contenido de la toolbar (modos MAIN/TEXT_FORMAT) sin contenedor flotante.
  * Se reutiliza en el [HorizontalFloatingToolbar] de móvil y en el TopAppBar de tablet/PC.
  */
 @Composable
@@ -262,16 +230,7 @@ fun EditorToolbarContent(
     onOpenbgFontColor: () -> Unit,
     onOpenInlineLink: () -> Unit,
     onOpenEquation: () -> Unit,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    matchCount: Int,
-    currentMatchIndex: Int,
-    onPreviousMatch: () -> Unit,
-    onNextMatch: () -> Unit,
-    caseSensitive: Boolean,
-    onCaseSensitiveChange: (Boolean) -> Unit,
-    fullWord: Boolean,
-    onFullWordChange: (Boolean) -> Unit,
+    onOpenSearch: () -> Unit,
     decreaseIndent: () -> Unit,
     pasteFromClipboard: () -> Unit,
     insertCurrentDate: () -> Unit,
@@ -296,7 +255,7 @@ fun EditorToolbarContent(
                 onClearFormatting = onClearFormatting,
                 onOpenMoreFormatting = onOpenMoreFormatting,
                 onTexto = { currentMode = EditorToolbarMode.TEXT_FORMAT },
-                onOpenSearch = { currentMode = EditorToolbarMode.SEARCH },
+                onOpenSearch = onOpenSearch,
                 onOpenPalette = onOpenPalette,
                 onTtsToggle = onTtsToggle,
                 onOpenDrawing = onOpenDrawing,
@@ -323,20 +282,6 @@ fun EditorToolbarContent(
                 onOpenEquation = onOpenEquation,
                 applyTagWithVal = applyTagWithVal,
                 onOpenFontSizeSheet = onOpenFontSizeSheet
-            )
-
-            EditorToolbarMode.SEARCH -> InlineSearchBar(
-                onClose = { currentMode = EditorToolbarMode.MAIN },
-                searchQuery = searchQuery,
-                onSearchQueryChange = onSearchQueryChange,
-                matchCount = matchCount,
-                currentMatchIndex = currentMatchIndex,
-                onPrevious = onPreviousMatch,
-                onNext = onNextMatch,
-                caseSensitive = caseSensitive,
-                onCaseSensitiveChange = onCaseSensitiveChange,
-                fullWord = fullWord,
-                onFullWordChange = onFullWordChange
             )
         }
     }
@@ -631,127 +576,6 @@ private fun TextoToolbar(
 }
 
 @Composable
-private fun InlineSearchBar(
-    onClose: () -> Unit,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    matchCount: Int,
-    currentMatchIndex: Int,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    caseSensitive: Boolean,
-    onCaseSensitiveChange: (Boolean) -> Unit,
-    fullWord: Boolean,
-    onFullWordChange: (Boolean) -> Unit
-) {
-    var showMoreOptions by remember { mutableStateOf(false) }
-    val searchState = rememberSyncedTextFieldState(searchQuery, onSearchQueryChange)
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(max = 96.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-
-            OutlinedTextField(
-                state = searchState,
-                placeholder = { Text(stringResource(R.string.label_search), fontSize = 14.sp) },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(48.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent
-                )
-            )
-
-            Text(
-                text = stringResource(R.string.search_match_counter, if (matchCount == 0) 0 else currentMatchIndex + 1, matchCount),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            ToolbarIconButton(
-                icon = Icons.Default.ArrowUpward,
-                contentDescription = stringResource(R.string.anterior),
-                enabled = searchQuery.isNotEmpty() && matchCount > 0,
-                onClick = onPrevious
-            )
-
-            ToolbarIconButton(
-                icon = Icons.Default.ArrowDownward,
-                contentDescription = stringResource(R.string.siguiente),
-                enabled = searchQuery.isNotEmpty() && matchCount > 0,
-                onClick = onNext
-            )
-
-            ToolbarIconButton(
-                icon = if (showMoreOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = stringResource(R.string.mas_opciones),
-                onClick = { showMoreOptions = !showMoreOptions }
-            )
-
-            ToolbarIconButton(
-                icon = Icons.Default.Close,
-                contentDescription = stringResource(R.string.cerrar_busqueda),
-                onClick = onClose
-            )
-        }
-
-        if (showMoreOptions) {
-            SearchMoreOptions(
-                caseSensitive = caseSensitive,
-                onCaseSensitiveChange = onCaseSensitiveChange,
-                fullWord = fullWord,
-                onFullWordChange = onFullWordChange
-            )
-        }
-    }
-}
-
-@Composable
-private fun SearchMoreOptions(
-    caseSensitive: Boolean,
-    onCaseSensitiveChange: (Boolean) -> Unit,
-    fullWord: Boolean,
-    onFullWordChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = caseSensitive, onCheckedChange = onCaseSensitiveChange)
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.coincidir_mayusculas), style = MaterialTheme.typography.bodySmall)
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = fullWord, onCheckedChange = onFullWordChange)
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(R.string.palabra_completa), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
 fun ToolbarIconButton(
     icon: ImageVector,
     contentDescription: String,
@@ -851,16 +675,7 @@ fun FloatingToolbarContainerPreview() {
             onOpenbgFontColor = {},
             onOpenInlineLink = {},
             onOpenEquation = {},
-            searchQuery = "",
-            onSearchQueryChange = {},
-            matchCount = 0,
-            currentMatchIndex = 0,
-            onPreviousMatch = {},
-            onNextMatch = {},
-            caseSensitive = false,
-            onCaseSensitiveChange = {},
-            fullWord = false,
-            onFullWordChange = {},
+            onOpenSearch = {},
             decreaseIndent = {},
             pasteFromClipboard = {},
             insertCurrentDate = {},
@@ -870,37 +685,6 @@ fun FloatingToolbarContainerPreview() {
             onDeleteBlock = {},
             onMoveBlockUp = {},
             onMoveBlockDown = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-fun SearchInlinePreview() {
-    InlineSearchBar(
-        searchQuery = "nota",
-        onSearchQueryChange = {},
-        matchCount = 3,
-        currentMatchIndex = 0,
-        onPrevious = {},
-        onNext = {},
-        onClose = {},
-        caseSensitive = false,
-        onCaseSensitiveChange = {},
-        fullWord = false,
-        onFullWordChange = {}
-    )
-}
-
-@Preview
-@Composable
-fun SearchMorePreview() {
-    MaterialTheme {
-        SearchMoreOptions(
-            caseSensitive = false,
-            onCaseSensitiveChange = {},
-            fullWord = false,
-            onFullWordChange = {}
         )
     }
 }
