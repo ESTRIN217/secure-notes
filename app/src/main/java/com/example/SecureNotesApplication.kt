@@ -16,6 +16,8 @@ import com.example.crash.CrashNotifier
 import com.example.crash.CrashReporter
 import com.example.data.ai.AiModelHost
 import com.example.perf.DevicePerformanceProfile
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import java.util.concurrent.atomic.AtomicInteger
 import okio.Path.Companion.toOkioPath
 
@@ -26,9 +28,14 @@ import okio.Path.Companion.toOkioPath
  *   solo toca el disco/los pesos cuando alguien lo adquiere.
  * - [performanceProfile] se detecta una vez y se comparte con la UI y los ViewModels.
  */
-class SecureNotesApplication : Application(), SingletonImageLoader.Factory {
+class SecureNotesApplication : Application(), SingletonImageLoader.Factory, ViewModelStoreOwner {
 
     private val startedActivities = AtomicInteger(0)
+    private val sharedNotesStore = ViewModelStore()
+
+    override val viewModelStore: ViewModelStore
+        get() = sharedNotesStore
+
 
     /** Epoch ms de arranque del proceso: ancla para «creada en este proceso» (spec 038, RF-274/RF-276). */
     val processStartedAt: Long = System.currentTimeMillis()

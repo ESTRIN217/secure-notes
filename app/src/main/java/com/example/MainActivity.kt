@@ -246,8 +246,10 @@ class MainActivity : FragmentActivity() {
         }
         setContent {
             val appContext = this@MainActivity.applicationContext as android.app.Application
+            val sharedNotesViewModelStoreOwner = application as SecureNotesApplication
             val cipherService = com.example.data.security.EncryptionServiceImpl()
             val viewModel: NotesViewModel = viewModel(
+                viewModelStoreOwner = sharedNotesViewModelStoreOwner,
                 factory = notesViewModelFactory(appContext)
             )
             notesViewModel = viewModel

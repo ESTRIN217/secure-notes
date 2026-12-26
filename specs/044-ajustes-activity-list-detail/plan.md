@@ -61,8 +61,13 @@ SettingsApp:
 - **D5. Factories compartidos en un archivo nuevo.** Duplicar el factory de `AiViewModel` (que
   construye el grafo completo) sería una fuente de divergencia. El motor sigue pasando por
   `AiModelHost`.
-- **D6. La Activity crea su propio `NotesViewModel` y muestra `LockScreen`.** Cumple RF-321 sin
-  compartir estado desbloqueado. Consecuencia asumida y documentada en RNF-209.
+- **D6. `SecureNotesApplication` mantiene un `ViewModelStore` compartido y la implementa como
+  `ViewModelStoreOwner`.** `MainActivity` y `SettingsActivity` obtienen el mismo `NotesViewModel` de
+  ese store. El cambio hace que ajustes herede desbloqueo, sin re-pedir contraseña, y que cambios
+  de contraseña queden visibles en ambas actividades. `SettingsActivity.onCreate` llama a
+  `lockApp()` antes de pintar si el timeout es -1 («bloquear al salir»), que es el bloqueo
+  determinista de RF-354. Alternativa descartada: pasar el estado por `Intent`, que sería una
+  instantánea volátil y no compartiría cambios posteriores.
 - **D7. Un único `launchSettings`.** Igual que `launchCodeEditor`: si cada acceso construyera su
   `Intent`, uno acabaría sin destino.
 - **D8. Dependencias `androidx.compose.material3.adaptive:adaptive` y `:adaptive-navigation`.**

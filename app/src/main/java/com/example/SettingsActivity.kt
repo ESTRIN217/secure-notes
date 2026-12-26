@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SharedPreferencesRepository
 import com.example.data.security.EncryptionServiceImpl
@@ -39,11 +40,9 @@ import com.example.ui.viewmodel.themeViewModelFactory
  */
 class SettingsActivity : ComponentActivity() {
 
-    private val app: SecureNotesApplication get() = application as SecureNotesApplication
-
-    private val notesViewModel: NotesViewModel by viewModels(
-        factoryProducer = { notesViewModelFactory(application) }
-    )
+    private lateinit var app: SecureNotesApplication
+    private lateinit var sharedNotesViewModelStoreOwner: SecureNotesApplication
+    private lateinit var notesViewModel: NotesViewModel
 
     private val cipherService = EncryptionServiceImpl()
 
@@ -64,6 +63,14 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        app = application as SecureNotesApplication
+        sharedNotesViewModelStoreOwner = app
+        notesViewModel = ViewModelProvider(
+            sharedNotesViewModelStoreOwner,
+            notesViewModelFactory(application)
+        )[NotesViewModel::class.java]
+
         enableEdgeToEdge()
         DisplayRefreshRate.requestPeak(this)
         val prefs = getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
@@ -74,6 +81,10 @@ class SettingsActivity : ComponentActivity() {
             )
         }
         destination = leerDestino(intent)
+
+        if (notesViewModel.autoLockTimeout.value == -1L) {
+            notesViewModel.lockApp()
+        }
 
         lifecycle.addObserver(LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) notesViewModel.onAppBackgrounded()

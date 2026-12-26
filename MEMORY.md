@@ -3,11 +3,13 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
+- Enmienda 044 aplicada: `MainActivity` y `SettingsActivity` comparten el `NotesViewModel`; ajustes hereda el desbloqueo salvo con «bloquear al salir», que bloquea antes de pintar el detalle. Corregido el crash de constructor: el owner se inicializa en `SettingsActivity.onCreate`, después de `super.onCreate()`.
 - Spec 101 implementada: catálogo de 13 temas (los 6 históricos + 7 de Terminal), un único esquema por tema fijo, `black_amoled` `#000000` y `light` `#FFFFFF`, siete paletas de sintaxis nuevas, selector desplazable y fila «Modo oscuro» solo con `dynamic`.
 - Spec 100 implementada y verificada en dispositivo: jerarquía `parentId`/`sortOrder`, migración Room 12→13, reglas puras de subárbol y operaciones básicas de movimiento/papelera/duplicado; la purga definitiva con confirmación explícita sigue abierta.
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 044 enmienda: `SecureNotesApplication` es el `ViewModelStoreOwner` compartido de `NotesViewModel`; evita que ajustes pida contraseña si main ya está desbloqueada. Con `autoLockTimeout=-1L`, Settings bloquea antes de `setContent`.
 - Spec 101: un tema fijo es un solo `ColorScheme` con `isDark` fijo y su `SyntaxTheme`; ignorar `DarkModeOption` evita que un tema negro/ blanco se invierta. Solo `dynamic` sigue al sistema/ajuste.
 - Las paletas de Terminal se portan como datos Material (`TerminalPalettes.kt`), no sus paletas de terminal de 16 colores; se ajusta solo lo que no llega a WCAG AA y se conserva el fondo de cada familia. `default` queda claro para no romper su morado.
 - Spec 100 usa preorden iterativo y IDs estables `stableId` en `DataBlock`; `PAGE` reescribe referencias internas al duplicar y `PAGE_LINK` conserva referencias libres.

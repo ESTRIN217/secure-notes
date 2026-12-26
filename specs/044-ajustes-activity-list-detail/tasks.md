@@ -96,3 +96,12 @@
     alias, SETTINGS sale del enum/enrutado, los invariantes se actualizan y compile/assemble pasan.
 
 **Verificación en dispositivo (2026-11-22)**: completada por el usuario. Pendientes históricos de verificación cerrados.
+
+- [x] **T34. Compartir `NotesViewModel` entre MainActivity y SettingsActivity.** RF-353, RF-355, RNF-209
+  - Hecho cuando: `SecureNotesApplication` implementa `ViewModelStoreOwner`, ambas actividades usan
+    el mismo store/factory y el test invariante pasa.
+- [x] **T35. Bloqueo determinista al entrar en ajustes con «bloquear al salir».** RF-354
+  - Hecho cuando: `SettingsActivity.onCreate` inicializa el owner compartido después de `super.onCreate()` y
+    bloquea antes de `setContent` si el timeout es -1; el test invariante evita inicializarlo en el constructor.
+  - Hecho cuando: `SettingsActivity.onCreate` llama `lockApp()` antes de `setContent` si
+    `autoLockTimeout == -1L`, sin mostrar un frame de ajustes bloqueadas.

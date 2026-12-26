@@ -58,6 +58,14 @@ a su lado; en teléfono el comportamiento sigue siendo de una sola pantalla con 
   destino de información/actualización.
 - RF-325: CUANDO la Activity se crea con un destino inicial, EL SISTEMA selecciona ese destino en el
   scaffold en lugar de empezar por el hub.
+- RF-353: SI la bóveda está desbloqueada en `MainActivity` y el ajuste «bloquear al salir» no está
+  activo, ENTONCES la Activity de ajustes abre sin mostrar el candado y comparte el mismo estado
+  de desbloqueo.
+- RF-354: SI el ajuste «bloquear al salir` está activo, ENTONCES al crear la Activity de ajustes
+  el sistema bloquea el `NotesViewModel` compartido antes de pintar ajustes y muestra el candado.
+- RF-355: CUANDO se configura o elimina la contraseña maestra desde la Activity de ajustes,
+  ENTONCES el estado de contraseña y desbloqueo se refleja también en `MainActivity` mediante el
+  mismo `NotesViewModel` compartido.
 
 ## Requisitos no funcionales
 - RNF-206: La Activity de ajustes no está exportada y no declara filtros de intents.
@@ -65,8 +73,10 @@ a su lado; en teléfono el comportamiento sigue siendo de una sola pantalla con 
   el Compose BOM y se añaden a la lista de licencias del APK.
 - RNF-208: Los factories de ViewModels se comparten entre `MainActivity` y la Activity de ajustes;
   el motor de IA sigue materializándose solo a través de `AiModelHost`.
-- RNF-209: Con el ajuste «bloquear al salir», al cruzar a la Activity de ajustes se pide de nuevo la
-  contraseña: la Activity no recibe el estado desbloqueado de `MainActivity`.
+- RNF-209: `MainActivity` y la Activity de ajustes comparten el mismo `NotesViewModel` dentro del
+  proceso. Si `MainActivity` está desbloqueada y «bloquear al salir» no está activo, ajustes hereda
+  el estado desbloqueado. Si «bloquear al salir» está activo, al entrar en ajustes el sistema bloquea
+  de forma determinista el VM compartido antes de pintar el contenido y muestra el candado.
 - RNF-210: La traducción del destino del `Intent` es una función pura y se prueba sin Robolectric.
 
 ## Casos límite

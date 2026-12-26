@@ -42,6 +42,16 @@ class SettingsNavigationInvariantsTest {
         assertFalse(source.contains("fun SettingsScreen("))
     }
 
+    @Test
+    fun `main and settings share the notes view model store`() {
+        val main = sinComentariosNiTextos("src/main/java/com/example/MainActivity.kt")
+        val settings = sinComentariosNiTextos("src/main/java/com/example/SettingsActivity.kt")
+
+        assertTrue(main.contains("sharedNotesViewModelStoreOwner"), "MainActivity must use the process store owner")
+        assertTrue(settings.contains("sharedNotesViewModelStoreOwner"), "SettingsActivity must use the process store owner")
+        assertFalse(settings.contains("private val sharedNotesViewModelStoreOwner = app"), "the owner must not initialize in the Activity constructor")
+    }
+
     private companion object {
         val removedScreens = listOf(
             "SettingsHub", "PrivacySettings", "BackupRestore", "StorageManager",
