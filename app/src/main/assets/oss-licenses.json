@@ -20,6 +20,14 @@
       "use": "UI declarativa y navegacion"
     },
     {
+      "name": "Haze 2.3.0 (haze + haze-blur)",
+      "version": "2.3.0",
+      "license": "Apache-2.0",
+      "copyright": "Chris Banes",
+      "url": "https://github.com/chrisbanes/haze",
+      "use": "Backdrop blur y glassmorphism opt-in de Windows 11 Fluent 2"
+    },
+    {
       "name": "Material 3 + Material Icons + window-size-class + adaptive + adaptive-navigation",
       "version": "1.5.0",
       "license": "Apache-2.0",

@@ -91,6 +91,9 @@ import com.example.ui.theme.rememberSharedThemeViewModel
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsSearchBar
+import com.estrin217.tema.components.LocalFluentGlassState
+import com.estrin217.tema.components.fluentGlassSource
+import com.estrin217.tema.components.fluentGlassBar
 
 /**
  * Vista principal de Ajustes, responsiva para Móvil, Tablet y PC en Material 3 Expressive.
@@ -281,6 +284,7 @@ private fun TwoPaneSettingsLayout(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 MediumTopAppBar(
+                    modifier = Modifier.fluentGlassBar(),
                     title = {
                         Text(
                             text = stringResource(R.string.nav_settings),
@@ -415,6 +419,7 @@ private fun MobileSettingsOverview(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
+                modifier = Modifier.fluentGlassBar(),
                 title = {
                     Text(
                         text = stringResource(R.string.nav_settings),
@@ -586,7 +591,7 @@ internal fun SettingsCategoryListBody(
     }
 
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.fluentGlassSource(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {

@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.estrin217.tema.components.FluentGlassHost
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -264,11 +265,13 @@ class MainActivity : FragmentActivity() {
 
             MyApplicationTheme(appTheme = appTheme, darkTheme = isDark) {
                 ProvidePerformanceProfile(profile = app.performanceProfile) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
-                        AppMainContent(viewModel, themeViewModel, aiViewModel)
+                    FluentGlassHost(theme = appTheme) {
+                        Surface(
+                            modifier = Modifier.fillMaxSize(),
+                            color = if (appTheme.glass == null) MaterialTheme.colorScheme.background else Color.Transparent
+                        ) {
+                            AppMainContent(viewModel, themeViewModel, aiViewModel)
+                        }
                     }
                 }
             }

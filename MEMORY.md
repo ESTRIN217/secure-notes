@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Spec 109 implementada: `windows_11_fluent` tiene fondos Mica/halos y cristal Haze 2.3.0 opt-in en Main, Ajustes y barra del editor; los demás temas conservan superficies planas. `FluentGlassTest`, `:tema:testDebugUnitTest` y `assembleIndependentDebug` verdes.
 - Spec 108 implementada: el tema se comparte en toda la app con `rememberSharedThemeViewModel()` (mismo `ThemeViewModel` del proceso en Main, Settings, editor Markup y CrashReport); `SharedThemeViewModelTest` y pruebas dirigidas de `:app` en verde.
 - Spec 107 implementada: tema fijo claro `windows_11_fluent` («Windows 11 Fluent 2») con esquema explícito `Fluent2Palettes` y paleta `SyntaxThemes.Fluent2`; catálogo de catorce temas, etiqueta en los nueve locales, `:tema:testDebugUnitTest` y pruebas puras dirigidas de `:app` en verde.
 - Spec 106 implementada: `vscode_dark` corregido contra VS Code Dark Modern de Microsoft (esquema explícito `VSCodePalettes` + paleta `VSCodeDark`); `:tema:testDebugUnitTest`, `SettingsContrastTest`, `ThemeLabelsTest`, `DarkModeTest` y `ThemePreferenceTest` en verde.
@@ -16,6 +17,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 109: Haze 2.3.0 difumina el backdrop real solo con `AppTheme.glass != null`; el `ColorScheme` no cambia y los componentes compartidos exponen fallback plano para los otros temas.
 - Spec 108: el `ThemeViewModel` vive en el `ViewModelStore` de `SecureNotesApplication` y se obtiene con `rememberSharedThemeViewModel()`; crear instancias por Activity hacía que el cambio de tema en Ajustes no llegara a main hasta recrear.
 - Spec 107: `windows_11_fluent` es un tema fijo claro con esquema explícito (Mica `#F3F3F3`, tarjeta `#FFFFFF`, azul Windows `#005FB8`); se añade al final del catálogo y usa una paleta de sintaxis clara propia de 22 campos, sin roles nuevos ni cambios en los temas existentes.
 - Spec 106: `vscode_dark` usa un esquema explícito (`VSCodePalettes.kt`) con los colores oficiales de `dark_modern.json`/`dark_plus.json`/`dark_vs.json`; `primary` es `#4DAAFC` (azul de enlace oficial, 6.65:1) y `#0078D4` queda en `inversePrimary` porque el foco oficial solo da 3.64:1 sobre `#1F1F1F` y no pasa AA. `activeLineBackground` `#282828` es `editor.lineHighlightBorder` (Dark Modern no define relleno); `keyword.control` `#C586C0` va a `tertiary` porque `SyntaxTheme` no tiene rol propio.
@@ -38,6 +40,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `RichTextConverter.splitSegmentsAt` perdía los segmentos posteriores al corte y `replaceTextRange` perdía el estilo al reemplazar un tramo entero; corregidos al implementar el reemplazo.
 
 ## Próximos pasos
+- Verificación visual en dispositivo del Mica, blur de listas/barras y fallback plano al cambiar de tema (spec 109).
 - Verificar en dispositivo que el informe de un crash conserva la traza del manejador (spec 103).
 - Verificación visual en dispositivo de temas nuevos, selector y pantallas tocadas cuando haya dispositivo.
 - Mantener la suite completa (Robolectric/Roborazzi) en CI x86_64.

@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.estrin217.tema.components.FluentGlassHost
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
@@ -99,9 +101,10 @@ class SettingsActivity : ComponentActivity() {
 
             MyApplicationTheme(appTheme = appTheme, darkTheme = isDark) {
                 ProvidePerformanceProfile(profile = app.performanceProfile) {
+                    FluentGlassHost(theme = appTheme) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
+                        color = if (appTheme.glass == null) MaterialTheme.colorScheme.background else Color.Transparent
                     ) {
                         if (isPasswordSet && !isUnlocked) {
                             LockScreen(notesViewModel)
@@ -113,6 +116,7 @@ class SettingsActivity : ComponentActivity() {
                                 onClose = { finish() }
                             )
                         }
+                    }
                     }
                 }
             }

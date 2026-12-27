@@ -86,6 +86,8 @@ import com.example.data.model.visibleTagFilters
 import com.example.ui.viewmodel.NotesViewModel
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.groupedRowShape
+import com.estrin217.tema.components.fluentGlassSource
+import com.estrin217.tema.components.fluentGlassSource
 import com.example.util.CachedDateFormatters
 import com.example.util.MoveDirection
 import com.example.util.RichTextParser
@@ -1052,7 +1054,8 @@ fun MainListScreen(
                                     columns = StaggeredGridCells.Fixed(gridColumns),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp),
+                                        .padding(horizontal = 16.dp)
+                                        .fluentGlassSource(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalItemSpacing = 10.dp,
                                     contentPadding = PaddingValues(bottom = 80.dp)
@@ -1197,7 +1200,8 @@ fun MainListScreen(
                                 LazyColumn(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp),
+                                        .padding(horizontal = 16.dp)
+                                        .fluentGlassSource(),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                     contentPadding = PaddingValues(bottom = 80.dp)
                                 ) {

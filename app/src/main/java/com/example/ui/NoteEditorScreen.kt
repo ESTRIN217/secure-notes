@@ -115,6 +115,8 @@ import com.example.ui.meeting.MeetingNotesHost
 import com.example.ui.meeting.createCustomMeetingFormatNote
 import com.example.ui.meeting.openMeetingFormatNote
 import com.estrin217.tema.components.groupedCardShape
+import com.estrin217.tema.components.LocalFluentGlassState
+import com.estrin217.tema.components.fluentGlassBar
 import com.example.util.RichTextConverter
 import com.example.util.getNoteBackgroundColor
 import com.example.util.exportMultipleToHtml
@@ -1936,6 +1938,7 @@ fun NoteEditorScreen(
           Column {
             tabBarContent()
             TopAppBar(
+            modifier = Modifier.fluentGlassBar(),
             title = {
               if (isLargeScreen) {
                 NoteEditorToolbar(toolbarModifier = Modifier.fillMaxWidth(), inTopBar = true)

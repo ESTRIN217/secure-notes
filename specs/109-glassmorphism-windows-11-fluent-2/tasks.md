@@ -1,0 +1,17 @@
+# Tasks — Spec 109 — Glassmorphism Windows 11 Fluent 2
+- [x] **T1. Contrato puro y prueba roja.** RF-4, RF-7, RF-10
+  - Hecho cuando: existe un test JUnit que exige tokens Fluent, colores compuestos y `glass == null` en los demás temas; falla antes del código.
+- [x] **T2. Dependencias Haze y licencia.** RNF-1, RNF-2
+  - Hecho cuando: versión 2.3.0 está en `libs.versions.toml`, `haze`/`haze-blur` están en `:tema` y Haze aparece en `oss-licenses.json`.
+- [x] **T3. Modelo Fluent Glass.** RF-4, RF-10
+  - Hecho cuando: `GlassTokens` existe sin Android, `AppTheme.glass` es opcional y solo Fluent 2 lo configura.
+- [x] **T4. Componentes compartidos Haze.** RF-5, RF-8, RF-9
+  - Hecho cuando: existen host/fondo, fuente y superficies para Backdrop/Sources con fallback plano y pasan tests puros.
+- [x] **T5. Main.** RF-1, RF-2, RF-6
+  - Hecho cuando: Main usa Mica/fuente y cristal en app bar, buscador, rail y FAB solo con Fluent 2.
+- [x] **T6. Ajustes y selector.** RF-2, RF-9
+  - Hecho cuando: barra, tarjetas agrupadas y diálogos usan cristal; los demás temas quedan planos.
+- [x] **T7. Barra del editor.** RF-2, RF-6
+  - Hecho cuando: la barra superior de `NoteEditorScreen` difumina su fuente solo en Fluent 2.
+- [x] **T8. Contraste y validación.** RF-7, RNF-3, RNF-6
+  - Hecho cuando: tests dirigidos y contraste pasan; `assembleIndependentDebug` compila; `MEMORY.md` registra el resultado.

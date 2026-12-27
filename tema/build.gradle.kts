@@ -39,6 +39,8 @@ dependencies {
   implementation(libs.androidx.compose.material3)
   implementation(libs.androidx.compose.ui)
   implementation(libs.androidx.compose.ui.graphics)
+  implementation(libs.haze)
+  implementation(libs.haze.blur)
 
   // Pruebas **puras**, sin Robolectric: por eso el JUnit 4 se declara aquí en vez de llegar de forma transitiva
   // desde el `robolectric` que declaran los otros módulos. Y sin él sí corren en este entorno.

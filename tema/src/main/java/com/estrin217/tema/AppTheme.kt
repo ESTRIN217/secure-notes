@@ -18,9 +18,10 @@ data class AppTheme(
     val isDark: Boolean? = null,
     val scheme: ColorScheme? = null,
     val syntax: SyntaxTheme? = null,
+    val glass: GlassTokens? = null,
 ) {
     init {
-        val vacio = isDark == null && scheme == null && syntax == null
+        val vacio = isDark == null && scheme == null && syntax == null && glass == null
         val completo = isDark != null && scheme != null && syntax != null
         require(if (isDynamic) vacio else completo) {
             "el tema '$id' está a medias: un tema fijo lleva un solo esquema, su lado y la paleta, y uno " +
@@ -132,6 +133,7 @@ object AppThemes {
         isDark = false,
         scheme = Fluent2Palettes.light(),
         syntax = SyntaxThemes.Fluent2,
+        glass = Fluent2Glass.tokens,
     )
 
     /** El catálogo, en el orden en que se pintan en el selector de Ajustes. */
