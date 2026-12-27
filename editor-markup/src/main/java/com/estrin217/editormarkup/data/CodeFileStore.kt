@@ -7,6 +7,7 @@ import com.estrin217.editormarkup.data.repository.CodeFileRepository
 import com.estrin217.editormarkup.syntax.SupportedLanguage
 import com.estrin217.editormarkup.ui.NewFileTemplate
 import com.estrin217.editormarkup.ui.uniqueCodeFileName
+import com.estrin217.editormarkup.utils.CodeFileLocalPath
 import com.estrin217.editormarkup.utils.FileImportExportHelper
 import com.estrin217.editormarkup.utils.FileStorageManager
 import kotlinx.coroutines.flow.Flow
@@ -119,6 +120,13 @@ class CodeFileStore(
         val id = repository.saveFile(target, info.content)
         return ExternalFileOutcome.Opened(target.copy(id = id, content = info.content))
     }
+
+    /**
+     * Ruta local del archivo en `code_files`, o `null` si no vive en el disco de la app (solo SAF).
+     * La nota la usa para enlazar el archivo sin copiarlo (spec 105).
+     */
+    fun localPathOf(file: CodeFile): String? =
+        CodeFileLocalPath.resolve(file, FileStorageManager.getStorageDirectory(context).absolutePath)
 
     private fun physicalFileNames(): Set<String> =
         FileStorageManager.getStorageDirectory(context).list()?.toSet().orEmpty()

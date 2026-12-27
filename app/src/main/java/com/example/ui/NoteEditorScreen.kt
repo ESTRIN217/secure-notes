@@ -79,6 +79,8 @@ import com.example.ui.editor.toggleTagTransform
 import com.example.data.model.summarySegments
 import com.example.data.model.withSummarySegments
 import com.example.ui.editor.TextFieldSlot
+import com.estrin217.editormarkup.MarkupEditor
+import com.estrin217.editormarkup.data.model.CodeFile
 import com.estrin217.editormarkup.ui.components.SearchReplaceBar
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 import com.example.ui.editor.PendingTextSelectionState
@@ -603,6 +605,8 @@ fun NoteEditorScreen(
     var audioDialogMode by remember { mutableIntStateOf(-1) }
 
     var fileDialogMode by remember { mutableIntStateOf(-1) }
+    var showFileSourceDialog by remember { mutableStateOf(false) }
+    var showInternalFilePicker by remember { mutableStateOf(false) }
 
     var showBookmarkUrlDialog by remember { mutableStateOf(false) }
     var bookmarkUrlInput by remember { mutableStateOf("") }
@@ -1348,7 +1352,7 @@ fun NoteEditorScreen(
             BlockAction.FILE_DIALOG -> {
                 clearSlashPlaceholder()
                 fileDialogMode = -1
-                filePickerLauncher.launch("*/*")
+                showFileSourceDialog = true
             }
             BlockAction.BOOKMARK_DIALOG -> {
                 clearSlashPlaceholder()
@@ -2274,7 +2278,7 @@ fun NoteEditorScreen(
                         },
                         onEditFile = { idx ->
                             fileDialogMode = idx
-                            filePickerLauncher.launch("*/*")
+                            showFileSourceDialog = true
                         },
                         onEditBookmark = { idx ->
                             bookmarkDialogMode = idx
@@ -2730,6 +2734,47 @@ fun NoteEditorScreen(
             )
         }
 
+        if (showFileSourceDialog) {
+            FileSourceDialog(
+                onSharedStorage = {
+                    showFileSourceDialog = false
+                    filePickerLauncher.launch("*/*")
+                },
+                onInternalStorage = {
+                    showFileSourceDialog = false
+                    showInternalFilePicker = true
+                },
+                onDismiss = { showFileSourceDialog = false }
+            )
+        }
+
+        if (showInternalFilePicker) {
+            val appContext = LocalContext.current.applicationContext
+            val store = remember(appContext) { MarkupEditor.fileStore(appContext) }
+            val filesFlow = remember(store) { store.files }
+            val codeFiles by filesFlow.collectAsStateWithLifecycle(initialValue = emptyList<CodeFile>())
+            val localFiles = remember(codeFiles, store) {
+                codeFiles.filter { store.localPathOf(it) != null }
+            }
+            InternalFilePickerSheet(
+                files = localFiles,
+                onFileSelected = { file ->
+                    val path = store.localPathOf(file)
+                    if (path != null) {
+                        fileOperations.attachExistingFile(path, file.name)
+                    } else {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.toast_file_select_error),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    showInternalFilePicker = false
+                },
+                onDismiss = { showInternalFilePicker = false }
+            )
+        }
+
         // Voice and File Attachment Bottom Sheet
         //
         // El `if` NO se mueve dentro de la hoja (decisión 7 del plan): sus `remember` —el grabador,
@@ -2748,7 +2793,11 @@ fun NoteEditorScreen(
                     videoDialogMode = -1
                     showInsertVideoDialog = true
                 },
-                onPickFile = { filePickerLauncher.launch("*/*") },
+                onPickFile = {
+                    showVoiceFileSheet = false
+                    fileDialogMode = -1
+                    showFileSourceDialog = true
+                },
                 onAttachRecording = { path ->
                     applyAudioSelection(path)
                     scope.launch {

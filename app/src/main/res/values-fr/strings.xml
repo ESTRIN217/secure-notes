@@ -185,6 +185,13 @@
     <string name="attach_voice">Joindre un vocal</string>
     <string name="select_external_file">Sélectionner un fichier externe</string>
     <string name="select_file_desc">Choisissez des documents, de l\'audio ou d\'autres fichiers à lier</string>
+    <string name="file_source_dialog_title">Ajouter un fichier</string>
+    <string name="file_source_shared">Stockage partagé</string>
+    <string name="file_source_shared_desc">Choisir un fichier sur l\'appareil</string>
+    <string name="file_source_internal">Stockage interne</string>
+    <string name="file_source_internal_desc">Choisir un fichier dans Code Files</string>
+    <string name="internal_files_title">Fichiers internes</string>
+    <string name="internal_files_empty">Aucun fichier dans le stockage interne</string>
     <string name="toast_imported">Note importée !</string>
     <string name="toast_cannot_open_url">Impossible d\'ouvrir l\'URL</string>
     <string name="toast_file_attached">Fichier joint avec succès</string>

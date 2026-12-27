@@ -42,6 +42,17 @@ internal class NoteEditorFileOperations(
         }
     }
 
+    /** Adjunta una ruta local existente sin copiarla (archivo del espacio interno, spec 105). */
+    fun attachExistingFile(path: String, name: String) {
+        if (!File(path).exists()) {
+            onOpenFileError()
+            return
+        }
+        onFileAttached(path, name)
+        onPickerCompleted()
+        scope.launch { persistNote() }
+    }
+
     fun openExternalFile(path: String) {
         try {
             openExistingFile(path)

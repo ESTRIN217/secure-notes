@@ -197,6 +197,13 @@
     <string name="attach_voice">Anexar voz</string>
     <string name="select_external_file">Selecionar ficheiro externo</string>
     <string name="select_file_desc">Escolha documentos, áudio ou outros ficheiros para vincular</string>
+    <string name="file_source_dialog_title">Adicionar ficheiro</string>
+    <string name="file_source_shared">Armazenamento partilhado</string>
+    <string name="file_source_shared_desc">Escolher um ficheiro do dispositivo</string>
+    <string name="file_source_internal">Armazenamento interno</string>
+    <string name="file_source_internal_desc">Escolher um ficheiro do Code Files</string>
+    <string name="internal_files_title">Ficheiros internos</string>
+    <string name="internal_files_empty">Não há ficheiros no armazenamento interno</string>
     <string name="toast_imported">Nota importada!</string>
     <string name="toast_cannot_open_url">Não é possível abrir URL</string>
     <string name="toast_file_attached">Ficheiro anexado com sucesso</string>

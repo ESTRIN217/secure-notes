@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Spec 105 implementada: al añadir o reemplazar un bloque de archivo se elige entre almacenamiento compartido (picker del sistema) y espacio interno (archivos locales de `code_files` enlazados por ruta, sin copia); test puro `CodeFileLocalPathTest`, compilación `independentDebug` y recursos en verde.
 - Spec 104 implementada: la píldora flotante de vistas de Main se oculta en la sección Papelera mediante la regla pura `mainViewSwitcherVisible`; test dirigido y compilación `independentDebug` en verde.
 - Spec 103 implementada (verificación local): un `REASON_CRASH` del sistema ya no pisa el informe del manejador del mismo fallo, el respaldo sin traza explica el caso y el manejador se instala en `attachBaseContext`; pendiente comprobar en dispositivo con un crash real.
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
@@ -12,6 +13,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 105: un archivo interno se enlaza por su ruta real en `filesDir/code_files` sin copiarlo (decisión del usuario); los archivos solo-SAF (`content://`) no aparecen porque no tienen ruta local que el bloque pueda abrir. El store del editor se crea solo al abrir la opción interna.
 - Spec 104: la visibilidad de la píldora de vistas se decide en `mainViewSwitcherVisible(selectionActive, section)` (falsa en `TRASH` o con selección múltiple), no en el composable, para probarla sin Robolectric.
 - Spec 103: `ApplicationExitInfo.REASON_CRASH` no conserva la traza Java; `SystemExitReports` solo sobrescribe el informe pendiente si no coincide con la salida dentro de `TOLERANCIA_MISMO_FALLO_MS` (10 s). El manejador se instala en `attachBaseContext` para cubrir `ContentProvider` (p. ej. `ShizukuProvider`) antes de `onCreate`.
 - Spec 044 enmienda: `SecureNotesApplication` es el `ViewModelStoreOwner` compartido de `NotesViewModel`; evita que ajustes pida contraseña si main ya está desbloqueada. Con `autoLockTimeout=-1L`, Settings bloquea antes de `setContent`.

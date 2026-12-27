@@ -205,6 +205,13 @@
     <string name="attach_voice">Attach Voice</string>
     <string name="select_external_file">Select External File</string>
     <string name="select_file_desc">Choose documents, audio, or other files to link</string>
+    <string name="file_source_dialog_title">Add file</string>
+    <string name="file_source_shared">Shared storage</string>
+    <string name="file_source_shared_desc">Choose a file from the device</string>
+    <string name="file_source_internal">Internal storage</string>
+    <string name="file_source_internal_desc">Choose a file from Code Files</string>
+    <string name="internal_files_title">Internal files</string>
+    <string name="internal_files_empty">No files in internal storage</string>
     <string name="toast_imported">Note imported!</string>
     <string name="toast_cannot_open_url">Cannot open URL</string>
     <string name="toast_file_attached">File attached successfully</string>

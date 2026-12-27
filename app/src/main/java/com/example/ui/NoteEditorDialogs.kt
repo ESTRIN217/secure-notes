@@ -17,6 +17,8 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -40,6 +42,8 @@ import com.example.R
 import com.estrin217.tema.components.SettingsGroupedCard
 import com.estrin217.tema.components.SettingsDialogShell
 import com.estrin217.tema.components.SettingsTextField
+import com.estrin217.tema.components.groupedCardShape
+import com.example.ui.settings.SettingsActionRow
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import com.estrin217.tema.components.rememberSyncedTextFieldState
 
@@ -137,6 +141,49 @@ fun InsertUrlDialog(
  *
  * @param onConfirm recibe filas, columnas y si hay cabecera.
  */
+/**
+ * Elige de dónde sale el archivo de un bloque: almacenamiento compartido (selector del sistema) o
+ * espacio interno de Code Files (ruta local sin copia, spec 105).
+ */
+@Composable
+fun FileSourceDialog(
+    onSharedStorage: () -> Unit,
+    onInternalStorage: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    SettingsDialogShell(
+        title = stringResource(R.string.file_source_dialog_title),
+        onDismiss = onDismiss
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            SettingsActionRow(
+                title = stringResource(R.string.file_source_shared),
+                subtitle = stringResource(R.string.file_source_shared_desc),
+                icon = Icons.Default.FolderOpen,
+                shape = groupedCardShape(0, 2),
+                onClick = onSharedStorage
+            )
+            SettingsActionRow(
+                title = stringResource(R.string.file_source_internal),
+                subtitle = stringResource(R.string.file_source_internal_desc),
+                icon = Icons.Default.Folder,
+                shape = groupedCardShape(1, 2),
+                onClick = onInternalStorage
+            )
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.btn_cancel))
+            }
+        }
+    }
+}
+
 @Composable
 fun InsertTableDialog(
     rows: Int,
