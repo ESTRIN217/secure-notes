@@ -191,6 +191,37 @@ class ThemeCatalogTest {
     }
 
     @Test
+    fun `vscode dark modern usa los colores de interfaz de Microsoft`() {
+        val esquema = AppThemes.byId("vscode_dark").scheme!!
+
+        assertEquals(0xFF1F1F1F.toInt(), esquema.background.argb(), "background")
+        assertEquals(0xFF1F1F1F.toInt(), esquema.surface.argb(), "surface")
+        assertEquals(0xFFCCCCCC.toInt(), esquema.onSurface.argb(), "onSurface")
+        assertEquals(0xFF2B2B2B.toInt(), esquema.surfaceVariant.argb(), "surfaceVariant")
+        assertEquals(0xFF9D9D9D.toInt(), esquema.onSurfaceVariant.argb(), "onSurfaceVariant")
+        assertEquals(0xFF181818.toInt(), esquema.surfaceContainerLowest.argb(), "surfaceContainerLowest")
+        assertEquals(0xFF1F1F1F.toInt(), esquema.surfaceContainerLow.argb(), "surfaceContainerLow")
+        assertEquals(0xFF202020.toInt(), esquema.surfaceContainer.argb(), "surfaceContainer")
+        assertEquals(0xFF2B2B2B.toInt(), esquema.surfaceContainerHigh.argb(), "surfaceContainerHigh")
+        assertEquals(0xFF313131.toInt(), esquema.surfaceContainerHighest.argb(), "surfaceContainerHighest")
+        assertEquals(0xFF181818.toInt(), esquema.surfaceDim.argb(), "surfaceDim")
+        assertEquals(0xFF3C3C3C.toInt(), esquema.surfaceBright.argb(), "surfaceBright")
+        assertEquals(0xFF3C3C3C.toInt(), esquema.outline.argb(), "outline")
+        assertEquals(0xFF2B2B2B.toInt(), esquema.outlineVariant.argb(), "outlineVariant")
+        assertEquals(0xFF4DAAFC.toInt(), esquema.primary.argb(), "primary")
+        assertEquals(0xFF1F1F1F.toInt(), esquema.onPrimary.argb(), "onPrimary")
+        assertEquals(0xFF264F78.toInt(), esquema.primaryContainer.argb(), "primaryContainer")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.onPrimaryContainer.argb(), "onPrimaryContainer")
+        assertEquals(0xFF0078D4.toInt(), esquema.inversePrimary.argb(), "inversePrimary")
+        assertEquals(0xFF4EC9B0.toInt(), esquema.secondary.argb(), "secondary")
+        assertEquals(0xFF37373D.toInt(), esquema.secondaryContainer.argb(), "secondaryContainer")
+        assertEquals(0xFFC586C0.toInt(), esquema.tertiary.argb(), "tertiary")
+        assertEquals(0xFF443642.toInt(), esquema.tertiaryContainer.argb(), "tertiaryContainer")
+        assertEquals(0xFFF85149.toInt(), esquema.error.argb(), "error")
+        assertEquals(0xFF4F2A28.toInt(), esquema.errorContainer.argb(), "errorContainer")
+    }
+
+    @Test
     fun `ningun tema genera un color fuera de sRGB`() {
         AppThemes.all.flatMap { tema ->
             listOfNotNull(tema.scheme).flatMap { esquema ->

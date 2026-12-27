@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Las cuatro paletas del editor de código llegaron a `:tema` **sin cambiar de valor** (spec 025, RF-159,
- * RNF-103).
+ * Las cuatro paletas históricas del editor de código llegaron a `:tema` **sin cambiar de valor** (spec 025,
+ * RF-159, RNF-103); `VSCodeDark` se corrigió después para seguir VS Code Dark Modern (spec 106).
  *
  * Es una mudanza de código, y una mudanza no puede cambiar lo que se muda. Estas pruebas escriben los 22 valores
  * de cada paleta para que, si alguien «limpia» un color, da por hecho que un tema se puede retocar aquí o
@@ -18,16 +18,16 @@ import org.junit.jupiter.api.Test
 class ThemeCatalogPalettesTest {
 
     @Test
-    fun `la paleta de VS Code Dark Modern sigue siendo la de siempre`() {
+    fun `la paleta de VS Code Dark Modern sigue la definicion de Microsoft`() {
         val tema = SyntaxThemes.VSCodeDark
 
         assertEquals("vscode_dark", tema.id, "id")
         assertEquals(0xFF1F1F1F.toInt(), tema.background.argb(), "background")
-        assertEquals(0xFF181818.toInt(), tema.gutterBackground.argb(), "gutterBackground")
+        assertEquals(0xFF1F1F1F.toInt(), tema.gutterBackground.argb(), "gutterBackground")
         assertEquals(0xFF282828.toInt(), tema.activeLineBackground.argb(), "activeLineBackground")
         assertEquals(0xFFCCCCCC.toInt(), tema.text.argb(), "text")
         assertEquals(0xFF6E7681.toInt(), tema.lineNumber.argb(), "lineNumber")
-        assertEquals(0xFFE0E0E0.toInt(), tema.activeLineNumber.argb(), "activeLineNumber")
+        assertEquals(0xFFCCCCCC.toInt(), tema.activeLineNumber.argb(), "activeLineNumber")
         assertEquals(0xFF569CD6.toInt(), tema.keyword.argb(), "keyword")
         assertEquals(0xFFCE9178.toInt(), tema.string.argb(), "string")
         assertEquals(0xFF6A9955.toInt(), tema.comment.argb(), "comment")
@@ -40,7 +40,7 @@ class ThemeCatalogPalettesTest {
         assertEquals(0xFF569CD6.toInt(), tema.booleanNull.argb(), "booleanNull")
         assertEquals(0xFF4EC9B0.toInt(), tema.annotation.argb(), "annotation")
         assertEquals(0xFF4EC9B0.toInt(), tema.type.argb(), "type")
-        assertEquals(0x66515C6A.toInt(), tema.searchMatchBackground.argb(), "searchMatchBackground")
+        assertEquals(0xFF9E6A03.toInt(), tema.searchMatchBackground.argb(), "searchMatchBackground")
     }
 
     @Test

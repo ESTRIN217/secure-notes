@@ -61,10 +61,11 @@ data class SyntaxTheme(
 }
 
 /**
- * Las paletas del editor de código, sin cambios de valor (spec 025, RF-159, RNF-103).
+ * Las paletas del editor de código (spec 025, RF-159, RNF-103; spec 106).
  *
  * Las cuatro son las que el editor tenía, con el mismo orden y el mismo identificador: el orden importa porque es
  * el que se pintaba en el selector del editor, y el identificador es el que se guarda en el catálogo de la app.
+ * `VSCodeDark` se corrigió en la spec 106 para seguir VS Code Dark Modern; las demás conservan sus valores.
  */
 object SyntaxThemes {
 
@@ -72,11 +73,11 @@ object SyntaxThemes {
         id = "vscode_dark",
         isDark = true,
         background = Color(0xFF1F1F1F),
-        gutterBackground = Color(0xFF181818),
+        gutterBackground = Color(0xFF1F1F1F),
         activeLineBackground = Color(0xFF282828),
         text = Color(0xFFCCCCCC),
         lineNumber = Color(0xFF6E7681),
-        activeLineNumber = Color(0xFFE0E0E0),
+        activeLineNumber = Color(0xFFCCCCCC),
         keyword = Color(0xFF569CD6),
         string = Color(0xFFCE9178),
         comment = Color(0xFF6A9955),
@@ -89,7 +90,7 @@ object SyntaxThemes {
         booleanNull = Color(0xFF569CD6),
         annotation = Color(0xFF4EC9B0),
         type = Color(0xFF4EC9B0),
-        searchMatchBackground = Color(0x66515C6A)
+        searchMatchBackground = Color(0xFF9E6A03)
     )
 
     val OneDark = SyntaxTheme(

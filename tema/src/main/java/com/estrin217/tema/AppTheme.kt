@@ -51,10 +51,10 @@ object AppThemes {
         syntax = SyntaxThemes.Standard,
     )
 
-    val vscodeDark = fixed(
+    val vscodeDark = AppTheme(
         id = "vscode_dark",
         isDark = true,
-        seeds = ThemeSeeds(primary = Color(0xFF3794FF), secondary = Color(0xFF4EC9B0), tertiary = Color(0xFFCE9178)),
+        scheme = VSCodePalettes.darkModern(),
         syntax = SyntaxThemes.VSCodeDark,
     )
 
