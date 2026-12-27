@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.crash.CrashIssueUrl
-import com.example.data.SharedPreferencesRepository
 import com.example.ui.crash.CrashReportScreen
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.rememberSharedThemeViewModel
 import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.CrashReportViewModel
 import com.example.ui.viewmodel.ThemeViewModel
@@ -74,14 +74,7 @@ class CrashReportActivity : ComponentActivity() {
         }
 
         setContent {
-            val themeViewModel: ThemeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                        @Suppress("UNCHECKED_CAST")
-                        return ThemeViewModel(SharedPreferencesRepository(applicationContext)) as T
-                    }
-                }
-            )
+            val themeViewModel: ThemeViewModel = rememberSharedThemeViewModel()
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
             val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())

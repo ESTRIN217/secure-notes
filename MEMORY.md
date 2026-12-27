@@ -2,6 +2,8 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Spec 108 implementada: el tema se comparte en toda la app con `rememberSharedThemeViewModel()` (mismo `ThemeViewModel` del proceso en Main, Settings, editor Markup y CrashReport); `SharedThemeViewModelTest` y pruebas dirigidas de `:app` en verde.
+- Spec 107 implementada: tema fijo claro `windows_11_fluent` («Windows 11 Fluent 2») con esquema explícito `Fluent2Palettes` y paleta `SyntaxThemes.Fluent2`; catálogo de catorce temas, etiqueta en los nueve locales, `:tema:testDebugUnitTest` y pruebas puras dirigidas de `:app` en verde.
 - Spec 106 implementada: `vscode_dark` corregido contra VS Code Dark Modern de Microsoft (esquema explícito `VSCodePalettes` + paleta `VSCodeDark`); `:tema:testDebugUnitTest`, `SettingsContrastTest`, `ThemeLabelsTest`, `DarkModeTest` y `ThemePreferenceTest` en verde.
 - Spec 105 implementada: al añadir o reemplazar un bloque de archivo se elige entre almacenamiento compartido (picker del sistema) y espacio interno (archivos locales de `code_files` enlazados por ruta, sin copia); test puro `CodeFileLocalPathTest`, compilación `independentDebug` y recursos en verde.
 - Spec 104 implementada: la píldora flotante de vistas de Main se oculta en la sección Papelera mediante la regla pura `mainViewSwitcherVisible`; test dirigido y compilación `independentDebug` en verde.
@@ -14,6 +16,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 108: el `ThemeViewModel` vive en el `ViewModelStore` de `SecureNotesApplication` y se obtiene con `rememberSharedThemeViewModel()`; crear instancias por Activity hacía que el cambio de tema en Ajustes no llegara a main hasta recrear.
+- Spec 107: `windows_11_fluent` es un tema fijo claro con esquema explícito (Mica `#F3F3F3`, tarjeta `#FFFFFF`, azul Windows `#005FB8`); se añade al final del catálogo y usa una paleta de sintaxis clara propia de 22 campos, sin roles nuevos ni cambios en los temas existentes.
 - Spec 106: `vscode_dark` usa un esquema explícito (`VSCodePalettes.kt`) con los colores oficiales de `dark_modern.json`/`dark_plus.json`/`dark_vs.json`; `primary` es `#4DAAFC` (azul de enlace oficial, 6.65:1) y `#0078D4` queda en `inversePrimary` porque el foco oficial solo da 3.64:1 sobre `#1F1F1F` y no pasa AA. `activeLineBackground` `#282828` es `editor.lineHighlightBorder` (Dark Modern no define relleno); `keyword.control` `#C586C0` va a `tertiary` porque `SyntaxTheme` no tiene rol propio.
 - Spec 105: un archivo interno se enlaza por su ruta real en `filesDir/code_files` sin copiarlo (decisión del usuario); los archivos solo-SAF (`content://`) no aparecen porque no tienen ruta local que el bloque pueda abrir. El store del editor se crea solo al abrir la opción interna.
 - Spec 104: la visibilidad de la píldora de vistas se decide en `mainViewSwitcherVisible(selectionActive, section)` (falsa en `TRASH` o con selección múltiple), no en el composable, para probarla sin Robolectric.

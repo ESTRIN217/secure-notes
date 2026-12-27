@@ -97,6 +97,7 @@ El editor Markup es un módulo librería (`:editor-markup`, paquete `com.estrin2
 
 ### UI / State
 - `StateFlow` + `collectAsStateWithLifecycle()` for reactive UI. No additional reactive libraries.
+- El tema se obtiene con `rememberSharedThemeViewModel()` (instancia única del proceso en `SecureNotesApplication`); no crear `ThemeViewModel` por Activity o el cambio de tema en Ajustes no llega a las demás pantallas (spec 108, vigilado por `SharedThemeViewModelTest`).
 - `UiState` uses small flat data classes (`SyncState`) plus enums (`SyncStage`) rather than sealed Loading/Success/Error.
 - Screen navigation via `Navigator` class with `Screen` sealed hierarchy and `AnimatedContent` transitions.
 

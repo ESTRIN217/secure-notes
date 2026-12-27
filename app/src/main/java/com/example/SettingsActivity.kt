@@ -20,7 +20,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.data.SharedPreferencesRepository
 import com.example.data.security.EncryptionServiceImpl
 import com.example.perf.DisplayRefreshRate
 import com.example.perf.ProvidePerformanceProfile
@@ -29,10 +28,10 @@ import com.example.ui.settings.EXTRA_SETTINGS_DESTINATION
 import com.example.ui.settings.SettingsApp
 import com.example.ui.settings.SettingsDestination
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.rememberSharedThemeViewModel
 import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.NotesViewModel
 import com.example.ui.viewmodel.notesViewModelFactory
-import com.example.ui.viewmodel.themeViewModelFactory
 
 /**
  * Spec 044. Todo el árbol de ajustes vive aquí fuera del `Navigator` de `MainActivity`.
@@ -91,10 +90,7 @@ class SettingsActivity : ComponentActivity() {
         })
 
         setContent {
-            val themeViewModel: com.example.ui.viewmodel.ThemeViewModel =
-                androidx.lifecycle.viewmodel.compose.viewModel(
-                    factory = themeViewModelFactory(applicationContext)
-                )
+            val themeViewModel: com.example.ui.viewmodel.ThemeViewModel = rememberSharedThemeViewModel()
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
             val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())

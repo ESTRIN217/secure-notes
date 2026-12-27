@@ -1170,6 +1170,7 @@ Que souhaitez-vous faire ?</string>
     <string name="theme_solarized_dark">Solarized Dark</string>
     <string name="theme_github_dark">GitHub Dark</string>
     <string name="theme_black_amoled">Noir (AMOLED)</string>
+    <string name="theme_windows_11_fluent">Windows 11 Fluent 2</string>
     <string name="theme_active_cd">Actif</string>
     <!-- spec 033: esfuerzo de razonamiento y selector de modelo en el chat -->
     <string name="chat_effort_title">Niveau de raisonnement</string>

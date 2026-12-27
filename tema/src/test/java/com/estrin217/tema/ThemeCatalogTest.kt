@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * El catálogo de temas: trece entradas, un solo esquema por tema fijo y ninguna entrada a medias (spec 025,
- * RF-160, RF-161; spec 101).
+ * El catálogo de temas: catorce entradas, un solo esquema por tema fijo y ninguna entrada a medias (spec 025,
+ * RF-160, RF-161; spec 101; spec 107).
  *
  * Si mañana alguien añade un tema con un esquema pero sin su paleta, o intenta volver a darle dos lados a un
  * tema fijo, falla aquí y no en la pantalla de alguien.
@@ -20,14 +20,15 @@ import org.junit.jupiter.api.Test
 class ThemeCatalogTest {
 
     @Test
-    fun `el catalogo tiene los trece temas con su identificador`() {
+    fun `el catalogo tiene los catorce temas con su identificador`() {
         assertEquals(
             listOf(
                 "dynamic", "default", "vscode_dark", "one_dark", "monokai", "github_light",
                 "light", "tokyo_night", "dracula", "nord", "solarized_dark", "github_dark", "black_amoled",
+                "windows_11_fluent",
             ),
             AppThemes.all.map { it.id },
-            "los trece temas del catálogo, en su orden",
+            "los catorce temas del catálogo, en su orden",
         )
     }
 
@@ -135,6 +136,7 @@ class ThemeCatalogTest {
         assertSame(SyntaxThemes.SolarizedDark, AppThemes.byId("solarized_dark").syntax)
         assertSame(SyntaxThemes.GitHubDark, AppThemes.byId("github_dark").syntax)
         assertSame(SyntaxThemes.BlackAmoled, AppThemes.byId("black_amoled").syntax)
+        assertSame(SyntaxThemes.Fluent2, AppThemes.byId("windows_11_fluent").syntax)
     }
 
     @Test
@@ -221,6 +223,46 @@ class ThemeCatalogTest {
         assertEquals(0xFF4F2A28.toInt(), esquema.errorContainer.argb(), "errorContainer")
     }
 
+    @Test
+    fun `windows 11 fluent 2 usa los colores claros de Fluent`() {
+        val tema = AppThemes.byId("windows_11_fluent")
+        assertTrue(tema.isDark == false, "es un tema fijo claro")
+        val esquema = tema.scheme!!
+        assertEquals(0xFFF3F3F3.toInt(), esquema.background.argb(), "background")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.surface.argb(), "surface")
+        assertEquals(0xFF1B1B1B.toInt(), esquema.onBackground.argb(), "onBackground")
+        assertEquals(0xFF1B1B1B.toInt(), esquema.onSurface.argb(), "onSurface")
+        assertEquals(0xFFF0F0F0.toInt(), esquema.surfaceVariant.argb(), "surfaceVariant")
+        assertEquals(0xFF5D5D5D.toInt(), esquema.onSurfaceVariant.argb(), "onSurfaceVariant")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.surfaceContainerLowest.argb(), "surfaceContainerLowest")
+        assertEquals(0xFFFAFAFA.toInt(), esquema.surfaceContainerLow.argb(), "surfaceContainerLow")
+        assertEquals(0xFFF3F3F3.toInt(), esquema.surfaceContainer.argb(), "surfaceContainer")
+        assertEquals(0xFFEBEBEB.toInt(), esquema.surfaceContainerHigh.argb(), "surfaceContainerHigh")
+        assertEquals(0xFFE5E5E5.toInt(), esquema.surfaceContainerHighest.argb(), "surfaceContainerHighest")
+        assertEquals(0xFFE5E5E5.toInt(), esquema.surfaceDim.argb(), "surfaceDim")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.surfaceBright.argb(), "surfaceBright")
+        assertEquals(0xFF8A8A8A.toInt(), esquema.outline.argb(), "outline")
+        assertEquals(0xFFE0E0E0.toInt(), esquema.outlineVariant.argb(), "outlineVariant")
+        assertEquals(0xFF1B1B1B.toInt(), esquema.inverseSurface.argb(), "inverseSurface")
+        assertEquals(0xFFF3F3F3.toInt(), esquema.inverseOnSurface.argb(), "inverseOnSurface")
+        assertEquals(0xFF005FB8.toInt(), esquema.primary.argb(), "primary")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.onPrimary.argb(), "onPrimary")
+        assertEquals(0xFFD6E8F8.toInt(), esquema.primaryContainer.argb(), "primaryContainer")
+        assertEquals(0xFF003A6D.toInt(), esquema.onPrimaryContainer.argb(), "onPrimaryContainer")
+        assertEquals(0xFF4CC2FF.toInt(), esquema.inversePrimary.argb(), "inversePrimary")
+        assertEquals(0xFF038387.toInt(), esquema.secondary.argb(), "secondary")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.onSecondary.argb(), "onSecondary")
+        assertEquals(0xFFCCE8E8.toInt(), esquema.secondaryContainer.argb(), "secondaryContainer")
+        assertEquals(0xFF003B3C.toInt(), esquema.onSecondaryContainer.argb(), "onSecondaryContainer")
+        assertEquals(0xFF8764B8.toInt(), esquema.tertiary.argb(), "tertiary")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.onTertiary.argb(), "onTertiary")
+        assertEquals(0xFFE8DDF4.toInt(), esquema.tertiaryContainer.argb(), "tertiaryContainer")
+        assertEquals(0xFF3A1D63.toInt(), esquema.onTertiaryContainer.argb(), "onTertiaryContainer")
+        assertEquals(0xFFC42B1C.toInt(), esquema.error.argb(), "error")
+        assertEquals(0xFFFFFFFF.toInt(), esquema.onError.argb(), "onError")
+        assertEquals(0xFFF9DFDC.toInt(), esquema.errorContainer.argb(), "errorContainer")
+        assertEquals(0xFF6E1A12.toInt(), esquema.onErrorContainer.argb(), "onErrorContainer")
+    }
     @Test
     fun `ningun tema genera un color fuera de sRGB`() {
         AppThemes.all.flatMap { tema ->

@@ -87,7 +87,7 @@ import com.example.ui.viewmodel.UpdaterViewModel
 import com.example.ui.viewmodel.aiViewModelFactory
 import com.example.ui.viewmodel.backupViewModelFactory
 import com.example.ui.viewmodel.storageViewModelFactory
-import com.example.ui.viewmodel.themeViewModelFactory
+import com.example.ui.theme.rememberSharedThemeViewModel
 import com.estrin217.tema.components.groupedCardShape
 import com.estrin217.tema.components.SettingsSectionHeader
 import com.estrin217.tema.components.SettingsSearchBar
@@ -104,7 +104,7 @@ fun SettingsApp(
     modifier: Modifier = Modifier
 ) {
     val application = LocalContext.current.applicationContext as android.app.Application
-    val themeViewModel: ThemeViewModel = viewModel(factory = themeViewModelFactory(application))
+    val themeViewModel: ThemeViewModel = rememberSharedThemeViewModel()
     val aiViewModel: AiViewModel = viewModel(factory = aiViewModelFactory(application, cipherService))
     val backupViewModel: BackupViewModel = viewModel(factory = backupViewModelFactory(application, notesViewModel))
     val storageViewModel: StorageViewModel = viewModel(factory = storageViewModelFactory(application))

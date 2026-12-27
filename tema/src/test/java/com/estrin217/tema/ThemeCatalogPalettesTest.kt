@@ -9,7 +9,8 @@ import org.junit.jupiter.api.Test
 
 /**
  * Las cuatro paletas históricas del editor de código llegaron a `:tema` **sin cambiar de valor** (spec 025,
- * RF-159, RNF-103); `VSCodeDark` se corrigió después para seguir VS Code Dark Modern (spec 106).
+ * RF-159, RNF-103); `VSCodeDark` se corrigió después para seguir VS Code Dark Modern (spec 106);
+ * `Fluent2` se añadió con el tema Windows 11 Fluent 2 (spec 107).
  *
  * Es una mudanza de código, y una mudanza no puede cambiar lo que se muda. Estas pruebas escriben los 22 valores
  * de cada paleta para que, si alguien «limpia» un color, da por hecho que un tema se puede retocar aquí o
@@ -122,22 +123,52 @@ class ThemeCatalogPalettesTest {
     }
 
     @Test
+    fun `la paleta de Windows 11 Fluent 2 usa los colores claros de Fluent`() {
+        val tema = SyntaxThemes.Fluent2
+        assertEquals("windows_11_fluent", tema.id, "id")
+        assertEquals(false, tema.isDark, "isDark")
+        assertEquals(0xFFFFFFFF.toInt(), tema.background.argb(), "background")
+        assertEquals(0xFFFAFAFA.toInt(), tema.gutterBackground.argb(), "gutterBackground")
+        assertEquals(0xFFF3F3F3.toInt(), tema.activeLineBackground.argb(), "activeLineBackground")
+        assertEquals(0xFF1B1B1B.toInt(), tema.text.argb(), "text")
+        assertEquals(0xFF5D5D5D.toInt(), tema.lineNumber.argb(), "lineNumber")
+        assertEquals(0xFF005FB8.toInt(), tema.activeLineNumber.argb(), "activeLineNumber")
+        assertEquals(0xFF005FB8.toInt(), tema.keyword.argb(), "keyword")
+        assertEquals(0xFF107C10.toInt(), tema.string.argb(), "string")
+        assertEquals(0xFF5D5D5D.toInt(), tema.comment.argb(), "comment")
+        assertEquals(0xFF9D5D00.toInt(), tema.number.argb(), "number")
+        assertEquals(0xFF744DA9.toInt(), tema.function.argb(), "function")
+        assertEquals(0xFFC42B1C.toInt(), tema.variable.argb(), "variable")
+        assertEquals(0xFF00696D.toInt(), tema.propertyKey.argb(), "propertyKey")
+        assertEquals(0xFF4F4F4F.toInt(), tema.operator.argb(), "operator")
+        assertEquals(0xFF1B1B1B.toInt(), tema.punctuation.argb(), "punctuation")
+        assertEquals(0xFF005FB8.toInt(), tema.booleanNull.argb(), "booleanNull")
+        assertEquals(0xFF038387.toInt(), tema.annotation.argb(), "annotation")
+        assertEquals(0xFF00696D.toInt(), tema.type.argb(), "type")
+        assertEquals(0x66FFD54F.toInt(), tema.searchMatchBackground.argb(), "searchMatchBackground")
+    }
+    @Test
     fun `las cuatro paletas historicas conservan su orden y las nuevas se anaden`() {
         assertEquals(
             listOf(
                 "vscode_dark", "one_dark", "monokai", "github_light",
                 "light", "tokyo_night", "dracula", "nord", "solarized_dark", "github_dark", "black_amoled",
+                "windows_11_fluent",
             ),
             SyntaxThemes.all.map { it.id },
-            "las cuatro paletas del editor se quedan primero y las siete nuevas se añaden detrás",
+            "las cuatro paletas del editor se quedan primero y las nuevas se añaden detrás",
         )
     }
 
     @Test
-    fun `solo GitHub Light y Light son temas claros`() {
+    fun `solo GitHub Light, Light y Windows 11 Fluent 2 son temas claros`() {
         val claros = SyntaxThemes.all.filter { !it.isDark }.map { it.id }
 
-        assertEquals(listOf("github_light", "light"), claros, "GitHub Light y Light son los únicos temas claros")
+        assertEquals(
+            listOf("github_light", "light", "windows_11_fluent"),
+            claros,
+            "GitHub Light, Light y Windows 11 Fluent 2 son los únicos temas claros",
+        )
     }
 
     @Test

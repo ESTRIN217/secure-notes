@@ -17,13 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.estrin217.editormarkup.MarkupEditor
 import com.estrin217.editormarkup.ui.MarkupEditorApp
 import com.estrin217.editormarkup.ui.MarkupEditorViewModel
-import com.example.data.SharedPreferencesRepository
 import com.example.util.MarkdownHandoff
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.rememberSharedThemeViewModel
 import com.example.ui.theme.resolvedIsDark
 import com.example.ui.viewmodel.ThemeViewModel
 
@@ -79,14 +78,7 @@ class MarkupEditorActivity : ComponentActivity() {
         }
 
         setContent {
-            val themeViewModel: ThemeViewModel = viewModel(
-                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                        @Suppress("UNCHECKED_CAST")
-                        return ThemeViewModel(SharedPreferencesRepository(applicationContext)) as T
-                    }
-                }
-            )
+            val themeViewModel: ThemeViewModel = rememberSharedThemeViewModel()
             val darkModeOption by themeViewModel.darkModeOption.collectAsStateWithLifecycle()
             val appTheme by themeViewModel.appTheme.collectAsStateWithLifecycle()
             val isDark = appTheme.resolvedIsDark(darkModeOption, isSystemInDarkTheme())

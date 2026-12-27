@@ -46,6 +46,7 @@ class ThemeLabelsTest {
             "theme_solarized_dark",
             "theme_github_dark",
             "theme_black_amoled",
+            "theme_windows_11_fluent",
             "theme_active_cd",
         )
     }

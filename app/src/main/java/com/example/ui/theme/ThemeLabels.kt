@@ -8,10 +8,10 @@ import com.example.R
  *
  * Vive en `:app` y no en `:tema` porque son palabras de la interfaz, y las palabras de la interfaz salen de los
  * `strings.xml` de `:app` —los nueve idiomas están aquí— mientras que el módulo del catálogo es solo datos. La
- * consecuencia buscada es que el catálogo no tenga ni un recurso: trece claves en el sitio donde ya viven las
+ * consecuencia buscada es que el catálogo no tenga ni un recurso: catorce claves en el sitio donde ya viven las
  * otras cadenas.
  *
- * Es una función pura con trece entradas: el selector la puede probar sin montar nada.
+ * Es una función pura con catorce entradas: el selector la puede probar sin montar nada.
  */
 fun labelRes(theme: AppTheme): Int = when (theme.id) {
     "dynamic" -> R.string.theme_dynamic
@@ -27,8 +27,9 @@ fun labelRes(theme: AppTheme): Int = when (theme.id) {
     "solarized_dark" -> R.string.theme_solarized_dark
     "github_dark" -> R.string.theme_github_dark
     "black_amoled" -> R.string.theme_black_amoled
+    "windows_11_fluent" -> R.string.theme_windows_11_fluent
     else -> error(
-        "el tema '${theme.id}' no tiene nombre. El catálogo tiene trece temas y este no es uno de ellos: " +
+        "el tema '${theme.id}' no tiene nombre. El catálogo tiene catorce temas y este no es uno de ellos: " +
             "o falta la entrada aquí, o sobra en AppThemes.",
     )
 }

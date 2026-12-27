@@ -31,7 +31,7 @@ data class AppTheme(
 }
 
 /**
- * Los trece temas de la app (spec 025, RF-160; spec 101).
+ * Los catorce temas de la app (spec 025, RF-160; spec 101; spec 107).
  *
  * Los seis de siempre conservan su orden e identificador. Los siete nuevos vienen de los temas Material de
  * Terminal; `one_dark` y `monokai` no se duplican y `md3_expressive` lo cubre `dynamic`. `default`, que era
@@ -127,11 +127,18 @@ object AppThemes {
         scheme = TerminalPalettes.blackAmoled(),
         syntax = SyntaxThemes.BlackAmoled,
     )
+    val windows11Fluent = AppTheme(
+        id = "windows_11_fluent",
+        isDark = false,
+        scheme = Fluent2Palettes.light(),
+        syntax = SyntaxThemes.Fluent2,
+    )
 
     /** El catálogo, en el orden en que se pintan en el selector de Ajustes. */
     val all = listOf(
         dynamic, default, vscodeDark, oneDark, monokai, githubLight,
         light, tokyoNight, dracula, nord, solarizedDark, githubDark, blackAmoled,
+        windows11Fluent,
     )
 
     /**

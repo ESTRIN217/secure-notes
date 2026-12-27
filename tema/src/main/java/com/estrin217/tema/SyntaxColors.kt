@@ -370,9 +370,40 @@ object SyntaxThemes {
         type = Color(0xFF88FFFF),
         searchMatchBackground = Color(0x6655FFFF),
     )
+    /**
+     * La paleta clara de Windows 11 Fluent 2 (spec 107).
+     *
+     * Colores de sintaxis sobre blanco derivados de la paleta de acentos de Windows 11: azul para
+     * palabras clave, verde para cadenas, morado para funciones, ámbar para números y gris neutro
+     * para comentarios.
+     */
+    val Fluent2 = SyntaxTheme(
+        id = "windows_11_fluent",
+        isDark = false,
+        background = Color(0xFFFFFFFF),
+        gutterBackground = Color(0xFFFAFAFA),
+        activeLineBackground = Color(0xFFF3F3F3),
+        text = Color(0xFF1B1B1B),
+        lineNumber = Color(0xFF5D5D5D),
+        activeLineNumber = Color(0xFF005FB8),
+        keyword = Color(0xFF005FB8),
+        string = Color(0xFF107C10),
+        comment = Color(0xFF5D5D5D),
+        number = Color(0xFF9D5D00),
+        function = Color(0xFF744DA9),
+        variable = Color(0xFFC42B1C),
+        propertyKey = Color(0xFF00696D),
+        operator = Color(0xFF4F4F4F),
+        punctuation = Color(0xFF1B1B1B),
+        booleanNull = Color(0xFF005FB8),
+        annotation = Color(0xFF038387),
+        type = Color(0xFF00696D),
+        searchMatchBackground = Color(0x66FFD54F),
+    )
 
     val all = listOf(
         VSCodeDark, OneDark, Monokai, GitHubLight,
         Light, TokyoNight, Dracula, Nord, SolarizedDark, GitHubDark, BlackAmoled,
+        Fluent2,
     )
 }

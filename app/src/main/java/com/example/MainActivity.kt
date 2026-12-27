@@ -75,6 +75,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.model.Note
 import com.example.data.model.Tag
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.rememberSharedThemeViewModel
 import com.example.ui.theme.resolvedIsDark
 import com.example.ui.NoteEditorScreen
 import com.example.ui.DrawingCanvasScreen
@@ -97,7 +98,6 @@ import com.example.ui.viewmodel.backupViewModelFactory
 import com.example.ui.viewmodel.chatHistoryViewModelFactory
 import com.example.ui.viewmodel.notesViewModelFactory
 import com.example.ui.viewmodel.storageViewModelFactory
-import com.example.ui.viewmodel.themeViewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.data.ai.OllamaService
@@ -253,9 +253,7 @@ class MainActivity : FragmentActivity() {
                 factory = notesViewModelFactory(appContext)
             )
             notesViewModel = viewModel
-            val themeViewModel: ThemeViewModel = viewModel(
-                factory = themeViewModelFactory(appContext)
-            )
+            val themeViewModel: ThemeViewModel = rememberSharedThemeViewModel()
             val aiViewModel: AiViewModel = viewModel(
                 factory = aiViewModelFactory(appContext, cipherService)
             )

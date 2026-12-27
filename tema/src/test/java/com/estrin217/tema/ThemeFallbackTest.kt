@@ -39,6 +39,7 @@ class ThemeFallbackTest {
         assertSame(SyntaxThemes.SolarizedDark, AppThemes.editorPalette(AppThemes.byId("solarized_dark")))
         assertSame(SyntaxThemes.GitHubDark, AppThemes.editorPalette(AppThemes.byId("github_dark")))
         assertSame(SyntaxThemes.BlackAmoled, AppThemes.editorPalette(AppThemes.byId("black_amoled")))
+        assertSame(SyntaxThemes.Fluent2, AppThemes.editorPalette(AppThemes.byId("windows_11_fluent")))
     }
 
     @Test
