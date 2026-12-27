@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Spec 103 implementada (verificación local): un `REASON_CRASH` del sistema ya no pisa el informe del manejador del mismo fallo, el respaldo sin traza explica el caso y el manejador se instala en `attachBaseContext`; pendiente comprobar en dispositivo con un crash real.
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
 - Spec 102 implementada (verificación local parcial): archivos del editor enviados a la papelera (`isDeleted`/`deletedAt`, migración Room v2→v3 real), visibles junto a notas con restaurar/eliminar permanente, vaciado unificado y purge de 90 días al arrancar; pendiente migración real y flujo visual en dispositivo/CI.
 - Enmienda 044 aplicada: `MainActivity` y `SettingsActivity` comparten el `NotesViewModel`; ajustes hereda el desbloqueo salvo con «bloquear al salir», que bloquea antes de pintar el detalle. Corregido el crash de constructor: el owner se inicializa en `SettingsActivity.onCreate`, después de `super.onCreate()`.
@@ -10,6 +11,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 103: `ApplicationExitInfo.REASON_CRASH` no conserva la traza Java; `SystemExitReports` solo sobrescribe el informe pendiente si no coincide con la salida dentro de `TOLERANCIA_MISMO_FALLO_MS` (10 s). El manejador se instala en `attachBaseContext` para cubrir `ContentProvider` (p. ej. `ShizukuProvider`) antes de `onCreate`.
 - Spec 044 enmienda: `SecureNotesApplication` es el `ViewModelStoreOwner` compartido de `NotesViewModel`; evita que ajustes pida contraseña si main ya está desbloqueada. Con `autoLockTimeout=-1L`, Settings bloquea antes de `setContent`.
 - Spec 101: un tema fijo es un solo `ColorScheme` con `isDark` fijo y su `SyntaxTheme`; ignorar `DarkModeOption` evita que un tema negro/ blanco se invierta. Solo `dynamic` sigue al sistema/ajuste.
 - Las paletas de Terminal se portan como datos Material (`TerminalPalettes.kt`), no sus paletas de terminal de 16 colores; se ajusta solo lo que no llega a WCAG AA y se conserva el fondo de cada familia. `default` queda claro para no romper su morado.
@@ -26,5 +28,6 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `RichTextConverter.splitSegmentsAt` perdía los segmentos posteriores al corte y `replaceTextRange` perdía el estilo al reemplazar un tramo entero; corregidos al implementar el reemplazo.
 
 ## Próximos pasos
+- Verificar en dispositivo que el informe de un crash conserva la traza del manejador (spec 103).
 - Verificación visual en dispositivo de temas nuevos, selector y pantallas tocadas cuando haya dispositivo.
 - Mantener la suite completa (Robolectric/Roborazzi) en CI x86_64.

@@ -152,6 +152,7 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
     stop position double-counts user tokens (`ai_chat.cpp:447`).
 - **Secrets**: Secrets plugin reads `.env` (gitignored) with fallback to `.env.example`.
 - **Crash log** (`com.example.crash`, spec 020) — reglas permanentes:
+  - **Un `REASON_CRASH` del sistema no pisa el informe del manejador del mismo fallo** (spec 103): `ApplicationExitInfo` de un crash Java no conserva la traza; `SystemExitReports` conserva el informe pendiente si su última modificación está dentro de `TOLERANCIA_MISMO_FALLO_MS` (10 s). El manejador se instala en `SecureNotesApplication.attachBaseContext`, no en `onCreate`, para cubrir `ContentProvider` e inicialización temprana.
   - **La delegación va fuera de todo `try`.** El manejador se registra y **después** llama al manejador que
     hubiera; delegar dentro de un `try`, o en un `finally`, deja de delegar si falla la escritura. Y la
     escritura es `try/catch (Throwable)`, **no** `runCatching`: `OutOfMemoryError` no es `Exception`.

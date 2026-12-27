@@ -3,6 +3,7 @@ package com.example
 import com.example.crash.SalidaDelSistema
 import com.example.crash.SalidasDelSistema
 import com.example.crash.TipoDeSalida
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -113,5 +114,57 @@ class SalidasDelSistemaTest {
             TipoDeSalida.DEPENDENCY_DIED,
             TipoDeSalida.OTHER
         ).forEach { tipo -> assertNull(SalidasDelSistema.motivoInformable(tipo), tipo.name) }
+    }
+
+    // ── No pisar el informe del manejador (spec 103) ─────────────────────────────────────
+
+    @Test
+    fun `conserva el informe del manejador si es del mismo crash de app`() {
+        val motivo = SalidasDelSistema.MOTIVO_CRASH_APP
+
+        assertTrue(SalidasDelSistema.conservarInformeDelManejador(motivo, 1_000_000L, 1_000_000L))
+        assertTrue(SalidasDelSistema.conservarInformeDelManejador(motivo, 1_000_000L, 1_005_000L))
+        assertTrue(
+            SalidasDelSistema.conservarInformeDelManejador(
+                motivo,
+                1_000_000L,
+                1_000_000L + SalidasDelSistema.TOLERANCIA_MISMO_FALLO_MS
+            )
+        )
+    }
+
+    @Test
+    fun `no conserva si el informe pendiente es de un fallo anterior`() {
+        val motivo = SalidasDelSistema.MOTIVO_CRASH_APP
+        val salida = 1_000_000L + SalidasDelSistema.TOLERANCIA_MISMO_FALLO_MS + 1L
+
+        assertFalse(SalidasDelSistema.conservarInformeDelManejador(motivo, 1_000_000L, salida))
+    }
+
+    @Test
+    fun `no conserva si no hay informe del manejador`() {
+        assertFalse(
+            SalidasDelSistema.conservarInformeDelManejador(
+                SalidasDelSistema.MOTIVO_CRASH_APP,
+                null,
+                1_000_000L
+            )
+        )
+    }
+
+    @Test
+    fun `no conserva un informe del manejador para ANR ni crash nativo`() {
+        assertFalse(SalidasDelSistema.conservarInformeDelManejador("ANR", 1_000_000L, 1_000_000L))
+        assertFalse(SalidasDelSistema.conservarInformeDelManejador("Native crash", 1_000_000L, 1_000_000L))
+    }
+
+    @Test
+    fun `un crash de app sin traza explica que el manejador no dejo informe`() {
+        val traza = SalidasDelSistema.trazaDe(
+            salida(1, motivo = SalidasDelSistema.MOTIVO_CRASH_APP, descripcion = "", traza = null)
+        )
+
+        assertEquals(SalidasDelSistema.SIN_TRAZA_CRASH_APP, traza)
+        assertTrue(traza.contains("uncaught-exception handler"), traza)
     }
 }

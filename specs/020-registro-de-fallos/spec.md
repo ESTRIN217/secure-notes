@@ -2,6 +2,10 @@
 
 Estado: **implementada y verificada en dispositivo** (2026-11-22; implementada 2026-10-16), T1-T9 cerradas
 
+> **Enmendada por la spec 103 (2026-12-27):** un `REASON_CRASH` del sistema no sobrescribe el
+> informe del manejador del mismo fallo (Android no conserva la traza Java) y el manejador se instala
+> en `attachBaseContext` en vez de `onCreate`. El resto de RF de esta spec sigue vigente.
+
 > **Nota de procedencia.** No encadena con ninguna spec anterior: es la primera que toca el **ciclo de vida
 > del proceso**. Los RF más altos en uso son `RF-116` y `RNF-62` (spec 019), así que aquí empiezan en `RF-117`
 > y `RNF-63`.

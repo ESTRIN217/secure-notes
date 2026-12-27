@@ -113,6 +113,30 @@ class CrashStoreTest {
     }
 
     @Test
+    fun `sin informe no hay ultima modificacion`() {
+        assertNull(store().ultimaModificacion())
+    }
+
+    @Test
+    fun `la ultima modificacion es la del informe pendiente`() {
+        val store = store()
+        val fichero = File(carpeta, "crash/last_crash.txt")
+        store.guardar("informe")
+
+        assertTrue(fichero.setLastModified(1_700_000_000_000L))
+        assertEquals(1_700_000_000_000L, store.ultimaModificacion())
+    }
+
+    @Test
+    fun `tras consumir no queda ultima modificacion`() {
+        val store = store()
+        store.guardar("informe")
+        store.consumir()
+
+        assertNull(store.ultimaModificacion())
+    }
+
+    @Test
     fun `un informe con acentos y simbolos vuelve IGUAL`() {
         val store = store()
         val texto = "java.lang.IllegalStateException: ¿qué? — a/b\\c «d» 100% & más\n\tat Foo.bar(Foo.kt:1)"

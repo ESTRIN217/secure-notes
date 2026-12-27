@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import coil3.ImageLoader
@@ -47,12 +48,17 @@ class SecureNotesApplication : Application(), SingletonImageLoader.Factory, View
     /** `true` mientras haya al menos una Activity visible (evita tirar el modelo al rotar). */
     fun hasVisibleActivity(): Boolean = startedActivities.get() > 0
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // Spec 020/103: antes que los proveedores de contenido y que onCreate, para cubrir también
+        // los fallos de la inicialización temprana. Es la única pieza global del registro de fallos.
+        CrashReporter.instalar(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
-        // Lo primero de todo: si la propia app se cae al arrancar, este es el informe que más sirve y el menos
-        // se registraría si el manejador se pusiera más tarde (spec 020, RF-117). Es la **única** pieza global
-        // que añade esta spec: nada más del arranque cambia (RNF-69).
-        CrashReporter.instalar(this)
+        // Spec 020, RF-119: el canal existe antes de anunciar; notify() sobre un canal inexistente
+        // es un no-op silencioso. Nada más del arranque cambia (RNF-69).
         CrashNotifier.crearCanal(this)
         CrashNotifier.anunciar(this)
         registerActivityLifecycleCallbacks(VisibilityCallbacks())

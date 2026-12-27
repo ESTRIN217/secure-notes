@@ -43,7 +43,14 @@ object SystemExitReports {
                 .mapNotNull(::salidaDe)
             val nueva = SalidasDelSistema.elegirLaUltima(salidas, marca.leer())
                 ?: return@withContext false
-            CrashReporter.almacenDe(context).guardar(CrashReportText.construir(datosDe(nueva)))
+            val almacen = CrashReporter.almacenDe(context)
+            if (SalidasDelSistema.conservarInformeDelManejador(nueva.motivo, almacen.ultimaModificacion(), nueva.marcaTiempo)) {
+                // El informe del manejador ya tiene la traza Java del mismo fallo; el del sistema
+                // no puede sustituirlo. Se marca como vista para no volver a procesarla.
+                marca.guardar(nueva.marcaTiempo)
+                return@withContext false
+            }
+            almacen.guardar(CrashReportText.construir(datosDe(nueva)))
             marca.guardar(nueva.marcaTiempo)
             true
         } catch (t: Throwable) {

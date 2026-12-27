@@ -1,5 +1,7 @@
 package com.example.crash
 
+import kotlin.math.abs
+
 /**
  * Un cierre que el sistema vio y que el manejador de excepciones no puede ver (spec 020): un ANR,
  * un crash nativo, una señal o una muerte por falta de memoria.
@@ -29,6 +31,20 @@ object SalidasDelSistema {
 
     const val SIN_TRAZA = "The system did not keep a trace for this exit."
 
+    /** Motivo de una salida por excepción Java no capturada. */
+    const val MOTIVO_CRASH_APP = "App crash"
+
+    /**
+     * Ventana para considerar que un informe del manejador y una salida del sistema son el mismo
+     * fallo. El manejador escribe antes de morir y el sistema sella la salida al morir el proceso.
+     */
+    const val TOLERANCIA_MISMO_FALLO_MS = 10_000L
+
+    /** Texto de respaldo cuando un crash de app no tiene informe del manejador. */
+    const val SIN_TRAZA_CRASH_APP =
+        "Android did not keep a Java stack trace for this app crash. " +
+            "The uncaught-exception handler did not record a report before the process died."
+
     /** `SIGKILL`: muerte forzada del proceso (asesino de memoria, «matar app»). No es un fallo. */
     const val SENAL_SIGKILL = 9
 
@@ -41,7 +57,7 @@ object SalidasDelSistema {
      * la app no es un fallo suyo, y meterlo en la bandeja convierte el aviso en ruido.
      */
     fun motivoInformable(tipo: TipoDeSalida, senal: Int = 0): String? = when (tipo) {
-        TipoDeSalida.CRASH -> "App crash"
+        TipoDeSalida.CRASH -> MOTIVO_CRASH_APP
         TipoDeSalida.CRASH_NATIVE -> "Native crash"
         TipoDeSalida.ANR -> "ANR"
         TipoDeSalida.INITIALIZATION_FAILURE -> "Initialization failure"
@@ -66,14 +82,32 @@ object SalidasDelSistema {
     fun elegirLaUltima(salidas: List<SalidaDelSistema>, ultimaVista: Long): SalidaDelSistema? =
         salidas.filter { it.marcaTiempo > ultimaVista }.maxByOrNull { it.marcaTiempo }
 
+    /**
+     * ¿El informe pendiente del manejador corresponde a este crash de app?
+     *
+     * Un `REASON_CRASH` de Android no conserva la traza Java; el manejador la escribió antes de
+     * morir. Si es el mismo fallo, el informe del manejador es el bueno y no se sobrescribe.
+     */
+    fun conservarInformeDelManejador(
+        motivo: String,
+        marcaInforme: Long?,
+        marcaSalida: Long,
+        toleranciaMs: Long = TOLERANCIA_MISMO_FALLO_MS
+    ): Boolean = motivo == MOTIVO_CRASH_APP &&
+        marcaInforme != null &&
+        abs(marcaInforme - marcaSalida) <= toleranciaMs
+
     /** Texto que va al informe: la descripción del sistema delante y su traza detrás. */
     fun trazaDe(salida: SalidaDelSistema): String = buildString {
         if (salida.descripcion.isNotBlank()) {
             appendLine(salida.descripcion)
             appendLine()
         }
-        append(salida.traza?.takeIf { it.isNotBlank() } ?: SIN_TRAZA)
+        append(salida.traza?.takeIf { it.isNotBlank() } ?: sinTrazaDe(salida.motivo))
     }
+
+    private fun sinTrazaDe(motivo: String): String =
+        if (motivo == MOTIVO_CRASH_APP) SIN_TRAZA_CRASH_APP else SIN_TRAZA
 
     /**
      * Deja solo lo imprimible de una traza del sistema.

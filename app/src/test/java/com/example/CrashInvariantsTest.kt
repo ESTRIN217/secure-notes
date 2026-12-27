@@ -96,11 +96,26 @@ class CrashInvariantsTest {
     // ── RF-117 y RNF-69: el manejador, instalado y delegando ─────────────────────────────────
 
     @Test
-    fun `el manejador se instala en onCreate de la Application`() {
+    fun `el manejador se instala en attachBaseContext de la Application`() {
         val codigo = leerCodigoComprobando(APLICACION, "la Application")
+        val bloque = bloqueDesde(codigo, "override fun attachBaseContext")
 
-        assertTrue(codigo.contains("CrashReporter.instalar(this)"), "CrashReporter.instalar no está en SecureNotesApplication")
-        assertTrue(bloqueDesde(codigo, "override fun onCreate()").contains("CrashReporter.instalar(this)"), "no está dentro de onCreate")
+        val superPos = bloque.indexOf("super.attachBaseContext(base)")
+        val instalarPos = bloque.indexOf("CrashReporter.instalar(this)")
+        assertTrue(superPos >= 0, "attachBaseContext no llama a super")
+        assertTrue(instalarPos >= 0, "CrashReporter.instalar no está en attachBaseContext")
+        assertTrue(superPos < instalarPos, "instala el manejador antes de tener el contexto adjunto")
+    }
+
+    @Test
+    fun `las salidas del sistema no pisan el informe del manejador sin mirar si corresponde`() {
+        val codigo = leerCodigoComprobando("$JAVA/crash/SystemExitReports.kt", "SystemExitReports")
+
+        val conservar = codigo.indexOf("conservarInformeDelManejador")
+        val guardar = codigo.indexOf("CrashReportText.construir(datosDe(nueva))")
+        assertTrue(conservar >= 0, "no decide si conserva el informe del manejador")
+        assertTrue(guardar >= 0, "no guarda el informe del sistema")
+        assertTrue(conservar < guardar, "guarda el informe del sistema antes de mirar si hay uno del manejador")
     }
 
     @Test
@@ -141,6 +156,7 @@ class CrashInvariantsTest {
         val arranque = bloqueDesde(codigo, "override fun onCreate()")
 
         assertTrue(arranque.contains("CrashNotifier.anunciar(this)"), "no anuncia el fallo pendiente")
+        assertFalse(arranque.contains("CrashReporter.instalar(this)"), "instala el manejador en onCreate en vez de antes")
         // El canal tiene que existir **antes** de notificar: `notify()` sobre un canal que no existe es un
         // no-op silencioso, o sea, avisar sin avisar (caso límite 3).
         val canal = arranque.indexOf("CrashNotifier.crearCanal(this)")

@@ -42,6 +42,15 @@ class CrashStore(private val fichero: File) {
     fun hayPendiente(): Boolean = fichero.isFile && fichero.length() > 0
 
     /**
+     * Momento en que se escribió el informe pendiente, o `null` si no lo hay o la marca no es
+     * válida. Sirve para saber si un informe del manejador corresponde al cierre del sistema.
+     */
+    fun ultimaModificacion(): Long? {
+        if (!hayPendiente()) return null
+        return fichero.lastModified().takeIf { it > 0 }
+    }
+
+    /**
      * Borra el informe y dice si había alguno.
      *
      * «Consumir» es lo que hace que deje de avisarse: sin esto, la app volvería a avisar del mismo fallo en
