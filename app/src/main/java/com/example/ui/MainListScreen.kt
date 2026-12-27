@@ -1260,7 +1260,7 @@ fun MainListScreen(
                         }
 
                     }
-                    if (!isSelectionActive) {
+                    if (mainViewSwitcherVisible(isSelectionActive, currentSection)) {
                         MainViewSwitcher(
                             current = contentView,
                             onSelect = {

@@ -1,10 +1,20 @@
 package com.example.ui
 
+import com.example.data.model.NavigationSection
+
 /** Vista del contenido central de Main (spec 081): lista de notas o lista de archivos del editor. */
 enum class MainContentView { NOTES, FILES }
 
 /** Tipos MIME del selector de documentos de la vista de Archivos (Abrir e Importar), en un solo sitio. */
 val FILES_PICKER_MIME_TYPES = arrayOf("*/*")
+
+/**
+ * Decisión pura de si se pinta la píldora flotante de vistas de Main (spec 081, spec 104).
+ *
+ * Se oculta en la sección Papelera y mientras haya selección múltiple activa.
+ */
+fun mainViewSwitcherVisible(selectionActive: Boolean, section: NavigationSection): Boolean =
+    !selectionActive && section != NavigationSection.TRASH
 
 /** Qué acciones ofrece el FAB en una vista de Main (spec 081, RF-941…RF-944). */
 data class MainFabActions(
