@@ -2,6 +2,7 @@ package com.estrin217.editormarkup.data.repository
 
 import android.content.Context
 import com.estrin217.editormarkup.data.db.CodeFileDao
+import com.estrin217.editormarkup.data.hasLocalPhysicalFile
 import com.estrin217.editormarkup.data.model.CodeFile
 import com.estrin217.editormarkup.utils.FileStorageManager
 import kotlinx.coroutines.CoroutineDispatcher
@@ -16,6 +17,8 @@ class CodeFileRepository(
 ) {
 
     val allFiles: Flow<List<CodeFile>> = dao.getAllFiles()
+
+    val trashedFiles: Flow<List<CodeFile>> = dao.getTrashedFiles()
 
     /** Lectura puntual de los metadatos, sin abrir el contenido de cada archivo. */
     suspend fun allFilesOnce(): List<CodeFile> = dao.getAllFilesOnce()
@@ -122,6 +125,45 @@ class CodeFileRepository(
         } else {
             file.content
         }
+    }
+
+    suspend fun moveToTrash(file: CodeFile) {
+        val trashed = file.copy(isDeleted = true, deletedAt = System.currentTimeMillis())
+        dao.updateFile(trashed)
+    }
+
+    suspend fun restoreFromTrash(file: CodeFile): Result<Unit> {
+        if (file.hasLocalPhysicalFile() && context != null) {
+            val exists = withContext(ioDispatcher) {
+                java.io.File(file.filePath!!).exists()
+            }
+            if (!exists) return Result.failure(IllegalStateException("Physical file missing"))
+        }
+        dao.updateFile(file.copy(isDeleted = false, deletedAt = 0L))
+        return Result.success(Unit)
+    }
+
+    suspend fun deletePermanently(file: CodeFile): Result<Unit> {
+        if (file.hasLocalPhysicalFile() && context != null) {
+            withContext(ioDispatcher) {
+                FileStorageManager.deletePhysicalFile(context, file)
+            }
+        }
+        dao.deleteFileById(file.id)
+        return Result.success(Unit)
+    }
+
+    suspend fun purgeOldTrashedFiles(nowMillis: Long): Int {
+        val cutoff = nowMillis - java.util.concurrent.TimeUnit.DAYS.toMillis(90L)
+        val oldFiles = dao.getOldTrashedFiles(cutoff)
+        oldFiles.forEach { deletePermanently(it) }
+        return oldFiles.size
+    }
+
+    suspend fun emptyTrash(): Int {
+        val trashed = dao.getTrashedFilesOnce()
+        trashed.forEach { deletePermanently(it) }
+        return trashed.size
     }
 
     suspend fun deleteFile(file: CodeFile) {

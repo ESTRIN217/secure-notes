@@ -37,7 +37,7 @@ object MarkupEditor {
     suspend fun recentLocalFilePaths(context: Context): Set<String> {
         val appContext = context.applicationContext
         if (!AppDatabase.databaseExists(appContext)) return emptySet()
-        val files = AppDatabase.getInstance(appContext).codeFileDao().getAllFilesOnce()
+        val files = AppDatabase.getInstance(appContext).codeFileDao().getAllFilesOnceIncludingTrashed()
         return CodeFilePathIndex.localPaths(files)
     }
 

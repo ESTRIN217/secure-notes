@@ -94,7 +94,7 @@
     <string name="toast_file_too_large">File too large (max 2 MB)</string>
     <string name="toast_file_read_error">Could not read the file</string>
     <string name="toast_file_saved">Saved: %1$s</string>
-    <string name="toast_file_deleted">File deleted</string>
+    <string name="toast_file_deleted">File moved to Trash</string>
     <string name="toast_line_duplicated">Line duplicated</string>
     <string name="toast_line_deleted">Line deleted</string>
     <string name="toast_go_to_line">Go to line %1$d</string>

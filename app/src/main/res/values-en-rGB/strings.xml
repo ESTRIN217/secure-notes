@@ -14,7 +14,10 @@
     <string name="status_empty_favorites">No favourite notes yet</string>
     <string name="status_empty_archived">No archived notes</string>
     <string name="status_empty_trash">Trash is empty</string>
-    <string name="status_empty_trash_subtitle">Notes deleted more than 90 days ago are permanently deleted</string>
+    <string name="status_empty_trash_subtitle">Notes and files deleted more than 90 days ago are permanently deleted</string>
+    <string name="trash_files_header">Files</string>
+    <string name="toast_file_restored">File restored</string>
+    <string name="toast_file_restore_failed">Could not restore: the file is missing</string>
     <string name="label_title">Title</string>
     <string name="label_enter_password">Enter Master Password</string>
     <string name="label_setup_password">Create Security Password</string>
@@ -1341,7 +1344,7 @@ What would you like to do?</string>
     <string name="fab_new_file">New</string>
     <string name="fab_files_actions">File actions</string>
     <string name="files_delete_confirm_title">Delete file?</string>
-    <string name="files_delete_confirm_msg">“%1$s” will be removed from the editor storage. This action cannot be undone.</string>
+    <string name="files_delete_confirm_msg">“%1$s” will be moved to Trash. You can restore it later.</string>
 
     <string name="use_with_ai_section">AI</string>
     <string name="use_with_ai">Use with AI</string>

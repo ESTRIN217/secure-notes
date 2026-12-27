@@ -14,7 +14,10 @@
     <string name="status_empty_favorites">No tienes notas favoritas todavía</string>
     <string name="status_empty_archived">No tienes nada archivado por aquí</string>
     <string name="status_empty_trash">La papelera está limpiecita</string>
-    <string name="status_empty_trash_subtitle">Las notas eliminadas hace más de 90 días se borrarán del mapa</string>
+    <string name="status_empty_trash_subtitle">Las notas y archivos eliminados hace más de 90 días se borrarán del mapa</string>
+    <string name="trash_files_header">Archivos</string>
+    <string name="toast_file_restored">Archivo restaurado</string>
+    <string name="toast_file_restore_failed">No se pudo restaurar: falta el archivo</string>
     <string name="label_title">Título</string>
     <string name="label_enter_password">Mete la clave maestra</string>
     <string name="label_setup_password">Crear tu clave maestra</string>
@@ -1320,7 +1323,7 @@ Diferencia: %3$s
     <string name="fab_new_file">Nuevo</string>
     <string name="fab_files_actions">Acciones de archivos</string>
     <string name="files_delete_confirm_title">¿Borrar archivo?</string>
-    <string name="files_delete_confirm_msg">«%1$s» se va a eliminar del almacén del editor. Esto no se puede deshacer.</string>
+    <string name="files_delete_confirm_msg">«%1$s» se va a enviar a la papelera. Podrás restaurarlo después.</string>
 
     <string name="use_with_ai_section">IA</string>
     <string name="use_with_ai">Usar con la IA</string>

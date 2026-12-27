@@ -201,8 +201,10 @@ class NotesViewModel(
 
         // Clean up old trashed notes on startup
         viewModelScope.launch(Dispatchers.IO) {
-            val cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(AppConstants.TRASH_RETENTION_DAYS)
+            val now = System.currentTimeMillis()
+            val cutoff = now - TimeUnit.DAYS.toMillis(AppConstants.TRASH_RETENTION_DAYS)
             noteDao.deleteOldTrashedNotes(cutoff)
+            com.estrin217.editormarkup.MarkupEditor.fileStore(getApplication()).purgeOldTrashedFiles(now)
 
             if (getApplication<Application>().getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
                     .getBoolean(AppConstants.AUTO_CLEANUP_ENABLED_KEY, false)) {

@@ -14,7 +14,10 @@
     <string name="status_empty_favorites">Nessuna nota preferita ancora</string>
     <string name="status_empty_archived">Nessuna nota archiviata</string>
     <string name="status_empty_trash">Il cestino è vuoto</string>
-    <string name="status_empty_trash_subtitle">Le note eliminate oltre 90 giorni fa vengono cancellate definitivamente</string>
+    <string name="status_empty_trash_subtitle">Le note e i file eliminati oltre 90 giorni fa vengono cancellati definitivamente</string>
+    <string name="trash_files_header">File</string>
+    <string name="toast_file_restored">File ripristinato</string>
+    <string name="toast_file_restore_failed">Impossibile ripristinare: file mancante</string>
     <string name="label_title">Titolo</string>
     <string name="label_enter_password">Inserisci la Password Principale</string>
     <string name="label_setup_password">Crea Password di Sicurezza</string>
@@ -1278,7 +1281,7 @@ Cosa vuoi fare?</string>
     <string name="fab_new_file">Nuovo</string>
     <string name="fab_files_actions">Azioni file</string>
     <string name="files_delete_confirm_title">Eliminare il file?</string>
-    <string name="files_delete_confirm_msg">«%1$s» verrà rimosso dallo spazio dell\'editor. Questa azione non può essere annullata.</string>
+    <string name="files_delete_confirm_msg">«%1$s» verrà spostato nel Cestino. Potrai ripristinarlo più tardi.</string>
 
     <string name="use_with_ai_section">IA</string>
     <string name="use_with_ai">Usa con l\'IA</string>

@@ -3,6 +3,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 - App Android (`:app`) + módulos `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib` (binding llama.cpp); flavors `full` e `independent`.
+- Spec 102 implementada (verificación local parcial): archivos del editor enviados a la papelera (`isDeleted`/`deletedAt`, migración Room v2→v3 real), visibles junto a notas con restaurar/eliminar permanente, vaciado unificado y purge de 90 días al arrancar; pendiente migración real y flujo visual en dispositivo/CI.
 - Enmienda 044 aplicada: `MainActivity` y `SettingsActivity` comparten el `NotesViewModel`; ajustes hereda el desbloqueo salvo con «bloquear al salir», que bloquea antes de pintar el detalle. Corregido el crash de constructor: el owner se inicializa en `SettingsActivity.onCreate`, después de `super.onCreate()`.
 - Spec 101 implementada: catálogo de 13 temas (los 6 históricos + 7 de Terminal), un único esquema por tema fijo, `black_amoled` `#000000` y `light` `#FFFFFF`, siete paletas de sintaxis nuevas, selector desplazable y fila «Modo oscuro» solo con `dynamic`.
 - Spec 100 implementada y verificada en dispositivo: jerarquía `parentId`/`sortOrder`, migración Room 12→13, reglas puras de subárbol y operaciones básicas de movimiento/papelera/duplicado; la purga definitiva con confirmación explícita sigue abierta.

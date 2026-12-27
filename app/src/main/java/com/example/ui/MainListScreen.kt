@@ -191,11 +191,13 @@ fun MainListScreen(
     var contentView by rememberSaveable { mutableStateOf(MainContentView.NOTES) }
     val isFilesView = contentView == MainContentView.FILES
     val appContext = context.applicationContext
-    val fileStore = remember(isFilesView) {
-        if (isFilesView) MarkupEditor.fileStore(appContext) else null
+    val fileStore = remember(appContext) {
+        MarkupEditor.fileStore(appContext)
     }
-    val filesFlow = remember(fileStore) { fileStore?.files ?: flowOf(emptyList()) }
+    val filesFlow = remember(fileStore) { fileStore.files }
     val codeFiles by filesFlow.collectAsState(initial = emptyList())
+    val trashedFilesFlow = remember(fileStore) { fileStore.trashedFiles }
+    val trashedCodeFiles by trashedFilesFlow.collectAsState(initial = emptyList())
     val fabActions = mainFabActions(contentView, aiEnabled)
     var showNewFileDialog by rememberSaveable { mutableStateOf(false) }
     var fileToDelete by remember { mutableStateOf<CodeFile?>(null) }
@@ -674,7 +676,7 @@ fun MainListScreen(
                                 } else {
                                     if (!isFilesView) when (currentSection) {
                                             com.example.data.model.NavigationSection.TRASH -> {
-                                                if (notes.isNotEmpty()) {
+                                                if (notes.isNotEmpty() || trashedCodeFiles.isNotEmpty()) {
                                                     OutlinedButton(
                                                         onClick = { showEmptyTrashAlert = true },
                                                         colors = ButtonDefaults.outlinedButtonColors(
@@ -949,10 +951,50 @@ fun MainListScreen(
 
 
 
+                        if (currentSection == com.example.data.model.NavigationSection.TRASH && trashedCodeFiles.isNotEmpty()) {
+                            Text(
+                                text = stringResource(R.string.trash_files_header),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            )
+                            LazyColumn(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                items(
+                                    items = trashedCodeFiles,
+                                    key = { file -> file.id },
+                                    contentType = { "trashed_code_file" }
+                                ) { file ->
+                                    Card(modifier = Modifier.fillMaxWidth()) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(file.name, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                            TextButton(onClick = {
+                                                scope.launch {
+                                                    val result = fileStore.restoreFromTrash(file)
+                                                    val message = if (result.isSuccess) R.string.toast_file_restored else R.string.toast_file_restore_failed
+                                                    Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+                                                }
+                                            }) { Text(stringResource(R.string.action_restore)) }
+                                            TextButton(onClick = {
+                                                scope.launch {
+                                                    fileStore.deletePermanently(file)
+                                                    Toast.makeText(context, context.getString(R.string.toast_deleted_perm), Toast.LENGTH_SHORT).show()
+                                                }
+                                            }) { Text(stringResource(R.string.action_delete_perm), color = MaterialTheme.colorScheme.error) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         // Notes grid/list scrollarea
                         if (isLoading) {
                             LoadingShimmer(modifier = Modifier.weight(1f))
-                        } else if (notes.isEmpty()) {
+                        } else if (notes.isEmpty() && (currentSection != com.example.data.model.NavigationSection.TRASH || trashedCodeFiles.isEmpty())) {
                             when (currentSection) {
                                 com.example.data.model.NavigationSection.FAVORITES -> EmptySectionState(
                                     title = stringResource(id = R.string.status_empty_favorites),
@@ -1330,6 +1372,7 @@ fun MainListScreen(
                 TextButton(
                     onClick = {
                         notes.forEach { viewModel.deletePermanently(it.note) }
+                        scope.launch { fileStore.emptyTrash() }
                         showEmptyTrashAlert = false
                         selectedNoteIds = emptySet()
                     },
@@ -1641,11 +1684,9 @@ fun MainListScreen(
         NewFileDialog(
             onDismiss = { showNewFileDialog = false },
             onCreate = { name, language ->
-                fileStore?.let { store ->
-                    scope.launch {
-                        val file = store.create(name, language)
-                        onOpenMarkupFile(file.id)
-                    }
+                scope.launch {
+                    val file = fileStore.create(name, language)
+                    onOpenMarkupFile(file.id)
                 }
             }
         )
@@ -1660,7 +1701,7 @@ fun MainListScreen(
                 TextButton(
                     onClick = {
                         fileToDelete = null
-                        fileStore?.let { store -> scope.launch { store.delete(file) } }
+                        scope.launch { fileStore.moveToTrash(file) }
                     },
                     modifier = Modifier.testTag("confirm_delete_file_ok")
                 ) {

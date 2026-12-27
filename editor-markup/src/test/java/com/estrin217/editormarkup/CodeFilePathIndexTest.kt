@@ -75,6 +75,13 @@ class CodeFilePathIndexTest {
     }
 
     @Test
+    fun `un archivo en papelera sigue protegiendo su ruta local`() {
+        val ruta = "/data/user/0/app/files/code_files/trash.kt"
+        val trashed = fila("trash.kt", ruta).copy(isDeleted = true, deletedAt = 1L)
+        assertEquals(setOf(ruta), CodeFilePathIndex.localPaths(listOf(trashed)))
+    }
+
+    @Test
     fun `una ruta con espacios internos se conserva tal cual`() {
         val ruta = "/data/user/0/app/files/code_files/mi archivo.kt"
         assertEquals(setOf(ruta), CodeFilePathIndex.localPaths(listOf(fila("mi archivo.kt", ruta))))

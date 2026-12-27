@@ -644,7 +644,7 @@ class MarkupEditorViewModel(
 
     fun deleteFile(file: CodeFile) {
         viewModelScope.launch {
-            repository.deleteFile(file)
+            repository.moveToTrash(file)
             unsavedBuffers.remove(file.id)
             undoStacks.remove(file.id)
             redoStacks.remove(file.id)

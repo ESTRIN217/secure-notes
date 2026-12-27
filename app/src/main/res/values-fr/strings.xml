@@ -14,7 +14,10 @@
     <string name="status_empty_favorites">Aucune note favorite pour l\'instant</string>
     <string name="status_empty_archived">Aucune note archivée</string>
     <string name="status_empty_trash">La corbeille est vide</string>
-    <string name="status_empty_trash_subtitle">Les notes supprimées il y a plus de 90 jours sont définitivement effacées</string>
+    <string name="status_empty_trash_subtitle">Les notes et fichiers supprimés il y a plus de 90 jours sont définitivement effacés</string>
+    <string name="trash_files_header">Fichiers</string>
+    <string name="toast_file_restored">Fichier restauré</string>
+    <string name="toast_file_restore_failed">Restauration impossible : le fichier est introuvable</string>
     <string name="label_title">Titre</string>
     <string name="label_enter_password">Saisissez le Mot de Passe Maître</string>
     <string name="label_setup_password">Créer un Mot de Passe de Sécurité</string>
@@ -1279,7 +1282,7 @@ Que souhaitez-vous faire ?</string>
     <string name="fab_new_file">Nouveau</string>
     <string name="fab_files_actions">Actions de fichiers</string>
     <string name="files_delete_confirm_title">Supprimer le fichier ?</string>
-    <string name="files_delete_confirm_msg">« %1$s » sera supprimé du stockage de l\'éditeur. Cette action est irréversible.</string>
+    <string name="files_delete_confirm_msg">« %1$s » sera déplacé dans la Corbeille. Vous pourrez le restaurer plus tard.</string>
 
     <string name="use_with_ai_section">IA</string>
     <string name="use_with_ai">Utiliser avec l\'IA</string>

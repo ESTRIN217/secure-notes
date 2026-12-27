@@ -32,6 +32,28 @@ class CodeFileStore(
 
     val files: Flow<List<CodeFile>> = repository.allFiles
 
+    val trashedFiles: Flow<List<CodeFile>> = repository.trashedFiles
+
+    suspend fun moveToTrash(file: CodeFile) {
+        repository.moveToTrash(file)
+    }
+
+    suspend fun restoreFromTrash(file: CodeFile): Result<Unit> {
+        return repository.restoreFromTrash(file)
+    }
+
+    suspend fun deletePermanently(file: CodeFile): Result<Unit> {
+        return repository.deletePermanently(file)
+    }
+
+    suspend fun purgeOldTrashedFiles(nowMillis: Long): Int {
+        return repository.purgeOldTrashedFiles(nowMillis)
+    }
+
+    suspend fun emptyTrash(): Int {
+        return repository.emptyTrash()
+    }
+
     suspend fun delete(file: CodeFile) {
         repository.deleteFile(file)
     }

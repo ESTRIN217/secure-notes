@@ -94,7 +94,7 @@
     <string name="toast_file_too_large">Arquivo grande demais (máx. 2 MB)</string>
     <string name="toast_file_read_error">Não foi possível ler o arquivo</string>
     <string name="toast_file_saved">Salvo: %1$s</string>
-    <string name="toast_file_deleted">Arquivo excluído</string>
+    <string name="toast_file_deleted">Arquivo movido para a lixeira</string>
     <string name="toast_line_duplicated">Linha duplicada</string>
     <string name="toast_line_deleted">Linha excluída</string>
     <string name="toast_go_to_line">Ir para a linha %1$d</string>

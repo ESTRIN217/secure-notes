@@ -21,5 +21,7 @@ data class CodeFile(
     val isPinned: Boolean = false,
     val filePath: String? = null,
     val uriString: String? = null,
-    val sizeBytes: Long = 0L
+    val sizeBytes: Long = 0L,
+    val isDeleted: Boolean = false,
+    val deletedAt: Long = 0L
 )

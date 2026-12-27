@@ -94,7 +94,7 @@
     <string name="toast_file_too_large">Fichier trop volumineux (max. 2 Mo)</string>
     <string name="toast_file_read_error">Impossible de lire le fichier</string>
     <string name="toast_file_saved">Enregistré : %1$s</string>
-    <string name="toast_file_deleted">Fichier supprimé</string>
+    <string name="toast_file_deleted">Fichier déplacé dans la Corbeille</string>
     <string name="toast_line_duplicated">Ligne dupliquée</string>
     <string name="toast_line_deleted">Ligne supprimée</string>
     <string name="toast_go_to_line">Aller à la ligne %1$d</string>
