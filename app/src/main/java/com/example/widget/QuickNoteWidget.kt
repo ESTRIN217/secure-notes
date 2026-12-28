@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
@@ -25,6 +26,7 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.RowScope
 import androidx.glance.layout.Spacer
@@ -54,7 +56,7 @@ class QuickNoteWidget : GlanceAppWidget() {
         val size = LocalSize.current
         when (quickWidgetLayout(size.width.value, size.height.value)) {
             QuickWidgetLayout.COMPACT -> CompactPlusLayout(context)
-            QuickWidgetLayout.RADIAL -> RadialActionsLayout(context)
+            QuickWidgetLayout.RADIAL -> RadialActionsLayout(context, size.width, size.height)
             QuickWidgetLayout.ROW -> RowActionsLayout(context)
         }
     }
@@ -71,32 +73,59 @@ class QuickNoteWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun RadialActionsLayout(context: Context) {
+    private fun RadialActionsLayout(context: Context, width: Dp, height: Dp) {
+        val cookieSize = minOf(width, height).coerceAtLeast(120.dp)
+        val innerPadding = (cookieSize * 0.10f).coerceIn(12.dp, 24.dp)
+        val plusSize = (cookieSize * 0.28f).coerceIn(44.dp, 64.dp)
+
         Box(
-            modifier = GlanceModifier.fillMaxSize()
-                .background(GlanceTheme.colors.widgetBackground)
-                .appWidgetBackground()
-                .cornerRadius(28.dp)
-                .padding(16.dp),
+            modifier = GlanceModifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            RadialCorners(context)
-            PlusButton(context, modifier = GlanceModifier.size(56.dp))
+            Box(
+                modifier = GlanceModifier
+                    .size(cookieSize)
+                    .appWidgetBackground(),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    provider = ImageProvider(R.drawable.widget_radial_cookie),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = GlanceModifier.fillMaxSize(),
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.widgetBackground)
+                )
+                Box(
+                    modifier = GlanceModifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    RadialCorners(context)
+                    PlusButton(context, modifier = GlanceModifier.size(plusSize))
+                }
+            }
         }
     }
 
     @Composable
     private fun RadialCorners(context: Context) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
-            Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.Top) {
-                CornerIcon(context, R.drawable.widget_checklist_24px, R.string.block_checklist)
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.Top
+            ) {
+                CornerIcon(context, R.drawable.check_box, R.string.block_checklist)
                 Spacer(modifier = GlanceModifier.defaultWeight())
-                CornerIcon(context, R.drawable.widget_mic_24px, R.string.voice_note_recorder)
+                CornerIcon(context, R.drawable.mic, R.string.voice_note_recorder)
             }
-            Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.Bottom) {
-                CornerIcon(context, R.drawable.widget_draw_24px, R.string.fab_drawing)
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                CornerIcon(context, R.drawable.draw, R.string.fab_drawing)
                 Spacer(modifier = GlanceModifier.defaultWeight())
-                CornerIcon(context, R.drawable.widget_camera_24px, R.string.label_option_camera)
+                CornerIcon(context, R.drawable.photo_camera, R.string.label_option_camera)
             }
         }
     }
@@ -108,29 +137,28 @@ class QuickNoteWidget : GlanceAppWidget() {
                 .background(GlanceTheme.colors.widgetBackground)
                 .appWidgetBackground()
                 .cornerRadius(24.dp)
-                .padding(8.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Todas las acciones abren nueva nota hasta conectar flujos dedicados (pendiente de spec).
             RowActionTile(
                 context, R.drawable.add_24px, R.string.widget_quick_add,
                 GlanceTheme.colors.primaryContainer, GlanceTheme.colors.onPrimaryContainer, 28,
                 leadingGap = false
             )
             RowActionTile(
-                context, R.drawable.widget_checklist_24px, R.string.block_checklist,
+                context, R.drawable.check_box, R.string.block_checklist,
                 GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
             )
             RowActionTile(
-                context, R.drawable.widget_mic_24px, R.string.voice_note_recorder,
+                context, R.drawable.mic, R.string.voice_note_recorder,
                 GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
             )
             RowActionTile(
-                context, R.drawable.widget_draw_24px, R.string.fab_drawing,
+                context, R.drawable.draw, R.string.fab_drawing,
                 GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
             )
             RowActionTile(
-                context, R.drawable.widget_camera_24px, R.string.label_option_camera,
+                context, R.drawable.photo_camera, R.string.label_option_camera,
                 GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
             )
         }
@@ -148,7 +176,6 @@ class QuickNoteWidget : GlanceAppWidget() {
 
     @Composable
     private fun CornerIcon(context: Context, @DrawableRes icon: Int, @StringRes label: Int) {
-        // Todas las acciones abren nueva nota hasta conectar flujos dedicados (pendiente de spec).
         Box(
             modifier = GlanceModifier.size(48.dp).cornerRadius(12.dp)
                 .clickable(actionStartActivity(newNoteIntent(context))),
