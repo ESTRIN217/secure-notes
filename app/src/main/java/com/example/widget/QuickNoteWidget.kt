@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -36,6 +37,9 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.text.FontWeight
+import androidx.glance.text.Text
+import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.example.R
 
@@ -57,7 +61,65 @@ class QuickNoteWidget : GlanceAppWidget() {
         when (quickWidgetLayout(size.width.value, size.height.value)) {
             QuickWidgetLayout.COMPACT -> CompactPlusLayout(context)
             QuickWidgetLayout.RADIAL -> RadialActionsLayout(context, size.width, size.height)
+            QuickWidgetLayout.PILL -> PillActionsLayout(context, size.height)
             QuickWidgetLayout.ROW -> RowActionsLayout(context)
+        }
+    }
+
+    @Composable
+    private fun PillActionsLayout(context: Context, height: Dp) {
+        val iconSize = (height * 0.32f).coerceIn(30.dp, 40.dp)
+        val plusSize = (height * 0.36f).coerceIn(32.dp, 44.dp)
+        Row(
+            modifier = GlanceModifier.fillMaxSize()
+                .background(GlanceTheme.colors.widgetBackground)
+                .appWidgetBackground()
+                .cornerRadius(999.dp)
+                .padding(horizontal = 6.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircleActionButton(
+                context, R.drawable.lightbulb, R.string.widget_quick_add, iconSize,
+                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant
+            )
+            Text(
+                text = context.getString(R.string.app_name),
+                modifier = GlanceModifier.defaultWeight().padding(horizontal = 4.dp),
+                style = TextStyle(
+                    color = GlanceTheme.colors.onSurface,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
+                ),
+                maxLines = 2
+            )
+            CircleActionButton(
+                context, R.drawable.add_24px, R.string.widget_quick_add, plusSize,
+                GlanceTheme.colors.primary, GlanceTheme.colors.onPrimary
+            )
+        }
+    }
+
+    @Composable
+    private fun CircleActionButton(
+        context: Context,
+        @DrawableRes icon: Int,
+        @StringRes label: Int,
+        size: Dp,
+        background: ColorProvider,
+        tint: ColorProvider
+    ) {
+        Box(
+            modifier = GlanceModifier.size(size)
+                .background(background).cornerRadius(size / 2)
+                .clickable(actionStartActivity(newNoteIntent(context))),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(icon),
+                contentDescription = context.getString(label),
+                modifier = GlanceModifier.size((size * 0.52f).coerceIn(18.dp, 24.dp)),
+                colorFilter = ColorFilter.tint(tint)
+            )
         }
     }
 

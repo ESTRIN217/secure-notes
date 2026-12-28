@@ -17,6 +17,11 @@ class QuickWidgetLayoutTest {
     }
 
     @Test
+    fun `two by one widget shows the pill`() {
+        assertEquals(QuickWidgetLayout.PILL, quickWidgetLayout(142f, 110f))
+    }
+
+    @Test
     fun `wide widget shows the action row even if it is short`() {
         assertEquals(QuickWidgetLayout.ROW, quickWidgetLayout(320f, 110f))
     }
@@ -24,5 +29,10 @@ class QuickWidgetLayoutTest {
     @Test
     fun `narrow and short widget is compact`() {
         assertEquals(QuickWidgetLayout.COMPACT, quickWidgetLayout(120f, 110f))
+    }
+
+    @Test
+    fun `portrait widget keeps the radial layout`() {
+        assertEquals(QuickWidgetLayout.RADIAL, quickWidgetLayout(120f, 200f))
     }
 }
