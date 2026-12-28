@@ -14,7 +14,7 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.lazy.itemsIndexed
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -72,7 +72,13 @@ class NotesListWidget : GlanceAppWidget() {
             when {
                 notes.isNotEmpty() -> {
                     LazyColumn {
-                        items(notes) { note -> NoteListMiniCard(context, note) }
+                        itemsIndexed(notes) { index, note ->
+                            Column(modifier = GlanceModifier.fillMaxWidth()) {
+                                NoteListMiniCard(context, note)
+                                val gap = widgetGapAfter(index, notes.size)
+                                if (gap > 0) Spacer(modifier = GlanceModifier.height(gap.dp))
+                            }
+                        }
                     }
                 }
                 locked -> {
@@ -89,7 +95,7 @@ class NotesListWidget : GlanceAppWidget() {
     private fun NoteListMiniCard(context: Context, note: Note) {
         val summary = widgetSummary(note.content, context)
         Column(
-            modifier = GlanceModifier.fillMaxWidth().padding(bottom = 10.dp)
+            modifier = GlanceModifier.fillMaxWidth()
                 .background(GlanceTheme.colors.surfaceVariant).cornerRadius(12.dp)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
                 .clickable(actionStartActivity(openNoteIntent(context, note.id)))

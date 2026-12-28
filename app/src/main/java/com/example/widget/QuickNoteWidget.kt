@@ -33,6 +33,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.unit.ColorProvider
 import com.example.R
 
@@ -113,7 +114,8 @@ class QuickNoteWidget : GlanceAppWidget() {
             // Todas las acciones abren nueva nota hasta conectar flujos dedicados (pendiente de spec).
             RowActionTile(
                 context, R.drawable.add_24px, R.string.widget_quick_add,
-                GlanceTheme.colors.primaryContainer, GlanceTheme.colors.onPrimaryContainer, 28
+                GlanceTheme.colors.primaryContainer, GlanceTheme.colors.onPrimaryContainer, 28,
+                leadingGap = false
             )
             RowActionTile(
                 context, R.drawable.widget_checklist_24px, R.string.block_checklist,
@@ -148,7 +150,7 @@ class QuickNoteWidget : GlanceAppWidget() {
     private fun CornerIcon(context: Context, @DrawableRes icon: Int, @StringRes label: Int) {
         // Todas las acciones abren nueva nota hasta conectar flujos dedicados (pendiente de spec).
         Box(
-            modifier = GlanceModifier.size(44.dp).cornerRadius(12.dp)
+            modifier = GlanceModifier.size(48.dp).cornerRadius(12.dp)
                 .clickable(actionStartActivity(newNoteIntent(context))),
             contentAlignment = Alignment.Center
         ) {
@@ -168,10 +170,12 @@ class QuickNoteWidget : GlanceAppWidget() {
         @StringRes label: Int,
         background: ColorProvider,
         tint: ColorProvider,
-        radiusDp: Int
+        radiusDp: Int,
+        leadingGap: Boolean = true
     ) {
+        if (leadingGap) Spacer(modifier = GlanceModifier.width(WIDGET_SURFACE_GAP_DP.dp))
         Box(
-            modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(horizontal = 3.dp)
+            modifier = GlanceModifier.defaultWeight().fillMaxHeight()
                 .background(background).cornerRadius(radiusDp.dp)
                 .clickable(actionStartActivity(newNoteIntent(context))),
             contentAlignment = Alignment.Center

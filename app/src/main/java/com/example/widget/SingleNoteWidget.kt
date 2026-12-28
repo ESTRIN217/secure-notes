@@ -21,9 +21,9 @@ import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
@@ -59,32 +59,43 @@ class SingleNoteWidget : GlanceAppWidget() {
                 .background(GlanceTheme.colors.widgetBackground)
                 .appWidgetBackground()
                 .cornerRadius(16.dp)
-                .padding(12.dp),
-            contentAlignment = Alignment.BottomEnd
+                .padding(12.dp)
         ) {
             Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Top) {
-                when {
-                    note != null -> NoteBody(context, note)
-                    locked -> StaticBody(context.getString(com.example.R.string.widget_locked_item))
-                    else -> StaticBody(context.getString(com.example.R.string.widget_empty_note))
+                Box(
+                    modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                    contentAlignment = Alignment.TopStart
+                ) {
+                    when {
+                        note != null -> NoteBody(context, note)
+                        locked -> StaticBody(context.getString(com.example.R.string.widget_locked_item))
+                        else -> StaticBody(context.getString(com.example.R.string.widget_empty_note))
+                    }
+                }
+                Box(
+                    modifier = GlanceModifier.fillMaxWidth().height(52.dp),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    FloatingOpenButton(fabDescription, openAction)
                 }
             }
-            FloatingOpenButton(fabDescription, openAction)
         }
     }
 
     @Composable
-    private fun ColumnScope.NoteBody(context: Context, note: Note) {
+    private fun NoteBody(context: Context, note: Note) {
         // El contenido se entrega completo: `widgetSummary` recorta a 140 caracteres y es solo
         // para las tarjetas de la lista. Aquí se parte por líneas para que la LazyColumn scrollee.
         val plain = RichTextConverter.contentToPlainText(note.content, context)
         val paragraphs = widgetParagraphs(plain).ifEmpty { listOf("…") }
-        Text(text = widgetTitle(context, note), style = noteTitleStyle(), maxLines = 2)
-        Spacer(modifier = GlanceModifier.height(4.dp))
-        LazyColumn(modifier = GlanceModifier.defaultWeight().padding(bottom = 48.dp)) {
-            items(paragraphs) { paragraph ->
-                Text(text = paragraph, style = noteBodyStyle())
-                Spacer(modifier = GlanceModifier.height(6.dp))
+        Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Top) {
+            Text(text = widgetTitle(context, note), style = noteTitleStyle(), maxLines = 2)
+            Spacer(modifier = GlanceModifier.height(4.dp))
+            LazyColumn(modifier = GlanceModifier.defaultWeight()) {
+                items(paragraphs) { paragraph ->
+                    Text(text = paragraph, style = noteBodyStyle())
+                    Spacer(modifier = GlanceModifier.height(6.dp))
+                }
             }
         }
     }

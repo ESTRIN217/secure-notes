@@ -18,4 +18,12 @@ class WidgetParagraphsTest {
     fun `blank text has no paragraphs`() {
         assertEquals(emptyList<String>(), widgetParagraphs(" \n \n"))
     }
+
+    @Test
+    fun `preserves long paragraphs for scrolling`() {
+        val first = "a".repeat(200)
+        val second = "b".repeat(200)
+
+        assertEquals(listOf(first, second), widgetParagraphs("$first\n\n$second"))
+    }
 }

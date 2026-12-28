@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Spec 110 (`rediseno-widgets`) implementada y cerrada. T1–T5 verdes en pruebas dirigidas y builds independent/full; visualmente se verificó separación en lista, scroll en nota individual y cinco tiles rápidos en Infinix. `./gradlew test` abortó con SIGABRT conocido de Robolectric/Roborazzi en este host aarch64; no cambió el resultado dirigido.
 - Spec 109 implementada: `windows_11_fluent` tiene fondos Mica/halos y cristal Haze 2.3.0 opt-in en Main, Ajustes y barra del editor; los demás temas conservan superficies planas. `FluentGlassTest`, `:tema:testDebugUnitTest` y `assembleIndependentDebug` verdes.
 - Spec 108 implementada: el tema se comparte en toda la app con `rememberSharedThemeViewModel()` (mismo `ThemeViewModel` del proceso en Main, Settings, editor Markup y CrashReport); `SharedThemeViewModelTest` y pruebas dirigidas de `:app` en verde.
 - Spec 107 implementada: tema fijo claro `windows_11_fluent` («Windows 11 Fluent 2») con esquema explícito `Fluent2Palettes` y paleta `SyntaxThemes.Fluent2`; catálogo de catorce temas, etiqueta en los nueve locales, `:tema:testDebugUnitTest` y pruebas puras dirigidas de `:app` en verde.
