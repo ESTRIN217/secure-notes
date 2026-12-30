@@ -133,6 +133,8 @@ fun MainListScreen(
     onNavigateToNewDrawing: () -> Unit = {},
     onOpenMarkupFile: (Long) -> Unit = {},
     onImportFile: () -> Unit = {},
+    pendingWidgetAction: com.example.widget.QuickWidgetAction? = null,
+    onWidgetActionConsumed: () -> Unit = {},
 ) {
     val currentSection by viewModel.currentSection.collectAsState()
     val aiEnabled by aiViewModel.aiEnabled.collectAsStateWithLifecycle()
@@ -274,6 +276,16 @@ fun MainListScreen(
     var showImageOptionsDialog by remember { mutableStateOf(false) }
     var cameraImageUri by remember { mutableStateOf<Uri?>(null) }
     var showFloatingPermissionDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pendingWidgetAction) {
+        val action = pendingWidgetAction ?: return@LaunchedEffect
+        when (action) {
+            com.example.widget.QuickWidgetAction.AUDIO -> showAudioRecorderSheet = true
+            com.example.widget.QuickWidgetAction.CAMERA -> showImageOptionsDialog = true
+            else -> Unit
+        }
+        onWidgetActionConsumed()
+    }
 
 
     val startAudioRecording: () -> Unit = {

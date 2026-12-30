@@ -127,6 +127,11 @@ import com.example.ui.Navigator
 import com.example.ui.ScreenContext
 import com.example.ui.OpenNoteTabs
 import com.example.ui.TabsSaver
+import com.example.ui.NoteCreationMode
+import com.example.widget.QuickWidgetAction
+import com.example.widget.QuickWidgetDecision
+import com.example.widget.QUICK_WIDGET_ACTION_EXTRA
+import com.example.widget.decidirAccionWidget
 import com.example.util.MoveDirection
 import com.example.util.SortOption
 import com.example.util.FileImporter
@@ -178,6 +183,9 @@ class MainActivity : FragmentActivity() {
          * lee un `LaunchedEffect` del árbol de composición, que son sitios distintos de la misma clase.
          */
         val atajoPendiente = ShortcutPending()
+
+        /** Acción del widget rápido que llegó con la bóveda cerrada; se drena al desbloquear. */
+        val accionWidgetPendiente = com.example.widget.QuickWidgetPending()
     }
 
     override fun onUserInteraction() {
@@ -306,6 +314,8 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
 
     var currentScreen by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf<Screen>(Screen.MainList) }
     var isBackNavigation by remember { mutableStateOf(false) }
+    var pendingMainWidgetAction by remember { mutableStateOf<QuickWidgetAction?>(null) }
+    val widgetScope = rememberCoroutineScope()
     val tabsManager = rememberSaveable(saver = TabsSaver) { OpenNoteTabs() }
     val context = LocalContext.current
 
@@ -411,6 +421,41 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         if (ShortcutDestination.desdeAccion(accion) != null) atajoCumplido = accion
     }
 
+    fun ejecutarAccionWidget(accion: QuickWidgetAction) {
+        when (accion) {
+            QuickWidgetAction.TASK_LIST -> navigator.onNavigateTo(
+                Screen.NoteEditor(0, NoteCreationMode.TASK_LIST)
+            )
+            QuickWidgetAction.DRAWING -> widgetScope.launch {
+                val noteId = viewModel.saveNoteAndGetId(
+                    id = 0,
+                    title = "",
+                    content = "",
+                    isEncrypted = false,
+                    tagsList = emptyList()
+                )
+                navigator.onNavigateTo(Screen.DrawingCanvas(noteId, null))
+            }
+            QuickWidgetAction.AUDIO, QuickWidgetAction.CAMERA -> {
+                pendingMainWidgetAction = accion
+                navigator.onNavigateTo(Screen.MainList)
+            }
+        }
+    }
+
+    fun resolverAccionWidget(intent: Intent?, abierta: Boolean) {
+        val clave = intent?.getStringExtra(QUICK_WIDGET_ACTION_EXTRA) ?: return
+        intent.removeExtra(QUICK_WIDGET_ACTION_EXTRA)
+        val decision = decidirAccionWidget(
+            clave,
+            abierta,
+            MainActivity.accionWidgetPendiente
+        )
+        if (decision is QuickWidgetDecision.Ejecutar) {
+            ejecutarAccionWidget(decision.action)
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (activity?.intent?.getBooleanExtra(UpdaterViewModel.EXTRA_OPEN_UPDATE, false) == true) {
             // Spec 044, RF-324: la pantalla de actualización vive ahora en la Activity de ajustes.
@@ -424,6 +469,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
             navigator.onNavigateTo(Screen.NoteEditor(0))
             activity.intent.removeExtra("new_note")
         }
+        resolverAccionWidget(activity?.intent, isUnlocked)
         resolverAtajoEnArranque(activity?.intent, isUnlocked)
     }
 
@@ -500,6 +546,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
             } else if (intent.getBooleanExtra("new_note", false)) {
                 navigator.onNavigateTo(Screen.NoteEditor(0))
             }
+            resolverAccionWidget(intent, viewModel.isUnlocked.value)
             deliverNoteHandoff(intent, isUnlocked, viewModel, context)
             // El atajo del lanzador pasa por la **misma** función que el arranque en frío (spec 021, RF-128).
             resolverAtajo(intent, isUnlocked)
@@ -518,8 +565,13 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
     // guarda, era el **reloj**: un estado escrito desde `onNewIntent` no se observa desde un
     // `LaunchedEffect` sin algo que lo dispare.
     LaunchedEffect(isUnlocked) {
-        if (isUnlocked) drainPendingHandoff(viewModel, context) { noteId ->
-            navigator.onNavigateTo(Screen.NoteEditor(noteId))
+        if (isUnlocked) {
+            drainPendingHandoff(viewModel, context) { noteId ->
+                navigator.onNavigateTo(Screen.NoteEditor(noteId))
+            }
+            MainActivity.accionWidgetPendiente.drena()?.let { accion ->
+                ejecutarAccionWidget(accion)
+            }
         }
         // El atajo que llegó con la bóveda cerrada se cumple **aquí**, y no en un efecto aparte: este efecto
         // ya reacciona a `isUnlocked`, que es justo el reloj que hace falta (spec 021, RF-127). Con el candado
@@ -529,7 +581,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         }
     }
 
-    val screenContext = remember(viewModel, themeViewModel, backupViewModel, updaterViewModel, aiViewModel, storageViewModel, chatHistoryViewModel, navigator, currentScreen, tabsManager) {
+    val screenContext = remember(viewModel, themeViewModel, backupViewModel, updaterViewModel, aiViewModel, storageViewModel, chatHistoryViewModel, navigator, currentScreen, tabsManager, pendingMainWidgetAction) {
         ScreenContext(
             viewModel = viewModel,
             themeViewModel = themeViewModel,
@@ -544,7 +596,9 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
             onImportFile = { uri ->
                 runCatching { activity?.contentResolver?.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                 enqueueFileImport(activity, context, uri)
-            }
+            },
+            pendingWidgetAction = pendingMainWidgetAction,
+            onWidgetActionConsumed = { pendingMainWidgetAction = null }
         )
     }
 

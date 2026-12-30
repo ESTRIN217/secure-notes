@@ -177,17 +177,17 @@ class QuickNoteWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                 verticalAlignment = Alignment.Top
             ) {
-                CornerIcon(context, R.drawable.check_box, R.string.block_checklist)
+                CornerIcon(context, R.drawable.check_box, R.string.block_checklist, QuickWidgetAction.TASK_LIST)
                 Spacer(modifier = GlanceModifier.defaultWeight())
-                CornerIcon(context, R.drawable.mic, R.string.voice_note_recorder)
+                CornerIcon(context, R.drawable.mic, R.string.voice_note_recorder, QuickWidgetAction.AUDIO)
             }
             Row(
                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                 verticalAlignment = Alignment.Bottom
             ) {
-                CornerIcon(context, R.drawable.draw, R.string.fab_drawing)
+                CornerIcon(context, R.drawable.draw, R.string.fab_drawing, QuickWidgetAction.DRAWING)
                 Spacer(modifier = GlanceModifier.defaultWeight())
-                CornerIcon(context, R.drawable.photo_camera, R.string.label_option_camera)
+                CornerIcon(context, R.drawable.photo_camera, R.string.label_option_camera, QuickWidgetAction.CAMERA)
             }
         }
     }
@@ -209,19 +209,23 @@ class QuickNoteWidget : GlanceAppWidget() {
             )
             RowActionTile(
                 context, R.drawable.check_box, R.string.block_checklist,
-                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
+                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16,
+                action = QuickWidgetAction.TASK_LIST
             )
             RowActionTile(
                 context, R.drawable.mic, R.string.voice_note_recorder,
-                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
+                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16,
+                action = QuickWidgetAction.AUDIO
             )
             RowActionTile(
                 context, R.drawable.draw, R.string.fab_drawing,
-                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
+                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16,
+                action = QuickWidgetAction.DRAWING
             )
             RowActionTile(
                 context, R.drawable.photo_camera, R.string.label_option_camera,
-                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16
+                GlanceTheme.colors.surfaceVariant, GlanceTheme.colors.onSurfaceVariant, 16,
+                action = QuickWidgetAction.CAMERA
             )
         }
     }
@@ -237,10 +241,15 @@ class QuickNoteWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun CornerIcon(context: Context, @DrawableRes icon: Int, @StringRes label: Int) {
+    private fun CornerIcon(
+        context: Context,
+        @DrawableRes icon: Int,
+        @StringRes label: Int,
+        action: QuickWidgetAction
+    ) {
         Box(
             modifier = GlanceModifier.size(48.dp).cornerRadius(12.dp)
-                .clickable(actionStartActivity(newNoteIntent(context))),
+                .clickable(actionStartActivity(quickWidgetIntent(context, action))),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -260,13 +269,15 @@ class QuickNoteWidget : GlanceAppWidget() {
         background: ColorProvider,
         tint: ColorProvider,
         radiusDp: Int,
-        leadingGap: Boolean = true
+        leadingGap: Boolean = true,
+        action: QuickWidgetAction? = null
     ) {
         if (leadingGap) Spacer(modifier = GlanceModifier.width(WIDGET_SURFACE_GAP_DP.dp))
+        val intent = action?.let { quickWidgetIntent(context, it) } ?: newNoteIntent(context)
         Box(
             modifier = GlanceModifier.defaultWeight().fillMaxHeight()
                 .background(background).cornerRadius(radiusDp.dp)
-                .clickable(actionStartActivity(newNoteIntent(context))),
+                .clickable(actionStartActivity(intent)),
             contentAlignment = Alignment.Center
         ) {
             Image(

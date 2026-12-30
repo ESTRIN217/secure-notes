@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Widget rápido: checklist abre una nota nueva en modo lista de tareas, audio abre el grabador de Main, dibujo abre el lienzo de una nota nueva y cámara abre el diálogo de galería/cámara (mismo flujo que la imagen del FAB de Main). Las acciones con bóveda bloqueada esperan al desbloqueo. `QuickWidgetActionTest` y pruebas de widget en verde.
 - `SingleNoteWidget` ancla el botón de apertura en la esquina inferior derecha como overlay (`Box` `BottomEnd`) y añade 48 dp al final del scroll, sin barra inferior de ancho completo; título a 20 sp bold y cuerpo a 14 sp. Compilación y `WidgetLayoutMetricsTest` verdes.
 - Spec 110 (`rediseno-widgets`) implementada y cerrada. T1–T5 verdes en pruebas dirigidas y builds independent/full; visualmente se verificó separación en lista, scroll en nota individual y cinco tiles rápidos en Infinix. `./gradlew test` abortó con SIGABRT conocido de Robolectric/Roborazzi en este host aarch64; no cambió el resultado dirigido. El modo radial de `QuickNoteWidget` usa la forma `Cookie4Sided` de Material Shapes (vector estático teñido con `widgetBackground` vía `ColorFilter`, sin dependencias nuevas); el modo 2×1 (`PILL`) usa cápsula con app_name, bombillo y botón `+`.
 - Spec 109 implementada: `windows_11_fluent` tiene fondos Mica/halos y cristal Haze 2.3.0 opt-in en Main, Ajustes y barra del editor; los demás temas conservan superficies planas. `FluentGlassTest`, `:tema:testDebugUnitTest` y `assembleIndependentDebug` verdes.
@@ -19,6 +20,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Las acciones del widget rápido viajan como extra de `Intent` y se traducen con `QuickWidgetAction`; audio/cámara se ejecutan como acción inicial de `MainListScreen`, no como pantallas nuevas, reutilizando los flujos del FAB. La decisión de ejecutar o esperar a la bóveda vive en `decidirAccionWidget` (pura).
 - Spec 109: Haze 2.3.0 difumina el backdrop real solo con `AppTheme.glass != null`; el `ColorScheme` no cambia y los componentes compartidos exponen fallback plano para los otros temas.
 - Spec 108: el `ThemeViewModel` vive en el `ViewModelStore` de `SecureNotesApplication` y se obtiene con `rememberSharedThemeViewModel()`; crear instancias por Activity hacía que el cambio de tema en Ajustes no llegara a main hasta recrear.
 - Spec 107: `windows_11_fluent` es un tema fijo claro con esquema explícito (Mica `#F3F3F3`, tarjeta `#FFFFFF`, azul Windows `#005FB8`); se añade al final del catálogo y usa una paleta de sintaxis clara propia de 22 campos, sin roles nuevos ni cambios en los temas existentes.

@@ -22,6 +22,14 @@ fun newNoteIntent(context: Context): Intent {
     }
 }
 
+fun quickWidgetIntent(context: Context, action: QuickWidgetAction): Intent {
+    return Intent(context, MainActivity::class.java).apply {
+        this.action = Intent.ACTION_VIEW
+        putExtra(QUICK_WIDGET_ACTION_EXTRA, action.key)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
+}
+
 object WidgetUpdater {
     suspend fun updateAll(context: Context) {
         val manager = GlanceAppWidgetManager(context)

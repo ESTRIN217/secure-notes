@@ -26,7 +26,9 @@ data class ScreenContext(
     val navigator: Navigator,
     val currentScreen: Screen,
     val tabsManager: OpenNoteTabs,
-    val onImportFile: (Uri) -> Unit = {}
+    val onImportFile: (Uri) -> Unit = {},
+    val pendingWidgetAction: com.example.widget.QuickWidgetAction? = null,
+    val onWidgetActionConsumed: () -> Unit = {}
 )
 
 sealed class Screen {
@@ -75,6 +77,8 @@ sealed class Screen {
                 onImportFile = {
                     importLauncher.launch(arrayOf("text/*", "application/json", "application/pdf"))
                 },
+                pendingWidgetAction = context.pendingWidgetAction,
+                onWidgetActionConsumed = context.onWidgetActionConsumed,
             )
         }
     }
