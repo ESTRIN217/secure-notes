@@ -28,21 +28,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.estrin217.editormarkup.R
@@ -57,6 +64,7 @@ import kotlinx.coroutines.withContext
 /** Espera antes de resaltar mientras se teclea: teclas seguidas no pagan un resaltado cada una. */
 private const val RESALTADO_DEBOUNCE_MS = 120L
 
+@OptIn(ExperimentalTextApi::class)
 @Composable
 fun MarkupEditorView(
     textFieldValue: com.estrin217.editormarkup.ui.EditorTextState,
@@ -72,6 +80,8 @@ fun MarkupEditorView(
 ) {
     val verticalScrollState = rememberScrollState()
     val horizontalScrollState = rememberScrollState()
+    var contentWidthPx by remember { mutableIntStateOf(0) }
+    val textMeasurer = rememberTextMeasurer()
 
     val codeText = textFieldValue.text
     val lines = remember(codeText) {
@@ -126,6 +136,25 @@ fun MarkupEditorView(
 
     val highlightedViewerText = resaltado ?: AnnotatedString(codeText)
 
+    // Número de líneas visuales de cada línea lógica: con ajuste de línea una línea puede
+    // ocupar varias, y el gutter necesita una fila (en blanco) por cada continuación.
+    val visualLinesPerLine = remember(lines, wordWrap, contentWidthPx, fontSizeSp) {
+        if (!wordWrap || contentWidthPx <= 0) {
+            List(lines.size) { 1 }
+        } else {
+            lines.map { line ->
+                textMeasurer.measure(
+                    text = line,
+                    style = codeTextStyle,
+                    softWrap = true,
+                    overflow = TextOverflow.Clip,
+                    constraints = Constraints(maxWidth = contentWidthPx)
+                ).lineCount.coerceAtLeast(1)
+            }
+        }
+    }
+    val gutterLineNumbers = remember(visualLinesPerLine) { gutterRows(visualLinesPerLine) }
+
     // Number of characters in lineCount for gutter width
     val gutterDigits = remember(lineCount) {
         maxOf(lineCount.toString().length, 2)
@@ -141,11 +170,12 @@ fun MarkupEditorView(
     ) {
         // Line Numbers Gutter
         if (showLineNumbers) {
-            val gutterAnnotatedText = remember(lineCount, activeLineNumber, theme) {
+            val gutterAnnotatedText = remember(gutterLineNumbers, activeLineNumber, theme, gutterDigits) {
                 buildAnnotatedString {
-                    for (i in 1..lineCount) {
-                        val isActive = i == activeLineNumber
-                        val lineStr = i.toString().padStart(gutterDigits, ' ')
+                    gutterLineNumbers.forEachIndexed { index, lineNumber ->
+                        val isActive = lineNumber != null && lineNumber == activeLineNumber
+                        val lineStr = lineNumber?.toString()?.padStart(gutterDigits, ' ')
+                            ?: " ".repeat(gutterDigits)
                         val style = SpanStyle(
                             color = if (isActive) theme.activeLineNumber else theme.lineNumber,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal
@@ -153,7 +183,7 @@ fun MarkupEditorView(
                         pushStyle(style)
                         append(lineStr)
                         pop()
-                        if (i < lineCount) append("\n")
+                        if (index < gutterLineNumbers.lastIndex) append("\n")
                     }
                 }
             }
@@ -170,6 +200,7 @@ fun MarkupEditorView(
                         color = theme.lineNumber,
                         textAlign = TextAlign.End
                     ),
+                    softWrap = false,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("line_numbers_gutter")
@@ -217,6 +248,7 @@ fun MarkupEditorView(
                     lineLimits = TextFieldLineLimits.MultiLine(),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .onSizeChanged { contentWidthPx = it.width }
                         .testTag("code_editor_input")
                 )
             } else {
@@ -227,6 +259,7 @@ fun MarkupEditorView(
                         style = codeTextStyle,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .onSizeChanged { contentWidthPx = it.width }
                             .testTag("code_viewer_text")
                     )
                 }

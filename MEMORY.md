@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- Editor Markup: gutter consciente del ajuste de línea (`gutterRows` puro + `TextMeasurer` con el ancho real del texto); una línea lógica ajustada deja filas en blanco para sus continuaciones. Pruebas `GutterLinesTest` y `MarkupEditorGutterInvariantsTest` en verde.
 - Widget rápido: checklist abre una nota nueva en modo lista de tareas, audio abre el grabador de Main, dibujo abre el lienzo de una nota nueva y cámara abre el diálogo de galería/cámara (mismo flujo que la imagen del FAB de Main). Las acciones con bóveda bloqueada esperan al desbloqueo. `QuickWidgetActionTest` y pruebas de widget en verde.
 - `SingleNoteWidget` ancla el botón de apertura en la esquina inferior derecha como overlay (`Box` `BottomEnd`) y añade 48 dp al final del scroll, sin barra inferior de ancho completo; título a 20 sp bold y cuerpo a 14 sp. Compilación y `WidgetLayoutMetricsTest` verdes.
 - Spec 110 (`rediseno-widgets`) implementada y cerrada. T1–T5 verdes en pruebas dirigidas y builds independent/full; visualmente se verificó separación en lista, scroll en nota individual y cinco tiles rápidos en Infinix. `./gradlew test` abortó con SIGABRT conocido de Robolectric/Roborazzi en este host aarch64; no cambió el resultado dirigido. El modo radial de `QuickNoteWidget` usa la forma `Cookie4Sided` de Material Shapes (vector estático teñido con `widgetBackground` vía `ColorFilter`, sin dependencias nuevas); el modo 2×1 (`PILL`) usa cápsula con app_name, bombillo y botón `+`.
@@ -46,5 +47,4 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 ## Próximos pasos
 - Verificación visual en dispositivo del Mica, blur de listas/barras y fallback plano al cambiar de tema (spec 109).
 - Verificar en dispositivo que el informe de un crash conserva la traza del manejador (spec 103).
-- Verificación visual en dispositivo de temas nuevos, selector y pantallas tocadas cuando haya dispositivo.
-- Mantener la suite completa (Robolectric/Roborazzi) en CI x86_64.
+- Verificación visual en dispositivo de temas nuevos, selector y pantallas tocadas cuando haya dispositivo; mantener la suite completa (Robolectric/Roborazzi) en CI x86_64.
