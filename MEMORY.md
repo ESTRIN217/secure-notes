@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- `SingleNoteWidget` ancla el botón de apertura en la esquina inferior derecha como overlay (`Box` `BottomEnd`) y añade 48 dp al final del scroll, sin barra inferior de ancho completo; título a 20 sp bold y cuerpo a 14 sp. Compilación y `WidgetLayoutMetricsTest` verdes.
 - Spec 110 (`rediseno-widgets`) implementada y cerrada. T1–T5 verdes en pruebas dirigidas y builds independent/full; visualmente se verificó separación en lista, scroll en nota individual y cinco tiles rápidos en Infinix. `./gradlew test` abortó con SIGABRT conocido de Robolectric/Roborazzi en este host aarch64; no cambió el resultado dirigido. El modo radial de `QuickNoteWidget` usa la forma `Cookie4Sided` de Material Shapes (vector estático teñido con `widgetBackground` vía `ColorFilter`, sin dependencias nuevas); el modo 2×1 (`PILL`) usa cápsula con app_name, bombillo y botón `+`.
 - Spec 109 implementada: `windows_11_fluent` tiene fondos Mica/halos y cristal Haze 2.3.0 opt-in en Main, Ajustes y barra del editor; los demás temas conservan superficies planas. `FluentGlassTest`, `:tema:testDebugUnitTest` y `assembleIndependentDebug` verdes.
 - Spec 108 implementada: el tema se comparte en toda la app con `rememberSharedThemeViewModel()` (mismo `ThemeViewModel` del proceso en Main, Settings, editor Markup y CrashReport); `SharedThemeViewModelTest` y pruebas dirigidas de `:app` en verde.

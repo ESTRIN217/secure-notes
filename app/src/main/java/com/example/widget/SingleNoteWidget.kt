@@ -3,6 +3,7 @@ package com.example.widget
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -23,7 +24,6 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
@@ -61,23 +61,21 @@ class SingleNoteWidget : GlanceAppWidget() {
                 .cornerRadius(16.dp)
                 .padding(12.dp)
         ) {
-            Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.Top) {
-                Box(
-                    modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                    contentAlignment = Alignment.TopStart
-                ) {
-                    when {
-                        note != null -> NoteBody(context, note)
-                        locked -> StaticBody(context.getString(com.example.R.string.widget_locked_item))
-                        else -> StaticBody(context.getString(com.example.R.string.widget_empty_note))
-                    }
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.TopStart
+            ) {
+                when {
+                    note != null -> NoteBody(context, note)
+                    locked -> StaticBody(context.getString(com.example.R.string.widget_locked_item))
+                    else -> StaticBody(context.getString(com.example.R.string.widget_empty_note))
                 }
-                Box(
-                    modifier = GlanceModifier.fillMaxWidth().height(52.dp),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    FloatingOpenButton(fabDescription, openAction)
-                }
+            }
+            Box(
+                modifier = GlanceModifier.fillMaxSize(),
+                contentAlignment = Alignment.BottomEnd
+            ) {
+                FloatingOpenButton(fabDescription, openAction)
             }
         }
     }
@@ -95,6 +93,9 @@ class SingleNoteWidget : GlanceAppWidget() {
                 items(paragraphs) { paragraph ->
                     Text(text = paragraph, style = noteBodyStyle())
                     Spacer(modifier = GlanceModifier.height(6.dp))
+                }
+                item {
+                    Spacer(modifier = GlanceModifier.height(WIDGET_MIN_TARGET_DP.dp))
                 }
             }
         }
@@ -117,12 +118,16 @@ class SingleNoteWidget : GlanceAppWidget() {
 
     @Composable
     private fun noteTitleStyle() = TextStyle(
+        fontSize = 20.sp,
         fontWeight = FontWeight.Bold,
         color = GlanceTheme.colors.onSurface
     )
 
     @Composable
-    private fun noteBodyStyle() = TextStyle(color = GlanceTheme.colors.onSurfaceVariant)
+    private fun noteBodyStyle() = TextStyle(
+        fontSize = 14.sp,
+        color = GlanceTheme.colors.onSurfaceVariant
+    )
 }
 
 private fun openTarget(context: Context, note: Note?): Pair<String, Action> {
