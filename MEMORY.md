@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- README actualizado con las novedades de `[Unreleased]` (agente IA, subpáginas, anotador de reuniones, papelera de archivos, backup JSON v3, temas/widgets, Android 9+) manteniendo la estructura estándar y sin números de spec.
 - `minSdk` bajado de 33 a 28 en `:app` y los 6 módulos (`:lib`, `:visor-pdf` a 28; el resto desde 33). Guardas de API: lectura GGUF sin `readNBytes` (API 33), `SystemExitReports` aísla `ApplicationExitInfo` en objeto `@RequiresApi(30)`, `PdfViewerViewModel` aísla `SdkExtensions` en objeto `@RequiresApi(31)`, y guardado en MediaStore con rama legacy (API ≤28) en `EditableAudioBlock` y `MediaViewerScreen` con `WRITE_EXTERNAL_STORAGE` `maxSdkVersion="28"`. En nativo, `lib/src/main/cpp/logging.h` evita `__android_log_is_loggable` (API 30) con `#if __ANDROID_API__ >= 30`. Build nativo Release a API 28 verificado.
 - Editor Markup: gutter consciente del ajuste de línea (`gutterRows` puro + `TextMeasurer` con el ancho real del texto); una línea lógica ajustada deja filas en blanco para sus continuaciones. Pruebas `GutterLinesTest` y `MarkupEditorGutterInvariantsTest` en verde.
 - Widget rápido: checklist abre una nota nueva en modo lista de tareas, audio abre el grabador de Main, dibujo abre el lienzo de una nota nueva y cámara abre el diálogo de galería/cámara (mismo flujo que la imagen del FAB de Main). Las acciones con bóveda bloqueada esperan al desbloqueo. `QuickWidgetActionTest` y pruebas de widget en verde.

@@ -18,8 +18,8 @@ Notion es cómodo pero tus notas viven en sus servidores. Las apps de notas cifr
 | Necesidad | Secure Notes |
 |---|---|
 | **Privacidad real** | AES-256-GCM + PBKDF2 (200 000 iteraciones). Salt e IV aleatorios por nota. Cifrado por nota, activo por defecto y con interruptor en el propio editor. Sin la contraseña maestra es matemáticamente imposible descifrar, ni siquiera para el desarrollador o Google. |
-| **Editor a la altura** | WYSIWYG por bloques: títulos H1–H4, listas, checklists, tablas, citas, código con resaltado, LaTeX, imágenes, audio, dibujo, pestañas múltiples y menú `/`. |
-| **IA sin nube** | Chat opcional (desactivado por defecto): llama.cpp on-device (flavor `full`) u Ollama/LM Studio en tu LAN (ambos flavors). Cero APIs externas, cero entrenamiento con tus datos. |
+| **Editor a la altura** | WYSIWYG por bloques: títulos H1–H4, listas, checklists, tablas con texto enriquecido, desplegables, citas, código con resaltado, LaTeX, imágenes, audio, dibujo, pestañas múltiples y menú `/`; además editor Markup con resaltado y búsqueda/reemplazo. |
+| **IA sin nube** | Agente opcional (desactivado por defecto): llama.cpp on-device (flavor `full`) u Ollama/LM Studio en tu LAN (ambos flavors), con herramientas para consultar y editar notas y RAG sobre ellas. Cero APIs externas, cero entrenamiento con tus datos. |
 
 ## 📸 Capturas de Pantalla
 
@@ -47,13 +47,13 @@ Notion es cómodo pero tus notas viven en sus servidores. Las apps de notas cifr
 ## ✨ Características clave
 
 * **Cifrado por nota** con contraseña maestra, biometría y pantalla de privacidad dedicada.
-* **Editor por bloques** con formato enriquecido en línea, deshacer/rehacer, drag & drop y autoguardado.
-* **Organización**: etiquetas, favoritos, archivadas, colores, drag & drop en rejilla y búsqueda en tiempo real (incluye cifradas con sesión abierta).
-* **Multimedia**: imágenes, vídeo, audio, voz, archivos, dibujos y visor PDF integrado.
-* **Sincronía opcional**: Google Drive (`appDataFolder`, cifrado antes de subir, solo flavor `full`) + exportación TXT/Markdown/PDF/HTML/JSON en ambos flavors.
-* **IA local opcional**: chat con streaming, historial persistente, adjuntos de contexto y acciones (resumir, reescribir, traducir, corregir) insertables en la nota.
-* **Diagnóstico honesto**: registro de fallos local, con informe que puedes revisar y enviar a GitHub solo si lo decides.
-* **9 locales**, temas de color (claro/oscuro/dinámico y catálogo propio), widgets y burbuja flotante.
+* **Editor por bloques** con formato enriquecido en línea, barra flotante, deshacer/rehacer, drag & drop y autoguardado; editor Markup con resaltado y búsqueda/reemplazo.
+* **Organización**: etiquetas, favoritos, archivadas, colores, drag & drop en rejilla, búsqueda en tiempo real (incluye cifradas con sesión abierta), subpáginas L2 y vista Notas/Archivos.
+* **Multimedia**: imágenes, vídeo, audio, voz, archivos, dibujos, visor PDF integrado, anotador de reuniones (transcripción y resúmenes con IA) y papelera de archivos del editor (90 días).
+* **Sincronía opcional**: Google Drive (`appDataFolder`, cifrado antes de subir, solo flavor `full`), backup local JSON crudo v3 y exportación TXT/Markdown/PDF/HTML/JSON en ambos flavors.
+* **IA local opcional**: chat con streaming, historial persistente, adjuntos de contexto y acciones insertables en la nota; agente local con herramientas, aprobación de escrituras y modelos GGUF importados.
+* **Diagnóstico honesto**: registro de fallos local (incluye ANR y cierres del sistema), con informe que puedes revisar y enviar a GitHub solo si lo decides.
+* **9 locales**, temas de color (`default` adaptativo, `dynamic` desde Android 12, temas de Terminal y Fluent 2), widgets rediseñados y burbuja flotante. Compatible con Android 9+ (`minSdk 28`).
 
 > 📖 Manual del editor (bloques, gestos, sintaxis): [docs/EDITOR.md](docs/EDITOR.md) · Guía de desarrollo del editor: [docs/EDITOR_DEV.md](docs/EDITOR_DEV.md)
 
@@ -77,7 +77,7 @@ flowchart LR
     VM --> AI["AIService<br/>(Ollama / On-Device solo full)"]
 ```
 
-MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:editor-markup`, `:markdown`, `:tema` y binding `:lib` solo en `full`), DI manual por `ViewModelProvider.Factory`, sin frameworks. Detalle completo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Principios: [docs/GUIDELINES.md](docs/GUIDELINES.md).
+MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:editor-markup`, `:markdown`, `:tema` y binding `:lib` vendorizado de llama.cpp, solo en `full`; el motor vive fuera del repo, en `$HOME/llama.cpp`), DI manual por `ViewModelProvider.Factory`, sin frameworks. Detalle completo: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Principios: [docs/GUIDELINES.md](docs/GUIDELINES.md).
 
 ---
 
@@ -89,7 +89,7 @@ MVVM de una sola app (`:app` + módulos propios `:visor-pdf`, `:visor-media`, `:
 | Gradle / AGP / Kotlin | 9.9.3 / 9.5.1 / 2.4.21 |
 | Android SDK | `compileSdk 37.2`, `targetSdk 37`, `minSdk 28` |
 | NDK / CMake (solo IA on-device) | 30.0.14904198 / 3.31.6 (fijado en `lib/build.gradle.kts`) |
-| llama.cpp | motor nativo externo en `$HOME/llama.cpp` (solo este host); binding vendorizado en `lib/` (spec 039); si falta el motor, la build nativa falla a propósito (CI compila `:app` solo con el flavor `independent`, que no lo necesita) |
+| llama.cpp | motor nativo externo en `$HOME/llama.cpp` (solo este host); en el repo solo se vendoriza el binding `lib/`. Si falta el motor, la build nativa falla a propósito (CI compila `:app` solo con el flavor `independent`, que no lo necesita) |
 | Firma | `key.properties` (copia desde `key.properties.template`) |
 | Google (solo flavor `full`, sync/Drive) | `app/src/full/google-services.json` (el flavor `independent` lleva un placeholder) |
 
@@ -114,7 +114,7 @@ cp key.properties.template key.properties   # completa tus datos de firma
 ./gradlew assembleFullDebug                # APK en app/build/outputs/apk/full/debug/
 ./gradlew assembleIndependentDebug         # sin llama.cpp ni Google Drive
 ./gradlew test                             # unitarios + Robolectric + Roborazzi
-# En aarch64 la suite completa aborta (Roborazzi NATIVE): usa pruebas puras/dirigidas; CI x86_64 es la referencia
+# CI ejecuta :app:testIndependentDebugUnitTest y los tests de módulos; en aarch64 la suite completa no termina (Roborazzi NATIVE): usa pruebas puras/dirigidas
 ```
 
 Si el build se comporta raro (caché de configuración o KSP), `./gradlew clean --no-configuration-cache`.
@@ -127,9 +127,10 @@ secure-notes/
 │   └── src/main/{java/com/example/{ui,data,util},res,assets}
 ├── visor-pdf/           # :visor-pdf — visor PDF (PdfRenderer + androidx.pdf)
 ├── visor-media/         # :visor-media — galería audio/vídeo (Media3 + Coil3)
-├── editor-markup/    # :editor-markup — editor Markup con resaltado
+├── editor-markup/       # :editor-markup — editor Markup con resaltado
 ├── markdown/            # :markdown — motor GFM compartido (chat, legal, preview)
 ├── tema/                # :tema — catálogo de temas compartido (paletas y esquemas)
+├── lib/                 # :lib — binding llama.cpp vendorizado (solo flavor full)
 ├── public/              # raíz publicada en Firebase Hosting (página de marca, HTML/CSS)
 ├── docs/                # EDITOR, EDITOR_DEV, GUIDELINES, ARCHITECTURE, ROADMAP, adr/
 ├── .github/             # CI + plantillas de issues/PRs
