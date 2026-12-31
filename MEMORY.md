@@ -25,6 +25,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Spec 099 implementada: duplicados de UI migrados a `:tema` (`SettingsDialogShell`, `SettingsSearchBar`, `SettingsSelectionRow`, `SettingsTextField`, `rememberSyncedTextFieldState`); el motor llama.cpp queda fuera del repo (solo se vendoriza el binding `lib/`).
 
 ## Decisiones (y por qué)
+- Spec 112: la descarga de modelos es atómica (`archivo.gguf.part` → rename al validar cabecera) y su progreso se publica como máximo cada 200 ms (`DownloadProgressThrottle.shouldEmit`); sin `Content-Length` la completitud es el EOF. El `ModelDownloader` es singleton en `SecureNotesApplication.modelDownloader` (RF-5) y `AiViewModel.onCleared` solo libera la referencia propia. En `AiSettingsScreen` el estado de descarga se recolecta solo en `DownloadStatusBlock`/`DownloadButtons`, no en el item de modelos (RF-2).
+
 - Las acciones del widget rápido viajan como extra de `Intent` y se traducen con `QuickWidgetAction`; audio/cámara se ejecutan como acción inicial de `MainListScreen`, no como pantallas nuevas, reutilizando los flujos del FAB. La decisión de ejecutar o esperar a la bóveda vive en `decidirAccionWidget` (pura).
 - Spec 109: Haze 2.3.0 difumina el backdrop real solo con `AppTheme.glass != null`; el `ColorScheme` no cambia y los componentes compartidos exponen fallback plano para los otros temas.
 - Spec 108: el `ThemeViewModel` vive en el `ViewModelStore` de `SecureNotesApplication` y se obtiene con `rememberSharedThemeViewModel()`; crear instancias por Activity hacía que el cambio de tema en Ajustes no llegara a main hasta recrear.

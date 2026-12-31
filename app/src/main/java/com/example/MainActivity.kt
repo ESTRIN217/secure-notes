@@ -102,7 +102,6 @@ import com.example.ui.viewmodel.storageViewModelFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.data.ai.OllamaService
-import com.example.data.ai.ModelDownloader
 import com.example.crash.CrashNotifier
 import com.example.crash.CrashReporter
 import com.example.crash.SystemExitReports

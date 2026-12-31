@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.StateFlow
 import com.example.R
 import com.example.data.ai.*
 import com.example.ui.chat.CapabilityBadges
@@ -457,7 +458,6 @@ private fun LazyListScope.onDeviceModelsSection(
 ) {
     item {
         val selected by aiViewModel.selectedOnDeviceModel.collectAsStateWithLifecycle()
-        val downloadState by aiViewModel.downloadState.collectAsStateWithLifecycle()
         val modelState by aiViewModel.onDeviceModelState.collectAsStateWithLifecycle()
         val loadedInfo by aiViewModel.onDeviceLoadedModelInfo.collectAsStateWithLifecycle()
         // Estado descargado reactivo: evita `File.exists()` por modelo y por recomposición.
@@ -479,7 +479,7 @@ private fun LazyListScope.onDeviceModelsSection(
                     SelectedModelPanel(
                         model = model,
                         modelState = modelState,
-                        downloadState = downloadState,
+                        downloadState = aiViewModel.downloadState,
                         loadedInfo = loadedInfo,
                         isDownloaded = model.id in downloadedIds,
                         onDownload = { aiViewModel.downloadSelectedModel() },
@@ -605,7 +605,7 @@ private fun ModelOptionRow(
 private fun SelectedModelPanel(
     model: OnDeviceModel,
     modelState: ModelState,
-    downloadState: DownloadState,
+    downloadState: StateFlow<DownloadState>,
     loadedInfo: LoadedModelInfo?,
     isDownloaded: Boolean,
     onDownload: () -> Unit,
@@ -794,20 +794,22 @@ private fun ImportModelAction(importState: ImportState, onImport: () -> Unit, on
 }
 
 @Composable
-private fun DownloadStatusBlock(downloadState: DownloadState) {
-    when (downloadState) {
+private fun DownloadStatusBlock(downloadStateFlow: StateFlow<DownloadState>) {
+    val downloadState by downloadStateFlow.collectAsStateWithLifecycle()
+    val state = downloadState
+    when (state) {
         is DownloadState.Downloading -> {
             LinearWavyProgressIndicator(
-                progress = { downloadState.progress },
+                progress = { state.progress },
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
                 text = stringResource(
                     R.string.ai_download_progress,
-                    downloadState.downloadedMb,
-                    downloadState.totalMb,
-                    (downloadState.progress * 100).toInt(),
-                    downloadSpeedLabel(downloadState.speedBytesPerSec)
+                    state.downloadedMb,
+                    state.totalMb,
+                    (state.progress * 100).toInt(),
+                    downloadSpeedLabel(state.speedBytesPerSec)
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -820,7 +822,7 @@ private fun DownloadStatusBlock(downloadState: DownloadState) {
         )
         is DownloadState.Failed -> StatusHint(
             icon = Icons.Default.Error,
-            text = stringResource(R.string.ai_ondevice_download_failed, downloadState.error),
+            text = stringResource(R.string.ai_ondevice_download_failed, state.error),
             tint = MaterialTheme.colorScheme.error
         )
         DownloadState.Idle -> Unit
@@ -849,7 +851,7 @@ private fun StatusHint(icon: ImageVector, text: String, tint: Color) {
 @Composable
 private fun ModelActionButtons(
     modelState: ModelState,
-    downloadState: DownloadState,
+    downloadState: StateFlow<DownloadState>,
     isDownloaded: Boolean,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -858,7 +860,7 @@ private fun ModelActionButtons(
     onUnloadModel: () -> Unit
 ) {
     if (!isDownloaded) {
-        DownloadButtons(downloadState = downloadState, onDownload = onDownload, onCancel = onCancelDownload)
+        DownloadButtons(downloadStateFlow = downloadState, onDownload = onDownload, onCancel = onCancelDownload)
         return
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -884,7 +886,12 @@ private fun ModelActionButtons(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DownloadButtons(downloadState: DownloadState, onDownload: () -> Unit, onCancel: () -> Unit) {
+private fun DownloadButtons(
+    downloadStateFlow: StateFlow<DownloadState>,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val downloadState by downloadStateFlow.collectAsStateWithLifecycle()
     val downloading = downloadState is DownloadState.Downloading
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = onDownload, enabled = !downloading, modifier = Modifier.weight(1f)) {

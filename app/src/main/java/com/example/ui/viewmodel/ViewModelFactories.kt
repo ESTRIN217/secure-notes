@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.SecureNotesApplication
 import com.example.data.SharedPreferencesRepository
 import com.example.data.theme.supportsDynamicColors
-import com.example.data.ai.ModelDownloader
 import com.example.data.ai.OllamaService
 import com.example.data.local.NoteDatabase
 import com.example.data.security.CipherService
@@ -53,7 +52,7 @@ internal fun aiViewModelFactory(
             modelName = prefsRepo.getAiModelName()
         ),
         (application as SecureNotesApplication).aiModelHost,
-        ModelDownloader(application),
+        (application as SecureNotesApplication).modelDownloader,
         database.conversationDao,
         database.chatSessionDao,
         database.noteDao,

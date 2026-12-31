@@ -16,6 +16,7 @@ import coil3.svg.SvgDecoder
 import com.example.crash.CrashNotifier
 import com.example.crash.CrashReporter
 import com.example.data.ai.AiModelHost
+import com.example.data.ai.ModelDownloader
 import com.example.perf.DevicePerformanceProfile
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -44,6 +45,9 @@ class SecureNotesApplication : Application(), SingletonImageLoader.Factory, View
     val performanceProfile: DevicePerformanceProfile by lazy { DevicePerformanceProfile.detect(this) }
 
     val aiModelHost: AiModelHost by lazy { AiModelHost(this) }
+
+    /** Descarga de modelos compartida por proceso: un solo estado y una sola descarga activa. */
+    val modelDownloader: ModelDownloader by lazy { ModelDownloader(this) }
 
     /** `true` mientras haya al menos una Activity visible (evita tirar el modelo al rotar). */
     fun hasVisibleActivity(): Boolean = startedActivities.get() > 0

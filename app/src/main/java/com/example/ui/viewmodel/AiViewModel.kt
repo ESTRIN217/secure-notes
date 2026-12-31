@@ -601,8 +601,11 @@ class AiViewModel(
         super.onCleared()
         currentJob?.cancel()
         backgroundReleaseJob?.cancel()
-        holdsModelRef = false
-        aiModelHost.releaseAll("viewmodel-cleared")
+        if (holdsModelRef) {
+            holdsModelRef = false
+            // Solo se suelta la referencia propia: otro ViewModel (Main/Ajustes) puede seguir usándolo.
+            aiModelHost.release()
+        }
     }
 
     private val currentService: AIService
