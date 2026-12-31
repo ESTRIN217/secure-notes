@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.ext.SdkExtensions
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,6 +22,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
+
+/**
+ * `SdkExtensions` nace en API 30: aislado en su objeto para que en Android 9 o 10 la clase no se
+ * cargue antes de comprobar `SDK_INT >= 31`.
+ */
+@RequiresApi(Build.VERSION_CODES.S)
+private object ExtensionesPdf {
+    fun soportaAndroidXPdf(): Boolean = try {
+        SdkExtensions.getExtensionVersion(31) >= 13
+    } catch (_: Throwable) {
+        false
+    }
+}
 
 sealed interface PdfViewerUiState {
     data object Empty : PdfViewerUiState
@@ -41,17 +55,8 @@ class PdfViewerViewModel(application: Application) : AndroidViewModel(applicatio
     private val _uiState = MutableStateFlow<PdfViewerUiState>(PdfViewerUiState.Empty)
     val uiState: StateFlow<PdfViewerUiState> = _uiState.asStateFlow()
 
-    val isAndroidXPdfSupported: Boolean = try {
-        if (Build.VERSION.SDK_INT >= 35) {
-            SdkExtensions.getExtensionVersion(31) >= 13
-        } else if (Build.VERSION.SDK_INT >= 31) {
-            SdkExtensions.getExtensionVersion(31) >= 13
-        } else {
-            false
-        }
-    } catch (_: Throwable) {
-        false
-    }
+    val isAndroidXPdfSupported: Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ExtensionesPdf.soportaAndroidXPdf()
 
     private val _useAndroidXPdf = MutableStateFlow(isAndroidXPdfSupported)
     val useAndroidXPdf: StateFlow<Boolean> = _useAndroidXPdf.asStateFlow()

@@ -1,11 +1,19 @@
 package com.example.ui
 
+import android.Manifest
 import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager
 import android.media.MediaPlayer
+import android.media.MediaScannerConnection
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.ui.settings.SettingsActionRow
 import com.estrin217.tema.components.groupedCardShape
@@ -52,6 +61,61 @@ import java.io.File
 import kotlinx.coroutines.delay
 
 private val AUDIO_SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+
+private fun audioExtension(path: String, mime: String): String = File(path).extension.ifEmpty {
+    when {
+        mime.contains("3gpp") || mime.contains("3gp") -> "3gp"
+        mime.contains("ogg") -> "ogg"
+        mime.contains("wav") -> "wav"
+        mime.contains("aac") || mime.contains("m4a") -> "m4a"
+        else -> "mp3"
+    }
+}
+
+private fun saveAudioToDevice(context: Context, srcUri: Uri, displayName: String, mime: String): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        saveScopedAudio(context, srcUri, displayName, mime)
+    } else {
+        saveLegacyAudio(context, srcUri, displayName, mime)
+    }
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun saveScopedAudio(context: Context, srcUri: Uri, displayName: String, mime: String): Boolean {
+    val values = ContentValues().apply {
+        put(MediaStore.Audio.Media.DISPLAY_NAME, displayName)
+        put(MediaStore.Audio.Media.MIME_TYPE, mime)
+        put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/SecureNotes")
+    }
+    val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+    val copied = copyToUri(context, srcUri, uri)
+    if (!copied) runCatching { context.contentResolver.delete(uri, null, null) }
+    return copied
+}
+
+private fun saveLegacyAudio(context: Context, srcUri: Uri, displayName: String, mime: String): Boolean {
+    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "SecureNotes")
+    if (!dir.exists() && !dir.mkdirs()) return false
+    val destination = File(dir, displayName)
+    val copied = runCatching {
+        context.contentResolver.openInputStream(srcUri)?.use { input ->
+            destination.outputStream().use { output -> input.copyTo(output) }
+            true
+        } ?: false
+    }.getOrDefault(false)
+    if (!copied) {
+        destination.delete()
+        return false
+    }
+    MediaScannerConnection.scanFile(context, arrayOf(destination.absolutePath), arrayOf(mime), null)
+    return true
+}
+
+private fun copyToUri(context: Context, srcUri: Uri, destination: Uri): Boolean = runCatching {
+    context.contentResolver.openOutputStream(destination)?.use { out ->
+        context.contentResolver.openInputStream(srcUri)?.use { input -> input.copyTo(out) }
+        true
+    } ?: false
+}.getOrDefault(false)
 
 @Composable
 fun EditableAudioBlock(
@@ -196,35 +260,30 @@ fun EditableAudioBlock(
         try {
             val srcUri = if (src.startsWith("content://")) Uri.parse(src) else Uri.fromFile(File(src))
             val mime = context.contentResolver.getType(srcUri) ?: "audio/mpeg"
-            val fileExt = File(src).extension
-            val ext = fileExt.ifEmpty {
-                when {
-                    mime.contains("3gpp") || mime.contains("3gp") -> "3gp"
-                    mime.contains("ogg") -> "ogg"
-                    mime.contains("wav") -> "wav"
-                    mime.contains("aac") || mime.contains("m4a") -> "m4a"
-                    else -> "mp3"
-                }
-            }
-            val displayName = "secure_notes_${System.currentTimeMillis()}.$ext"
-            val values = ContentValues().apply {
-                put(MediaStore.Audio.Media.DISPLAY_NAME, displayName)
-                put(MediaStore.Audio.Media.MIME_TYPE, mime)
-                put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/SecureNotes")
-            }
-            val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-            if (uri != null) {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    context.contentResolver.openInputStream(srcUri)?.use { input ->
-                        input.copyTo(out)
-                    }
-                }
-                Toast.makeText(context, context.getString(R.string.toast_audio_saved), Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, context.getString(R.string.toast_audio_save_error), Toast.LENGTH_SHORT).show()
-            }
+            val displayName = "secure_notes_${System.currentTimeMillis()}.${audioExtension(src, mime)}"
+            val saved = saveAudioToDevice(context, srcUri, displayName, mime)
+            val message = if (saved) R.string.toast_audio_saved else R.string.toast_audio_save_error
+            Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
             Toast.makeText(context, context.getString(R.string.toast_audio_save_error), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) saveAudio()
+        else Toast.makeText(context, context.getString(R.string.toast_audio_save_error), Toast.LENGTH_SHORT).show()
+    }
+
+    val requestSaveAudio: () -> Unit = {
+        val needsLegacyPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsLegacyPermission) {
+            storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        } else {
+            saveAudio()
         }
     }
 
@@ -318,7 +377,7 @@ fun EditableAudioBlock(
                 menuMas(
                     guardar = {
                         showMoreMenu = false
-                        saveAudio()
+                        requestSaveAudio()
                     },
                     velocidadDeReproducion = {
                         showMoreMenu = false

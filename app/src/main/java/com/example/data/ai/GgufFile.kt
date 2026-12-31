@@ -15,8 +15,19 @@ internal const val GGUF_EXTENSION = ".gguf"
 internal fun isGgufFile(file: File): Boolean {
     if (!file.isFile || file.length() == 0L) return false
     return try {
-        file.inputStream().use { it.readNBytes(GGUF_MAGIC.size).contentEquals(GGUF_MAGIC) }
+        file.inputStream().use { it.startsWithGgufMagic() }
     } catch (e: Exception) {
         false
     }
+}
+
+private fun java.io.InputStream.startsWithGgufMagic(): Boolean {
+    val magic = ByteArray(GGUF_MAGIC.size)
+    var read = 0
+    while (read < magic.size) {
+        val count = read(magic, read, magic.size - read)
+        if (count <= 0) return false
+        read += count
+    }
+    return magic.contentEquals(GGUF_MAGIC)
 }

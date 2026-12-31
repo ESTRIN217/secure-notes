@@ -10,7 +10,7 @@ android {
     ndkVersion = "30.0.14904198"
 
     defaultConfig {
-        minSdk = 33
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")

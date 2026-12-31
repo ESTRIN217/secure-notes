@@ -5,6 +5,7 @@ import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.example.BuildConfig
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -14,20 +15,16 @@ import kotlinx.coroutines.withContext
  * Convierte en informe los cierres que **el sistema ya conoce** y que el manejador de excepciones
  * no puede ver (spec 020): ANR, crash nativo, crash de app, señal o muerte por falta de memoria.
  *
- * Es la mitad Android de la decisión: lee `ApplicationExitInfo` (API 30+, y aquí el mínimo es 33),
- * elige con [SalidasDelSistema] y escribe con [CrashStore]. El motivo por el que existe es real: un
- * ANR no es una excepción, así que la app se cerraba sin dejar ni rastro que enviar. No todo cierre
- * se informa: una muerte forzada por el sistema no es un fallo ([SalidasDelSistema.motivoInformable]).
+ * Es la mitad Android de la decisión: lee `ApplicationExitInfo` (API 30+, y en Android 10 o anterior
+ * no hay salidas del sistema que leer), elige con [SalidasDelSistema] y escribe con [CrashStore].
+ * El motivo por el que existe es real: un ANR no es una excepción, así que la app se cerraba sin
+ * dejar ni rastro que enviar. No todo cierre se informa: una muerte forzada por el sistema no es un
+ * fallo ([SalidasDelSistema.motivoInformable]).
  */
 object SystemExitReports {
 
-    private const val TAG = "SystemExitReports"
-
     /** La marca con la última salida ya informada; vive junto al informe. */
     const val NOMBRE_MARCA = "seen_exits.txt"
-
-    /** Techo de la traza que se lee del sistema: un tombstone o un ANR caben de sobra. */
-    private const val MAX_CARACTERES_TRAZA = 256 * 1024
 
     /**
      * Mira las salidas del sistema y, si hay una nueva, la escribe como informe pendiente.
@@ -35,28 +32,42 @@ object SystemExitReports {
      * @return `true` si ha escrito un informe (y entonces toca anunciarlo).
      */
     suspend fun recoger(context: Context): Boolean = withContext(Dispatchers.IO) {
-        try {
-            val gestor = context.getSystemService(ActivityManager::class.java)
-                ?: return@withContext false
-            val marca = CrashMarker(File(CrashReporter.directorioDeInformes(context), NOMBRE_MARCA))
-            val salidas = gestor.getHistoricalProcessExitReasons(context.packageName, 0, 0)
-                .mapNotNull(::salidaDe)
-            val nueva = SalidasDelSistema.elegirLaUltima(salidas, marca.leer())
-                ?: return@withContext false
-            val almacen = CrashReporter.almacenDe(context)
-            if (SalidasDelSistema.conservarInformeDelManejador(nueva.motivo, almacen.ultimaModificacion(), nueva.marcaTiempo)) {
-                // El informe del manejador ya tiene la traza Java del mismo fallo; el del sistema
-                // no puede sustituirlo. Se marca como vista para no volver a procesarla.
-                marca.guardar(nueva.marcaTiempo)
-                return@withContext false
-            }
-            almacen.guardar(CrashReportText.construir(datosDe(nueva)))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@withContext false
+        SalidasDelSistemaApi30.recoger(context)
+    }
+}
+
+/**
+ * Todo lo que toca `ApplicationExitInfo` (API 30) vive en este objeto aparte para que su clase no
+ * se cargue en Android 10 o anterior.
+ */
+@RequiresApi(Build.VERSION_CODES.R)
+private object SalidasDelSistemaApi30 {
+
+    private const val TAG = "SystemExitReports"
+
+    /** Techo de la traza que se lee del sistema: un tombstone o un ANR caben de sobra. */
+    private const val MAX_CARACTERES_TRAZA = 256 * 1024
+
+    fun recoger(context: Context): Boolean = try {
+        val gestor = context.getSystemService(ActivityManager::class.java) ?: return false
+        val marca = CrashMarker(File(CrashReporter.directorioDeInformes(context), SystemExitReports.NOMBRE_MARCA))
+        val salidas = gestor.getHistoricalProcessExitReasons(context.packageName, 0, 0)
+            .mapNotNull(::salidaDe)
+        val nueva = SalidasDelSistema.elegirLaUltima(salidas, marca.leer()) ?: return false
+        val almacen = CrashReporter.almacenDe(context)
+        if (SalidasDelSistema.conservarInformeDelManejador(nueva.motivo, almacen.ultimaModificacion(), nueva.marcaTiempo)) {
+            // El informe del manejador ya tiene la traza Java del mismo fallo; el del sistema
+            // no puede sustituirlo. Se marca como vista para no volver a procesarla.
             marca.guardar(nueva.marcaTiempo)
-            true
-        } catch (t: Throwable) {
-            Log.e(TAG, "could not collect system exits", t)
-            false
+            return false
         }
+        almacen.guardar(CrashReportText.construir(datosDe(nueva)))
+        marca.guardar(nueva.marcaTiempo)
+        true
+    } catch (t: Throwable) {
+        Log.e(TAG, "could not collect system exits", t)
+        false
     }
 
     /**

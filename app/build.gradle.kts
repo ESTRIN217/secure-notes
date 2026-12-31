@@ -57,7 +57,7 @@ android {
 
   defaultConfig {
     applicationId = "com.estrin217.securenotes"
-    minSdk = 33
+    minSdk = 28
     targetSdk = 37
     versionCode = 6
     versionName = "4.2.0"

@@ -276,7 +276,7 @@ Legacy flat-content notes are migrated to blocks via `DataBlock.migrateLegacyCon
 - **New string keys must be added to all 9 locales** at once — a missing translation is not a build error, it
   just falls back to `values/` at runtime.
 - **Localizations**: `values/` (en), `values-es-rVE/` (es-VE), `values-pt-rBR/` (pt-BR), `values-fr/` (fr), `values-it/` (it), `values-en-rGB/`, `values-es-rES/`, `values-pt-rPT/`, `values-b+es+419/`.
-- `compileSdk 37.2` (`release(37) { minorApiLevel = 2 }` en los 7 módulos), `targetSdk = 37`, `minSdk = 33`.
+- `compileSdk 37.2` (`release(37) { minorApiLevel = 2 }` en los 7 módulos), `targetSdk = 37`, `minSdk = 28`.
 - Gradle 9.9.3, AGP 9.5.1, Kotlin 2.4.21.
 
 ## Temas (`:tema`, spec 025) — reglas permanentes

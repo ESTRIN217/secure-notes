@@ -1,11 +1,20 @@
 package com.estrin217.visormedia.ui
 
+import android.Manifest
+import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -50,6 +60,114 @@ import java.io.File
  * Fullscreen Media Viewer with smooth horizontal swiping (HorizontalPager).
  * Allows swiping left / right (forward / backward) across images, videos, and audio.
  */
+
+private fun saveMediaToGallery(context: Context, item: MediaItem) {
+    try {
+        val src = item.uri
+        val srcUri = if (src.startsWith("content://")) Uri.parse(src) else Uri.fromFile(File(src))
+        val isImage = item.type in listOf("image", "foto", "imagen")
+        val isAudio = item.type in listOf("audio", "música", "musica")
+        val ext = if (src.startsWith("content://")) {
+            val mime = context.contentResolver.getType(srcUri)
+            when {
+                mime?.startsWith("video") == true -> "mp4"
+                mime?.startsWith("audio") == true -> "m4a"
+                else -> "png"
+            }
+        } else {
+            File(src).extension.ifEmpty {
+                when {
+                    isImage -> "png"
+                    isAudio -> "m4a"
+                    else -> "mp4"
+                }
+            }
+        }
+        val fileName = "visor_media_${System.currentTimeMillis()}.$ext"
+        val mimeType = when {
+            isImage -> "image/png"
+            isAudio -> "audio/mp4"
+            else -> "video/mp4"
+        }
+        val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveScopedMedia(context, srcUri, isImage, isAudio, fileName, mimeType)
+        } else {
+            saveLegacyMedia(context, srcUri, isAudio, fileName, mimeType)
+        }
+        val message = if (saved) R.string.toast_saved_to_gallery else R.string.toast_save_error
+        Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+    } catch (e: Exception) {
+        // Copiar a la galería abre y escribe la URI del medio; la excepción
+        // incluye la ruta del archivo (RF-8, RF-11).
+        OpaqueTrace.registrarFallo(
+            "MediaViewer", "save media to gallery", "media",
+            OpaqueTrace.isolatedNext(), e
+        )
+        Toast.makeText(context, context.getString(R.string.toast_save_error), Toast.LENGTH_SHORT).show()
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.Q)
+private fun saveScopedMedia(
+    context: Context,
+    srcUri: Uri,
+    isImage: Boolean,
+    isAudio: Boolean,
+    fileName: String,
+    mimeType: String
+): Boolean {
+    val collection = when {
+        isImage -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        isAudio -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    }
+    val relPath = if (isAudio) {
+        Environment.DIRECTORY_MUSIC + "/VisorMedia"
+    } else {
+        Environment.DIRECTORY_PICTURES + "/VisorMedia"
+    }
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+        put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+        put(MediaStore.MediaColumns.RELATIVE_PATH, relPath)
+    }
+    val destination = context.contentResolver.insert(collection, values) ?: return false
+    val copied = copyToUri(context, srcUri, destination)
+    if (!copied) runCatching { context.contentResolver.delete(destination, null, null) }
+    return copied
+}
+
+private fun saveLegacyMedia(
+    context: Context,
+    srcUri: Uri,
+    isAudio: Boolean,
+    fileName: String,
+    mimeType: String
+): Boolean {
+    val baseDir = if (isAudio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_PICTURES
+    val dir = File(Environment.getExternalStoragePublicDirectory(baseDir), "VisorMedia")
+    if (!dir.exists() && !dir.mkdirs()) return false
+    val destination = File(dir, fileName)
+    val copied = runCatching {
+        context.contentResolver.openInputStream(srcUri)?.use { input ->
+            destination.outputStream().use { output -> input.copyTo(output) }
+            true
+        } ?: false
+    }.getOrDefault(false)
+    if (!copied) {
+        destination.delete()
+        return false
+    }
+    MediaScannerConnection.scanFile(context, arrayOf(destination.absolutePath), arrayOf(mimeType), null)
+    return true
+}
+
+private fun copyToUri(context: Context, srcUri: Uri, destination: Uri): Boolean = runCatching {
+    context.contentResolver.openOutputStream(destination)?.use { out ->
+        context.contentResolver.openInputStream(srcUri)?.use { input -> input.copyTo(out) }
+        true
+    } ?: false
+}.getOrDefault(false)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaViewerScreen(
@@ -66,6 +184,16 @@ fun MediaViewerScreen(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val safeInitial = initialIndex.coerceIn(0, items.size - 1)
+    var pendingSaveItem by remember { mutableStateOf<MediaItem?>(null) }
+    val saveMediaPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        pendingSaveItem?.let { item ->
+            if (granted) saveMediaToGallery(context, item)
+            else Toast.makeText(context, context.getString(R.string.toast_save_error), Toast.LENGTH_SHORT).show()
+        }
+        pendingSaveItem = null
+    }
 
     val pagerState = rememberPagerState(
         initialPage = safeInitial,
@@ -227,65 +355,14 @@ fun MediaViewerScreen(
                     // Save to device / gallery option
                     if (!isWebVideo && !currentItem.uri.startsWith("http://") && !currentItem.uri.startsWith("https://")) {
                         IconButton(onClick = {
-                            try {
-                                val src = currentItem.uri
-                                val srcUri = if (src.startsWith("content://")) Uri.parse(src) else Uri.fromFile(File(src))
-                                val isImage = currentItem.type in listOf("image", "foto", "imagen")
-                                val isAudio = currentItem.type in listOf("audio", "música", "musica")
-                                val ext = if (src.startsWith("content://")) {
-                                    val mime = context.contentResolver.getType(srcUri)
-                                    when {
-                                        mime?.startsWith("video") == true -> "mp4"
-                                        mime?.startsWith("audio") == true -> "m4a"
-                                        else -> "png"
-                                    }
-                                } else {
-                                    File(src).extension.ifEmpty {
-                                        when {
-                                            isImage -> "png"
-                                            isAudio -> "m4a"
-                                            else -> "mp4"
-                                        }
-                                    }
-                                }
-                                val fileName = "visor_media_${System.currentTimeMillis()}.$ext"
-                                val mimeType = when {
-                                    isImage -> "image/png"
-                                    isAudio -> "audio/mp4"
-                                    else -> "video/mp4"
-                                }
-                                val collection = when {
-                                    isImage -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-                                    isAudio -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                                    else -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                                }
-                                val relPath = if (isAudio) {
-                                    Environment.DIRECTORY_MUSIC + "/VisorMedia"
-                                } else {
-                                    Environment.DIRECTORY_PICTURES + "/VisorMedia"
-                                }
-                                val values = android.content.ContentValues().apply {
-                                    put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                                    put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                                    put(MediaStore.MediaColumns.RELATIVE_PATH, relPath)
-                                }
-                                val uri = context.contentResolver.insert(collection, values)
-                                if (uri != null) {
-                                    context.contentResolver.openOutputStream(uri)?.use { out ->
-                                        context.contentResolver.openInputStream(srcUri)?.use { input ->
-                                            input.copyTo(out)
-                                        }
-                                    }
-                                    Toast.makeText(context, context.getString(R.string.toast_saved_to_gallery), Toast.LENGTH_SHORT).show()
-                                }
-                            } catch (e: Exception) {
-                                // Copiar a la galería abre y escribe la URI del medio; la excepción
-                                // incluye la ruta del archivo (RF-8, RF-11).
-                                OpaqueTrace.registrarFallo(
-                                    "MediaViewer", "save media to gallery", "media",
-                                    OpaqueTrace.isolatedNext(), e
-                                )
-                                Toast.makeText(context, context.getString(R.string.toast_save_error), Toast.LENGTH_SHORT).show()
+                            val needsLegacyPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                                PackageManager.PERMISSION_GRANTED
+                            if (needsLegacyPermission) {
+                                pendingSaveItem = currentItem
+                                saveMediaPermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                            } else {
+                                saveMediaToGallery(context, currentItem)
                             }
                         }) {
                             Icon(
