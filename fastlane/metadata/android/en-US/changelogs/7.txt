@@ -1,0 +1,1 @@
+4.3.0: meeting recorder with AI transcription and summaries; Files view and editor file trash; L2 subpages; 14 Material 3 themes including Terminal and Windows 11 Fluent 2; redesigned widgets; Android 9+ support; shared settings and editor improvements; atomic on-device model downloads.

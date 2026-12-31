@@ -6,7 +6,12 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y
 
 ## [Unreleased]
 
+## [4.3.0] — 2026-12-31
+
 ### Añadido
+
+- Descargas de modelos on-device atómicas, con validación antes de publicar el
+  archivo y progreso limitado para evitar actualizaciones excesivas.
 
 - **Anotador de reuniones** (spec 080): bloque que graba o recibe audio, lo
   transcribe y genera resúmenes con IA según el formato de reunión (entrevistas,
