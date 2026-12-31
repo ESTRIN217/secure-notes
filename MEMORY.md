@@ -2,6 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 
 ## Estado actual
+- `docs/ARCHITECTURE.md` y `docs/GUIDELINES.md` actualizados al código actual (14 temas, tema compartido, Haze/Fluent 2, Room v13 con migraciones reales 4→13, JUnit 6/Robolectric, `AiModelHost`, rendimiento); la 4.3.0 sigue sin cerrar.
 - README actualizado con las novedades de `[Unreleased]` (agente IA, subpáginas, anotador de reuniones, papelera de archivos, backup JSON v3, temas/widgets, Android 9+) manteniendo la estructura estándar y sin números de spec.
 - `minSdk` bajado de 33 a 28 en `:app` y los 6 módulos (`:lib`, `:visor-pdf` a 28; el resto desde 33). Guardas de API: lectura GGUF sin `readNBytes` (API 33), `SystemExitReports` aísla `ApplicationExitInfo` en objeto `@RequiresApi(30)`, `PdfViewerViewModel` aísla `SdkExtensions` en objeto `@RequiresApi(31)`, y guardado en MediaStore con rama legacy (API ≤28) en `EditableAudioBlock` y `MediaViewerScreen` con `WRITE_EXTERNAL_STORAGE` `maxSdkVersion="28"`. En nativo, `lib/src/main/cpp/logging.h` evita `__android_log_is_loggable` (API 30) con `#if __ANDROID_API__ >= 30`. Build nativo Release a API 28 verificado.
 - Editor Markup: gutter consciente del ajuste de línea (`gutterRows` puro + `TextMeasurer` con el ancho real del texto); una línea lógica ajustada deja filas en blanco para sus continuaciones. Pruebas `GutterLinesTest` y `MarkupEditorGutterInvariantsTest` en verde.
