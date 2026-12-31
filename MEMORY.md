@@ -2,7 +2,7 @@
 Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
 ## Estado actual
 - Secure Notes Android: `:app` más `:tema`, `:editor-markup`, `:markdown`, `:visor-pdf`, `:visor-media` y `:lib`; flavors `full` e `independent`.
-- Preparación de 4.3.0: versión 4.3.0 / code 7 y notas de changelog listas; commit y push de `main` pendientes en esta tarea. No crear tag ni compilar hasta la siguiente fase.
+- Preparación de 4.3.0: versión 4.3.0 / code 7 y notas listas; commit `55070fd` ya está en `origin/main`. Aún sin tag ni compilación.
 - Las specs 056 (LiteRT-LM en independent) y 057 (catálogo/importación LiteRT) siguen siendo borradores y se incluyen en el commit de preparación, no se describen como funciones publicadas.
 - README y documentación de arquitectura/guías reflejan el código actual; la landing estática tiene galerías responsive de capturas de teléfono y tablet.
 - Spec 112 implementada: descargas de modelos atómicas (`.part` → rename tras validar) y progreso limitado a 200 ms; `ModelDownloader` singleton en `SecureNotesApplication`.
