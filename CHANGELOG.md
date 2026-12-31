@@ -4,6 +4,105 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y
 [SemVer](https://semver.org/lang/es/). Migra y reemplaza los antiguos
 `v2.0.md`, `v3.0.md` y `v4.0.md` sueltos de la raíz.
 
+## [Unreleased]
+
+### Añadido
+
+- **Anotador de reuniones** (spec 080): bloque que graba o recibe audio, lo
+  transcribe y genera resúmenes con IA según el formato de reunión (entrevistas,
+  llamadas de cliente, standups…), con mensaje de consentimiento, página de
+  reunión y etiquetas. Permite moverlo a otra nota, eliminarlo con deshacer y
+  ajustar idioma, formato y consentimiento.
+- **Vista de Archivos en Main** (spec 081): alterna entre Notas y Archivos con una
+  barra flotante, FAB contextual y el panel de archivos compartido con el editor.
+- **Papelera de archivos del editor** (spec 102): los archivos borrados se envían
+  a la papelera, se pueden restaurar o eliminar definitivamente, se limpian a los
+  90 días y se borran con «Vaciar papelera». Incluye migración Room v2→v3.
+- **Adjuntar archivos desde Code Files** (spec 105): el bloque de archivo puede
+  apuntar a un archivo del espacio interno de la app sin copiarlo.
+- **Lista de tareas desde el FAB** (spec 094): crea una nota con un checklist
+  inicial; el botón `+` añade tareas solo en notas creadas con esta acción.
+- **«Usar con IA» en el diálogo More** (spec 095): lleva el contenido de la nota
+  al System Prompt del chat o a un formato de resumen de reuniones.
+- **Búsqueda y reemplazo globales en el editor Markup**, con `SearchReplaceBar`.
+- **Menú de acciones sobre archivos** en la lista del editor Markup.
+- **Subpáginas L2** (spec 100): estructura de datos y dominio con jerarquía
+  padre/hijo persistente y soporte para mover, restaurar, duplicar y exportar
+  subárboles.
+- **Temas de Terminal** (spec 101): diez temas de Material 3 con fondos propios,
+  incluido AMOLED negro puro.
+- **Tema Windows 11 Fluent 2** (spec 107): nuevo tema fijo claro con paleta
+  propia para el editor y los bloques de código.
+- **Widgets** (spec 110): rediseño de separación, jerarquía y legibilidad en los
+  tres widgets; `QuickNoteWidget` gana modo cápsula 2x1 y forma radial tipo
+  cookie; los botones del widget rápido tienen acciones propias.
+- **Copia de seguridad en JSON crudo v3**, con restauración fiel y copia completa.
+- **El Markdown exporta las tablas como CSV incrustado**.
+- **Captura de fallos**: registro de ANR y cierres del sistema.
+- **Compatibilidad con Android 9 (API 28)**: `minSdk` baja a 28 con guardas para
+  las APIs superiores.
+
+### Cambiado
+
+- **Ajustes e interfaz**: lenguaje visual unificado y expresivo en Ajustes,
+  búsqueda, tarjetas, rail, drawer, hojas y diálogos. Privacidad y Seguridad,
+  Backup/Restauración, desbloqueo y componentes duplicados migran a los
+  componentes compartidos; al quitar la protección se pide confirmación.
+- **Búsqueda**: barras unificadas con `SettingsSearchBar` y placeholders
+  consistentes.
+- **Actualizador**: detalle rediseñado, instaladores verificados y estado
+  persistido.
+- **Editor de notas**: texto enriquecido en celdas de tabla, contenido y resumen
+  de desplegables, y listas de tareas; barra de formato sobre celdas de tabla con
+  deshacer; conversión de texto separado por comas, guiones o tabulaciones en
+  tabla; atajos Markdown al escribir; barra de formato flotante centrada sobre el
+  teclado; barra de desplazamiento arrastrable; navegación de cursor entre bloques
+  y con flechas laterales en tablas; arrastre de bloques más fluido; transición
+  compartida entre lista y editor; tabla expresiva con `TextFieldState`.
+- **Editor Markup**: top bar y zona inferior con Material 3 Expressive; paneles,
+  búsqueda, reemplazo y diálogos con el lenguaje de ajustes compartido;
+  resaltado de JSON en una pasada y fuera del hilo principal; «Compartir» envía
+  el archivo como adjunto con su nombre y extensión, incluidos los cambios en
+  memoria y archivos externos.
+- **Asistente IA**: al abrirse se adjunta la selección actual de la nota.
+- **Temas**: el tema se comparte en toda la app y el cambio en Ajustes se
+  refleja de inmediato en las demás pantallas; `default` pasa a ser adaptativo y
+  `dynamic` solo se ofrece desde Android 12.
+- **Exportación**: el texto enriquecido de tablas, desplegables y resúmenes llega
+  a los exportadores.
+- **Compose**: migración de los campos de texto a las APIs modernas
+  (`TextFieldState`, `SecureTextField` y `OutputTransformation`).
+
+### Corregido
+
+- Números de línea alineados con el ajuste de línea en el editor Markup.
+- Botón de nota individual del widget anclado en la esquina y título destacado.
+- Espaciado y disposición de los widgets corregidos.
+- `vscode_dark` alineado con VS Code Dark Modern.
+- Píldora flotante oculta en la papelera.
+- Traza real conservada en los fallos de aplicación y manejador instalado antes
+  de inicializar los proveedores de contenido.
+- Estado de desbloqueo compartido sin cierre inesperado de `SettingsActivity`.
+- Resaltado sintáctico aplicado al cargar sin esperar a un toque.
+- Vista previa Markdown repartida a mitades y apilada en móvil.
+- Barras de búsqueda unificadas y con placeholders correctos.
+- About y búsqueda adaptados a pantallas pequeñas.
+- Muertes forzadas del sistema no informadas como fallo.
+- Eliminados título duplicado y texto lateral del prompt de formatos.
+- Resumen del modelo saneado y formato Auto afinado.
+- Prefijo de lista alineado con la primera línea.
+- La barra del informe de fallos respeta la barra de navegación.
+- La IA no aborta si no se puede aplicar la plantilla de chat del modelo.
+- ANR y cierres del sistema registrados sin borrar el informe.
+- Formato enriquecido conmutado correctamente sobre todo el rango.
+- Selección del IME recibida en orden.
+- Negrita conmutable y selección conservada tras usar la barra superior.
+
+### Eliminado
+
+- Panel flotante de IA del editor de notas.
+- Ítem «Editor Markup» del FAB principal.
+
 ## [4.2.0] — 2026-12-06
 
 Versión del agente local: el asistente IA pasa de responder a **actuar** con un
