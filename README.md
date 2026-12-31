@@ -42,6 +42,27 @@ Notion es cómodo pero tus notas viven en sus servidores. Las apps de notas cifr
   </tr>
 </table>
 
+### Capturas en tablet
+
+<table align="center">
+  <tr>
+    <td align="center">
+      <img src="public/assets/vista-principal-tablet.png" width="420" alt="Biblioteca de notas de Secure Notes en una tablet Android"/>
+    </td>
+    <td align="center">
+      <img src="public/assets/editor-tablet.png" width="420" alt="Editor por bloques de Secure Notes en una tablet Android"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="public/assets/busqueda-y-filtro-tablet.png" width="420" alt="Búsqueda y filtros de notas en una tablet Android"/>
+    </td>
+    <td align="center">
+      <img src="public/assets/asistente-ia-tablet.png" width="420" alt="Asistente de IA de Secure Notes en una tablet Android"/>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## ✨ Características clave
