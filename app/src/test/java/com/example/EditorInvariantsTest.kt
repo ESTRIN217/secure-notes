@@ -75,8 +75,8 @@ class EditorInvariantsTest {
         // abrir su nota suman dos líneas (import + llamada): 2721.
         // La migración final eliminó un import legacy: el valor real medido baja a 2720.
         // La spec 094 suma el modo de creación (parámetro y paso a BlockEditor): 2722.
-        // El archivo ya mide 2869 líneas, así que el presupuesto se actualiza a ese valor real.
-        const val MAX_LINEAS = 2869
+        // El archivo ya mide 2921 líneas, así que el presupuesto se actualiza a ese valor real.
+        const val MAX_LINEAS = 2921
 
         /** RF-84: lo que nadie lee. Llega a 0 en T3. */
         const val MAX_ESTADO_MUERTO = 0

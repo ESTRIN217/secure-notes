@@ -87,7 +87,15 @@ fun markdownToBlockContent(raw: String): String {
 }
 
 /** Los bloques de un Markdown, con la misma conversión que [markdownToBlockContent] (spec 055). */
-fun markdownToBlocks(raw: String): List<DataBlock> = DataBlock.migrateLegacyContent(raw)
+fun markdownToBlocks(raw: String): List<DataBlock> =
+    DataBlock.migrateLegacyContent(raw).mapIndexed(::deterministicMarkdownBlock)
+
+private fun deterministicMarkdownBlock(index: Int, block: DataBlock): DataBlock {
+    val meta = block.meta.toSortedMap().entries.joinToString("|") { "${it.key}=${it.value}" }
+    val identity = "secure-notes-markdown:$index:${block.type.name}:${block.content}:$meta"
+    val stableId = java.util.UUID.nameUUIDFromBytes(identity.toByteArray(Charsets.UTF_8)).toString()
+    return block.copy(stableId = stableId)
+}
 
 /**
  * El título de la nota a partir del nombre del archivo: sin directorios y sin extensión.

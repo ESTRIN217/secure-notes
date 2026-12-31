@@ -73,7 +73,7 @@ class AgentInvariantsTest {
         val entidad = File("src/main/java/com/example/data/local/ConversationEntity.kt").readText()
         val base = File("src/main/java/com/example/data/local/NoteDatabase.kt").readText()
         assertTrue(entidad.contains("agentStepsJson"))
-        assertTrue(base.contains("version = 12"))
+        assertTrue(base.contains("version = 13"))
         assertTrue(base.contains("MIGRATION_11_12"))
         assertTrue(base.contains("ALTER TABLE conversations ADD COLUMN agentStepsJson TEXT"))
     }
