@@ -228,6 +228,12 @@ h3 { letter-spacing: -.02em; }
 .shot:nth-child(2), .shot:nth-child(4) { margin-bottom: 24px; }
 .shot img { width: 100%; margin: 0 auto; border-radius: 20px; }
 .shot figcaption { margin-top: 14px; color: var(--text-muted); font-size: .88rem; font-weight: 700; }
+.shots--tablet {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+.shots--tablet .shot:nth-child(2), .shots--tablet .shot:nth-child(4) { margin-bottom: 0; }
 
 /* Características */
 .features {
@@ -338,6 +344,7 @@ code { padding: 2px 6px; border: 1px solid var(--outline); border-radius: 7px; b
   .hero__shot img { border-radius: 18px; }
   .cards--2, .features { grid-template-columns: 1fr; }
   .shots { gap: 10px; }
+  .shots--tablet { grid-template-columns: 1fr; }
   .shot { border-radius: 22px; }
   .shot:nth-child(2), .shot:nth-child(4) { margin-bottom: 12px; }
   .shot figcaption { font-size: .78rem; }

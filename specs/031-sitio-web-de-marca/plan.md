@@ -22,13 +22,16 @@ clic desde el disco. Sin build: es el mismo HTML en los dos casos.
 - **Sin JavaScript.** No hay nada dinámico que mostrar; el año del pie va escrito.
 - **Paleta tomada de `public/assets/banner.png`** (índigo/violeta sobre `#0b0d14` y oro `#EDC22E` del icono), para
   que la página y el banner parezcan la misma marca.
+- **Las capturas de tablet usan una rejilla distinta de las de teléfono.** Sus imágenes panorámicas se muestran
+  en dos columnas en ventanas amplias y en una columna en móvil estrecho; se conserva la proporción original y
+  se elimina el escalonado decorativo de las tarjetas de teléfono.
 
 ## Ficheros
 
 | Fichero | Propósito |
 |---|---|
-| `public/index.html` | Página principal (hero, tres pilares, capturas, características, idiomas, legal, descarga, pie). |
-| `public/styles.css` | Todo el estilo, tokens en `:root`, responsive desde 320 px. |
+| `public/index.html` | Página principal (hero, tres pilares, capturas de teléfono y tablet, características, idiomas, legal, descarga, pie). |
+| `public/styles.css` | Todo el estilo, tokens en `:root`, responsive desde 320 px; rejilla panorámica para capturas de tablet. |
 | `public/404.html` | Página de ruta inexistente (RF-205). |
 | `public/robots.txt` | Permitir indexación. |
 | `public/favicon.svg` | Candado oro sobre cuadrado redondeado, sin PNG. |

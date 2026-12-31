@@ -28,9 +28,13 @@ diferencia y dónde descargarlo, sin depender de GitHub para renderizar el Markd
 
 - **RF-201.** CUANDO el visitante abra la página principal, EL SISTEMA muestra el nombre de la marca, su lema y
   un resumen de la propuesta de valor (privacidad, editor, IA local) tomado de `README.md`.
-- **RF-202.** CUANDO el visitante recorra la página, EL SISTEMA muestra las cuatro capturas alojadas en
-  `public/assets/` dentro del propio sitio, sin cargarlas desde GitHub ni desde un CDN externo. Esas mismas
-  imágenes son las que muestra el `README.md`: no hay una segunda copia que pueda quedar desfasada.
+- **RF-202.** CUANDO el visitante recorra la sección de capturas de teléfono, EL SISTEMA muestra las cuatro
+  imágenes alojadas en `public/assets/` dentro del propio sitio, sin cargarlas desde GitHub ni desde un CDN
+  externo. Esas mismas imágenes son las que muestra el `README.md`; no hay una segunda copia que pueda quedar
+  desfasada.
+- **RF-207.** CUANDO el visitante recorra la sección de capturas de tablet, EL SISTEMA muestra las cuatro
+  capturas panorámicas de tablet desde `public/assets/`, diferenciadas de las capturas de teléfono y sin
+  recortarlas. En ventanas estrechas, las presenta en una sola columna para conservar su legibilidad.
 - **RF-203.** CUANDO el visitante pulse «Descargar» o «Ver en GitHub», EL SISTEMA abre la release y el repositorio
   (`https://github.com/ESTRIN217/secure-notes`) en una pestaña nueva.
 - **RF-204.** CUANDO el visitante consulte la sección legal, EL SISTEMA resume términos, privacidad, IA y Drive
@@ -61,7 +65,8 @@ diferencia y dónde descargarlo, sin depender de GitHub para renderizar el Markd
 
 | Requisito | Dónde se cumple |
 |---|---|
-| RF-201, RF-202, RF-204 | `public/index.html` (secciones hero, capturas, legal) |
+| RF-201, RF-202, RF-204 | `public/index.html` (secciones hero, capturas de teléfono, legal) |
+| RF-207 | `public/index.html` + `public/styles.css` (galería panorámica tablet responsive) |
 | RF-203 | `public/index.html` (enlaces a release y repositorio) |
 | RF-205 | `public/404.html` |
 | RF-206 | `firebase.json` (`public: "site"`) |
