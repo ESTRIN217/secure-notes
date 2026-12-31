@@ -1,10 +1,12 @@
 package com.example.data
 
 import android.content.Context
+import android.os.Build
 import com.estrin217.tema.AppTheme
 import com.example.AppConstants
 import com.example.DarkModeOption
 import com.example.data.theme.resolveStoredTheme
+import com.example.data.theme.supportsDynamicColors
 
 class SharedPreferencesRepository(context: Context) : PreferencesRepository {
 
@@ -40,7 +42,7 @@ class SharedPreferencesRepository(context: Context) : PreferencesRepository {
         } else {
             null
         }
-        return resolveStoredTheme(guardado, antiguo)
+        return resolveStoredTheme(guardado, antiguo, supportsDynamicColors(Build.VERSION.SDK_INT))
     }
 
     override fun setAppTheme(theme: AppTheme) {

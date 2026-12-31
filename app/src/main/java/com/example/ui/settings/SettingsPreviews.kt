@@ -86,6 +86,7 @@ private fun PreviewDetailPane(
                     category = category,
                     appTheme = AppThemes.dynamic,
                     darkMode = DarkModeOption.SYSTEM,
+                    supportsDynamicColors = true,
                     language = language,
                     floatingActive = floatingActive,
                     canUseOverlay = true,

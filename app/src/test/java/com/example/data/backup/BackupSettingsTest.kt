@@ -256,7 +256,7 @@ class BackupSettingsTest {
      */
     @Test
     fun `sin preferencias guardadas salen los diecinueve por defecto y el tema dinamico`() {
-        assertEquals(DEFAULT_SETTINGS, readBackupSettings(PrefsFalso()))
+        assertEquals(DEFAULT_SETTINGS, readBackupSettings(PrefsFalso(), dynamicColorSupported = true))
     }
 
     /**
@@ -269,7 +269,18 @@ class BackupSettingsTest {
     fun `con el interruptor antiguo apagado y sin tema guardado el tema copiado es el default`() {
         val prefs = PrefsFalso()
         prefs.bandera(AppConstants.DYNAMIC_COLORS_KEY, false)
-        assertEquals(AppThemes.default.id, readBackupSettings(prefs)[AppConstants.THEME_ID_KEY])
+        assertEquals(AppThemes.default.id, readBackupSettings(prefs, dynamicColorSupported = true)[AppConstants.THEME_ID_KEY])
+    }
+
+    /** Sin colores dinámicos, una copia de un equipo que sí los tenía no debe llevarse un tema oculto (spec 111). */
+    @Test
+    fun `sin colores dinamicos la copia resuelve dynamic a default`() {
+        val prefs = PrefsFalso()
+        prefs.texto(AppConstants.THEME_ID_KEY, AppThemes.dynamic.id)
+        assertEquals(
+            AppThemes.default.id,
+            readBackupSettings(prefs, dynamicColorSupported = false)[AppConstants.THEME_ID_KEY],
+        )
     }
 
     /** Y con un tema guardado, ese gana: el interruptor antiguo ya no pincha. */
@@ -278,7 +289,7 @@ class BackupSettingsTest {
         val prefs = PrefsFalso()
         prefs.bandera(AppConstants.DYNAMIC_COLORS_KEY, false)
         prefs.texto(AppConstants.THEME_ID_KEY, AppThemes.oneDark.id)
-        assertEquals(AppThemes.oneDark.id, readBackupSettings(prefs)[AppConstants.THEME_ID_KEY])
+        assertEquals(AppThemes.oneDark.id, readBackupSettings(prefs, dynamicColorSupported = true)[AppConstants.THEME_ID_KEY])
     }
 
     /**
@@ -290,7 +301,7 @@ class BackupSettingsTest {
     fun `los diecinueve se leen con su tipo y no convertidos a texto`() {
         val prefs = PrefsFalso()
         prefs.escribeTodo(valores)
-        assertEquals(valores, readBackupSettings(prefs))
+        assertEquals(valores, readBackupSettings(prefs, dynamicColorSupported = true))
     }
 
     /**

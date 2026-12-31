@@ -176,11 +176,11 @@ private fun existeElTema(id: String): Boolean = AppThemes.all.any { it.id == id 
  * `ThemePreferenceTest`. Si esa migración cambiara, hay que tocar los dos lectores; por eso el KDoc lo
  * dice en voz alta en vez de dejar los dos callados.
  */
-fun readBackupSettings(prefs: SharedPreferences): Map<String, Any> {
+fun readBackupSettings(prefs: SharedPreferences, dynamicColorSupported: Boolean): Map<String, Any> {
     val leidos = BACKUP_SETTINGS.entries
         .filter { it.key != AppConstants.THEME_ID_KEY }
         .associate { (clave, tipo) -> clave to leer(prefs, clave, tipo) }
-    return leidos + (AppConstants.THEME_ID_KEY to temaEnUso(prefs).id)
+    return leidos + (AppConstants.THEME_ID_KEY to temaEnUso(prefs, dynamicColorSupported).id)
 }
 
 /**
@@ -200,14 +200,15 @@ private fun leer(prefs: SharedPreferences, clave: String, tipo: SettingType): An
     }
 }
 
-/** El tema que está en uso, con la regla de la spec 025. */
-private fun temaEnUso(prefs: SharedPreferences): AppTheme = resolveStoredTheme(
+/** El tema que está en uso, con la regla de la spec 025 y la disponibilidad de la spec 111. */
+private fun temaEnUso(prefs: SharedPreferences, dynamicColorSupported: Boolean): AppTheme = resolveStoredTheme(
     prefs.getString(AppConstants.THEME_ID_KEY, null),
     if (prefs.contains(AppConstants.DYNAMIC_COLORS_KEY)) {
         prefs.getBoolean(AppConstants.DYNAMIC_COLORS_KEY, true)
     } else {
         null
-    }
+    },
+    dynamicColorSupported,
 )
 
 /**

@@ -1,12 +1,14 @@
 package com.example.data.sync
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.AppConstants
 import com.example.data.backup.backupSettingsJson
 import com.example.data.backup.readBackupSettings
+import com.example.data.theme.supportsDynamicColors
 import com.example.data.local.NoteDatabase
 import com.example.data.model.Note
 import com.example.data.model.toJson
@@ -52,7 +54,9 @@ class SyncWorker(
             val tagsArray = JSONArray()
             tags.forEach { tag -> tagsArray.put(tag.toJson()) }
 
-            val settingsObj = backupSettingsJson(readBackupSettings(sharedPrefs))
+            val settingsObj = backupSettingsJson(
+                readBackupSettings(sharedPrefs, supportsDynamicColors(Build.VERSION.SDK_INT))
+            )
 
             val syncPayload = JSONObject().apply {
                 put("version", 4)

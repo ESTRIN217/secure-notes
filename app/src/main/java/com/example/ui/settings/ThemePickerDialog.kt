@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,23 +35,27 @@ import androidx.compose.ui.unit.dp
 import com.estrin217.tema.AppTheme
 import com.estrin217.tema.AppThemes
 import com.example.R
+import com.example.data.theme.visibleThemes
 import com.example.ui.theme.labelRes
 import com.estrin217.tema.components.badgeShape
 
 /**
- * El selector de tema de Ajustes (spec 025, RF-169).
+ * El selector de tema de Ajustes (spec 025, RF-169; spec 111).
  *
  * Tiene la misma forma que tenía el selector del editor —una fila por tema, con dos muestras de color, el nombre
  * y la marca de activo—, y está aquí porque el del editor ya no puede estar: el editor no puede cambiar el tema
  * (RF-166), así que un selector suyo habría guardado algo que el resto de la app no sabe.
  *
  * Cada fila se pinta con los colores del propio tema, no con los del tema activo, que es lo que la convierte en
- * una vista previa. La excepción es el tema dinámico: no tiene colores propios, así que su fila se pinta con el
- * Material de la pantalla —y con un `surfaceContainerHigh` neutro en vez del fondo del tema.
+ * una vista previa. El adaptativo usa el lado que corresponde a [previewDark]. El dinámico no tiene colores
+ * propios, así que su fila se pinta con el Material de la pantalla —y con un `surfaceContainerHigh` neutro en
+ * vez del fondo del tema—; además solo se ofrece si [supportsDynamicColors] es verdadero.
  */
 @Composable
 fun ThemePickerDialog(
     currentTheme: AppTheme,
+    supportsDynamicColors: Boolean,
+    previewDark: Boolean,
     onDismiss: () -> Unit,
     onSelectTheme: (AppTheme) -> Unit,
 ) {
@@ -62,10 +67,11 @@ fun ThemePickerDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AppThemes.all.forEach { theme ->
+                visibleThemes(supportsDynamicColors).forEach { theme ->
                     ThemeRow(
                         theme = theme,
                         selected = theme.id == currentTheme.id,
+                        previewDark = previewDark,
                         onClick = {
                             onSelectTheme(theme)
                             onDismiss()
@@ -88,14 +94,16 @@ fun ThemePickerDialog(
 private fun ThemeRow(
     theme: AppTheme,
     selected: Boolean,
+    previewDark: Boolean,
     onClick: () -> Unit,
 ) {
     val name = stringResource(labelRes(theme))
     val description = stringResource(R.string.theme_active_cd)
+    val scheme = AppThemes.schemeFor(theme, previewDark)
 
     Surface(
         shape = badgeShape,
-        color = fondoDelTema(theme),
+        color = fondoDelTema(scheme),
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -114,14 +122,14 @@ private fun ThemeRow(
                     Modifier
                 },
             ) {
-                Muestra(color = acentoPrimario(theme))
+                Muestra(color = acentoPrimario(scheme))
                 Spacer(modifier = Modifier.width(8.dp))
-                Muestra(color = acentoSecundario(theme))
+                Muestra(color = acentoSecundario(scheme))
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = textoDelTema(theme),
+                    color = textoDelTema(scheme),
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 )
             }
@@ -129,7 +137,7 @@ private fun ThemeRow(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
-                    tint = acentoSecundario(theme),
+                    tint = acentoSecundario(scheme),
                 )
             }
         }
@@ -138,22 +146,22 @@ private fun ThemeRow(
 
 /** El fondo de la fila: el del tema, o el de la pantalla si el tema no tiene colores. */
 @Composable
-private fun fondoDelTema(theme: AppTheme): Color = theme.scheme?.surface
+private fun fondoDelTema(scheme: ColorScheme?): Color = scheme?.surface
     ?: MaterialTheme.colorScheme.surfaceContainerHigh
 
 /** El texto de la fila: el del tema, o el del tema Material si el tema no tiene colores. */
 @Composable
-private fun textoDelTema(theme: AppTheme): Color = theme.scheme?.onSurface
+private fun textoDelTema(scheme: ColorScheme?): Color = scheme?.onSurface
     ?: MaterialTheme.colorScheme.onSurface
 
 /** La primera muestra: el color primario del tema. */
 @Composable
-private fun acentoPrimario(theme: AppTheme): Color = theme.scheme?.primary
+private fun acentoPrimario(scheme: ColorScheme?): Color = scheme?.primary
     ?: MaterialTheme.colorScheme.primary
 
 /** La segunda muestra: el color secundario del tema. */
 @Composable
-private fun acentoSecundario(theme: AppTheme): Color = theme.scheme?.secondary
+private fun acentoSecundario(scheme: ColorScheme?): Color = scheme?.secondary
     ?: MaterialTheme.colorScheme.secondary
 
 @Composable

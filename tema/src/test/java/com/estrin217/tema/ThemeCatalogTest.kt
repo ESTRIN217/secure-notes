@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * El catálogo de temas: catorce entradas, un solo esquema por tema fijo y ninguna entrada a medias (spec 025,
- * RF-160, RF-161; spec 101; spec 107).
+ * El catálogo de temas: catorce entradas, un solo esquema por tema fijo, dos en `default` y ninguna entrada a
+ * medias (spec 025, RF-160, RF-161; spec 101; spec 107; spec 111).
  *
  * Si mañana alguien añade un tema con un esquema pero sin su paleta, o intenta volver a darle dos lados a un
  * tema fijo, falla aquí y no en la pantalla de alguien.
@@ -51,16 +51,25 @@ class ThemeCatalogTest {
 
     @Test
     fun `cada tema fijo trae un solo esquema, su lado y su paleta`() {
-        AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
+        AppThemes.all.filter { !it.isDynamic && it.isDark != null }.forEach { tema ->
             assertTrue(tema.scheme != null, "${tema.id} sin esquema")
-            assertTrue(tema.isDark != null, "${tema.id} sin lado declarado")
+            assertNull(tema.darkScheme, "${tema.id} no puede tener un segundo esquema")
             assertTrue(tema.syntax != null, "${tema.id} sin paleta de resaltado")
         }
     }
 
     @Test
+    fun `el tema adaptativo trae sus dos esquemas y su paleta`() {
+        val adaptativo = AppThemes.default
+        assertNull(adaptativo.isDark, "default ya no fija un solo lado")
+        assertTrue(adaptativo.followsSystem, "default sigue al sistema")
+        assertTrue(adaptativo.scheme != null && adaptativo.darkScheme != null, "default necesita sus dos lados")
+        assertTrue(adaptativo.syntax != null, "default conserva su paleta")
+    }
+
+    @Test
     fun `el lado declarado coincide con la superficie del esquema`() {
-        AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
+        AppThemes.all.filter { !it.isDynamic && it.isDark != null }.forEach { tema ->
             val superficie = tema.scheme!!.surface
             val oscuro = tema.isDark!!
             assertEquals(
@@ -69,11 +78,13 @@ class ThemeCatalogTest {
                 "${tema.id}: isDark=$oscuro no coincide con la luminancia de su superficie",
             )
         }
+        assertTrue(Contrast.relativeLuminance(AppThemes.default.scheme!!.surface) > 0.5, "default claro")
+        assertTrue(Contrast.relativeLuminance(AppThemes.default.darkScheme!!.surface) < 0.5, "default oscuro")
     }
 
     @Test
     fun `los temas historicos conservan el lado que ya tenian`() {
-        assertTrue(AppThemes.default.isDark == false)
+        assertTrue(AppThemes.default.followsSystem)
         assertTrue(AppThemes.vscodeDark.isDark == true)
         assertTrue(AppThemes.oneDark.isDark == true)
         assertTrue(AppThemes.monokai.isDark == true)
@@ -96,6 +107,15 @@ class ThemeCatalogTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             AppThemes.vscodeDark.copy(scheme = null)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppThemes.vscodeDark.copy(darkScheme = AppThemes.default.darkScheme)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppThemes.default.copy(darkScheme = null)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AppThemes.default.copy(syntax = null)
         }
         assertThrows(IllegalArgumentException::class.java) {
             AppThemes.dynamic.copy(isDynamic = false)
@@ -146,6 +166,15 @@ class ThemeCatalogTest {
         assertEquals(0xFF6650A4.toInt(), claro.primary.argb())
         assertEquals(0xFF625B71.toInt(), claro.secondary.argb())
         assertEquals(0xFF7D5260.toInt(), claro.tertiary.argb())
+    }
+
+    @Test
+    fun `el tema predeterminado tiene su lado oscuro morado`() {
+        val oscuro = AppThemes.byId("default").darkScheme!!
+
+        assertEquals(0xFFD0BCFF.toInt(), oscuro.primary.argb())
+        assertEquals(0xFFCCC2DC.toInt(), oscuro.secondary.argb())
+        assertEquals(0xFFEFB8C8.toInt(), oscuro.tertiary.argb())
     }
 
     @Test
@@ -266,7 +295,7 @@ class ThemeCatalogTest {
     @Test
     fun `ningun tema genera un color fuera de sRGB`() {
         AppThemes.all.flatMap { tema ->
-            listOfNotNull(tema.scheme).flatMap { esquema ->
+            listOfNotNull(tema.scheme, tema.darkScheme).flatMap { esquema ->
                 esquema.roles().mapNotNull { (rol, color) ->
                     if (color.enGamutSrgb()) null else "${tema.id}.$rol"
                 }
@@ -279,6 +308,7 @@ class ThemeCatalogTest {
     @Test
     fun `el generador es el mismo para el mismo tema, se llame las veces que se llame`() {
         assertSame(AppThemes.default.scheme, AppThemes.default.scheme, "el catálogo debe guardar el esquema, no recalcularlo")
+        assertSame(AppThemes.default.darkScheme, AppThemes.default.darkScheme, "también su lado oscuro")
         assertSame(AppThemes.oneDark.scheme, AppThemes.oneDark.scheme)
         assertSame(AppThemes.tokyoNight.scheme, AppThemes.tokyoNight.scheme)
     }

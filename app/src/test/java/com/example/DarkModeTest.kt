@@ -42,7 +42,7 @@ class DarkModeTest {
 
     @Test
     fun `un tema fijo manda sobre el ajuste de modo y sobre el sistema`() {
-        AppThemes.all.filterNot { it.isDynamic }.forEach { tema ->
+        AppThemes.all.filter { it.isDark != null }.forEach { tema ->
             DarkModeOption.entries.forEach { opcion ->
                 listOf(false, true).forEach { sistema ->
                     assertEquals(
@@ -56,7 +56,22 @@ class DarkModeTest {
     }
 
     @Test
+    fun `el tema predeterminado sigue al ajuste de modo`() {
+        assertTrue(AppThemes.default.followsSystem)
+        DarkModeOption.entries.forEach { opcion ->
+            listOf(false, true).forEach { sistema ->
+                assertEquals(
+                    opcion.isDark(sistema),
+                    AppThemes.default.resolvedIsDark(opcion, systemInDarkTheme = sistema),
+                    "default debe seguir al ajuste de modo con sistema=$sistema",
+                )
+            }
+        }
+    }
+
+    @Test
     fun `el tema dinamico sigue al ajuste de modo`() {
+        assertTrue(AppThemes.dynamic.followsSystem)
         DarkModeOption.entries.forEach { opcion ->
             listOf(false, true).forEach { sistema ->
                 assertEquals(

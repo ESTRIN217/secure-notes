@@ -2,11 +2,10 @@ package com.example.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.estrin217.tema.AppTheme
-import com.estrin217.tema.AppThemes
 import com.example.DarkModeOption
 import com.example.data.PreferencesRepository
+import com.example.data.theme.usableTheme
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
@@ -15,8 +14,14 @@ import kotlinx.coroutines.flow.asStateFlow
  * El tema sustituye al interruptor de colores dinámicos, y `isDynamicColor` ya no existe: lo que se guarda es
  * [AppTheme], con su identificador, y lo que se pinta lo decide `MyApplicationTheme`. El idioma sigue aquí porque
  * su selector vive también en Ajustes, aunque no sea un ajuste de aspecto.
+ *
+ * [supportsDynamicColors] lo decide la fábrica según el SDK (spec 111); el ViewModel no vuelve a preguntar a
+ * Android para que la UI pueda ocultar el dinámico sin depender de `Build`.
  */
-class ThemeViewModel(private val preferencesRepository: PreferencesRepository) : ViewModel() {
+class ThemeViewModel(
+    private val preferencesRepository: PreferencesRepository,
+    val supportsDynamicColors: Boolean = true,
+) : ViewModel() {
 
     val darkModeOption = MutableStateFlow(preferencesRepository.getDarkModeOption())
 
@@ -31,8 +36,9 @@ class ThemeViewModel(private val preferencesRepository: PreferencesRepository) :
     }
 
     fun setAppTheme(theme: AppTheme) {
-        appTheme.value = theme
-        preferencesRepository.setAppTheme(theme)
+        val efectivo = usableTheme(theme, supportsDynamicColors)
+        appTheme.value = efectivo
+        preferencesRepository.setAppTheme(efectivo)
     }
 
     fun setLanguage(locale: String) {

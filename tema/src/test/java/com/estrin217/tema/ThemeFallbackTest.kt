@@ -7,23 +7,33 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 
 /**
- * Qué esquema y qué paleta usa cada tema (spec 025, RF-161, RF-166, RF-167, RF-168; spec 101).
+ * Qué esquema y qué paleta usa cada tema (spec 025, RF-161, RF-166, RF-167, RF-168; spec 101; spec 111).
  *
  * El tema dinámico no tiene paleta propia y sus dos caídas son distintas a propósito: el editor cae a
- * `VSCodeDark` y el bloque de nota a `Standard`. Un tema fijo devuelve su único esquema, sin preguntar el modo.
+ * `VSCodeDark` y el bloque de nota a `Standard`. Un tema fijo devuelve su único esquema sin preguntar el modo;
+ * `default` elige su lado claro u oscuro; el dinámico no devuelve ninguno.
  */
 class ThemeFallbackTest {
 
     @Test
     fun `el tema dinamico no tiene esquema propio`() {
-        assertNull(AppThemes.schemeFor(AppThemes.dynamic))
+        assertNull(AppThemes.schemeFor(AppThemes.dynamic, dark = false))
+        assertNull(AppThemes.schemeFor(AppThemes.dynamic, dark = true))
     }
 
     @Test
     fun `un tema fijo devuelve su unico esquema`() {
-        AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            assertSame(tema.scheme, AppThemes.schemeFor(tema), "${tema.id} debe devolver su único esquema")
+        AppThemes.all.filter { !it.isDynamic && it.isDark != null }.forEach { tema ->
+            assertSame(tema.scheme, AppThemes.schemeFor(tema, dark = false), "${tema.id} debe devolver su único esquema")
+            assertSame(tema.scheme, AppThemes.schemeFor(tema, dark = true), "${tema.id} ignora el modo")
         }
+    }
+
+    @Test
+    fun `el tema predeterminado elige su lado segun el modo`() {
+        val tema = AppThemes.default
+        assertSame(tema.scheme, AppThemes.schemeFor(tema, dark = false))
+        assertSame(tema.darkScheme, AppThemes.schemeFor(tema, dark = true))
     }
 
     @Test

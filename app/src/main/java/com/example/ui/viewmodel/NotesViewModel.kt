@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +23,7 @@ import com.example.data.model.parseTags
 import com.example.data.backup.applyRestoredSettings
 import com.example.data.backup.backupSettingsJson
 import com.example.data.backup.readBackupSettings
+import com.example.data.theme.supportsDynamicColors
 import com.example.data.backup.restorableSettings
 import com.example.data.model.toJson
 import com.example.data.model.sectionFilters
@@ -1174,7 +1176,9 @@ class NotesViewModel(
                 val tagsArray = JSONArray()
                 availableTags.value.forEach { tag -> tagsArray.put(tag.toJson()) }
 
-                val settingsObj = backupSettingsJson(readBackupSettings(sharedPrefs))
+                val settingsObj = backupSettingsJson(
+                    readBackupSettings(sharedPrefs, supportsDynamicColors(Build.VERSION.SDK_INT))
+                )
 
                 val syncPayload = JSONObject().apply {
                     put("version", 4)

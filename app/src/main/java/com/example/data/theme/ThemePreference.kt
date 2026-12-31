@@ -19,11 +19,21 @@ import com.estrin217.tema.AppThemes
  *
  * El parámetro [legacyDynamicColor] es `null` cuando la clave antigua **nunca se escribió**, que no es lo mismo que
  * `false`: la primera vez que se abre la app no hay nada guardado y hay que quedarse donde se estaba.
+ *
+ * Si el dispositivo no soporta colores dinámicos (spec 111), el dinámico no es elegible: se resuelve a `default`,
+ * que es el tema con colores propios que sigue al sistema.
  */
-fun resolveStoredTheme(storedId: String?, legacyDynamicColor: Boolean?): AppTheme = when {
-    storedId != null -> AppThemes.byId(storedId)
-    legacyDynamicColor == false -> AppThemes.byId(DEFAULT_THEME_ID)
-    else -> AppThemes.dynamic
+fun resolveStoredTheme(
+    storedId: String?,
+    legacyDynamicColor: Boolean?,
+    dynamicColorSupported: Boolean,
+): AppTheme {
+    val resuelto = when {
+        storedId != null -> AppThemes.byId(storedId)
+        legacyDynamicColor == false -> AppThemes.byId(DEFAULT_THEME_ID)
+        else -> AppThemes.dynamic
+    }
+    return usableTheme(resuelto, dynamicColorSupported)
 }
 
 /** El identificador del tema que era el de la app antes de esta spec. */

@@ -2,10 +2,12 @@ package com.example.ui.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.SecureNotesApplication
 import com.example.data.SharedPreferencesRepository
+import com.example.data.theme.supportsDynamicColors
 import com.example.data.ai.ModelDownloader
 import com.example.data.ai.OllamaService
 import com.example.data.local.NoteDatabase
@@ -29,7 +31,12 @@ internal fun notesViewModelFactory(application: Application): ViewModelProvider.
     }
 
 internal fun themeViewModelFactory(context: Context): ViewModelProvider.Factory =
-    viewModelFactory { ThemeViewModel(SharedPreferencesRepository(context.applicationContext)) }
+    viewModelFactory {
+        ThemeViewModel(
+            SharedPreferencesRepository(context.applicationContext),
+            supportsDynamicColors(Build.VERSION.SDK_INT),
+        )
+    }
 
 internal fun aiViewModelFactory(
     application: Application,

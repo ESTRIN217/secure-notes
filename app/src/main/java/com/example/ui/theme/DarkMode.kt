@@ -18,11 +18,11 @@ fun DarkModeOption.isDark(systemInDarkTheme: Boolean): Boolean = when (this) {
 }
 
 /**
- * El lado real que debe pintar un tema (spec 101, RF-4, RF-5).
+ * El lado real que debe pintar un tema (spec 101, RF-4, RF-5; spec 111).
  *
- * Un tema fijo manda con su [AppTheme.isDark] y no se entera del ajuste de modo; solo el tema dinámico
- * consulta [DarkModeOption]. Así un tema negro sigue negro con el sistema en claro y uno blanco sigue blanco
- * con el sistema en oscuro.
+ * Un tema fijo manda con su [AppTheme.isDark] y no se entera del ajuste de modo; el adaptativo (`default`) y el
+ * dinámico consultan [DarkModeOption]. Así un tema negro sigue negro con el sistema en claro y uno blanco sigue
+ * blanco con el sistema en oscuro.
  */
 fun AppTheme.resolvedIsDark(darkModeOption: DarkModeOption, systemInDarkTheme: Boolean): Boolean =
     isDark ?: darkModeOption.isDark(systemInDarkTheme)

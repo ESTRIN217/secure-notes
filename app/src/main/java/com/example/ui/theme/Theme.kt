@@ -14,13 +14,14 @@ import com.estrin217.tema.Contrast
 import com.estrin217.tema.LocalAppTheme
 
 /**
- * El tema de toda la app (spec 025, RF-162; spec 101).
+ * El tema de toda la app (spec 025, RF-162; spec 101; spec 111).
  *
- * Un tema fijo usa su **único** esquema e ignora `darkTheme`; solo el tema dinámico decide entre el claro y el
- * oscuro con `darkTheme` y los colores del sistema. También publica [LocalAppTheme] para que el editor de código
- * y los bloques de nota pinten con el tema sin conocer la preferencia.
+ * Un tema fijo usa su **único** esquema e ignora `darkTheme`; uno adaptativo elige su lado claro u oscuro con
+ * `darkTheme`; el dinámico decide entre el claro y el oscuro con `darkTheme` y los colores del sistema. También
+ * publica [LocalAppTheme] para que el editor de código y los bloques de nota pinten con el tema sin conocer la
+ * preferencia.
  *
- * El `Context` se sigue leyendo solo en la rama dinámica: un tema fijo no lo necesita.
+ * El `Context` se sigue leyendo solo en la rama dinámica: los temas con colores propios no lo necesitan.
  */
 @Composable
 fun MyApplicationTheme(
@@ -30,7 +31,7 @@ fun MyApplicationTheme(
 ) {
   CompositionLocalProvider(LocalAppTheme provides appTheme) {
     MaterialTheme(
-      colorScheme = AppThemes.schemeFor(appTheme) ?: dynamicScheme(darkTheme),
+      colorScheme = AppThemes.schemeFor(appTheme, darkTheme) ?: dynamicScheme(darkTheme),
       typography = Typography,
       content = content,
     )
@@ -45,11 +46,11 @@ private fun dynamicScheme(darkTheme: Boolean): ColorScheme {
 }
 
 /**
- * El lado real con el que hay que pintar un `isDark` local (spec 101).
+ * El lado real con el que hay que pintar un `isDark` local (spec 101; spec 111).
  *
- * Un tema fijo manda con su propio [AppTheme.isDark]; el tema dinámico se lo decide la esquema que el tema
- * material ya puso, así que se mira su superficie. Así los fondos de nota y los puntos de color del filtro
- * respetan el tema elegido, aunque el modo del sistema esté en el lado contrario.
+ * Un tema fijo manda con su propio [AppTheme.isDark]; el adaptativo y el dinámico se lo deciden la esquema que
+ * el tema material ya puso, así que se mira su superficie. Así los fondos de nota y los puntos de color del
+ * filtro respetan el tema elegido, aunque el modo del sistema esté en el lado contrario.
  */
 @Composable
 fun currentThemeIsDark(): Boolean {

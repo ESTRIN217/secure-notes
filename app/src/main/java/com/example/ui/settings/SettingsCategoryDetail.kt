@@ -2,6 +2,7 @@ package com.example.ui.settings
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -36,6 +37,7 @@ import com.estrin217.tema.AppTheme
 import com.example.DarkModeOption
 import com.example.R
 import com.example.ui.floating.FloatingPermissionDialog
+import com.example.ui.theme.isDark
 import com.example.ui.theme.labelRes
 import com.example.ui.viewmodel.ThemeViewModel
 import com.example.util.FloatingBubbleManager
@@ -63,6 +65,7 @@ fun SettingsCategoryDetail(
         category = category,
         appTheme = appTheme,
         darkMode = darkMode,
+        supportsDynamicColors = themeViewModel.supportsDynamicColors,
         language = language,
         floatingActive = floatingActive,
         canUseOverlay = FloatingBubbleManager.isOverlayPermissionGranted(context),
@@ -94,6 +97,7 @@ internal fun SettingsCategoryContent(
     category: SettingsDestination,
     appTheme: AppTheme,
     darkMode: DarkModeOption,
+    supportsDynamicColors: Boolean,
     language: String,
     floatingActive: Boolean,
     canUseOverlay: Boolean,
@@ -108,6 +112,7 @@ internal fun SettingsCategoryContent(
     var showThemePicker by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showFloatingPermissionDialog by remember { mutableStateOf(false) }
+    val previewDark = darkMode.isDark(isSystemInDarkTheme())
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item {
@@ -129,7 +134,7 @@ internal fun SettingsCategoryContent(
     }
 
     CategoryDialogs(
-        appTheme, darkMode,
+        appTheme, darkMode, supportsDynamicColors, previewDark,
         showThemePicker, { showThemePicker = false }, onThemeSelected,
         showThemeDialog, { showThemeDialog = false }, onDarkModeSelected,
         showFloatingPermissionDialog, { showFloatingPermissionDialog = false },
@@ -163,10 +168,10 @@ private fun AppearanceSections(appTheme: AppTheme, darkMode: DarkModeOption, onO
             title = stringResource(R.string.settings_theme),
             subtitle = stringResource(labelRes(appTheme)),
             icon = Icons.Default.Palette,
-            shape = groupedCardShape(0, if (appTheme.isDynamic) 2 else 1),
+            shape = groupedCardShape(0, if (appTheme.followsSystem) 2 else 1),
             onClick = { onOpen(0) }
         )
-        if (appTheme.isDynamic) {
+        if (appTheme.followsSystem) {
             SettingsActionRow(
                 title = stringResource(R.string.toggle_dark_theme),
                 subtitle = currentThemeLabel,
@@ -242,6 +247,8 @@ private fun ToolsSections(
 private fun CategoryDialogs(
     appTheme: AppTheme,
     darkMode: DarkModeOption,
+    supportsDynamicColors: Boolean,
+    previewDark: Boolean,
     showThemePicker: Boolean,
     onDismissThemePicker: () -> Unit,
     onThemeSelected: (AppTheme) -> Unit,
@@ -255,6 +262,8 @@ private fun CategoryDialogs(
     if (showThemePicker) {
         ThemePickerDialog(
             currentTheme = appTheme,
+            supportsDynamicColors = supportsDynamicColors,
+            previewDark = previewDark,
             onDismiss = onDismissThemePicker,
             onSelectTheme = onThemeSelected
         )

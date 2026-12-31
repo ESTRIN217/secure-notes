@@ -79,13 +79,15 @@ class TonalSchemeContrastTest {
     }
 
     @Test
-    fun `cada tema fijo tiene el lado que declara`() {
+    fun `cada tema tiene el lado que declara`() {
         AppThemes.all.filter { !it.isDynamic }.forEach { tema ->
-            val superficie = tema.scheme!!.surface
-            if (tema.isDark == true) {
-                assertTrue(Contrast.relativeLuminance(superficie) < 0.2, "${tema.id}: un tema oscuro debería tener superficie oscura")
-            } else {
-                assertTrue(Contrast.relativeLuminance(superficie) > 0.8, "${tema.id}: un tema claro debería tener superficie clara")
+            ladosDe(tema).forEach { (oscuro, esquema) ->
+                val superficie = esquema.surface
+                if (oscuro) {
+                    assertTrue(Contrast.relativeLuminance(superficie) < 0.2, "${tema.id}: un tema oscuro debería tener superficie oscura")
+                } else {
+                    assertTrue(Contrast.relativeLuminance(superficie) > 0.8, "${tema.id}: un tema claro debería tener superficie clara")
+                }
             }
         }
     }
@@ -101,12 +103,22 @@ class TonalSchemeContrastTest {
         }
     }
 
-    /** Recorre los esquemas de los doce temas fijos del catálogo. */
+    /** Recorre los esquemas de todos los temas con colores propios, incluidos los dos de `default`. */
     private fun porCadaEsquema(comprobacion: (tema: String, esquema: ColorScheme) -> Unit) {
         AppThemes.all.filter { !it.isDynamic }.forEach { theme ->
-            comprobacion(theme.id, theme.scheme!!)
+            ladosDe(theme).forEach { (oscuro, esquema) ->
+                val sufijo = if (theme.isDark == null) if (oscuro) "_dark" else "_light" else ""
+                comprobacion("${theme.id}$sufijo", esquema)
+            }
         }
     }
+
+    private fun ladosDe(tema: AppTheme): List<Pair<Boolean, ColorScheme>> =
+        if (tema.isDark == null) {
+            listOf(false to tema.scheme!!, true to tema.darkScheme!!)
+        } else {
+            listOf(tema.isDark to tema.scheme!!)
+        }
 
     private fun exigir(minimo: Double, a: Color, b: Color, etiqueta: String) {
         val ratio = Contrast.ratio(a, b)

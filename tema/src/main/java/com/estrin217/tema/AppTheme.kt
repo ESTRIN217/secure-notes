@@ -1,54 +1,67 @@
 package com.estrin217.tema
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Un tema de la app: un identificador y, si es fijo, un único lado con sus colores (spec 025, spec 101).
+ * Un tema de la app (spec 025, spec 101; spec 111).
  *
- * Un tema fijo lleva **un solo** [ColorScheme], su [isDark] explícito y su [syntax]; no tiene dos lados que
- * el ajuste de modo pueda invertir. Un tema dinámico ([isDynamic]) no lleva nada de eso y sigue al sistema.
+ * Hay tres formas y no se mezclan:
  *
- * De ahí los nulos y el `require` del constructor: las dos formas no se mezclan.
+ * - **Fijo**: un solo [scheme], su [isDark] explícito y su [syntax]. No le afecta el ajuste de modo.
+ * - **Adaptativo**: [isDark] nulo, [scheme] claro y [darkScheme] oscuro, ambos propios. Sigue al ajuste de
+ *   modo y al sistema, como el dinámico, pero no pide colores a Android.
+ * - **Dinámico** ([isDynamic]): no lleva colores propios; se los pide al sistema.
+ *
+ * De ahí los nulos y el `require` del constructor: las tres formas no se mezclan.
  */
 data class AppTheme(
     val id: String,
     val isDynamic: Boolean = false,
     val isDark: Boolean? = null,
     val scheme: ColorScheme? = null,
+    val darkScheme: ColorScheme? = null,
     val syntax: SyntaxTheme? = null,
     val glass: GlassTokens? = null,
 ) {
     init {
-        val vacio = isDark == null && scheme == null && syntax == null && glass == null
-        val completo = isDark != null && scheme != null && syntax != null
-        require(if (isDynamic) vacio else completo) {
-            "el tema '$id' está a medias: un tema fijo lleva un solo esquema, su lado y la paleta, y uno " +
-                "dinámico ninguno (dinámico=$isDynamic, oscuro=${isDark != null}, esquema=${scheme != null}, " +
-                "paleta=${syntax != null})"
+        val dinamico = isDynamic && isDark == null && scheme == null && darkScheme == null &&
+            syntax == null && glass == null
+        val fijo = !isDynamic && isDark != null && scheme != null && darkScheme == null && syntax != null
+        val adaptativo = !isDynamic && isDark == null && scheme != null && darkScheme != null &&
+            syntax != null && glass == null
+        require(dinamico || fijo || adaptativo) {
+            "el tema '$id' está a medias: un tema fijo lleva un solo esquema, su lado y la paleta; uno " +
+                "adaptativo, sus dos esquemas y la paleta; y uno dinámico ninguno " +
+                "(dinámico=$isDynamic, oscuro=${isDark != null}, esquema=${scheme != null}, " +
+                "esquemaOscuro=${darkScheme != null}, paleta=${syntax != null})"
         }
     }
+
+    /** Si el ajuste de modo y el sistema deciden el lado con el que se pinta el tema. */
+    val followsSystem: Boolean get() = isDark == null
 }
 
 /**
  * Los catorce temas de la app (spec 025, RF-160; spec 101; spec 107).
  *
  * Los seis de siempre conservan su orden e identificador. Los siete nuevos vienen de los temas Material de
- * Terminal; `one_dark` y `monokai` no se duplican y `md3_expressive` lo cubre `dynamic`. `default`, que era
- * el único con dos esquemas escritos a mano, se queda con su lado claro; los demás fijos eligen el lado que
- * ya describía su nombre o su paleta.
+ * Terminal; `one_dark` y `monokai` no se duplican y `md3_expressive` lo cubre `dynamic`. `default` es el
+ * único adaptativo: conserva su morado claro y añade su lado oscuro; los demás fijos eligen el lado que ya
+ * describía su nombre o su paleta.
  */
 object AppThemes {
 
     /** El tema del sistema: sin colores propios, se los pide a Android. */
     val dynamic = AppTheme(id = "dynamic", isDynamic = true)
 
-    /** El morado de la app antes de la spec 025, con un único esquema claro. */
+    /** El morado de la app antes de la spec 025, con su lado claro y su lado oscuro (spec 111). */
     val default = AppTheme(
         id = "default",
-        isDark = false,
         scheme = lightColorScheme(primary = PURPLE_40, secondary = PURPLE_GREY_40, tertiary = PINK_40),
+        darkScheme = darkColorScheme(primary = PURPLE_80, secondary = PURPLE_GREY_80, tertiary = PINK_80),
         syntax = SyntaxThemes.Standard,
     )
 
@@ -151,8 +164,18 @@ object AppThemes {
      */
     fun byId(id: String?): AppTheme = all.firstOrNull { it.id == id } ?: dynamic
 
-    /** El esquema del tema fijo, o `null` si el tema se lo deja al sistema (RF-161, spec 101). */
-    fun schemeFor(theme: AppTheme): ColorScheme? = theme.scheme
+    /**
+     * El esquema con el que se pinta el tema (RF-161, spec 101; spec 111).
+     *
+     * Un tema fijo devuelve el suyo e ignora [dark]; uno adaptativo elige su lado; el dinámico devuelve `null`
+     * porque se lo deja al sistema.
+     */
+    fun schemeFor(theme: AppTheme, dark: Boolean): ColorScheme? = when {
+        theme.scheme == null -> null
+        theme.isDark != null -> theme.scheme
+        dark -> theme.darkScheme
+        else -> theme.scheme
+    }
 
     /**
      * La paleta con la que se pinta el editor de código (RF-166).
@@ -186,3 +209,6 @@ object AppThemes {
 private val PURPLE_40 = Color(0xFF6650A4)
 private val PURPLE_GREY_40 = Color(0xFF625B71)
 private val PINK_40 = Color(0xFF7D5260)
+private val PURPLE_80 = Color(0xFFD0BCFF)
+private val PURPLE_GREY_80 = Color(0xFFCCC2DC)
+private val PINK_80 = Color(0xFFEFB8C8)

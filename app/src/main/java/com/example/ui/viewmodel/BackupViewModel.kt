@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.AppConstants
@@ -11,6 +12,7 @@ import com.example.data.model.SyncStage
 import com.example.data.backup.applyRestoredSettings
 import com.example.data.backup.backupSettingsJson
 import com.example.data.backup.readBackupSettings
+import com.example.data.theme.supportsDynamicColors
 import com.example.data.backup.restorableSettings
 import com.example.data.model.SyncState
 import com.example.data.security.CipherService
@@ -253,7 +255,9 @@ class BackupViewModel(
         val tagsArray = JSONArray()
         cloudSyncManager.availableTags.value.forEach { tag -> tagsArray.put(tag.toJson()) }
 
-        val settings = backupSettingsJson(readBackupSettings(sharedPrefs))
+        val settings = backupSettingsJson(
+            readBackupSettings(sharedPrefs, supportsDynamicColors(Build.VERSION.SDK_INT))
+        )
 
         val localBackupTime = System.currentTimeMillis()
         val innerJson = JSONObject().apply {
