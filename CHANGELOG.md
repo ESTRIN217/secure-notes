@@ -6,7 +6,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y
 
 ## [Unreleased]
 
-## [4.3.0] — 2026-12-31
+## [4.3.0] — 2027-01-01
 
 ### Añadido
 
