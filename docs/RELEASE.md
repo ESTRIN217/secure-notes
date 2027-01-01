@@ -157,13 +157,14 @@ firma con su clave, se aplica el mismo conflicto que en F-Droid.
 - [x] Actualizar `docs/ROADMAP.md` al publicar.
 - [x] `firebase deploy` si cambia la web.
 
-## 6. Preparación de la 4.3.0 (aún sin publicar)
+## 6. Preparación de la 4.3.0
 
 - [x] `versionName = 4.3.0` y `versionCode = 7`.
 - [x] Notas en `CHANGELOG.md` y Fastlane (`7.txt`, máx. 500 caracteres).
-- [x] Commit de preparación y push de `main` (sin tag).
-- [ ] Compilar `full` e `independent` y verificar los APK release.
-- [ ] Ejecutar la suite en CI x86_64.
-- [ ] Crear el tag `v4.3.0` y la GitHub Release con ambos APK y sus `.sha256` separados.
-- [ ] Actualizar el roadmap y la metadata de F-Droid al publicar.
+- [x] Commit de preparación y push de `main`.
+- [x] Compilar `full` e `independent` y verificar los APK release.
+- [x] Ejecutar la suite en CI x86_64 (1697 tests independientes).
+- [x] Crear el tag `v4.3.0` y la GitHub Release con ambos APK y sus `.sha256` separados.
+- [x] Actualizar el roadmap al publicar.
+- [ ] Actualizar la metadata de F-Droid al publicar.
 - [ ] Solicitar inclusión en IzzyOnDroid.
