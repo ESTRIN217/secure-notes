@@ -802,8 +802,10 @@ fun EditableTableBlock(
                             modifier = Modifier.matchParentSize()
                         )
                     }
+                    // Sin fillMaxWidth: en Material3 1.5.0 el desbordamiento recorta el maxWidth del
+                    // indicador pero conserva el minWidth fijo y lanza IllegalArgumentException.
                     TableActionGroup(
-                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                        modifier = Modifier.padding(top = 2.dp),
                         onOpenMoreMenu = { showMoreMenu = true },
                         onDragTableStart = onDragTableStart,
                         onDragTableBy = onDragTableBy,

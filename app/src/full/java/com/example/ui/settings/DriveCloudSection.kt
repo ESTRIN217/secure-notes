@@ -228,11 +228,12 @@ private fun CloudSection(
             if (isDriveLinked) {
                 val uploadLabel = stringResource(R.string.backup_upload)
                 val downloadLabel = stringResource(R.string.backup_download)
+                // Sin fillMaxWidth: en Material3 1.5.0 el desbordamiento recorta el maxWidth del
+                // indicador pero conserva el minWidth fijo y lanza IllegalArgumentException.
                 ButtonGroup(
                     overflowIndicator = { menuState ->
                         ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    }
                 ) {
                     clickableItem(
                         onClick = onBackupCloud,

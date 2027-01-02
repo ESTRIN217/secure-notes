@@ -134,6 +134,29 @@ class SettingsComponentsInvariantsTest {
     }
 
     @Test
+    fun `button groups do not receive a fixed width`() {
+        // Material3 1.5.0 recorta el maxWidth del indicador de desbordamiento sin tocar el
+        // minWidth fijo de fillMaxWidth y lanza IllegalArgumentException.
+        val files = listOf(
+            "src/main/java/com/example/ui/settings/BackupRestoreScreen.kt",
+            "src/full/java/com/example/ui/settings/DriveCloudSection.kt",
+            "src/main/java/com/example/ui/EditableTableBlock.kt"
+        )
+        for (file in files) {
+            val calls = Regex("""ButtonGroup\([\s\S]*?\)\s*\{""")
+                .findAll(sinComentariosNiTextos(file))
+                .toList()
+            assertTrue(calls.isNotEmpty(), "$file perdió su ButtonGroup")
+            for (call in calls) {
+                assertFalse(
+                    call.value.contains("fillMaxWidth"),
+                    "$file vuelve a pasar fillMaxWidth a ButtonGroup (bug de Material3 1.5.0)"
+                )
+            }
+        }
+    }
+
+    @Test
     fun `privacy screen uses the shared settings language`() {
         val source = sinComentariosNiTextos("src/main/java/com/example/ui/settings/PrivacySettingsScreen.kt")
         for (component in listOf(

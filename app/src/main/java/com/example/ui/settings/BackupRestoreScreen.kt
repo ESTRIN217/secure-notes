@@ -501,11 +501,12 @@ fun LocalSection(
 
         val exportLabel = stringResource(R.string.backup_export)
         val importLabel = stringResource(R.string.backup_import)
+        // Sin fillMaxWidth: en Material3 1.5.0 el desbordamiento recorta el maxWidth del
+        // indicador pero conserva el minWidth fijo y lanza IllegalArgumentException.
         ButtonGroup(
             overflowIndicator = { menuState ->
                 ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-            },
-            modifier = Modifier.fillMaxWidth()
+            }
         ) {
             clickableItem(onClick = onCreateBackup, label = exportLabel)
             clickableItem(onClick = onRestoreBackup, label = importLabel)

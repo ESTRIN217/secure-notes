@@ -190,6 +190,11 @@ class SheetsSettingsLanguageInvariantsTest {
         // quedarían atrás por separado (spec 066).
         assertTrue(source.contains("EditableTextBlock("), "las celdas no usan el campo de texto compartido")
         assertTrue(source.contains("ButtonGroup("), "la tabla no usa el grupo inferior")
+        assertFalse(
+            Regex("""TableActionGroup\(\s*modifier\s*=\s*Modifier\.fillMaxWidth""")
+                .containsMatchIn(source),
+            "la tabla vuelve a fijar el ancho del ButtonGroup (bug de Material3 1.5.0)"
+        )
         assertTrue(source.contains("textUndoController = textUndoController"), "las celdas no reciben el deshacer")
         assertFalse(source.contains("FloatingToolbar("), "la tabla volvió a la barra flotante superior")
         assertFalse(
