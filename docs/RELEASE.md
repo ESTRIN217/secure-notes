@@ -77,7 +77,6 @@ AutoName: Secure Notes
 
 RepoType: git
 Repo: https://github.com/ESTRIN217/secure-notes
-
 Binaries: 
   https://github.com/ESTRIN217/secure-notes/releases/download/v%v/Secure-Notes-independent-release-arm64-v8a.apk
 
