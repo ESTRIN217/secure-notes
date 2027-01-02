@@ -6,6 +6,21 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y
 
 ## [Unreleased]
 
+## [4.3.1] — 2027-01-02
+
+### Cambiado
+
+- **Variante `independent` sin updater en esta versión:** Secure Notes 4.3.1 para F-Droid e
+  IzzyOnDroid no muestra ni ejecuta el actualizador propio, y su manifiesto deja de declarar
+  permisos de instalación y el proveedor de Shizuku; las actualizaciones de esa variante se
+  gestionan desde la tienda. **El updater volverá a estar disponible en la próxima release**;
+  la variante `full` lo conserva en esta versión.
+
+### Corregido
+
+- Evitado el cierre inesperado de `ButtonGroup` en Copia de seguridad y en las acciones de
+  tabla al recibir un ancho fijo (bug de Material3 1.5.0).
+
 ## [4.3.0] — 2027-01-01
 
 ### Añadido

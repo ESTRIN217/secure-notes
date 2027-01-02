@@ -21,7 +21,7 @@ BACKUP AND SYNC
 
 TWO VARIANTS, SAME DATA
 - full: on-device AI and Google Drive.
-- independent: no Drive and no on-device engine; keeps Ollama / LM Studio, local backup, export and encryption. This is the variant distributed by F-Droid and it has no built-in updater (the app store handles updates).
+- independent: no Drive and no on-device engine; keeps Ollama / LM Studio, local backup, export and encryption. This is the variant distributed by F-Droid; in version 4.3.1 it has no built-in updater (the app store handles updates) and the updater will return in the next release.
 
 PRIVACY
 - No telemetry, no analytics, no ads, no trackers.

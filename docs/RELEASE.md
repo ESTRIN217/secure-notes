@@ -36,11 +36,11 @@ Google Drive, que la política de inclusión de F-Droid no acepta (Firebase y GM
 son ejemplos explícitos de dependencias no libres). `independent` no incluye
 `:lib`, así que no necesita NDK.
 
-Desde la spec 113, `independent` **no lleva updater propio**: no muestra la
+En la **4.3.1**, `independent` **no lleva updater propio**: no muestra la
 entrada de Ajustes, no consulta GitHub, no descarga/instala APK y su manifiesto
 no declara `REQUEST_INSTALL_PACKAGES`, `ShizukuProvider` ni
-`UpdateInstallReceiver`. El flavor `full` conserva el updater para GitHub
-Releases.
+`UpdateInstallReceiver`. El updater volverá a estar disponible en la próxima
+release; el flavor `full` lo conserva en 4.3.1 para GitHub Releases.
 
 ### Requisitos ya cubiertos
 
@@ -50,7 +50,8 @@ Releases.
 - `key.properties` no existe en el buildserver: la firma de release es opcional
   (`app/build.gradle.kts`) y el APK sale sin firmar para que lo firme la tienda.
 - `fastlane/metadata/android/en-US/full_description.txt` declara Android 9+
-  (`minSdk = 28`) y aclara que la variante de F-Droid no tiene updater propio.
+  (`minSdk = 28`) y aclara que la variante de F-Droid no tiene updater propio
+  en 4.3.1 y que volverá en la próxima release.
 
 ### Pasos
 
@@ -77,9 +78,9 @@ RepoType: git
 Repo: https://github.com/ESTRIN217/secure-notes
 
 Builds:
-  - versionName: 4.3.0
-    versionCode: 7
-    commit: 5aaf07acfa87db376a255def2b9595885a139626
+  - versionName: 4.3.1
+    versionCode: 8
+    commit: PENDIENTE_HASH_COMPLETO_V4_3_1
     gradle:
       - independent
     output: 
@@ -87,16 +88,16 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 4.3.0
-CurrentVersionCode: 7
+CurrentVersion: 4.3.1
+CurrentVersionCode: 8
 ```
 
-> **Nota para el reenvío:** el tag `v4.3.0` se publicó antes de la spec 113
-> (que apaga el updater en `independent`). Al reenviar la inclusión, publicar
-> la release siguiente con ese cambio y actualizar `versionName`, `versionCode`
-> y `commit` (hash completo, no tag) en el YAML. `fdroid rewritemeta` normaliza
-> `output:` a dos líneas y deja un espacio final tras los dos puntos; si se
-> copia el YAML hay que conservarlo o el job de rewritemeta fallará.
+> **Nota para el reenvío:** 4.3.1 es la primera release con la spec 113: en
+> `independent` el updater queda apagado en esta versión y **volverá en la
+> próxima release**. Al crear el tag `v4.3.1`, sustituir `commit` por su hash
+> completo (no tag). `fdroid rewritemeta` normaliza `output:` a dos líneas y
+> deja un espacio final tras los dos puntos; si se copia el YAML hay que
+> conservarlo o el job de rewritemeta fallará.
 
 ### Firma: el punto crítico
 
@@ -152,7 +153,8 @@ tags, favorites, archive, search, local encrypted backup/restore, export to
 TXT/Markdown/PDF/HTML/JSON, home-screen widgets and 9 languages. An optional AI
 assistant can talk to a user-configured Ollama/LM Studio server on the LAN; the
 `full` flavor adds on-device llama.cpp and Google Drive, and the `independent`
-flavor submitted here has neither and no built-in updater. No telemetry, no
+flavor submitted here has neither and, in 4.3.1, no built-in updater (the
+updater returns in the next release). No telemetry, no
 analytics, no ads, no trackers. Screenshots are in
 `fastlane/metadata/android/en-US/images/phoneScreenshots/`.
 
@@ -193,7 +195,7 @@ I could find. The app is actively maintained and the source is public under MIT.
 - [x] Metadata is in `metadata/com.estrin217.securenotes.yml`.
 - [x] Metadata is valid YAML with LF line endings.
 - [x] No summary/description/changelog/images were added in this MR; they come from upstream Fastlane.
-- [x] Releases are tagged (`v4.3.0` and earlier) and AutoUpdateMode is enabled (`Version`, `UpdateCheckMode: Tags`).
+- [x] Releases are tagged (`v4.3.1` and earlier) and AutoUpdateMode is enabled (`Version`, `UpdateCheckMode: Tags`).
 - [x] The repository has an issue tracker (`https://github.com/ESTRIN217/secure-notes/issues`) and contact info for the author.
 - [x] `AuthorName: ESTRIN217` is present.
 - [x] No external repos or srclibs are needed by the `independent` flavor; the native `llama.cpp` engine is only for the excluded `full` flavor.
@@ -201,7 +203,7 @@ I could find. The app is actively maintained and the source is public under MIT.
 - [x] ABI split is not needed: the `independent` APK is arm64-v8a only and below the size limit (~14 MB).
 - [x] Only the latest version is kept in the metadata.
 - [x] No disabled versions are added.
-- [x] `commit` is a full hash (`5aaf07acfa87db376a255def2b9595885a139626` for 4.3.0).
+- [x] `commit` is a full hash (the full hash of tag `v4.3.1`; the YAML draft carries a placeholder until the tag exists).
 - [x] Exact category from the list: `Writing`.
 
 ### Pipeline
@@ -216,9 +218,10 @@ I could find. The app is actively maintained and the source is public under MIT.
   Services/Credential Manager and Google Drive, and also bundles the on-device
   `llama.cpp` engine; it is distributed on GitHub Releases and is not part of
   this request.
-- **Updater disabled:** since spec 113, `independent` has no self-updater, no
-  `REQUEST_INSTALL_PACKAGES`, no exported Shizuku provider and no
-  `UpdateInstallReceiver`; F-Droid handles updates.
+- **Updater disabled in 4.3.1 only:** in this version `independent` has no
+  self-updater, no `REQUEST_INSTALL_PACKAGES`, no exported Shizuku provider and
+  no `UpdateInstallReceiver`; F-Droid handles updates. The updater is planned
+  to return in the next release.
 - **Cleartext traffic:** `usesCleartextTraffic="true"` is only to let users
   point Ollama/LM Studio at an `http://` endpoint on localhost or their LAN.
   There is no developer-operated backend and no telemetry.
@@ -290,7 +293,7 @@ Título: `[AppRequest] Secure Notes`
 - **License used:** `MIT`
 - **Categories:** `Writing`
 - **Summary:** Encrypted notes, block editor and fully local AI for Android.
-- **Description:** Secure Notes is a privacy-first, offline-capable notes app. Notes are encrypted on-device with AES-256-GCM and a key derived from the master password (PBKDF2-HMAC-SHA256, 200,000 iterations), encryption on by default. It includes a Notion-style block editor (headings, lists, checklists, tables, code blocks, callouts, media blocks, drawings, PDF viewer and LaTeX), tags, favorites, archive, search, encrypted local backup/restore, export to TXT/Markdown/PDF/HTML/JSON, home-screen widgets, a floating quick-note bubble and 9 languages. Optional AI uses a user-configured Ollama/LM Studio server on the LAN; the requested `independent` flavor has no Google Drive, no on-device `llama.cpp` and no built-in updater. No telemetry, analytics, ads or trackers; network access is only used for user-configured services.
+- **Description:** Secure Notes is a privacy-first, offline-capable notes app. Notes are encrypted on-device with AES-256-GCM and a key derived from the master password (PBKDF2-HMAC-SHA256, 200,000 iterations), encryption on by default. It includes a Notion-style block editor (headings, lists, checklists, tables, code blocks, callouts, media blocks, drawings, PDF viewer and LaTeX), tags, favorites, archive, search, encrypted local backup/restore, export to TXT/Markdown/PDF/HTML/JSON, home-screen widgets, a floating quick-note bubble and 9 languages. Optional AI uses a user-configured Ollama/LM Studio server on the LAN; the requested `independent` flavor has no Google Drive, no on-device `llama.cpp` and, in 4.3.1, no built-in updater (it returns in the next release); updates come from your repository. No telemetry, analytics, ads or trackers; network access is only used for user-configured services.
 
 **Technical instructions**
 
@@ -319,7 +322,7 @@ The APK is `app/build/outputs/apk/independent/release/Secure-Notes-independent-r
 
 **Further Notices**
 
-- Please use the GitHub Releases APK of the `independent` flavor (`Secure-Notes-independent-release-arm64-v8a.apk`, ~14 MB, signed with key `fede0c164a6dd62c8b0752f77be8722ddd0bc74715b7b17f3aa4b9ba0e2a105f`). It has no self-updater since spec 113, so updates work through your repository.
+- Please use the GitHub Releases APK of the `independent` flavor (`Secure-Notes-independent-release-arm64-v8a.apk`, ~14 MB, signed with key `fede0c164a6dd62c8b0752f77be8722ddd0bc74715b7b17f3aa4b9ba0e2a105f`). In 4.3.1 it has no self-updater (it returns in the next release), so updates work through your repository.
 - `full` is not requested: it exceeds 30 MB, depends on Google Drive/Play Services and includes the `llama.cpp` engine. Both flavors share `applicationId`, so users of the GitHub `full` APK should not switch to `independent` without a backup.
 - `usesCleartextTraffic="true"` is needed for user-configured Ollama/LM Studio endpoints over HTTP in localhost/LAN; there is no developer backend.
 - Previous issue #1052 was closed asking for the new App Inclusion Request template; this is a fresh request using it. Previous F-Droid MR !60929 was closed because the MR template was not followed.
@@ -344,7 +347,14 @@ The APK is `app/build/outputs/apk/independent/release/Secure-Notes-independent-r
 - [x] Ejecutar la suite en CI x86_64 (1697 tests independientes).
 - [x] Crear el tag `v4.3.0` y la GitHub Release con ambos APK y sus `.sha256` separados.
 - [x] Actualizar el roadmap al publicar.
+
+### 4.3.1
+
+- [x] `versionName = 4.3.1` y `versionCode = 8`.
+- [x] Notas en `CHANGELOG.md` y Fastlane (`8.txt`, máx. 500 caracteres), destacando que `independent` no tiene updater en esta versión y vuelve en la próxima.
 - [x] Spec 113 implementada: updater apagado en `independent`, permisos/proveedor Shizuku fuera de su manifiesto y metadata de Fastlane corregida a Android 9+.
-- [ ] Publicar la release siguiente con la spec 113 (el tag `v4.3.0` no la incluye) y actualizar el YAML de F-Droid con su versión, código y commit.
+- [x] Commit de preparación de la versión.
+- [ ] Crear el tag `v4.3.1`, compilar `full` e `independent` y publicar la GitHub Release con ambos APK y sus `.sha256`.
+- [ ] Sustituir `PENDIENTE_HASH_COMPLETO_V4_3_1` en el YAML de F-Droid por el hash completo del tag.
 - [ ] Reenviar MR a F-Droid con la plantilla `Default.md` completada.
 - [ ] Reenviar issue a IzzyOnDroid con la plantilla «App Inclusion Request».

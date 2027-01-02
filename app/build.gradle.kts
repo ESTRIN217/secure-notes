@@ -61,8 +61,8 @@ android {
     applicationId = "com.estrin217.securenotes"
     minSdk = 28
     targetSdk = 37
-    versionCode = 7
-    versionName = "4.3.0"
+    versionCode = 8
+    versionName = "4.3.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

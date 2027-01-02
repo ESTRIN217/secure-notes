@@ -1,0 +1,1 @@
+4.3.1: the independent variant has no built-in updater in this release (updates via the store; the updater will return in the next release). The full variant keeps it. Fixes a ButtonGroup crash in backup and table actions.
