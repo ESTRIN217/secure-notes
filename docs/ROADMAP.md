@@ -9,6 +9,7 @@ la arquitectura (cifrado client-side + IA local).
 * ✅ Publicada la release **v4.1.0** (`full` + `independent`), tag y notas en GitHub Releases (2026-11-22).
 * ✅ Publicada la release **v4.2.0** (`full` + `independent`), tag y notas en GitHub Releases (2026-12-06).
 * ✅ Publicada la release **v4.3.0** (`full` + `independent`) con APK y checksums separados en GitHub Releases (2027-01-01).
+* ✅ Publicada la release **v4.3.1** (`full` + `independent`): `independent` sin updater en esta versión (volverá en la próxima release) (2027-01-02).
 * ✅ Informe de fallos (spec 020) verificado en dispositivo (2026-11-22).
 
 ## Mediano plazo

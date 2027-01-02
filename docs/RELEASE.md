@@ -80,7 +80,7 @@ Repo: https://github.com/ESTRIN217/secure-notes
 Builds:
   - versionName: 4.3.1
     versionCode: 8
-    commit: PENDIENTE_HASH_COMPLETO_V4_3_1
+    commit: a49933a0d892de86654015bf89a1a28356d446f6
     gradle:
       - independent
     output: 
@@ -94,10 +94,10 @@ CurrentVersionCode: 8
 
 > **Nota para el reenvío:** 4.3.1 es la primera release con la spec 113: en
 > `independent` el updater queda apagado en esta versión y **volverá en la
-> próxima release**. Al crear el tag `v4.3.1`, sustituir `commit` por su hash
-> completo (no tag). `fdroid rewritemeta` normaliza `output:` a dos líneas y
-> deja un espacio final tras los dos puntos; si se copia el YAML hay que
-> conservarlo o el job de rewritemeta fallará.
+> próxima release**. El `commit` del YAML es el hash completo del tag `v4.3.1`.
+> `fdroid rewritemeta` normaliza `output:` a dos líneas y deja un espacio final
+> tras los dos puntos; si se copia el YAML hay que conservarlo o el job de
+> rewritemeta fallará.
 
 ### Firma: el punto crítico
 
@@ -203,7 +203,7 @@ I could find. The app is actively maintained and the source is public under MIT.
 - [x] ABI split is not needed: the `independent` APK is arm64-v8a only and below the size limit (~14 MB).
 - [x] Only the latest version is kept in the metadata.
 - [x] No disabled versions are added.
-- [x] `commit` is a full hash (the full hash of tag `v4.3.1`; the YAML draft carries a placeholder until the tag exists).
+- [x] `commit` is a full hash (`a49933a0d892de86654015bf89a1a28356d446f6` for 4.3.1).
 - [x] Exact category from the list: `Writing`.
 
 ### Pipeline
@@ -354,7 +354,8 @@ The APK is `app/build/outputs/apk/independent/release/Secure-Notes-independent-r
 - [x] Notas en `CHANGELOG.md` y Fastlane (`8.txt`, máx. 500 caracteres), destacando que `independent` no tiene updater en esta versión y vuelve en la próxima.
 - [x] Spec 113 implementada: updater apagado en `independent`, permisos/proveedor Shizuku fuera de su manifiesto y metadata de Fastlane corregida a Android 9+.
 - [x] Commit de preparación de la versión.
-- [ ] Crear el tag `v4.3.1`, compilar `full` e `independent` y publicar la GitHub Release con ambos APK y sus `.sha256`.
-- [ ] Sustituir `PENDIENTE_HASH_COMPLETO_V4_3_1` en el YAML de F-Droid por el hash completo del tag.
+- [x] Crear el tag `v4.3.1`, compilar `full` e `independent` y publicar la GitHub Release con ambos APK y sus `.sha256`.
+- [x] YAML de F-Droid con el hash completo del tag `v4.3.1`.
+- [x] Actualizar `docs/ROADMAP.md` al publicar.
 - [ ] Reenviar MR a F-Droid con la plantilla `Default.md` completada.
 - [ ] Reenviar issue a IzzyOnDroid con la plantilla «App Inclusion Request».
