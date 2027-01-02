@@ -223,3 +223,23 @@ Estado de la enmienda 2026-12-10b: implementada (2026-12-11); verificación en d
   formas agrupadas tienen test puro en JVM.
 
 Estado de las ampliaciones del 2026-12-11: implementadas y verificadas.
+
+### Enmienda 2027-01-02 (spec 113): updater solo en `full`
+
+Motivo: la variante `independent` se publica en F-Droid e IzzyOnDroid, donde el updater propio
+sobra y arrastra permisos/componentes de instalación. Decisión aprobada por el usuario: desactivar
+el updater en esa variante y conservarlo en `full`.
+
+- RF-521: EL SISTEMA solo muestra y permite el updater cuando `BuildConfig.HAS_UPDATER` es `true`
+  (`full`); con `false` (`independent`) oculta la entrada del catálogo y la búsqueda, y los deep
+  links `update`, `update_detail` y `changelog` caen al hub.
+- RF-522: CON `HAS_UPDATER = false`, EL SISTEMA no crea el canal de notificaciones del updater, no
+  lanza la comprobación silenciosa, no pide permiso de notificaciones para actualizaciones ni
+  restaura pendientes; `UpdaterViewModel` no sondea Shizuku al construirse y sus métodos de red,
+  descarga, instalación y notificación salen sin hacer nada.
+- RF-523: `REQUEST_INSTALL_PACKAGES`, `ShizukuProvider` y `UpdateInstallReceiver` solo se declaran
+  en el flavor `full`.
+- RNF-272: la visibilidad y resolución de destinos del updater son funciones puras con test JVM.
+- RNF-273: `full` conserva sin cambios el comportamiento descrito en esta spec.
+
+Detalle completo en `specs/113-updater-solo-full-y-publicacion/spec.md`.

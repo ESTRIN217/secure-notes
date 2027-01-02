@@ -29,6 +29,7 @@ import com.example.ui.LockScreen
 import com.example.ui.settings.EXTRA_SETTINGS_DESTINATION
 import com.example.ui.settings.SettingsApp
 import com.example.ui.settings.SettingsDestination
+import com.example.ui.settings.resolveSettingsDestination
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.rememberSharedThemeViewModel
 import com.example.ui.theme.resolvedIsDark
@@ -140,5 +141,8 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun leerDestino(intent: Intent): SettingsDestination =
-        SettingsDestination.fromExtra(intent.getStringExtra(EXTRA_SETTINGS_DESTINATION))
+        resolveSettingsDestination(
+            SettingsDestination.fromExtra(intent.getStringExtra(EXTRA_SETTINGS_DESTINATION)),
+            BuildConfig.HAS_UPDATER
+        )
 }

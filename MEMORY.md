@@ -7,6 +7,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Las specs 056 (LiteRT-LM en independent) y 057 (catálogo/importación LiteRT) siguen siendo borradores y se incluyen en el commit de preparación, no se describen como funciones publicadas.
 - README y documentación de arquitectura/guías reflejan el código actual; la landing estática tiene galerías responsive de capturas de teléfono y tablet.
 - Spec 112 implementada: descargas de modelos atómicas (`.part` → rename tras validar) y progreso limitado a 200 ms; `ModelDownloader` singleton en `SecureNotesApplication`.
+- Spec 113 implementada: updater apagado en `independent` con `BuildConfig.HAS_UPDATER` (catálogo, búsqueda, deep links, arranque y ViewModel); `REQUEST_INSTALL_PACKAGES`, `ShizukuProvider` y `UpdateInstallReceiver` solo en `src/full/AndroidManifest.xml`; Fastlane corregido a Android 9+; `docs/RELEASE.md` actualizado con borradores de reenvío F-Droid/IzzyOnDroid.
 - Specs 111–103 implementadas según el estado descrito en `AGENTS.md`; visuales y verificaciones de dispositivo pendientes para algunas superficies.
 ## Decisiones (y por qué)
 - El motor llama.cpp permanece fuera del repo; solo se vendoriza el binding Android en `lib/`.
@@ -14,6 +15,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - El motor on-device solo se materializa mediante `AiModelHost`; estado/pesos no se inicializan al crear el ViewModel.
 - La lógica decidible sin `Context` vive en funciones puras y se prueba con JUnit.
 - Para 4.3.0 la nota de Fastlane usa `versionCode` 7; la release GitHub adjunta los APK y un checksum separado por flavor.
+- El updater solo existe en `full`; `independent` (F-Droid/IzzyOnDroid) no consulta GitHub ni declara permisos/Shizuku de instalación. El `v4.3.0` publicado aún no incluye la spec 113: la metadata F-Droid debe apuntar a una release posterior.
 ## Aprendizajes y errores a evitar
 - Suite Robolectric/Roborazzi completa aborta con SIGABRT en este host aarch64; se valida en CI x86_64. No confundirlo con un fallo de producto.
 - Las conversiones Markdown que se serializan deben asignar `stableId` deterministas; UUID aleatorio rompe comparaciones entre dos conversiones iguales.
@@ -21,5 +23,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Las 9 localizaciones deben recibir juntas cada cadena nueva; AAPT2 requiere escapar apóstrofes crudos como `\'`.
 - Mantener las notas de release separadas de los specs que continúan como borrador.
 ## Próximos pasos
-- Actualizar la metadata de F-Droid y solicitar la inclusión en IzzyOnDroid.
+- Publicar una release con la spec 113 (subir versión/code y tag) y reenviar F-Droid (MR con plantilla `Default.md`) e IzzyOnDroid (issue con plantilla «App Inclusion Request»); textos en `docs/RELEASE.md`.
 - Continuar revisión de los borradores 056 y 057 antes de aprobarlos.

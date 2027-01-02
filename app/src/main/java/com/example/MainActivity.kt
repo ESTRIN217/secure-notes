@@ -334,9 +334,11 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
     )
     val updaterViewModel: UpdaterViewModel = viewModel()
     LaunchedEffect(isUnlocked) {
-        updaterViewModel.createNotificationChannel()
-        if (isUnlocked) {
-            updaterViewModel.checkForUpdatesSilently()
+        if (BuildConfig.HAS_UPDATER) {
+            updaterViewModel.createNotificationChannel()
+            if (isUnlocked) {
+                updaterViewModel.checkForUpdatesSilently()
+            }
         }
     }
     val updaterState by updaterViewModel.uiState.collectAsStateWithLifecycle()
@@ -347,7 +349,7 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
         if (granted) updaterViewModel.emitUpdateNotificationIfGranted()
     }
     LaunchedEffect(updaterState.hasUpdate, updaterState.notifications) {
-        if (updaterState.hasUpdate && updaterState.notifications &&
+        if (BuildConfig.HAS_UPDATER && updaterState.hasUpdate && updaterState.notifications &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             activity?.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -456,7 +458,9 @@ fun AppMainContent(viewModel: NotesViewModel, themeViewModel: ThemeViewModel, ai
     }
 
     LaunchedEffect(Unit) {
-        if (activity?.intent?.getBooleanExtra(UpdaterViewModel.EXTRA_OPEN_UPDATE, false) == true) {
+        if (BuildConfig.HAS_UPDATER &&
+            activity?.intent?.getBooleanExtra(UpdaterViewModel.EXTRA_OPEN_UPDATE, false) == true
+        ) {
             // Spec 044, RF-324: la pantalla de actualización vive ahora en la Activity de ajustes.
             launchSettings(context, SettingsDestination.UPDATE)
             activity.intent.removeExtra(UpdaterViewModel.EXTRA_OPEN_UPDATE)

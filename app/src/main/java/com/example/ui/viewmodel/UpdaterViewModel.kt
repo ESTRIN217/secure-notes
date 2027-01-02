@@ -131,12 +131,16 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     val uiState: StateFlow<UpdaterUiState> = _uiState.asStateFlow()
 
     init {
-        restorePendingUpdate()
-        refreshInstallAvailability()
+        // Spec 113: independent no lleva updater; no restaura pendientes ni sondea Shizuku.
+        if (BuildConfig.HAS_UPDATER) {
+            restorePendingUpdate()
+            refreshInstallAvailability()
+        }
     }
 
     /** Spec 049, RF-397: el historial se pide una vez; fallar no tira la pantalla de ajustes. */
     fun loadReleases(force: Boolean = false) {
+        if (!BuildConfig.HAS_UPDATER) return
         if (_uiState.value.releases.isNotEmpty() && !force) return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingReleases = true, releasesError = false) }
@@ -219,6 +223,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
 
     /** Recalcula si el método elegido puede instalar sin diálogo (RF-509). */
     fun refreshInstallAvailability() {
+        if (!BuildConfig.HAS_UPDATER) return
         val method = _uiState.value.installMethod
         _uiState.update {
             it.copy(
@@ -297,6 +302,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun checkForUpdates(force: Boolean = true) {
+        if (!BuildConfig.HAS_UPDATER) return
         if (!force && !shouldCheck(lastUpdateCheckTime(), System.currentTimeMillis(), UPDATE_CHECK_INTERVAL_MS)) {
             return
         }
@@ -319,6 +325,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun checkForUpdatesSilently() {
+        if (!BuildConfig.HAS_UPDATER) return
         if (!_uiState.value.autoUpdate) return
         val lastCheck = lastUpdateCheckTime()
         viewModelScope.launch(Dispatchers.IO) {
@@ -406,6 +413,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun downloadAndInstall() {
+        if (!BuildConfig.HAS_UPDATER) return
         if (_uiState.value.downloadState is UpdateDownloadState.Downloading) return
         val downloadUrl = _uiState.value.downloadUrl
         if (downloadUrl == null) {
@@ -487,6 +495,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun onInstallPermissionResult() {
+        if (!BuildConfig.HAS_UPDATER) return
         if (canRequestPackageInstalls()) {
             _uiState.update { it.copy(needsInstallPermission = false) }
             val file = File(appContext.cacheDir, APK_FILE_NAME)
@@ -501,6 +510,7 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun installApk(file: File) {
+        if (!BuildConfig.HAS_UPDATER) return
         if (_uiState.value.downloadState is UpdateDownloadState.PreparingInstall) return
         _uiState.update {
             it.copy(needsInstallPermission = false, downloadState = UpdateDownloadState.PreparingInstall)
@@ -548,11 +558,13 @@ class UpdaterViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun emitUpdateNotificationIfGranted() {
+        if (!BuildConfig.HAS_UPDATER) return
         if (!canPostNotifications() || !_uiState.value.hasUpdate) return
         notifyUpdateAvailable(_uiState.value.latestVersion ?: "", _uiState.value.latestChangelog)
     }
 
     fun createNotificationChannel() {
+        if (!BuildConfig.HAS_UPDATER) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIFICATION_CHANNEL_ID,

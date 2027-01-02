@@ -45,12 +45,14 @@ android {
       isDefault = true
       buildConfigField("Boolean", "HAS_ON_DEVICE_AI", "true")
       buildConfigField("Boolean", "HAS_GOOGLE_DRIVE", "true")
+      buildConfigField("Boolean", "HAS_UPDATER", "true")
       buildConfigField("String", "LLAMA_CPP_VERSION", "\"$llamaCppVersion\"")
     }
     create("independent") {
       dimension = "distribution"
       buildConfigField("Boolean", "HAS_ON_DEVICE_AI", "false")
       buildConfigField("Boolean", "HAS_GOOGLE_DRIVE", "false")
+      buildConfigField("Boolean", "HAS_UPDATER", "false")
       buildConfigField("String", "LLAMA_CPP_VERSION", "\"n/a\"")
     }
   }

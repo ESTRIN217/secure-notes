@@ -75,6 +75,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.security.CipherService
 import com.example.ui.launchMarkupEditor
@@ -112,26 +113,29 @@ fun SettingsApp(
     val backupViewModel: BackupViewModel = viewModel(factory = backupViewModelFactory(application, notesViewModel))
     val storageViewModel: StorageViewModel = viewModel(factory = storageViewModelFactory(application))
     val updaterViewModel: UpdaterViewModel = viewModel()
+    val hasUpdater = BuildConfig.HAS_UPDATER
+    val resolvedInitial = resolveSettingsDestination(initialDestination, hasUpdater)
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedDestination by rememberSaveable {
         mutableStateOf(
-            if (initialDestination != SettingsDestination.HUB) initialDestination
-            else CATEGORIES.first().destination
+            if (resolvedInitial != SettingsDestination.HUB) resolvedInitial
+            else settingsCategories(hasUpdater).first().destination
         )
     }
     var activeDestination by rememberSaveable {
         mutableStateOf<SettingsDestination?>(
-            if (initialDestination != SettingsDestination.HUB) initialDestination
+            if (resolvedInitial != SettingsDestination.HUB) resolvedInitial
             else null
         )
     }
     var backStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     LaunchedEffect(initialDestination) {
-        if (initialDestination != SettingsDestination.HUB) {
-            selectedDestination = initialDestination
-            activeDestination = initialDestination
+        val resolved = resolveSettingsDestination(initialDestination, hasUpdater)
+        if (resolved != SettingsDestination.HUB) {
+            selectedDestination = resolved
+            activeDestination = resolved
         }
     }
 
@@ -555,13 +559,14 @@ internal fun SettingsCategoryListBody(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
     val isSearching = searchQuery.isNotBlank()
+    val categories = remember { settingsCategories(BuildConfig.HAS_UPDATER) }
 
-    val (matchingCategories, matchingOptions) = remember(searchQuery, configuration.locales) {
+    val (matchingCategories, matchingOptions) = remember(searchQuery, configuration.locales, categories) {
         if (!isSearching) {
-            Pair(CATEGORIES, emptyList<SearchMatchOption>())
+            Pair(categories, emptyList<SearchMatchOption>())
         } else {
             val q = searchQuery.trim()
-            val cats = CATEGORIES.filter { info ->
+            val cats = categories.filter { info ->
                 val haystack = buildList {
                     add(context.getString(info.labelRes))
                     add(context.getString(info.summaryRes))
@@ -570,7 +575,7 @@ internal fun SettingsCategoryListBody(
                 matchesQuery(haystack, q)
             }
             val options = mutableListOf<SearchMatchOption>()
-            CATEGORIES.forEach { info ->
+            categories.forEach { info ->
                 val terms = searchTermsFor(info.destination)
                 terms.forEach { termRes ->
                     val termStr = context.getString(termRes)
@@ -645,7 +650,7 @@ internal fun SettingsCategoryListBody(
             }
         } else {
             SettingsGroup.entries.forEach { group ->
-                val itemsInGroup = CATEGORIES.filter { it.group == group }
+                val itemsInGroup = categories.filter { it.group == group }
                 if (itemsInGroup.isNotEmpty()) {
                     item(key = "header_${group.name}") {
                         SettingsSectionHeader(title = stringResource(group.labelRes))
@@ -719,11 +724,13 @@ internal fun SettingsDetailContent(
             SettingsDestination.AI, SettingsDestination.AI_SETTINGS -> AiSettingsScreen(aiViewModel)
             SettingsDestination.LEGAL_INFO -> LegalInfoScreen()
             SettingsDestination.LICENSES -> LicensesScreen()
-            SettingsDestination.UPDATE, SettingsDestination.CHANGELOG -> UpdateOverviewScreen(
-                viewModel = updaterViewModel,
-                onOpenDetail = { onNavigate(SettingsDestination.UPDATE_DETAIL) }
-            )
-            SettingsDestination.UPDATE_DETAIL -> UpdateInfoScreen(updaterViewModel)
+            SettingsDestination.UPDATE, SettingsDestination.CHANGELOG ->
+                if (BuildConfig.HAS_UPDATER) UpdateOverviewScreen(
+                    viewModel = updaterViewModel,
+                    onOpenDetail = { onNavigate(SettingsDestination.UPDATE_DETAIL) }
+                )
+            SettingsDestination.UPDATE_DETAIL ->
+                if (BuildConfig.HAS_UPDATER) UpdateInfoScreen(updaterViewModel)
             SettingsDestination.ABOUT -> AboutScreen(
                 onNavigateToLegalInfo = { onNavigate(SettingsDestination.LEGAL_INFO) },
                 onNavigateToLicenses = { onNavigate(SettingsDestination.LICENSES) }

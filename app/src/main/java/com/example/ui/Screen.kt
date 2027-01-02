@@ -60,7 +60,11 @@ sealed class Screen {
                 },
                 onNavigateToSettingsHub = { launchSettings(androidAppContext) },
                 onNavigateToBackupRestore = { launchSettings(androidAppContext, SettingsDestination.BACKUP) },
-                onNavigateToUpdateInfo = { launchSettings(androidAppContext, SettingsDestination.UPDATE) },
+                onNavigateToUpdateInfo = {
+                    if (com.example.BuildConfig.HAS_UPDATER) {
+                        launchSettings(androidAppContext, SettingsDestination.UPDATE)
+                    }
+                },
                 onNavigateToAbout = { launchSettings(androidAppContext, SettingsDestination.ABOUT) },
                 onNavigateToChatHistory = { context.navigator.onNavigateTo(Screen.ChatHistory) },
                 onLaunchNewAiChat = {
