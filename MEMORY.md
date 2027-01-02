@@ -5,6 +5,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - La suite `testIndependentDebugUnitTest` está en verde (1697 tests) tras corregir IDs deterministas de Markdown, umbral del editor y expectativas migración/captura.
 - 4.3.0 publicada: versión 4.3.0 / code 7, tag `v4.3.0` y GitHub Release con los dos APK y sus `.sha256` separados (2027-01-01).
 - 4.3.1 publicada: versión 4.3.1 / code 8, tag `v4.3.1` y GitHub Release con ambos APK y sus `.sha256` separados (2027-01-02); `independent` sin updater en esta versión, volverá en la próxima release.
+- Solicitudes 4.3.1 enviadas: MR F-Droid [!65607](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/65607) e issue IzzyOnDroid [#1323](https://codeberg.org/IzzyOnDroid/repodata/issues/1323), a la espera de revisión.
 - Las specs 056 (LiteRT-LM en independent) y 057 (catálogo/importación LiteRT) siguen siendo borradores y se incluyen en el commit de preparación, no se describen como funciones publicadas.
 - README y documentación de arquitectura/guías reflejan el código actual; la landing estática tiene galerías responsive de capturas de teléfono y tablet.
 - Spec 112 implementada: descargas de modelos atómicas (`.part` → rename tras validar) y progreso limitado a 200 ms; `ModelDownloader` singleton en `SecureNotesApplication`.
@@ -25,5 +26,5 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Las 9 localizaciones deben recibir juntas cada cadena nueva; AAPT2 requiere escapar apóstrofes crudos como `\'`.
 - Mantener las notas de release separadas de los specs que continúan como borrador.
 ## Próximos pasos
-- Reenviar F-Droid (MR con plantilla `Default.md`) e IzzyOnDroid (issue con plantilla «App Inclusion Request») para 4.3.1; textos y YAML en `docs/RELEASE.md`.
+- Seguir la revisión de la MR F-Droid !65607 y de la issue IzzyOnDroid #1323 (4.3.1) y corregir lo que pidan.
 - Continuar revisión de los borradores 056 y 057 antes de aprobarlos.

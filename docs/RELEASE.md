@@ -64,6 +64,7 @@ release; el flavor `full` lo conserva en 4.3.1 para GitHub Releases.
 
 ```yaml
 Categories:
+  - Note
   - Writing
 License: MIT
 AuthorName: ESTRIN217
@@ -77,6 +78,9 @@ AutoName: Secure Notes
 RepoType: git
 Repo: https://github.com/ESTRIN217/secure-notes
 
+Binaries: 
+  https://github.com/ESTRIN217/secure-notes/releases/download/v%v/Secure-Notes-independent-release-arm64-v8a.apk
+
 Builds:
   - versionName: 4.3.1
     versionCode: 8
@@ -85,6 +89,8 @@ Builds:
       - independent
     output: 
       app/build/outputs/apk/independent/release/Secure-Notes-independent-release-arm64-v8a.apk
+
+AllowedAPKSigningKeys: fede0c164a6dd62c8b0752f77be8722ddd0bc74715b7b17f3aa4b9ba0e2a105f
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
@@ -222,6 +228,9 @@ I could find. The app is actively maintained and the source is public under MIT.
   self-updater, no `REQUEST_INSTALL_PACKAGES`, no exported Shizuku provider and
   no `UpdateInstallReceiver`; F-Droid handles updates. The updater is planned
   to return in the next release.
+- **Reproducible build:** `Binaries:` points to the signed upstream `independent`
+  APK of each GitHub Release and `AllowedAPKSigningKeys` declares the developer
+  certificate SHA-256 `fede0c164a6dd62c8b0752f77be8722ddd0bc74715b7b17f3aa4b9ba0e2a105f`.
 - **Cleartext traffic:** `usesCleartextTraffic="true"` is only to let users
   point Ollama/LM Studio at an `http://` endpoint on localhost or their LAN.
   There is no developer-operated backend and no telemetry.
@@ -357,5 +366,5 @@ The APK is `app/build/outputs/apk/independent/release/Secure-Notes-independent-r
 - [x] Crear el tag `v4.3.1`, compilar `full` e `independent` y publicar la GitHub Release con ambos APK y sus `.sha256`.
 - [x] YAML de F-Droid con el hash completo del tag `v4.3.1`.
 - [x] Actualizar `docs/ROADMAP.md` al publicar.
-- [ ] Reenviar MR a F-Droid con la plantilla `Default.md` completada.
-- [ ] Reenviar issue a IzzyOnDroid con la plantilla «App Inclusion Request».
+- [x] Reenviar MR a F-Droid con la plantilla `Default.md` completada: [!65607](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/65607).
+- [x] Reenviar issue a IzzyOnDroid con la plantilla «App Inclusion Request»: [#1323](https://codeberg.org/IzzyOnDroid/repodata/issues/1323).
